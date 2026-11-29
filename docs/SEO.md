@@ -151,6 +151,16 @@ SEO quand `treg` est disponible.
   Lighthouse mobile / 95-100-100, Lille 99-100-100. Positions (treg, 3 requêtes, 0,018 $) : **« rencontrer des gens à
   lille » 5e** (28e la veille) ; « se faire des amis à marseille » sorti du top 30 (21e) ; tête « application pour se
   faire des amis » absente. Prochaine ville : Nîmes.
+- 29 novembre 2026 : page ville `/se-faire-des-amis/nimes/` (prochaine grande ville absente par population ; requêtes
+  « se faire des amis / rencontrer des gens à Nîmes ») : ville du Sud à taille humaine, Unîmes, nouveaux arrivants ;
+  Écusson (Arènes, Maison Carrée, place de l'Horloge, place du Marché), Halles, Fontaine et Mont Duplan, Gambetta,
+  Richelieu et Jean-Jaurès, Feuchères, Castanet, Pissevin et Valdegour ; Jeudis de Nîmes (juillet-août), Journées
+  romaines et Festival de Nîmes aux Arènes, férias de Pentecôte et des Vendanges, Paloma, USAM au Parnasse, AVF de
+  Nîmes ; sans zone de quartier. Citée dans le texte de Montpellier, Marseille et du guide « nouvelle ville ». Santé :
+  101 URLs en 200, aucune erreur ; Lighthouse mobile / 95-100-100, Marseille 100-100-100. Positions (treg, 5 requêtes,
+  0,030 $) : « rencontrer des gens à lille » 5e (stable) ; absent du top 30 sur « application pour se faire des amis »,
+  Marseille, Grenoble (page d'hier) et Nîmes (mesure de départ). Prochaine ville : Aix-en-Provence ou Clermont-Ferrand
+  (vérifier l'ordre INSEE).
 
 ## 6. Blog d'actualité et GEO
 
