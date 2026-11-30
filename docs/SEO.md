@@ -161,6 +161,17 @@ SEO quand `treg` est disponible.
   0,030 $) : « rencontrer des gens à lille » 5e (stable) ; absent du top 30 sur « application pour se faire des amis »,
   Marseille, Grenoble (page d'hier) et Nîmes (mesure de départ). Prochaine ville : Aix-en-Provence ou Clermont-Ferrand
   (vérifier l'ordre INSEE).
+- 30 novembre 2026 : page ville `/se-faire-des-amis/aix-en-provence/` (prochaine grande ville absente par population,
+  populations légales INSEE : Aix 149 695 avant Clermont-Ferrand 146 351 ; requêtes « se faire des amis / rencontrer
+  des gens à Aix-en-Provence ») : ville étudiante (AMU, Sciences Po Aix) et de passage ; Vieil Aix (marchés Richelme et
+  Prêcheurs), cours Mirabeau, Mazarin, Sextius-Mirabeau (Grand Théâtre de Provence, Pavillon Noir, 6MIC), Jas de
+  Bouffan et Encagnane, villages (Milles, Luynes, Puyricard, Pont de l'Arc) ; Sainte-Victoire et clubs, Festival de
+  Pâques, Rencontres du 9e Art, Festival d'Aix, Cité du Livre, PAUC à l'Aréna du Pays d'Aix, AVF ; sans zone de
+  quartier. Citée dans le texte de Marseille, Toulon et Nîmes. Santé : 102 URLs en 200, aucune erreur ; Lighthouse
+  mobile / 97-100-100, Toulouse 100-100-100. Positions (treg, 3 requêtes, 0,018 $) : « rencontrer des gens à lille »
+  absent du top 30 (5e les 28 et 29/11) ; Toulouse et « appli pour se faire des amis » absents. À surveiller : ce jour,
+  DataForSEO renvoie la plupart des URLs masquées (`google.com/goto`), la présence de minimoa.app a été cherchée dans
+  les titres et fils d'URL ; recontrôler Lille demain. Prochaine ville : Clermont-Ferrand.
 
 ## 6. Blog d'actualité et GEO
 

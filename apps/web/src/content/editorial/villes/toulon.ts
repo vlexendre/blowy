@@ -49,7 +49,7 @@ export const toulon: CityPage = {
         '**Le rugby** : un match au stade Mayol, c’est une ville entière qui chante ensemble.',
         '**La culture** : l’Opéra, l’Hôtel des Arts, et les ateliers de la médiathèque de Chalucet, où l’on revient chaque semaine.',
         'Ta famille a suivi une mutation et tu repars de zéro ? Notre guide pour [recréer un cercle après un déménagement](/guides/se-faire-des-amis-nouvelle-ville/) t’aide à t’organiser les premiers mois. Et pour trouver un club, une chorale ou du bénévolat, la liste des [activités où l’on se fait vraiment des amis](/guides/associations-activites-rencontrer-du-monde/) est un bon départ.',
-        'Le littoral se partage : vois comment [rencontrer des gens à Marseille](/se-faire-des-amis/marseille/), à une heure de route, ou plus à l’est, sur la [Côte d’Azur, à Nice](/se-faire-des-amis/nice/). Pour que Minimoa arrive dans ton coin de Toulon, [ouvre ton quartier](/quartier/), et si tu veux savoir quel genre de pote tu fais, [le quiz est là](/quiz/).',
+        'Le littoral se partage : vois comment [rencontrer des gens à Marseille](/se-faire-des-amis/marseille/), à une heure, ou plus à l’est, sur la [Côte d’Azur, à Nice](/se-faire-des-amis/nice/), ou dans les terres, pour [se lier d’amitié à Aix](/se-faire-des-amis/aix-en-provence/). Pour que Minimoa arrive dans ton coin de Toulon, [ouvre ton quartier](/quartier/), et pour savoir quel pote tu fais, [le quiz est là](/quiz/).',
       ],
     },
   ],
