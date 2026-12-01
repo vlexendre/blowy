@@ -172,6 +172,18 @@ SEO quand `treg` est disponible.
   absent du top 30 (5e les 28 et 29/11) ; Toulouse et « appli pour se faire des amis » absents. À surveiller : ce jour,
   DataForSEO renvoie la plupart des URLs masquées (`google.com/goto`), la présence de minimoa.app a été cherchée dans
   les titres et fils d'URL ; recontrôler Lille demain. Prochaine ville : Clermont-Ferrand.
+- 1er décembre 2026 : page ville `/se-faire-des-amis/clermont-ferrand/` (prochaine grande ville absente par population ;
+  requêtes « se faire des amis / rencontrer des gens à Clermont-Ferrand ») : ville de campus (Université Clermont
+  Auvergne) et d'ingénieurs (Michelin) ; Jaude, plateau central et halle Saint-Pierre, Montferrand, Salins et jardin
+  Lecoq, Chamalières et Royat, Saint-Jacques, La Gauthière, Croix-de-Neyrat, les Vergnes ; puy de Dôme par le chemin des
+  Muletiers, Festival international du court métrage, Coopérative de Mai et sa chorale, Europavox, la Comédie (ancienne
+  gare routière, Souto de Moura), ASM à Marcel-Michelin, Clermont Foot à Gabriel-Montpied, AVF de Cournon et Riom ; sans
+  zone de quartier. Citée dans le texte de Lyon, Saint-Étienne et du guide « nouvelle ville ». Santé : 103 URLs en 200,
+  aucune erreur réelle (lien Cloudflare `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 93-100-100, Nantes
+  99-100-100. Positions (treg, 4 requêtes, 0,024 $) : minimoa.app absent du top 30 sur « rencontrer des gens à lille »
+  (2e relevé de suite hors top 30, 5e les 28 et 29/11), « application pour se faire des amis », Bordeaux et
+  Aix-en-Provence (mesure de départ). Prochaine action : enrichir la page Lille (intention « sorties / rencontres
+  amicales » de la première page) si elle reste hors top 30 ; prochaine ville : Le Mans (vérifier l'ordre INSEE).
 
 ## 6. Blog d'actualité et GEO
 
