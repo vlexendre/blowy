@@ -184,6 +184,15 @@ SEO quand `treg` est disponible.
   (2e relevé de suite hors top 30, 5e les 28 et 29/11), « application pour se faire des amis », Bordeaux et
   Aix-en-Provence (mesure de départ). Prochaine action : enrichir la page Lille (intention « sorties / rencontres
   amicales » de la première page) si elle reste hors top 30 ; prochaine ville : Le Mans (vérifier l'ordre INSEE).
+- 2 décembre 2026 : amélioration de `/se-faire-des-amis/lille/` (hors top 30 pour la 3e mesure de suite sur
+  « rencontrer des gens à lille », 5e les 28 et 29/11 ; la première page est faite de groupes de sorties, Meetup et
+  sites de rencontres amicales) : nouvelle section « Sorties et rencontres amicales : ce qui marche » (groupes de
+  sorties, associations avec la Maison des associations du 72 rue Royale, applis), maisons Folie de Wazemmes et de
+  Moulins, Gare Saint Sauveur (lille3000), Village de Noël place Rihour (18/11-30/12/2026) et grande roue ; FAQ sur
+  les sorties entre amis ; liens contextuels ajoutés vers les guides « application » et « seul » ; description
+  remaniée (« sorties »). Santé : 104 URLs en 200, aucune erreur ; Lighthouse mobile / 93-100-100, Lille 100-100-100.
+  Positions (treg, 4 requêtes, 0,018 $) : minimoa.app absent du top 30 sur Lille, « site pour se faire des amis »,
+  Clermont-Ferrand et « rencontrer des gens à lyon ». Prochaine ville : Le Mans.
 
 ## 6. Blog d'actualité et GEO
 
