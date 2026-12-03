@@ -193,6 +193,18 @@ SEO quand `treg` est disponible.
   remaniée (« sorties »). Santé : 104 URLs en 200, aucune erreur ; Lighthouse mobile / 93-100-100, Lille 100-100-100.
   Positions (treg, 4 requêtes, 0,018 $) : minimoa.app absent du top 30 sur Lille, « site pour se faire des amis »,
   Clermont-Ferrand et « rencontrer des gens à lyon ». Prochaine ville : Le Mans.
+- 3 décembre 2026 : page ville `/se-faire-des-amis/le-mans/` (prochaine grande ville absente par population, INSEE
+  2021 : Le Mans 146 249 juste après Clermont-Ferrand ; requêtes « se faire des amis / rencontrer des gens au Mans ») :
+  ville de navetteurs (moins d'une heure de Paris), d'étudiants (Le Mans Université) et d'arrivants ; Cité Plantagenêt
+  et muraille gallo-romaine, Jacobins (marché mercredi, vendredi, dimanche), centre et République, Pontlieue,
+  Université et Espal, Sablons, Bellevue, Maillets ; Nuit des Chimères (projections gratuites l'été), Europajazz
+  (depuis 1980, abbaye de l'Épau), l'Oasis, Quinconces-L'Espal, Arche de la Nature (500 ha, accès libre), 24 Heures et
+  commissaires bénévoles, MSB à Antarès, Le Mans FC, AVF du Mans ; sans zone de quartier. Citée dans le texte de Paris,
+  Angers, Rennes et du guide « nouvelle ville ». Santé : 104 URLs en 200, aucune erreur réelle (lien Cloudflare
+  `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 86 puis 96 au second passage, 100, 100 ; Paris
+  96-100-100. Positions (treg, 3 requêtes, 0,018 $) : minimoa.app absent du top 30 sur « rencontrer des gens à lille »
+  (4e relevé de suite, page enrichie la veille : attendre), Montpellier et « application pour se faire des amis ».
+  Prochaine ville : Tours.
 
 ## 6. Blog d'actualité et GEO
 
