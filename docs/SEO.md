@@ -205,6 +205,19 @@ SEO quand `treg` est disponible.
   96-100-100. Positions (treg, 3 requêtes, 0,018 $) : minimoa.app absent du top 30 sur « rencontrer des gens à lille »
   (4e relevé de suite, page enrichie la veille : attendre), Montpellier et « application pour se faire des amis ».
   Prochaine ville : Tours.
+- 4 décembre 2026 : page ville `/se-faire-des-amis/tours/` (prochaine grande ville absente par population, INSEE 2021 :
+  Tours 137 658 habitants, juste après Le Mans ; requêtes « se faire des amis / rencontrer des gens à Tours ») : ville
+  étudiante (Université de Tours, Tanneurs et Grandmont), navetteurs (Saint-Pierre-des-Corps, environ une heure de
+  Paris) ; Vieux-Tours (Plumereau, Grand-Marché), Halles (carreau des producteurs mercredi et samedi matin), cathédrale
+  et bords de Loire, Prébendes et Velpeau, Deux-Lions et Rives du Cher, Tours Nord, Sanitas, Fontaines ; guinguette de
+  Tours sur Loire (mai-septembre, pied du pont Wilson), Aucard de Tours (depuis 1986, juin, plaine de la Gloriette),
+  Temps Machine (Joué-lès-Tours), Olympia, Grand Théâtre, CCC OD, Foire à l'ail et au basilic (26 juillet), La Loire à
+  Vélo, Tours Volley-Ball à la salle Grenon, AVF de Tours ; sans zone de quartier. Citée dans le texte du Mans, d'Angers
+  et du guide « nouvelle ville » (phrases de fin d'Angers et du Mans resserrées pour rester sous 900 mots). Santé : 105
+  URLs en 200, aucune erreur ; Lighthouse mobile / 92-100-100, Le Mans 98-100-100. Positions (treg, 4 requêtes,
+  0,020 $) : minimoa.app absent du top 30 sur « rencontrer des gens à lille » (5e relevé de suite), Le Mans (mesure de
+  départ), « rencontrer des gens près de chez soi » et Nantes. Prochaine ville : Amiens (puis Annecy, Limoges : vérifier
+  l'ordre INSEE).
 
 ## 6. Blog d'actualité et GEO
 
