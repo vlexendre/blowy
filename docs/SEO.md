@@ -218,6 +218,20 @@ SEO quand `treg` est disponible.
   0,020 $) : minimoa.app absent du top 30 sur « rencontrer des gens à lille » (5e relevé de suite), Le Mans (mesure de
   départ), « rencontrer des gens près de chez soi » et Nantes. Prochaine ville : Amiens (puis Annecy, Limoges : vérifier
   l'ordre INSEE).
+- 5 décembre 2026 : page ville `/se-faire-des-amis/brest/` (Brest, 142 346 habitants selon le classement des populations
+  légales, passait devant Tours et avait été oubliée ; requêtes « se faire des amis / rencontrer des gens à Brest »,
+  première page Google très clairsemée) : Marine nationale, recherche océanographique, UBO et écoles ; Siam, Saint-Martin,
+  Recouvrance et Capucins (téléphérique), Saint-Louis et Jaurès, port de commerce, Bellevue, Lambézellec, Saint-Marc ;
+  marché Saint-Louis du dimanche matin, Ateliers des Capucins (halle, médiathèque François-Mitterrand), Jeudis du Port
+  (depuis 1991, concerts gratuits l'été), La Carène (SMAC), Le Quartz, Festival européen du film court (novembre),
+  Astropolis (30e édition en juillet 2026), Fêtes maritimes (dernière en juillet 2024), GR34, Moulin Blanc, Stade
+  Brestois, Brest Bretagne Handball, matinée d'accueil des nouveaux habitants de la Ville ; sans zone de quartier. Citée
+  dans le texte de Rennes, de Nantes et du guide « nouvelle ville ». Santé : 106 URLs en 200, aucune erreur (le lien
+  `/cdn-cgi/l/email-protection` ajouté par l'obfuscation d'e-mails de Cloudflare répond 404 aux robots : sans effet,
+  désactivable dans Cloudflare) ; Lighthouse mobile / 99-100-100, Tours 100-100-100. Positions (treg, 4 requêtes,
+  0,014 $) : **première entrée sur une tête** : « appli pour se faire des amis » en 21e position avec le guide
+  `/guides/application-pour-se-faire-des-amis/` ; absent du top 30 sur Lille (6e relevé), Tours et Brest (mesure de
+  départ). Prochaine ville : Amiens (puis Annecy, Limoges).
 
 ## 6. Blog d'actualité et GEO
 
