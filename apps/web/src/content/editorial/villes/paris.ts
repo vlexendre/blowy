@@ -58,7 +58,7 @@ export const paris: CityPage = {
             '**Les grands rendez-vous** : la Fête de la musique en juin ou la Nuit blanche à l’automne transforment la ville en terrasse géante. Parfait pour sortir avec une connaissance et en rencontrer d’autres.',
           ],
         },
-        'Tu hésites ? Le guide des [clubs et associations où l’on se fait des amis](/guides/associations-activites-rencontrer-du-monde/) t’aide à choisir. Si Paris te pèse, [Lille, à une heure de TGV](/se-faire-des-amis/lille/), [la vie rennaise](/se-faire-des-amis/rennes/), [Reims](/se-faire-des-amis/reims/), [Le Havre](/se-faire-des-amis/le-havre/) ou [Le Mans](/se-faire-des-amis/le-mans/) ont leurs pages.',
+        'Tu hésites ? Le guide des [clubs et associations où l’on se fait des amis](/guides/associations-activites-rencontrer-du-monde/) t’aide à choisir. Si Paris te pèse, [Lille, à une heure de TGV](/se-faire-des-amis/lille/), [la vie rennaise](/se-faire-des-amis/rennes/), [Reims](/se-faire-des-amis/reims/), [Le Havre](/se-faire-des-amis/le-havre/), [Le Mans](/se-faire-des-amis/le-mans/) ou [Amiens](/se-faire-des-amis/amiens/) ont leurs pages. Et [notre quiz](/quiz/) te dit quel ami tu es.',
       ],
     },
   ],
@@ -77,7 +77,7 @@ export const paris: CityPage = {
   faq: [
     {
       q: 'Est-ce difficile de se faire des amis à Paris ?',
-      a: 'C’est surtout lent au début. La ville est grande, les journées sont longues, et chacun a l’air pressé. Mais énormément de Parisiens viennent d’ailleurs et cherchent aussi du monde. Ce qui aide le plus : rester dans ton arrondissement et revoir les mêmes têtes chaque semaine.',
+      a: 'C’est surtout lent au début : la ville est grande et chacun a l’air pressé. Mais énormément de Parisiens viennent d’ailleurs et cherchent aussi du monde. Ce qui aide le plus : rester dans ton arrondissement et revoir les mêmes têtes chaque semaine.',
     },
     {
       q: 'Comment rencontrer des gens à Paris quand on ne connaît personne ?',
@@ -85,7 +85,7 @@ export const paris: CityPage = {
     },
     {
       q: 'Quelles activités pour rencontrer des gens à Paris ?',
-      a: 'Celles où l’on se revoit : sports collectifs ou groupes de course dans les parcs, ateliers des centres d’animation de la Ville, chorales, théâtre amateur, bénévolat. Les soirées géantes sont plus amusantes que efficaces : on y parle beaucoup, on s’y revoit peu.',
+      a: 'Celles où l’on se revoit : sports collectifs ou groupes de course dans les parcs, ateliers des centres d’animation de la Ville, chorales, théâtre amateur, bénévolat. Les soirées géantes amusent, mais on s’y revoit peu.',
     },
     {
       q: 'Minimoa est-il disponible à Paris ?',

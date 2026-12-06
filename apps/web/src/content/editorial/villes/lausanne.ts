@@ -47,7 +47,7 @@ export const lausanne: CityPage = {
         '**Le sport en ville** : les courses populaires lausannoises attirent chaque année des milliers de coureurs. S’entraîner pour l’une d’elles en groupe soude plus qu’un apéro.',
         '**Les marchés** : le samedi et le mercredi dans le centre, entre la Riponne et la rue de Bourg. Le café qui suit est souvent le meilleur moment.',
         'Pour choisir une activité qui te ressemble, lis notre guide des [activités de groupe qui créent de vrais liens](/guides/associations-activites-rencontrer-du-monde/).',
-        'Entre Lausanne et Genève, beaucoup de gens font la navette chaque jour. Notre page pour [rencontrer du monde à Genève](/se-faire-des-amis/geneve/) te servira si tu y travailles, et celle pour [se faire des amis à Lyon](/se-faire-des-amis/lyon/) si tu gardes des attaches en France.',
+        'Entre Lausanne et Genève, beaucoup de gens font la navette chaque jour. Notre page pour [rencontrer du monde à Genève](/se-faire-des-amis/geneve/) te servira si tu y travailles, et celle pour [se faire des amis à Lyon](/se-faire-des-amis/lyon/) si tu gardes des attaches en France. Pour que Minimoa ouvre au bord du Léman, [inscris ton quartier lausannois](/quartier/), puis [joue au quiz du minimoa](/quiz/).',
       ],
     },
   ],

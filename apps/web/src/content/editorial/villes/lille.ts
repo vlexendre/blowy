@@ -50,7 +50,7 @@ export const lille: CityPage = {
         'Tu restes après tes études et ton cercle a fondu ? Notre guide sur [l’amitié une fois la fac terminée](/guides/se-faire-des-amis-adulte/) parle justement de ce moment.',
         '**Les maisons Folie de Wazemmes et de Moulins**, lieux culturels de la Ville, et **la Gare Saint Sauveur**, animée par lille3000 : concerts, expositions et ateliers souvent ouverts à tous, où l’on finit par reconnaître des têtes.',
         '**Le Village de Noël** de la place Rihour (du 18 novembre au 30 décembre 2026) et la grande roue de la Grand’Place : un vin chaud avec un voisin, l’invitation la plus facile de l’hiver.',
-        'Paris n’est qu’à une heure de TGV : si tu fais l’aller-retour, vois comment [se faire des amis à Paris](/se-faire-des-amis/paris/), et pour un week-end en Champagne, où [rencontrer des gens à Reims](/se-faire-des-amis/reims/). Pour que Minimoa ouvre près de chez toi, passe par [Ouvre ton quartier](/quartier/).',
+        'Paris est à une heure de TGV : vois comment [se faire des amis à Paris](/se-faire-des-amis/paris/), où [rencontrer des gens à Reims](/se-faire-des-amis/reims/) et comment [se lier à Amiens, côté picard](/se-faire-des-amis/amiens/). Pour que Minimoa ouvre chez toi, passe par [Ouvre ton quartier](/quartier/), puis [teste ton style d’amitié](/quiz/).',
       ],
     },
     {

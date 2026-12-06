@@ -232,6 +232,21 @@ SEO quand `treg` est disponible.
   0,014 $) : **première entrée sur une tête** : « appli pour se faire des amis » en 21e position avec le guide
   `/guides/application-pour-se-faire-des-amis/` ; absent du top 30 sur Lille (6e relevé), Tours et Brest (mesure de
   départ). Prochaine ville : Amiens (puis Annecy, Limoges).
+- 6 décembre 2026 : page ville `/se-faire-des-amis/amiens/` (prochaine grande ville absente par population, populations
+  légales 2021 : Amiens 136 449, juste après Tours ; requêtes « se faire des amis / rencontrer des gens à Amiens ») :
+  UPJV et campus de la Citadelle, navetteurs vers Paris ; Saint-Leu, centre et cathédrale, Henriville, Saint-Pierre et
+  Saint-Maurice, Saint-Acheul, Citadelle ; marché du samedi place Parmentier et marché sur l'eau (3e dimanche de juin),
+  hortillonnages (environ 300 ha, 65 km de canaux, Festival international de jardins depuis 2010), Maison de la Culture,
+  Cirque Jules Verne, Lune des Pirates (nouvelle salle à Saint-Leu, rentrée 2026), Rendez-vous de la BD (30e édition,
+  juin 2026, Halle Freyssinet), FIFAM (novembre), marché de Noël et Chroma (décembre), Grande Réderie (printemps et
+  octobre), salon Agora de la Maam (début septembre), Amiens SC à la Licorne, Gothiques au Coliseum ; sans zone de
+  quartier. Citée dans le texte de Lille, Reims, Paris et du guide « nouvelle ville ». **Maillage** : 16 pages villes
+  n'avaient aucun lien vers `/quiz/` dans leur texte (seulement le bouton du composant) et 6 aucun lien contextuel vers
+  `/quartier/` : une phrase propre à chaque ville, ancres toutes différentes (Paris et Lille resserrées pour rester sous
+  900 mots). Santé : 107 URLs en 200, aucune erreur (lien Cloudflare `/cdn-cgi/l/email-protection` seul) ; Lighthouse
+  mobile / 95-100-100, Brest 100-100-100. Positions (treg, 3 requêtes, 0,011 $) : « appli pour se faire des amis »
+  sorti du top 30 (21e la veille : fluctuation à surveiller), absent du top 30 sur Lille (7e relevé) et Toulouse.
+  Prochaine ville : Annecy (puis Limoges).
 
 ## 6. Blog d'actualité et GEO
 

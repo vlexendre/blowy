@@ -48,7 +48,7 @@ export const bordeaux: CityPage = {
         '**Le sport collectif** : rugby à toucher, volley sur sable, aviron. Bordeaux a une vraie culture sportive, et les clubs loisirs cherchent souvent des joueurs.',
         '**Le vin**, évidemment. Les ateliers de dégustation, souvent en petit groupe, sont un excellent prétexte pour parler à des inconnus sans malaise.',
         'Tu viens de poser tes cartons ? Lis aussi notre guide pour [te construire un cercle quand tu viens d’arriver](/guides/se-faire-des-amis-nouvelle-ville/).',
-        'Si tu gardes un pied ailleurs dans le Sud-Ouest ou sur la façade atlantique, jette un œil à nos pistes pour [se faire des amis à Toulouse](/se-faire-des-amis/toulouse/) ou pour [rencontrer des gens à Nantes](/se-faire-des-amis/nantes/). Et pour que Minimoa arrive dans ta rue, [ouvre ton quartier](/quartier/).',
+        'Si tu gardes un pied ailleurs dans le Sud-Ouest ou sur la façade atlantique, jette un œil à nos pistes pour [se faire des amis à Toulouse](/se-faire-des-amis/toulouse/) ou pour [rencontrer des gens à Nantes](/se-faire-des-amis/nantes/). Et pour que Minimoa arrive dans ta rue, [ouvre ton quartier](/quartier/) ; avant ta première sortie, [fais le test d’amitié du minimoa](/quiz/).',
       ],
     },
   ],
