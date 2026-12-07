@@ -1,0 +1,364 @@
+/**
+ * Contrat « Plans » (docs/adr/0001-plans.md §2). Tout par ajout : routes neuves, schémas neufs, champs facultatifs sur
+ * l'existant (`MeZ.plans`, `OnboardBody.tastes`, `LinkZ.originPlan`, `ReportBody.planId`). Les anciennes builds
+ * n'appellent aucune de ces routes et ne reçoivent aucune de ces formes.
+ *
+ * Règles de forme, à tenir par l'API :
+ * - aucune réponse ne porte un genre ni la raison d'une attente ;
+ * - avant confirmation de ma place : ni nom, ni voie, ni point du lieu (`venue` null), ni prénom d'autrui (sauf celui
+ *   de qui pose), visages flous ;
+ * - les nombres (`tour`, `seatsTaken`, compteurs) sont réels.
+ *
+ * `FaceZ`, `PublicPetZ` et `OkZ` viennent de `../index` : l'import est circulaire, ils sont donc lus au premier usage
+ * (`z.lazy`), comme dans `groupes.ts`.
+ */
+import {
+  DISTANCE_BANDS,
+  PLACE_KINDS,
+  PLAN_CAPACITY_MAX,
+  PLAN_CAPACITY_MIN,
+  PLAN_CITIES,
+  PLAN_DAY_CHOICES,
+  PLAN_FEELINGS,
+  PLAN_MOMENTS,
+  PLAN_STATUSES,
+  PLAN_TITLE_MAX,
+  PLAN_TITLE_MIN,
+  TASTE_QUESTIONS,
+} from '@blowy/domain';
+import { z } from 'zod';
+import { FaceZ, PublicPetZ } from '../index';
+import { LatLngZ } from './vision';
+
+const Id = z.string().uuid();
+const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const Iso = z.string();
+const count = z.number().int().min(0);
+const Face = z.lazy(() => FaceZ);
+const Pet = z.lazy(() => PublicPetZ);
+
+// ── Briques ──────────────────────────────────────────────────────────────────
+export const PlanCityZ = z.enum(PLAN_CITIES);
+export const PlaceKindZ = z.enum(PLACE_KINDS);
+export const DistanceBandZ = z.enum(DISTANCE_BANDS);
+export const PlanMomentZ = z.enum(PLAN_MOMENTS);
+export const PlanDayChoiceZ = z.enum(PLAN_DAY_CHOICES);
+export const PlanStatusZ = z.enum(PLAN_STATUSES);
+export const PlanFeelingZ = z.enum(PLAN_FEELINGS);
+/** Ma place à ce plan : aucune, en attente (sans raison), confirmée, ou c'est mon plan. */
+export const MY_SEATS = ['none', 'pending', 'confirmed', 'host'] as const;
+export const MySeatZ = z.enum(MY_SEATS);
+export type MySeat = z.infer<typeof MySeatZ>;
+
+/** Lieu tel que montré avant confirmation : son type et une bande de distance, rien d'autre. */
+export const PlanPlaceHintZ = z.object({ kind: PlaceKindZ, band: DistanceBandZ });
+
+// ── Cartes et fiche ──────────────────────────────────────────────────────────
+/** Un plan sur la carte et dans la liste du Quartier. */
+export const PlanCardZ = z.object({
+  id: Id,
+  title: z.string(),
+  startsAt: Iso,
+  moment: PlanMomentZ,
+  place: PlanPlaceHintZ,
+  /** Épingle : `shownPosition(lieu, plan.id)`, maille de 600 m décalée de façon stable ; jamais le point du lieu. */
+  spot: LatLngZ,
+  /** Places prises (en attente ou confirmées, qui pose comprise). */
+  seatsTaken: count,
+  capacity: z.number().int().min(PLAN_CAPACITY_MIN).max(PLAN_CAPACITY_MAX),
+  womenOnly: z.boolean(),
+  /** Mis en avant par le minimoa (lot 2 ; toujours faux avant). */
+  featured: z.boolean(),
+  /** Minimoa de qui pose (médaillon de l'épingle). */
+  hostPet: Pet,
+});
+export type PlanCard = z.infer<typeof PlanCardZ>;
+
+/**
+ * Une place à la tablée. `key` : opaque, stable pour ce plan (ni identifiant ni rang). `userId` et `displayName`
+ * seulement entre places confirmées du même plan (le prénom de qui pose est toujours donné).
+ */
+export const PlanSeatZ = z.object({
+  key: z.string(),
+  host: z.boolean(),
+  me: z.boolean(),
+  face: Face,
+  /** Photo nette (`face` = clear) ou vignette floue (`blurred`) ; null si cachée. */
+  avatarUrl: z.string().nullable(),
+  pet: Pet,
+  userId: Id.nullable(),
+  displayName: z.string().nullable(),
+});
+export type PlanSeat = z.infer<typeof PlanSeatZ>;
+
+/** Le lieu en clair : seulement pour une place confirmée (et pour qui pose, qui connaît son lieu). */
+export const PlanVenueZ = z.object({
+  name: z.string(),
+  kind: PlaceKindZ,
+  /** Voie sans numéro. */
+  street: z.string().nullable(),
+  point: LatLngZ,
+});
+export type PlanVenue = z.infer<typeof PlanVenueZ>;
+
+/** Fiche d'un plan (`GET /v1/plans/:id`, et réponse des gestes). */
+export const PlanDetailZ = PlanCardZ.extend({
+  status: PlanStatusZ,
+  my: MySeatZ,
+  seats: z.array(PlanSeatZ),
+  /** null tant que ma place n'est pas confirmée (sauf pour qui pose). */
+  venue: PlanVenueZ.nullable(),
+  /** « Pourquoi Nino te le montre » (une phrase née d'un fait), null sinon. */
+  why: z.string().nullable(),
+  /** L'histoire de la tablée : au plus trois phrases (lot 2 ; vide avant). */
+  story: z.array(z.string()).max(3),
+  /** La tournée (qui pose seulement) : nombres réels de personnes à qui le plan a été montré, et parties. */
+  tour: z.object({ shown: count, joined: count }).nullable(),
+  /** Chat du plan, pour une place confirmée : quand il s'efface, combien de non lus. */
+  chat: z.object({ erasesAt: Iso, unread: count }).nullable(),
+  /** Lien de partage (`minimoa.app/p/<code>`), null si le plan ne se partage pas. */
+  shareUrl: z.string().nullable(),
+});
+export type PlanDetail = z.infer<typeof PlanDetailZ>;
+
+/** Un de mes plans (Quartier, « Plans en cours » de Chats). */
+export const MyPlanZ = PlanCardZ.extend({
+  status: PlanStatusZ,
+  my: MySeatZ,
+  /** Dernier message du chat (place confirmée seulement) : prénom de l'auteur (null pour le minimoa ou le service). */
+  lastMessage: z.object({ authorName: z.string().nullable(), body: z.string(), at: Iso }).nullable(),
+  unread: count,
+});
+export type MyPlan = z.infer<typeof MyPlanZ>;
+
+// ── Quartier ─────────────────────────────────────────────────────────────────
+export const PlansQuery = z.object({
+  moment: PlanMomentZ.optional(),
+  /** Une autre ville que la sienne (Minimoa+) ; absente : sa ville. */
+  city: PlanCityZ.optional(),
+});
+export type PlansQuery = z.infer<typeof PlansQuery>;
+
+export const PlanCityChoiceZ = z.object({
+  id: PlanCityZ,
+  name: z.string(),
+  mine: z.boolean(),
+  /** Voir, poser, rejoindre : sa ville toujours, les autres avec Minimoa+. */
+  open: z.boolean(),
+});
+
+/** `GET /v1/plans` : l'accueil Quartier. */
+export const PlansHomeZ = z.object({
+  city: PlanCityZ,
+  /** Faux quand la position réelle est hors des cinq villes (« Minimoa n’est pas encore dans ta ville. »). */
+  cityOpen: z.boolean(),
+  cities: z.array(PlanCityChoiceZ),
+  zone: z.object({ id: z.string(), name: z.string() }),
+  moment: PlanMomentZ,
+  counts: z.object({ tonight: count, weekend: count }),
+  /** Plan mis en avant et la phrase du minimoa (lot 2) ; null sinon. */
+  featured: z.object({ plan: PlanCardZ, line: z.string() }).nullable(),
+  plans: z.array(PlanCardZ),
+  mine: z.array(MyPlanZ),
+});
+export type PlansHome = z.infer<typeof PlansHomeZ>;
+
+/** `GET /v1/plans/mine` : « Plans en cours ». */
+export const MyPlansZ = z.object({ plans: z.array(MyPlanZ) });
+export type MyPlans = z.infer<typeof MyPlansZ>;
+
+// ── Poser ────────────────────────────────────────────────────────────────────
+/** Heure locale du lieu, « 20:30 ». */
+export const PlanTimeZ = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+export const PosePlanBody = z.object({
+  title: z.string().trim().min(PLAN_TITLE_MIN).max(PLAN_TITLE_MAX),
+  day: PlanDayChoiceZ,
+  time: PlanTimeZ,
+  placeId: Id,
+  capacity: z.number().int().min(PLAN_CAPACITY_MIN).max(PLAN_CAPACITY_MAX),
+  /** « Entre filles » (montré aux femmes et aux personnes non binaires seulement) ; absent : non. */
+  womenOnly: z.boolean().optional(),
+});
+export type PosePlanBody = z.infer<typeof PosePlanBody>;
+
+// ── Chat du plan ─────────────────────────────────────────────────────────────
+export const PLAN_MESSAGE_AUTHOR_VIEWS = ['me', 'other', 'pet', 'system'] as const;
+export const PlanMessageZ = z.object({
+  id: Id,
+  author: z.enum(PLAN_MESSAGE_AUTHOR_VIEWS),
+  /** Prénom de l'auteur (place confirmée), nom du minimoa, ou null (service). */
+  authorName: z.string().nullable(),
+  /** Place de l'auteur dans `seats` (même `key`), null pour le minimoa ou le service. */
+  seatKey: z.string().nullable(),
+  kind: z.enum(['text', 'event']),
+  /** Texte, ou phrase de l'événement écrite dans la langue de la requête (« Tom s’assoit à la table. »). */
+  body: z.string(),
+  createdAt: Iso,
+  /** Clé d'idempotence de l'envoi, rendue à son auteur seulement. */
+  clientId: Id.optional(),
+});
+export type PlanMessage = z.infer<typeof PlanMessageZ>;
+
+export const PlanMessagesQuery = z.object({ before: Iso.optional() });
+export type PlanMessagesQuery = z.infer<typeof PlanMessagesQuery>;
+export const PlanMessagesZ = z.object({
+  /** Du plus récent au plus ancien. */
+  messages: z.array(PlanMessageZ),
+  /** Suite : `before` à renvoyer, null s'il n'y a rien de plus ancien. */
+  nextBefore: Iso.nullable(),
+  erasesAt: Iso,
+  /** Vrai une fois effacé (écran `efface`) : plus de messages ni de champ. */
+  closed: z.boolean(),
+});
+export type PlanMessages = z.infer<typeof PlanMessagesZ>;
+/** `clientId` : clé d'idempotence (même rôle que dans `SendMessageBody`). */
+export const SendPlanMessageBody = z.object({ body: z.string().trim().min(1).max(2000), clientId: Id.optional() });
+export type SendPlanMessageBody = z.infer<typeof SendPlanMessageBody>;
+
+// ── Le lendemain ─────────────────────────────────────────────────────────────
+/** Une personne croisée (place confirmée) : à qui dire bonjour. */
+export const PlanAfterPersonZ = z.object({
+  userId: Id,
+  displayName: z.string(),
+  avatarUrl: z.string().nullable(),
+  pet: Pet,
+  /** Mon bonjour est parti (jamais : le sien vers moi). */
+  helloSent: z.boolean(),
+});
+export const PlanAfterZ = z.object({
+  plan: z.object({ id: Id, title: z.string(), localDay: Day, kind: PlaceKindZ }),
+  /** Mon ressenti, null tant que je n'ai pas répondu. */
+  feeling: PlanFeelingZ.nullable(),
+  people: z.array(PlanAfterPersonZ),
+  /** Faux quand la feuille du lendemain est fermée. */
+  open: z.boolean(),
+});
+export type PlanAfter = z.infer<typeof PlanAfterZ>;
+export const PlanAfterBody = z.object({
+  feeling: PlanFeelingZ.optional(),
+  /** Personnes à qui dire bonjour (places confirmées du même plan). Idempotent. */
+  hellos: z.array(Id).max(PLAN_CAPACITY_MAX - 1).optional(),
+});
+export type PlanAfterBody = z.infer<typeof PlanAfterBody>;
+
+// ── Lieux ────────────────────────────────────────────────────────────────────
+export const PlacesQuery = z.object({
+  /** Zone autour de laquelle chercher (`quartiers.ts`) ; absente : la mienne. */
+  near: z.string().max(20).optional(),
+  q: z.string().trim().max(60).optional(),
+});
+export type PlacesQuery = z.infer<typeof PlacesQuery>;
+/** Un lieu de la liste, vu par qui pose (qui connaît son lieu) : nom, type, voie, bande. */
+export const PlaceItemZ = z.object({
+  id: Id,
+  name: z.string(),
+  kind: PlaceKindZ,
+  street: z.string().nullable(),
+  band: DistanceBandZ,
+  /** 2 ou 3 selon le type de lieu, pour un début avant 22 h (« Confirmé dès 3 »). */
+  minTable: z.union([z.literal(2), z.literal(3)]),
+});
+export type PlaceItem = z.infer<typeof PlaceItemZ>;
+export const PlacesZ = z.object({ places: z.array(PlaceItemZ) });
+export type Places = z.infer<typeof PlacesZ>;
+
+// ── Les cinq questions ───────────────────────────────────────────────────────
+const choice = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values);
+/** Réponses aux cinq questions de l'inscription (toutes obligatoires si l'objet est envoyé). */
+export const TastesAnswersZ = z.object({
+  envie: choice(TASTE_QUESTIONS.envie),
+  table: choice(TASTE_QUESTIONS.table),
+  quartier: choice(TASTE_QUESTIONS.quartier),
+  curiosite: choice(TASTE_QUESTIONS.curiosite),
+  fin: choice(TASTE_QUESTIONS.fin),
+});
+export type TastesAnswers = z.infer<typeof TastesAnswersZ>;
+
+/** Une question (texte dans la langue de la requête) et ses deux choix. */
+export const TasteQuestionZ = z.object({
+  id: z.string(),
+  text: z.string(),
+  choices: z.array(z.object({ id: z.string(), label: z.string(), hint: z.string().nullable() })).min(2),
+});
+export type TasteQuestion = z.infer<typeof TasteQuestionZ>;
+export const TastesZ = z.object({
+  questions: z.array(TasteQuestionZ),
+  /** Mes réponses, par question. */
+  answers: z.record(z.string(), z.string()),
+  /** Les cinq questions ont une réponse. */
+  done: z.boolean(),
+  /** La question du jour (facultative, lot 2) ; null sinon. */
+  daily: TasteQuestionZ.nullable(),
+  /** « Ce que Nino sait de toi » : puces écrites depuis les réponses. */
+  summary: z.array(z.string()),
+});
+export type Tastes = z.infer<typeof TastesZ>;
+const TasteAnswerZ = z.object({ questionId: z.string().regex(/^[a-z0-9_]{1,40}$/), choice: z.string().regex(/^[a-z0-9_]{1,40}$/) });
+export const TastesBody = z.object({ answers: z.array(TasteAnswerZ).min(1).max(6) });
+export type TastesBody = z.infer<typeof TastesBody>;
+
+// ── Page web d'un plan partagé ───────────────────────────────────────────────
+/** Ni visage, ni prénom, ni lieu : titre, moment, type de lieu, zone, places, minimoas. */
+export const PublicPlanZ = z.object({
+  title: z.string(),
+  startsAt: Iso,
+  localDay: Day,
+  moment: PlanMomentZ.nullable(),
+  kind: PlaceKindZ,
+  zone: z.object({ id: z.string(), name: z.string() }),
+  seatsTaken: count,
+  capacity: z.number().int().min(PLAN_CAPACITY_MIN).max(PLAN_CAPACITY_MAX),
+  pets: z.array(Pet),
+  /** Faux une fois le plan passé, annulé ou retiré : la page le dit sans rien montrer de plus. */
+  open: z.boolean(),
+});
+export type PublicPlan = z.infer<typeof PublicPlanZ>;
+
+// ── Ajouts à l'existant ──────────────────────────────────────────────────────
+/** `MeZ.plans` : ce qu'il faut pour entrer dans Plans (photo, « Tu es », questions) et les limites du moment. */
+export const MePlansZ = z.object({
+  /** Photo prise sur le moment et contrôlée (verdict `ok`) ; null : pas encore (ni poser, ni s'asseoir). */
+  photoVerifiedAt: Iso.nullable(),
+  /** « Tu es » répondu. */
+  genderSetAt: Iso.nullable(),
+  tastesDone: z.boolean(),
+  limits: z.object({
+    /** Rythme des plans posés : un par semaine (gratuit) ou par jour (Minimoa+). */
+    posePer: z.enum(['week', 'day']),
+    canPose: z.boolean(),
+    /** Prochain jour où poser redevient possible (écran `limite`), null si c'est possible. */
+    poseNextOn: Day.nullable(),
+    seatsPerPlanDay: count,
+  }),
+});
+export type MePlans = z.infer<typeof MePlansZ>;
+/** `LinkZ.originPlan` : « Rencontrés au plan de jeudi ». */
+export const LinkOriginPlanZ = z.object({ planId: Id, localDay: Day });
+
+// ── Routes ───────────────────────────────────────────────────────────────────
+export const plansRoutes = {
+  /** GET (`PlansQuery`) : l'accueil Quartier · POST (`PosePlanBody`) : poser un plan. */
+  plans: () => '/v1/plans',
+  /** GET : « Plans en cours ». */
+  plansMine: () => '/v1/plans/mine',
+  /** GET : fiche. Poser : POST sur `plans` (`PosePlanBody`). */
+  plan: (id: string) => `/v1/plans/${id}`,
+  /** POST : « J’en suis » (idempotent). */
+  planJoin: (id: string) => `/v1/plans/${id}/join`,
+  /** POST : « Me retirer » (idempotent). */
+  planLeave: (id: string) => `/v1/plans/${id}/leave`,
+  /** POST : « Annuler mon plan » (qui pose ; idempotent). */
+  planCancel: (id: string) => `/v1/plans/${id}/cancel`,
+  /** GET (`PlanMessagesQuery`) · POST (`SendPlanMessageBody`) : chat du plan. */
+  planMessages: (id: string) => `/v1/plans/${id}/messages`,
+  /** POST : chat lu. */
+  planRead: (id: string) => `/v1/plans/${id}/read`,
+  /** GET · POST (`PlanAfterBody`) : le lendemain. */
+  planAfter: (id: string) => `/v1/plans/${id}/after`,
+  /** GET (`PlacesQuery`) : lieux de la liste. */
+  places: () => '/v1/places',
+  /** GET · POST (`TastesBody`) : les cinq questions et la question du jour. */
+  tastes: () => '/v1/tastes',
+  /** GET (public) : page web d'un plan partagé. */
+  publicPlan: (code: string) => `/v1/public/plans/${code}`,
+} as const;

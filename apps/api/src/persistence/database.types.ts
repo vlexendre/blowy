@@ -44,6 +44,10 @@ export type Database = {
           avatar_checked_at: string | null;
           /** Migration 20261117120000_groupes : « Montrer mes habitudes » (spéc §25). */
           show_habits: boolean;
+          /** Migration 20261208100000_plans : photo prise sur le moment et contrôlée (ADR 0001 §9). */
+          selfie_verified_at: string | null;
+          /** Migration 20261208100000_plans : « Tu es » répondu ou changé. */
+          gender_set_at: string | null;
         },
         | 'gender'
         | 'seeking'
@@ -64,6 +68,8 @@ export type Database = {
         | 'review_world'
         | 'avatar_checked_at'
         | 'show_habits'
+        | 'selfie_verified_at'
+        | 'gender_set_at'
       >;
       pets: Table<
         {
@@ -140,6 +146,8 @@ export type Database = {
           message_xp: number;
           last_message_at: string;
           created_at: string;
+          /** Migration 20261208100000_plans : lien né d'un plan (« Rencontrés au plan de jeudi »). */
+          origin_plan_id: string | null;
         },
         | 'id'
         | 'status'
@@ -159,6 +167,7 @@ export type Database = {
         | 'message_xp'
         | 'last_message_at'
         | 'created_at'
+        | 'origin_plan_id'
       >;
       messages: Table<
         {
@@ -223,6 +232,9 @@ export type Database = {
           /** Migration 20261117120000_groupes : signalement dans un groupe (message, membre ou le groupe). */
           group_id: string | null;
           group_message_id: string | null;
+          /** Migration 20261208100000_plans : signalement d'un plan ou d'un message de son chat. */
+          plan_id: string | null;
+          plan_message_id: string | null;
         },
         | 'id'
         | 'reporter'
@@ -242,6 +254,8 @@ export type Database = {
         | 'escalated_at'
         | 'group_id'
         | 'group_message_id'
+        | 'plan_id'
+        | 'plan_message_id'
       >;
       // ── Vision (migration 20261115130000_vision) ──
       profile_places: Table<
@@ -912,9 +926,124 @@ export type Database = {
         },
         'option_id' | 'value' | 'answered_at'
       >;
+      // ── Plans (migration 20261208100000_plans, docs/adr/0001-plans.md §3) ──
+      places: Table<
+        {
+          id: string;
+          zone_id: string;
+          city: 'paris' | 'lyon' | 'marseille' | 'bordeaux' | 'lille';
+          name: string;
+          kind: 'bar' | 'bistrot' | 'cafe' | 'restaurant' | 'cafe_jeux' | 'cinema' | 'musee' | 'marche' | 'parc' | 'place' | 'balade';
+          street: string | null;
+          lat: number;
+          lng: number;
+          cell: string;
+          timezone: string;
+          source: 'osm' | 'team' | 'ambassador' | 'suggestion';
+          source_ref: string | null;
+          status: 'draft' | 'listed' | 'retired';
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          created_at: string;
+        },
+        'id' | 'street' | 'timezone' | 'source_ref' | 'status' | 'reviewed_at' | 'reviewed_by' | 'created_at'
+      >;
+      plans: Table<
+        {
+          id: string;
+          host_id: string | null;
+          place_id: string;
+          zone_id: string;
+          cell: string;
+          title: string;
+          starts_at: string;
+          local_day: string;
+          timezone: string;
+          capacity: number;
+          women_only: boolean;
+          min_table: number;
+          status: 'open' | 'confirmed' | 'ended' | 'expired' | 'cancelled' | 'removed';
+          end_reason: 'not_enough' | 'host_cancelled' | 'host_gone' | 'table_dropped' | 'moderation' | 'over' | null;
+          seats_version: number;
+          title_review: 'pending' | 'ok' | 'removed';
+          title_risk: number;
+          title_reviewed_at: string | null;
+          title_reviewed_by: string | null;
+          share_code: string | null;
+          confirmed_at: string | null;
+          ended_at: string | null;
+          after_notified_at: string | null;
+          chat_erased_at: string | null;
+          took_place: boolean | null;
+          review_world: string | null;
+          created_at: string;
+        },
+        | 'id'
+        | 'host_id'
+        | 'timezone'
+        | 'women_only'
+        | 'status'
+        | 'end_reason'
+        | 'seats_version'
+        | 'title_review'
+        | 'title_risk'
+        | 'title_reviewed_at'
+        | 'title_reviewed_by'
+        | 'share_code'
+        | 'confirmed_at'
+        | 'ended_at'
+        | 'after_notified_at'
+        | 'chat_erased_at'
+        | 'took_place'
+        | 'review_world'
+        | 'created_at'
+      >;
+      plan_seats: Table<
+        {
+          plan_id: string;
+          user_id: string;
+          role: 'host' | 'guest';
+          status: 'pending' | 'confirmed' | 'left' | 'removed';
+          joined_at: string;
+          confirmed_at: string | null;
+          left_at: string | null;
+          feeling: 'super' | 'sympa' | 'bof' | 'absent' | null;
+          feeling_at: string | null;
+          last_read_at: string | null;
+        },
+        'status' | 'joined_at' | 'confirmed_at' | 'left_at' | 'feeling' | 'feeling_at' | 'last_read_at'
+      >;
+      plan_messages: Table<
+        {
+          id: string;
+          plan_id: string;
+          author_kind: 'user' | 'pet' | 'system';
+          author_id: string | null;
+          kind: 'text' | 'event';
+          body: string | null;
+          event: string | null;
+          event_vars: Json;
+          created_at: string;
+        },
+        'id' | 'author_id' | 'body' | 'event' | 'event_vars' | 'created_at'
+      >;
+      plan_hellos: Table<{ plan_id: string; from_user: string; to_user: string; created_at: string }, 'created_at'>;
+      plan_showings: Table<
+        { plan_id: string; user_id: string; featured: boolean; shown_at: string; pushed_at: string | null },
+        'featured' | 'shown_at' | 'pushed_at'
+      >;
+      taste_answers: Table<{
+        user_id: string;
+        question_id: string;
+        choice: string;
+        source: 'onboarding' | 'daily';
+        answered_on: string;
+      }>;
     };
     Views: { [_ in never]: never };
     Functions: {
+      /** Plans (20261208100000) : prendre une place, capacité et unicité seulement ; `taken`, `already`, `full`, `closed`, `missing`. */
+      plan_seat_take: { Args: { p_plan: string; p_user: string; p_role: 'host' | 'guest' }; Returns: string };
       admin_daily_metrics: { Args: { p_day: string }; Returns: Json };
       /** Socle des chiffres du jour (20261115160000), appelé par `admin_daily_metrics` (20261115190000, + liens écrits à deux). */
       admin_daily_metrics_base: { Args: { p_day: string }; Returns: Json };

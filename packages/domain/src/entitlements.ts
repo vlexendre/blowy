@@ -32,6 +32,10 @@ export interface Entitlements {
   cheminFreezes: { period: 'week' | 'month'; perPeriod: 1 };
   /** Ton chemin : rapport détaillé du profil. */
   detailedProfile: boolean;
+  /** Plans : un plan posé par semaine (lundi → dimanche) en gratuit, un par jour avec Minimoa+ (ADR 0001 §1). */
+  plansPosed: 'week' | 'day';
+  /** Plans : « Ta personne du jour » (1, ou 3 avec Minimoa+). */
+  peopleOfDay: 1 | 3;
 }
 
 const FREE: Entitlements = Object.freeze({
@@ -47,6 +51,8 @@ const FREE: Entitlements = Object.freeze({
   groups: 2,
   cheminFreezes: Object.freeze({ period: 'month', perPeriod: 1 }),
   detailedProfile: false,
+  plansPosed: 'week',
+  peopleOfDay: 1,
 });
 
 const PLUS: Entitlements = Object.freeze({
@@ -62,6 +68,8 @@ const PLUS: Entitlements = Object.freeze({
   groups: 10,
   cheminFreezes: Object.freeze({ period: 'week', perPeriod: 1 }),
   detailedProfile: true,
+  plansPosed: 'day',
+  peopleOfDay: 3,
 });
 
 /** Limites selon l'abonnement. Pur : `plus` vient de `hasPlus(profile, now)`. */

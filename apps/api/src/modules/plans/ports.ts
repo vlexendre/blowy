@@ -1,0 +1,251 @@
+/**
+ * Ports du module « Plans » (docs/adr/0001-plans.md §3 et §4). Lot 0 : les dépôts et leurs adaptateurs mémoire ;
+ * les adaptateurs Supabase, les cas d'usage (`PlanTable`, `PosePlan`, `JoinPlan`…), le contrôleur et `PlanJobs`
+ * arrivent au lot 1.
+ *
+ * Les règles (confirmation, sécurité, quotas, fenêtres) restent dans `@blowy/domain` (`plans/`) : ces dépôts ne
+ * garantissent que ce que la base garantit (capacité et unicité d'une place, version de la tablée).
+ */
+import type {
+  Day,
+  MinTable,
+  PlaceKind,
+  PlaceOrigin,
+  PlaceStatus,
+  PlanChatEvent,
+  PlanCity,
+  PlanEndReason,
+  PlanFeeling,
+  PlanMessageAuthor,
+  PlanMessageKind,
+  PlanModel,
+  PlanStatus,
+  Seat,
+  SeatRole,
+  SeatStatus,
+  TasteSource,
+  TitleReview,
+} from '@blowy/domain';
+
+// ── Lieux ──────────────────────────────────────────────────────────────────
+/** Ligne de `places`. (`PlaceRecord` est déjà le nom des positions de la vision.) */
+export interface PlanPlaceRecord {
+  id: string;
+  zoneId: string;
+  city: PlanCity;
+  name: string;
+  kind: PlaceKind;
+  street: string | null;
+  lat: number;
+  lng: number;
+  /** `cellOf` du point. */
+  cell: string;
+  timezone: string;
+  source: PlaceOrigin;
+  sourceRef: string | null;
+  status: PlaceStatus;
+  reviewedAt: string | null;
+  /** E-mail de la personne de l'équipe qui a relu. */
+  reviewedBy: string | null;
+  createdAt: string;
+}
+
+export interface PlacesRepository {
+  /**
+   * Ajoute un lieu ; si `(source, sourceRef)` existe déjà (import rejoué), rien n'est écrit et la ligne existante est
+   * rendue.
+   */
+  add(place: PlanPlaceRecord): Promise<PlanPlaceRecord>;
+  find(id: string): Promise<PlanPlaceRecord | null>;
+  findMany(ids: readonly string[]): Promise<PlanPlaceRecord[]>;
+  /** Lieux `listed` des cellules données, dont le nom contient `q` (sans accents ni casse), par nom. */
+  searchListed(cells: readonly string[], q: string | null, limit: number): Promise<PlanPlaceRecord[]>;
+  /** Lieux d'une zone dans un statut (vue « Lieux » de l'administration), par nom. */
+  listByZone(zoneId: string, status: PlaceStatus, limit: number): Promise<PlanPlaceRecord[]>;
+  /** Relecture : `listed` ou `retired`, avec qui et quand. Rend le nombre de lieux changés. */
+  review(ids: readonly string[], status: PlaceStatus, by: string, at: string): Promise<number>;
+}
+
+// ── Plans ──────────────────────────────────────────────────────────────────
+export interface PlanRecord extends PlanModel {
+  zoneId: string;
+  cell: string;
+  minTable: MinTable;
+  endReason: PlanEndReason | null;
+  seatsVersion: number;
+  titleReview: TitleReview;
+  titleRisk: number;
+  titleReviewedAt: string | null;
+  titleReviewedBy: string | null;
+  shareCode: string | null;
+  confirmedAt: string | null;
+  endedAt: string | null;
+  afterNotifiedAt: string | null;
+  chatErasedAt: string | null;
+  tookPlace: boolean | null;
+  /** Monde d'exemple du compte de revue d'Apple ; null pour un vrai plan. */
+  reviewWorld: string | null;
+  createdAt: string;
+}
+export type PlanPatch = Partial<
+  Pick<
+    PlanRecord,
+    | 'status'
+    | 'endReason'
+    | 'titleReview'
+    | 'titleRisk'
+    | 'titleReviewedAt'
+    | 'titleReviewedBy'
+    | 'confirmedAt'
+    | 'endedAt'
+    | 'afterNotifiedAt'
+    | 'chatErasedAt'
+    | 'tookPlace'
+  >
+>;
+
+export interface PlansRepository {
+  create(plan: PlanRecord): Promise<void>;
+  find(id: string): Promise<PlanRecord | null>;
+  findMany(ids: readonly string[]): Promise<PlanRecord[]>;
+  /** Plans `open` ou `confirmed` des cellules données, du jour `fromDay` au jour `toDay` compris, par heure. */
+  listLive(cells: readonly string[], fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]>;
+  /** Plans posés par une personne depuis `since` (ISO, création), du plus récent au plus ancien (quotas). */
+  listByHost(hostId: string, since: string): Promise<PlanRecord[]>;
+  /**
+   * Écrit le patch ; avec `expectStatus`, seulement si le statut n'a pas changé entre-temps (deux minuteurs, ou le
+   * minuteur et un geste : un seul gagne). Rend vrai si la ligne a été écrite.
+   */
+  update(id: string, patch: PlanPatch, expectStatus?: PlanStatus): Promise<boolean>;
+  /** Plans `open` qui commencent au plus tard à `startsBefore` (minuteur : retrait 60 min avant). */
+  listOpenStartingBefore(startsBefore: string, limit: number): Promise<PlanRecord[]>;
+  /** Plans `confirmed` qui ont commencé au plus tard à `startedBefore` (minuteur : fin 3 h après). */
+  listConfirmedStartedBefore(startedBefore: string, limit: number): Promise<PlanRecord[]>;
+  /** Plans finis (`ended`) dont « C’était comment ? » n'est pas parti, commencés avant `startedBefore`. */
+  listAfterPending(startedBefore: string, limit: number): Promise<PlanRecord[]>;
+  /** Plans dont le chat n'est pas encore effacé, commencés avant `startedBefore`. */
+  listChatNotErased(startedBefore: string, limit: number): Promise<PlanRecord[]>;
+  /** Plans vivants dont qui pose a disparu (`hostId` null). */
+  listLiveWithoutHost(limit: number): Promise<PlanRecord[]>;
+  /** File « Titres à relire » : titres `pending`, les plus risqués d'abord, puis les plus anciens. */
+  titleQueue(limit: number): Promise<PlanRecord[]>;
+  /** Pose le code de partage ; faux s'il est déjà pris par un autre plan. */
+  setShareCode(id: string, code: string): Promise<boolean>;
+  findByShareCode(code: string): Promise<PlanRecord | null>;
+}
+
+// ── Places à la tablée ─────────────────────────────────────────────────────
+export interface PlanSeatRecord extends Seat {
+  leftAt: string | null;
+  feeling: PlanFeeling | null;
+  feelingAt: string | null;
+  lastReadAt: string | null;
+}
+export type PlanSeatPatch = Partial<Pick<PlanSeatRecord, 'status' | 'leftAt' | 'feeling' | 'feelingAt' | 'lastReadAt'>>;
+
+/** Réponse de `plan_seat_take` : place prise (ou reprise), déjà assis, pleine, plan fermé (ou place retirée), absent. */
+export const SEAT_TAKE_RESULTS = ['taken', 'already', 'full', 'closed', 'missing'] as const;
+export type SeatTakeResult = (typeof SEAT_TAKE_RESULTS)[number];
+
+export interface PlanSeatsRepository {
+  /**
+   * Prendre une place (fonction SQL `plan_seat_take`, verrou de la ligne du plan) : garantit seulement la capacité et
+   * l'unicité, et monte `seats_version`. Une place `left` se reprend (en attente) ; une place `removed`, jamais.
+   */
+  take(planId: string, userId: string, role: SeatRole, at: string): Promise<SeatTakeResult>;
+  find(planId: string, userId: string): Promise<PlanSeatRecord | null>;
+  /** Places d'un plan (toutes), par ordre d'arrivée. */
+  listForPlan(planId: string): Promise<PlanSeatRecord[]>;
+  listForPlans(planIds: readonly string[]): Promise<PlanSeatRecord[]>;
+  /** Places d'une personne, filtrées par statut. */
+  listForUser(userId: string, statuses: readonly SeatStatus[]): Promise<PlanSeatRecord[]>;
+  /**
+   * Change une place (départ, retrait, ressenti, lu). Un départ ou un retrait monte `seats_version`. `confirmedAt` ne
+   * s'écrit jamais ici : seulement par `confirm`.
+   */
+  update(planId: string, userId: string, patch: PlanSeatPatch): Promise<void>;
+  /**
+   * Écrit les confirmations décidées par le domaine (`confirmTable`) si la tablée n'a pas bougé depuis la lecture
+   * (`seats_version` = `expectVersion`), et monte la version. Faux si elle a bougé : relire et recommencer.
+   */
+  confirm(planId: string, userIds: readonly string[], at: string, expectVersion: number): Promise<boolean>;
+}
+
+// ── Chat du plan ───────────────────────────────────────────────────────────
+export interface PlanMessageRecord {
+  id: string;
+  planId: string;
+  authorKind: PlanMessageAuthor;
+  authorId: string | null;
+  kind: PlanMessageKind;
+  body: string | null;
+  event: PlanChatEvent | null;
+  /** Variables de l'événement (prénom, nom du minimoa) : la phrase s'écrit à la lecture, dans la langue de chacun. */
+  eventVars: { name?: string; minimoa?: string };
+  createdAt: string;
+}
+
+export interface PlanMessagesRepository {
+  add(messages: readonly PlanMessageRecord[]): Promise<void>;
+  find(id: string): Promise<PlanMessageRecord | null>;
+  /** Du plus récent au plus ancien, strictement avant `before`. */
+  page(planId: string, before: string | null, limit: number): Promise<PlanMessageRecord[]>;
+  latest(planIds: readonly string[]): Promise<Map<string, PlanMessageRecord>>;
+  /** Messages écrits par d'autres que `userId` depuis `since` (non lus). */
+  countUnread(planId: string, userId: string, since: string | null): Promise<number>;
+  /** Le message et au plus `around` messages avant et après (modération). */
+  context(planId: string, messageId: string, around: number): Promise<PlanMessageRecord[]>;
+  /** Effacement du lendemain midi : lignes supprimées (pas masquées). Rend le nombre de messages supprimés. */
+  erase(planId: string): Promise<number>;
+}
+
+// ── Bonjours du lendemain ──────────────────────────────────────────────────
+export interface PlanHelloRecord {
+  planId: string;
+  fromUser: string;
+  toUser: string;
+  createdAt: string;
+}
+
+export interface PlanHellosRepository {
+  /** Idempotent ; rend vrai si le bonjour inverse existe déjà (bonjour mutuel : le lien peut naître). */
+  add(hello: PlanHelloRecord): Promise<{ mutual: boolean }>;
+  /** Bonjours envoyés par une personne pour ce plan (jamais ceux qu'elle a reçus). */
+  listFrom(planId: string, fromUser: string): Promise<PlanHelloRecord[]>;
+  /** Ménage : bonjours sans réponse écrits avant `before`. Rend le nombre supprimé. */
+  purgeUnanswered(before: string): Promise<number>;
+}
+
+// ── Tournée ────────────────────────────────────────────────────────────────
+export interface PlanShowingRecord {
+  planId: string;
+  userId: string;
+  featured: boolean;
+  shownAt: string;
+  pushedAt: string | null;
+}
+
+export interface PlanShowingsRepository {
+  /** Une ligne par plan et personne : la première fois compte (`shownAt` garde la première date). */
+  record(showing: PlanShowingRecord): Promise<void>;
+  /** Personnes à qui le plan a été montré (nombre réel de la tournée). */
+  countForPlan(planId: string): Promise<number>;
+  listForUser(userId: string, since: string): Promise<PlanShowingRecord[]>;
+  /** Ménage à 30 jours. Rend le nombre supprimé. */
+  purgeBefore(before: string): Promise<number>;
+}
+
+// ── Les cinq questions ─────────────────────────────────────────────────────
+export interface TasteAnswerRecord {
+  userId: string;
+  questionId: string;
+  choice: string;
+  source: TasteSource;
+  answeredOn: Day;
+}
+
+export interface TasteAnswersRepository {
+  /** Crée ou remplace (une réponse par personne et question). */
+  put(answers: readonly TasteAnswerRecord[]): Promise<void>;
+  listForUser(userId: string): Promise<TasteAnswerRecord[]>;
+}

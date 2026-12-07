@@ -40,6 +40,15 @@ import type {
   CheminSessionRecord,
 } from '../modules/chemin/ports';
 import type {
+  PlanHelloRecord,
+  PlanMessageRecord,
+  PlanPlaceRecord,
+  PlanRecord,
+  PlanSeatRecord,
+  PlanShowingRecord,
+  TasteAnswerRecord,
+} from '../modules/plans/ports';
+import type {
   LiveActivityTokenRecord,
   NotificationLogRecord,
   NotificationSettingsRecord,
@@ -178,6 +187,18 @@ export class MemoryDb {
   readonly cheminSessions = new Map<string, CheminSessionRecord>();
   readonly cheminAnswers: CheminAnswerRecord[] = [];
 
+  /**
+   * Plans (docs/adr/0001-plans.md §3) : lieux (clé id), plans (clé id), places (clé `${planId}:${userId}`), messages,
+   * bonjours (clé `${planId}:${from}:${to}`), tournée (clé `${planId}:${userId}`), réponses (clé `${userId}:${question}`).
+   */
+  readonly planPlaces = new Map<string, PlanPlaceRecord>();
+  readonly plans = new Map<string, PlanRecord>();
+  readonly planSeats = new Map<string, PlanSeatRecord>();
+  readonly planMessages: PlanMessageRecord[] = [];
+  readonly planHellos = new Map<string, PlanHelloRecord>();
+  readonly planShowings = new Map<string, PlanShowingRecord>();
+  readonly tasteAnswers = new Map<string, TasteAnswerRecord>();
+
   private sequence = 0;
   nextId(): string {
     this.sequence += 1;
@@ -191,7 +212,18 @@ export class MemoryDb {
     // Les personnes fictives d'un compte de revue partent avec lui (`profiles.review_world`, on delete cascade).
     for (const p of [...this.profiles.values()])
       if (p.reviewWorld === userId && p.id !== userId) this.deleteProfile(p.id);
+    // Plans d'exemple du compte de revue (`plans.review_world`, on delete cascade) et tout ce qui en dépend.
+    for (const plan of [...this.plans.values()]) if (plan.reviewWorld === userId) this.deletePlan(plan.id);
     this.deleteProfile(userId);
+  }
+
+  /** Équivalent de `delete from public.plans` et de ses cascades (places, messages, bonjours, tournée). */
+  deletePlan(planId: string): void {
+    this.plans.delete(planId);
+    for (const [k, s] of this.planSeats) if (s.planId === planId) this.planSeats.delete(k);
+    removeWhere(this.planMessages, (m) => m.planId === planId);
+    for (const [k, h] of this.planHellos) if (h.planId === planId) this.planHellos.delete(k);
+    for (const [k, v] of this.planShowings) if (v.planId === planId) this.planShowings.delete(k);
   }
 
   /** Équivalent de `delete from public.profiles` (le compte d'authentification reste) et de ses cascades. */
@@ -277,6 +309,13 @@ export class MemoryDb {
       if (q.invitedByUser === userId) q.invitedByUser = null;
     }
     removeWhere(this.quartierFounders, (f) => f.userId === userId);
+    // Plans : qui pose devient null (le minuteur annule le plan) ; places, bonjours, tournée et réponses partent.
+    for (const plan of this.plans.values()) if (plan.hostId === userId) plan.hostId = null;
+    for (const [k, seat] of this.planSeats) if (seat.userId === userId) this.planSeats.delete(k);
+    for (const m of this.planMessages) if (m.authorId === userId) m.authorId = null;
+    for (const [k, h] of this.planHellos) if (h.fromUser === userId || h.toUser === userId) this.planHellos.delete(k);
+    for (const [k, v] of this.planShowings) if (v.userId === userId) this.planShowings.delete(k);
+    for (const [k, a] of this.tasteAnswers) if (a.userId === userId) this.tasteAnswers.delete(k);
     for (const s of this.subscriptions.values()) if (s.userId === userId) s.userId = null;
     this.suspensions.delete(userId);
     this.accountActivity.delete(userId);
