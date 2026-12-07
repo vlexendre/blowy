@@ -683,7 +683,7 @@ Pour chaque planche, Fable compte : tâches, boutons principaux, blocs au premie
 3. **Composants uniques dans `packages/ui`** : barre d'onglets, ligne de liste, carte de plan, tablée. Mesurer tôt sur appareil réel le flou des visages, la carte du quartier à étiquettes et la pilule translucide (renforcée quand « Augmenter le contraste » est actif).
 
 ### 9.7 Maquette validée (Fable, 7/12/2026)
-Version de référence pour le code : **artifact `c30e7ec3-e3b4-46e3-b21d-8f74f2af37cc`, version `1796669964-fef3`** (43 planches, contrôlées par rendu réel en 390×844 et 375×667, tous états).
+Version de référence pour le code : **artifact `c30e7ec3-e3b4-46e3-b21d-8f74f2af37cc`, version `1796681941-0e11`** (remplace `1796669964-fef3` ; cartes droites, scène de marque, photos, textes courts) (43 planches, contrôlées par rendu réel en 390×844 et 375×667, tous états).
 Réserves à porter dans le code, sans republier la maquette :
 - les trois risques de §9.6 ;
 - la phrase de confiance (« Lieu public. Jamais une femme seule à la table. ») n'a que 39 px de marge en 375 en français : elle passe sur 2 lignes dans les autres langues et en Dynamic Type, jamais tronquée ;
@@ -702,3 +702,12 @@ Remplace les mesures du panneau de §8.2 : dégradé de l'espèce (`speciesGradi
 - **Bulle de la scène** : 2 lignes au plus ; en sieste, toujours « Zzz… ».
 - Textes du cahier remplacés : §3.12 bulle « J’ai ta tablée en tête. » et sous-lignes courtes ; §8.8 « Toujours un plan » / « Zen jusqu’au dessert » ; §8.5 Histoire, phrases 1 et 2 courtes ; §8.4 phrase de FinSeance ci-dessus ; alerte de Moi « Tes réponses et tes habitudes seront effacées. Tes liens restent. ».
 - Pour le code : en 375, le prix de Minimoa+ reste visible près du bouton d'achat ; un refus de titre donne la vraie raison.
+
+### 9.10 Réserves finales pour le code (Fable, 7/12/2026, version 1796681941-0e11 validée)
+1. Liens légaux de la connexion : zone tactile de 44 px (ils font 16 px de haut).
+2. Petits écrans : à la connexion, les trois boutons et la ligne légale restent visibles (le panneau se réduit) ; Minimoa+ garde le prix près du bouton d'achat.
+3. Visages : composant unique, vraie image et libellé d'accessibilité, flou côté serveur (§9.9).
+4. Titre refusé : donner la vraie raison.
+5. Bulle de la scène : 2 lignes au plus dans les cinq langues ; en sieste, « Zzz… ».
+6. Nino endormi : pose à habiller.
+7. Nino habillé : l'image n'a plus d'ombre au sol, la poser dans le code.
