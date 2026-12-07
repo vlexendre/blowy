@@ -653,3 +653,18 @@ Références : 20 captures de TripBFF fournies par le fondateur (copie de travai
 
 ### 9.4 Contrôle Fable (ajouté aux critères §4)
 Pour chaque planche, Fable compte : tâches, boutons principaux, blocs au premier écran, lignes d'info par ligne de liste, couleurs d'accent. Un seul dépassement = refus. Puis il pose la question : « Qu'est-ce qu'on peut retirer sans perte ? » ; s'il trouve, c'est refusé aussi.
+
+### 9.5 Précisions après la relecture de V7-Accueil (Fable, 7/12/2026)
+- **Un fait n'est dit qu'une fois par écran.** Une destination n'a qu'un chemin par écran, hors barre d'onglets.
+- **Écran carrefour** (Accueil, Quartier, Chats, Moi) : une action principale ; les autres sont des entrées d'une touche, cinq au plus hors barre.
+- **Bouton principal** : visible sans défiler en 375×667, dans la moitié basse. Aucun autre bouton plein de pleine largeur au premier écran ; les autres deviennent un lien de 44 px ou une carte entière avec chevron.
+- **Bloc** = surface séparée. La bulle du minimoa appartient à son bloc si elle tient sur une ligne. Une ligne temporaire (« Hier soir ») compte pour un bloc.
+- **Accent** : un aplat, celui du minimoa. Le jaune est réservé au bouton principal. Les médaillons de minimoa sur les visages ne comptent pas.
+- **Ligne de plan** : une ligne d'info, deux faits au plus (« 20 h · Un bar ») ; les places se lisent sur la pile de visages, floue avant confirmation.
+- **Pastilles** : une par onglet, deux au plus dans la barre, aucune sur l'onglet actif ; une puce par bloc.
+- **Texte d'aide** : exception, une phrase de promesse ou de confiance par écran, sur une ligne.
+- **Titre** : 28 px au moins, aussi en 375. **Libellé d'onglet** : 11 px.
+- **Feuille à mi-hauteur** : à la taille du contenu, 55 % de l'écran au plus.
+- **Soins** : seuls Nourrir et Jouer se comblent ; Sieste fait passer le minimoa en sieste (pose endormie, respiration coupée) ; Câlin est toujours offert.
+- **§8.2** : l'en-tête « Ce soir » est un lien (navigation), pas un bouton.
+- **En attente du fondateur** : (a) « fonds clairs » du §9.1 contre le thème sombre des 43 planches — par défaut, on garde le sombre ; (b) onglet actif en jaune (§8.1) ou en pilule blanche translucide — par défaut, jaune.
