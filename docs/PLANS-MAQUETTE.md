@@ -633,7 +633,7 @@ Références : 20 captures de TripBFF fournies par le fondateur (copie de travai
 | Ligne de liste | vignette + titre + **1** ligne d'info (icône + date/heure) + pile d'avatars + chevron. Rien d'autre |
 | Fiche plan / profil | photo grande, nom, **1** ligne d'info, **2** boutons, puces. Le reste derrière un geste |
 | Pastilles, compteurs, badges | 1 par zone au plus ; aucun texte d'aide permanent |
-| Couleurs d'accent par écran | **1** (la couleur du minimoa) ; fonds clairs, dégradé doux, feuilles à grand rayon |
+| Couleurs d'accent par écran | **1** (la couleur du minimoa) ; fonds calmes (le thème sombre du lot reste, décision du fondateur), feuilles à grand rayon |
 | Parcours de création | barre de progression segmentée (5 segments max), récapitulatif final avant « Poser le plan » |
 | Barre d'onglets | 4 icônes en pilule flottante. **Écart volontaire avec TripBFF : libellés courts gardés** (HIG `tab-bars.md`, accessibilité) |
 
@@ -667,4 +667,10 @@ Pour chaque planche, Fable compte : tâches, boutons principaux, blocs au premie
 - **Feuille à mi-hauteur** : à la taille du contenu, 55 % de l'écran au plus.
 - **Soins** : seuls Nourrir et Jouer se comblent ; Sieste fait passer le minimoa en sieste (pose endormie, respiration coupée) ; Câlin est toujours offert.
 - **§8.2** : l'en-tête « Ce soir » est un lien (navigation), pas un bouton.
-- **En attente du fondateur** : (a) « fonds clairs » du §9.1 contre le thème sombre des 43 planches — par défaut, on garde le sombre ; (b) onglet actif en jaune (§8.1) ou en pilule blanche translucide — par défaut, jaune.
+- **Décidé par le fondateur (7/12)** : (a) le thème sombre reste ; (b) l'onglet actif est une **pilule blanche translucide**, le jaune est réservé au bouton principal (remplace §8.1 sur ce point).
+- **Deux voix typographiques** : Allo en capitales = l'app parle (titres) ; Bricolage condensé en bas de casse = le minimoa parle (questions de la séance, « Et tu m'appelles comment ? »).
+- **Titre de question** : zone fixe de 3 lignes (96 px), alignée en haut, `text-wrap: balance` ; le minimoa ne bouge pas d'une question à l'autre (68 questions françaises du catalogue demandent 3 lignes).
+- **Aplat du minimoa** : les cartes au repos sont sombres ; seule la carte choisie (et le panneau du minimoa) prend l'aplat de son pelage, couleurs prises dans `packages/tokens`.
+- **Cercle pointillé = place libre**, et rien d'autre.
+- **« Ce que Nino a appris »** reste : dans la bulle du minimoa en fin de séance sans plan, et en puce dans « Tes réponses » de V7-Moi.
+- **Exception « série »** : le mot est permis dans le texte exact d'une option du catalogue (« un livre ou une série ») ; l'interdit vise la mécanique des jours d'affilée.
