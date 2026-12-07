@@ -616,3 +616,40 @@ Props : `choix` = `nino | suzie | gaston | pia` (défaut `nino`) ; `etat` = `cho
 - **Exécutant B · Opus (en parallèle de A)** — créer `V7-Seance`, `V7-FinSeance`, `V7-Minimoa`.
 - **Exécutant C · Sonnet (après le « passe » de A)** — retoucher `V7-Quartier`, `V7-Chats`, `V7-Moi`, `V7-Plan`, `V7-Histoire`, `V7-Welcome`, `V7-Questions`, `V7-Verif`, `V7-Etats`, `V7-Widget`, `V7-Animations`, `V6-GNotifs`, `V6-GardeRobe` (13 fichiers, un seul appel), puis `canvas.json` (43 planches).
 - Budget inchangé : 7 publications prévues (A 1 + 1, B 1 + 1, C 1 + 1, `canvas.json` 1), 3 de réserve. `V7-AppStore` reste produite à part (captures 1 et 2 nouvelles, §8.5).
+
+## 9. Densité et finesse : la barre TripBFF / Corner (fondateur, 7/12/2026, 18 h 22)
+
+Références : 20 captures de TripBFF fournies par le fondateur (copie de travail hors dépôt : `/home/claude/ref-tripbff/01..20.png`, jamais versionnées : visages de vraies personnes), et Corner pour la sobriété. Ce chapitre **prévaut sur toute planche** : une planche qui le dépasse est refusée par Fable, même belle.
+
+### 9.1 Règles chiffrées par écran
+
+| Règle | Seuil |
+|---|---|
+| Question ou tâche par écran | **1** (inscription : une question = un écran ; création de plan : une étape = un écran) |
+| Bouton principal | **1**, pleine largeur, en bas, zone du pouce ; état désactivé gris tant que rien n'est rempli |
+| Titre | 2 lignes max, très gros (≥ 34 pt à l'inscription, ≥ 28 pt ailleurs) |
+| Sous-titre | 1 ligne, ton parlé ; un emoji au plus |
+| Blocs de contenu visibles au premier écran | **3** au plus (ex. accueil : minimoa + séance du jour + « Ce soir ») |
+| Ligne de liste | vignette + titre + **1** ligne d'info (icône + date/heure) + pile d'avatars + chevron. Rien d'autre |
+| Fiche plan / profil | photo grande, nom, **1** ligne d'info, **2** boutons, puces. Le reste derrière un geste |
+| Pastilles, compteurs, badges | 1 par zone au plus ; aucun texte d'aide permanent |
+| Couleurs d'accent par écran | **1** (la couleur du minimoa) ; fonds clairs, dégradé doux, feuilles à grand rayon |
+| Parcours de création | barre de progression segmentée (5 segments max), récapitulatif final avant « Poser le plan » |
+| Barre d'onglets | 4 icônes en pilule flottante. **Écart volontaire avec TripBFF : libellés courts gardés** (HIG `tab-bars.md`, accessibilité) |
+
+### 9.2 Ce qu'on prend
+- Carte + feuille posée dessus : un chiffre-titre (« 3 plans dans ton quartier ce soir »), une ligne d'invitation, la liste.
+- La preuve sociale par piles d'avatars et « +12 », jamais par paragraphes.
+- L'illustration par un seul objet fort par écran ; chez nous c'est **le minimoa**, pas des emoji 3D.
+- Les états vides qui invitent à une action (« Pose le premier plan »).
+- Le récapitulatif de création qui montre le plan tel que les autres le verront.
+
+### 9.3 Ce qu'on refuse (TripBFF le fait, pas nous)
+- Chiffres gonflés ou invérifiables (« 22 345 voyageurs actifs ») : on n'affiche que des comptes réels, et rien sous un seuil plancher.
+- Fausse urgence (« -70 % · 03:42 ») et compte à rebours commercial.
+- Filtre de messages par genre comme réglage public ; chez nous la sécurité passe par la règle de la tablée (§1.4).
+- Distance précise d'une personne (« 9 km away ») : quartier seulement.
+- Barre d'onglets sans libellés.
+
+### 9.4 Contrôle Fable (ajouté aux critères §4)
+Pour chaque planche, Fable compte : tâches, boutons principaux, blocs au premier écran, lignes d'info par ligne de liste, couleurs d'accent. Un seul dépassement = refus. Puis il pose la question : « Qu'est-ce qu'on peut retirer sans perte ? » ; s'il trouve, c'est refusé aussi.
