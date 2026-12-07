@@ -146,6 +146,21 @@ describe('plans · dépôts en mémoire', () => {
       await seats.take('plan-1', 'camille', 'host', at(0));
       await expect(seats.take('plan-1', 'sasha', 'host', at(1))).rejects.toThrow();
     });
+    it('la place host est réservée à qui pose, comme `plan_seat_take`', async () => {
+      await expect(seats.take('plan-1', 'sasha', 'host', at(0))).rejects.toThrow();
+      expect(await seats.find('plan-1', 'sasha')).toBeNull();
+    });
+    it('chaque place a son id opaque (clé primaire), gardé quand la place est reprise', async () => {
+      await seats.take('plan-1', 'camille', 'host', at(0));
+      await seats.take('plan-1', 'sasha', 'guest', at(1));
+      const first = await seats.find('plan-1', 'sasha');
+      const host = await seats.find('plan-1', 'camille');
+      expect(first?.id).toBeTruthy();
+      expect(first?.id).not.toBe(host?.id);
+      await seats.update('plan-1', 'sasha', { status: 'left', leftAt: at(2) });
+      await seats.take('plan-1', 'sasha', 'guest', at(3));
+      expect((await seats.find('plan-1', 'sasha'))?.id).toBe(first?.id);
+    });
     it('une confirmation ne s’écrit que par confirm()', async () => {
       await seats.take('plan-1', 'camille', 'host', at(0));
       await expect(seats.update('plan-1', 'camille', { status: 'confirmed' })).rejects.toThrow();

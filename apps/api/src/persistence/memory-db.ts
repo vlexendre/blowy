@@ -188,7 +188,8 @@ export class MemoryDb {
   readonly cheminAnswers: CheminAnswerRecord[] = [];
 
   /**
-   * Plans (docs/adr/0001-plans.md §3) : lieux (clé id), plans (clé id), places (clé `${planId}:${userId}`), messages,
+   * Plans (docs/adr/0001-plans.md §3) : lieux (clé id), plans (clé id), places (rangées par `${planId}:${userId}`,
+   * l'unique `plan_seats_plan_user_key` ; chaque place porte son `id`, clé primaire en base), messages,
    * bonjours (clé `${planId}:${from}:${to}`), tournée (clé `${planId}:${userId}`), réponses (clé `${userId}:${question}`).
    */
   readonly planPlaces = new Map<string, PlanPlaceRecord>();

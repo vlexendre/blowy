@@ -1000,6 +1000,7 @@ export type Database = {
       >;
       plan_seats: Table<
         {
+          id: string;
           plan_id: string;
           user_id: string;
           role: 'host' | 'guest';
@@ -1011,7 +1012,7 @@ export type Database = {
           feeling_at: string | null;
           last_read_at: string | null;
         },
-        'status' | 'joined_at' | 'confirmed_at' | 'left_at' | 'feeling' | 'feeling_at' | 'last_read_at'
+        'id' | 'status' | 'joined_at' | 'confirmed_at' | 'left_at' | 'feeling' | 'feeling_at' | 'last_read_at'
       >;
       plan_messages: Table<
         {

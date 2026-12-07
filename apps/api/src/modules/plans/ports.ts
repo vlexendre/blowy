@@ -136,6 +136,11 @@ export interface PlansRepository {
 
 // ── Places à la tablée ─────────────────────────────────────────────────────
 export interface PlanSeatRecord extends Seat {
+  /**
+   * Clé primaire opaque de la ligne (`plan_seats.id`). Le temps réel diffuse la clé primaire d'une ligne supprimée sans
+   * RLS : elle ne doit rien dire de qui est assis où. Jamais envoyée à l'app ; l'unicité est (planId, userId).
+   */
+  id: string;
   leftAt: string | null;
   feeling: PlanFeeling | null;
   feelingAt: string | null;
@@ -151,6 +156,7 @@ export interface PlanSeatsRepository {
   /**
    * Prendre une place (fonction SQL `plan_seat_take`, verrou de la ligne du plan) : garantit seulement la capacité et
    * l'unicité, et monte `seats_version`. Une place `left` se reprend (en attente) ; une place `removed`, jamais.
+   * La place `host` est réservée à qui pose (`plans.host_id`) : sinon erreur (bogue de l'appelant).
    */
   take(planId: string, userId: string, role: SeatRole, at: string): Promise<SeatTakeResult>;
   find(planId: string, userId: string): Promise<PlanSeatRecord | null>;

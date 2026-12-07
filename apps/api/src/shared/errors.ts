@@ -67,6 +67,7 @@ export const HTTP_STATUS: Record<ErrorCode, number> = {
   plan_full: 409,
   join_limit: 429,
   plan_chat_closed: 409,
+  profile_incomplete: 403,
   internal: 500,
 };
 

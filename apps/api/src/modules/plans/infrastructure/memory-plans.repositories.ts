@@ -175,13 +175,14 @@ export class MemoryPlanSeatsRepository implements PlanSeatsRepository {
     if (existing?.status === 'removed') return 'closed';
     const taken = [...this.db.planSeats.values()].filter((s) => s.planId === planId && isActiveSeat(s.status)).length;
     if (taken >= plan.capacity) return 'full';
+    if (role === 'host' && userId !== plan.hostId) throw new Error('plan_seat_take : la place host est réservée à qui pose le plan');
     if (role === 'host' && !existing && [...this.db.planSeats.values()].some((s) => s.planId === planId && s.role === 'host'))
       throw new Error('plan_seats_one_host : une seule place de qui pose par plan');
     this.db.planSeats.set(
       seatKey(planId, userId),
       existing
         ? { ...existing, status: 'pending', joinedAt: at, leftAt: null }
-        : { planId, userId, role, status: 'pending', joinedAt: at, confirmedAt: null, leftAt: null, feeling: null, feelingAt: null, lastReadAt: null },
+        : { id: this.db.nextId(), planId, userId, role, status: 'pending', joinedAt: at, confirmedAt: null, leftAt: null, feeling: null, feelingAt: null, lastReadAt: null },
     );
     this.bump(planId);
     return 'taken';

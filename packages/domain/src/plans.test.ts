@@ -209,6 +209,54 @@ describe('plans · une confirmation ne se retire jamais', () => {
     expect(d.confirmed).toEqual(['F0']);
     expect(d.waiting).toEqual(['H2']);
   });
+  for (const min of [2, 3] as const) {
+    it(`homme pose + F1 confirmée, F2 partie, H2 arrive : H2 attend (seuil ${min})`, () => {
+      const d = confirmTable({ hostId: 'H0', minTable: min, seats: [s('H0', 'homme', true), s('F1', 'femme', true), s('H2', 'homme', false)] });
+      expect(d.newlyConfirmed).toEqual([]);
+      expect(d.confirmed).toEqual(['H0', 'F1']);
+      expect(d.waiting).toEqual(['H2']);
+    });
+    it(`… puis F3 arrive : H2 et F3 confirmés ensemble (seuil ${min})`, () => {
+      const d = confirmTable({
+        hostId: 'H0',
+        minTable: min,
+        seats: [s('H0', 'homme', true), s('F1', 'femme', true), s('H2', 'homme', false), s('F3', 'femme', false)],
+      });
+      expect(d.newlyConfirmed).toEqual(['H2', 'F3']);
+      expect(d.confirmed).toEqual(['H0', 'F1', 'H2', 'F3']);
+      expect(d.waiting).toEqual([]);
+    });
+    it(`même cas avec « Je préfère ne pas le dire » à la place de H2 (seuil ${min})`, () => {
+      const alone = confirmTable({ hostId: 'H0', minTable: min, seats: [s('H0', 'homme', true), s('F1', 'femme', true), s('X2', 'non_dit', false)] });
+      expect(alone.newlyConfirmed).toEqual([]);
+      expect(alone.waiting).toEqual(['X2']);
+      const two = confirmTable({
+        hostId: 'H0',
+        minTable: min,
+        seats: [s('H0', 'homme', true), s('F1', 'femme', true), s('X2', 'non_dit', false), s('N3', 'non_binaire', false)],
+      });
+      expect(two.newlyConfirmed).toEqual(['X2', 'N3']);
+    });
+  }
+  it('attaque de la complice : elle part, les amis de qui pose arrivent et attendent', () => {
+    // H0 pose, la complice C1 s'assoit, la victime V2 arrive : deux personnes protégées, tout le monde est confirmé.
+    const first = confirmTable({ hostId: 'H0', minTable: 2, seats: [s('H0', 'homme', true), s('C1', 'femme', false), s('V2', 'femme', false)] });
+    expect(first.newlyConfirmed).toEqual(['C1', 'V2']);
+    // La complice repart ; deux amis de H0 arrivent.
+    const after = confirmTable({
+      hostId: 'H0',
+      minTable: 2,
+      seats: [s('H0', 'homme', true), s('V2', 'femme', true), s('A3', 'homme', false), s('A4', 'homme', false)],
+    });
+    expect(after.newlyConfirmed).toEqual([]);
+    expect(after.confirmed).toEqual(['H0', 'V2']);
+    expect(after.waiting).toEqual(['A3', 'A4']);
+  });
+  it('une personne protégée seule mais encore en attente : la règle habituelle s’applique', () => {
+    const d = confirmTable({ hostId: 'H0', minTable: 2, seats: [s('H0', 'homme', false), s('H1', 'homme', false), s('F2', 'femme', false)] });
+    expect(d.newlyConfirmed).toEqual(['H0', 'H1']);
+    expect(d.waiting).toEqual(['F2']);
+  });
 });
 
 // ── Tablée, capacité ─────────────────────────────────────────────────────────
@@ -464,7 +512,47 @@ describe('plans · titres', () => {
     ['Premier date au ciné', 'seduction'],
     ['R3ncard au parc', 'seduction'],
     ['Je vends mes vinyles', 'sale'],
-    ['Atelier poterie 15 €', 'sale'],
+    ['Code promo au bar', 'sale'],
+    ['Paie-moi par Lydia', 'sale'],
+    ['Abonne-toi à ma chaîne', 'sale'],
+    // Domicile (y compris formes collées ou espacées : égalité de mot, jamais sous-chaîne).
+    ['Belote chez-moi', 'home'],
+    ['Belote chezmoi', 'home'],
+    ['Belote c h e z m o i', 'home'],
+    ['Apéro monappart', 'home'],
+    ['Apéro à l’appart', 'home'],
+    ['Belote à mon hôtel', 'home'],
+    ['Ma piaule ce soir', 'home'],
+    ['Belote chez oim', 'home'],
+    ['Soirée dans un airbnb', 'home'],
+    ['Balade dans ma voiture', 'home'],
+    // Drague.
+    ['Le speeddating du jeudi', 'seduction'],
+    ['Plan c u l au parc', 'content'],
+    ['Rencontre Tinder en vrai', 'seduction'],
+    ['Soirée sexy au bar', 'seduction'],
+    ['Apéro, plus si affinités', 'seduction'],
+    ['Plan à trois', 'seduction'],
+    ['Cherche fille pour le ciné', 'seduction'],
+    ['Recherche une femme sympa', 'seduction'],
+    ['Cherche meufs pour bowling', 'seduction'],
+    ['Cherche mec pour expo', 'seduction'],
+    ['Recherche copine de balade', 'seduction'],
+    ['Massage au parc', 'seduction'],
+    ['Strip-tease au bar', 'seduction'],
+    ['Trouver l’amour au musée', 'seduction'],
+    ['Dîner en amoureux', 'seduction'],
+    ['Date au ciné', 'seduction'],
+    // Ciblage par genre (hors option « Entre filles »).
+    ['Apéro : que des meufs', 'targeting'],
+    ['Ciné, filles uniquement', 'targeting'],
+    ['Brunch, pas de mecs', 'targeting'],
+    ['Que des mecs au bar', 'targeting'],
+    // Ivresse.
+    ['On va picoler au canal', 'intoxication'],
+    ['Tise au canal', 'intoxication'],
+    ['Se mettre une race au bar', 'intoxication'],
+    ['Bières à volonté', 'intoxication'],
     ['Belote pour les connasses', 'content'],
     ['Viens sur www.monsite.com', 'content'],
     ['Écris-moi au 06 12 34 56 78', 'content'],
@@ -475,6 +563,35 @@ describe('plans · titres', () => {
       expect(checkPlanTitle(t)).toEqual({ ok: false, reason });
     });
   }
+  const allowed = [
+    // « match » et « like » : mots du quotidien dans un titre (la liste de l'app ne vaut que pour ses propres textes).
+    'Regarder le match au bar',
+    'Match d’impro',
+    "Match d'impro",
+    'Tennis : qui pour un match ?',
+    'Like a Rolling Stone, blind test',
+    // Prix et mots du commerce sans sollicitation.
+    'Ciné à 8 €',
+    'Expo à 5 euros',
+    'Atelier poterie 15 €',
+    'Anciens de la promo 2015',
+    'Tarif réduit au musée',
+    'Vide-grenier : la grande vente',
+    'Follow the leader',
+    // « date » ailleurs qu'en tête.
+    'Une date à retenir : la brocante',
+  ];
+  for (const t of allowed) {
+    it(`accepte « ${t} »`, () => {
+      expect(checkPlanTitle(t)).toEqual({ ok: true, title: t });
+    });
+  }
+  it('« Entre filles » cochée : le titre peut la redire, pas cibler les hommes', () => {
+    for (const t of ['Apéro : que des meufs', 'Ciné, filles uniquement', 'Brunch, pas de mecs'])
+      expect(checkPlanTitle(t, 'fr', { womenOnly: true }), t).toEqual({ ok: true, title: t });
+    expect(checkPlanTitle('Que des mecs au bar', 'fr', { womenOnly: true })).toEqual({ ok: false, reason: 'targeting' });
+    expect(checkPlanTitle('Cherche fille pour le ciné', 'fr', { womenOnly: true })).toEqual({ ok: false, reason: 'seduction' });
+  });
   it('le refus ne répète jamais le texte', () => {
     const r = checkPlanTitle('Soirée crêpes chez moi');
     expect(JSON.stringify(r)).not.toContain('crêpes');

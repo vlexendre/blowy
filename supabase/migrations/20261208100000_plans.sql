@@ -6,7 +6,8 @@
 -- - colonnes ajoutées nullables sur `profiles`, `links`, `reports` : changement de catalogue seulement, sans réécriture ;
 -- - clés étrangères posées sur `links` et `reports` NOT VALID, validées par la migration suivante
 --   (20261208100100_plans_fk_validate) : la validation ne bloque pas les écritures ;
--- - aucun index sur une table existante ;
+-- - aucun index sur une table existante (ceux de `links` et `reports` : 20261208100200_plans_indexes, à préparer
+--   en `concurrently`) ;
 -- - `lock_timeout` : si un verrou n'arrive pas en 5 s, la migration échoue sans rien appliquer ; la relancer.
 -- Les règles (confirmation, sécurité, quotas, fenêtres) vivent dans `packages/domain/src/plans`, jamais en SQL :
 -- `plan_seat_take` ne garantit que la capacité et l'unicité d'une place.
@@ -86,10 +87,15 @@ create index if not exists plans_host_idx on public.plans (host_id, created_at d
 create index if not exists plans_status_start_idx on public.plans (status, starts_at);
 create index if not exists plans_title_pending_idx on public.plans (created_at) where title_review = 'pending';
 create index if not exists plans_place_idx on public.plans (place_id);
+create index if not exists plans_review_world_idx on public.plans (review_world) where review_world is not null;
 
 -- ── Places à la tablée ────────────────────────────────────────────────────────
 -- La tablée = les places `pending` et `confirmed`, dans l'ordre d'arrivée. `confirmed_at` ne s'efface jamais.
+-- Clé primaire `id` opaque, pas (plan_id, user_id) : la table est diffusée en temps réel, et un DELETE y est diffusé
+-- avec sa clé primaire SANS passer par la RLS ; une clé (plan_id, user_id) dirait à n'importe quel abonné qui était
+-- assis à quel plan. L'unicité d'une place reste garantie par `plan_seats_plan_user_key`.
 create table if not exists public.plan_seats (
+  id uuid primary key default gen_random_uuid(),
   plan_id uuid not null references public.plans (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,
   role text not null check (role in ('host', 'guest')),
@@ -101,7 +107,7 @@ create table if not exists public.plan_seats (
   feeling text check (feeling is null or feeling in ('super', 'sympa', 'bof', 'absent')),
   feeling_at timestamptz,
   last_read_at timestamptz,
-  primary key (plan_id, user_id),
+  constraint plan_seats_plan_user_key unique (plan_id, user_id),
   constraint plan_seats_confirmed_at check (status <> 'confirmed' or confirmed_at is not null)
 );
 create index if not exists plan_seats_user_idx on public.plan_seats (user_id, status);
@@ -125,6 +131,8 @@ create table if not exists public.plan_messages (
   constraint plan_messages_event check ((kind = 'event') = (event is not null))
 );
 create index if not exists plan_messages_plan_idx on public.plan_messages (plan_id, created_at desc);
+-- Suppression d'un compte (`on delete set null`) : sans cet index, chaque suppression parcourt la table.
+create index if not exists plan_messages_author_idx on public.plan_messages (author_id) where author_id is not null;
 
 -- ── Bonjours du lendemain ─────────────────────────────────────────────────────
 -- Deux bonjours mutuels font un lien. Jamais lu par l'autre : sans réponse, personne ne le saura.
@@ -137,6 +145,8 @@ create table if not exists public.plan_hellos (
   constraint plan_hellos_not_self check (from_user <> to_user)
 );
 create index if not exists plan_hellos_to_idx on public.plan_hellos (to_user, from_user);
+-- Suppression d'un compte (cascade sur `from_user`) : la clé primaire commence par `plan_id`, elle ne sert pas.
+create index if not exists plan_hellos_from_idx on public.plan_hellos (from_user);
 
 -- ── Tournée : à qui le plan a été montré (nombres réels), purgée à 30 jours ────
 create table if not exists public.plan_showings (
@@ -186,11 +196,12 @@ alter table public.reports
 -- Verrou de la ligne du plan ; rend `taken` (place prise ou reprise), `already` (déjà assis), `full`, `closed` (plan
 -- terminé, ou place retirée par la modération ou un blocage), `missing`. L'API relit ensuite la tablée, applique
 -- `confirmedSeats` (domaine) et écrit les confirmations par comparaison de `seats_version`.
+-- La place `host` est réservée à qui pose (`plans.host_id`) : toute autre demande lève une erreur (bogue de l'appelant).
 create or replace function public.plan_seat_take(p_plan uuid, p_user uuid, p_role text)
 returns text
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
 declare
   v_plan public.plans%rowtype;
@@ -201,6 +212,9 @@ begin
   select * into v_plan from public.plans where id = p_plan for update;
   if not found then
     return 'missing';
+  end if;
+  if p_role not in ('host', 'guest') or (p_role = 'host' and p_user is distinct from v_plan.host_id) then
+    raise exception 'plan_seat_take : la place host est réservée à qui pose le plan' using errcode = 'check_violation';
   end if;
   if v_plan.status not in ('open', 'confirmed') then
     return 'closed';

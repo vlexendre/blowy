@@ -10,7 +10,10 @@
  *    leurs membres, des messages d'un groupe par ses membres, de ses places à un plan et des messages d'un plan par
  *    ses places confirmées, règle 1 de docs/ARCHITECTURE.md), temps réel limité à `messages`, `links`,
  *    `group_messages`, `plan_messages` et `plan_seats`, aucune fonction
- *    exécutable par anon / authenticated, et un essai réel de la politique des messages (garde-fou privé).
+ *    exécutable par anon / authenticated, et un essai réel de la politique des messages (garde-fou privé) ;
+ * 4. temps réel : chaque table diffusée a pour seule clé primaire un `id` opaque (un DELETE est diffusé avec sa clé
+ *    primaire sans RLS) ; `plan_seats` garde une place par personne et par plan ; `plan_seat_take` réserve la place
+ *    host à qui pose et fixe son search_path.
  *
  * Usage (depuis apps/api) : PGHOST=/chemin/socket PGPORT=5432 PGUSER=postgres node scripts/check-schema.mjs
  * Variables : PGHOST, PGPORT, PGUSER (psql), SCHEMA_CHECK_DB (défaut blowy_schema_check, recréée à chaque fois).
@@ -267,6 +270,45 @@ for (const [who, sql, expected, label] of checks) {
   const got = seen(who, sql);
   if (got !== expected) errors.push(`RLS en vrai : ${label} — ${got} au lieu de ${expected}`);
 }
+
+// Temps réel : un DELETE est diffusé avec la clé primaire (identité de réplication par défaut) SANS passer par la RLS.
+// Chaque table diffusée doit donc avoir pour seule clé primaire un `id` opaque (jamais plan_id + user_id, qui dirait
+// à n'importe quel abonné qui était assis à quel plan), et garder l'identité de réplication par défaut.
+for (const table of realtime) {
+  const [[pk = '', identity = ''] = []] = query(`
+    select coalesce((select string_agg(a.attname, ',' order by a.attnum) from pg_index i
+      join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any (i.indkey)
+      where i.indrelid = c.oid and i.indisprimary), ''), c.relreplident
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname = '${table}'`);
+  if (pk !== 'id') errors.push(`temps réel : ${table} a pour clé primaire (${pk || 'aucune'}) ; attendu (id) seul, diffusé sans RLS à la suppression`);
+  if (identity !== 'd') errors.push(`temps réel : ${table} a une identité de réplication « ${identity} » ; attendu « d » (clé primaire seule)`);
+}
+// Une place par personne et par plan malgré la clé `id` ; la place host réservée à qui pose (`plan_seat_take`).
+const PLAN = '44444444-4444-4444-8444-444444444444';
+const dupSeat = (() => {
+  try {
+    psql(['-d', db, '-c', `insert into public.plan_seats (plan_id, user_id, role) values ('${PLAN}', '${B}', 'guest')`]);
+    return 'acceptée';
+  } catch {
+    return 'refusée';
+  }
+})();
+if (dupSeat !== 'refusée') errors.push(`plan_seats : une deuxième place pour la même personne au même plan est ${dupSeat} (unique (plan_id, user_id) attendu)`);
+const hostTake = (() => {
+  try {
+    // Plan sans place host encore : seule la fonction peut refuser (l'index plan_seats_one_host ne joue pas).
+    psql(['-d', db, '-c', `insert into public.plans (id, host_id, place_id, zone_id, cell, title, starts_at, local_day, capacity, min_table) values
+      ('55555555-5555-4555-8555-555555555555', '${A}', '33333333-3333-4333-8333-333333333333', 'paris-3', '488:23', 'Tarot', now() + interval '1 day', current_date + 1, 6, 2)`]);
+    return psql(['-d', db, '-At', '-c', `select public.plan_seat_take('55555555-5555-4555-8555-555555555555', '${C}', 'host')`]).trim();
+  } catch {
+    return 'refusée';
+  }
+})();
+if (hostTake !== 'refusée') errors.push(`plan_seat_take : la place host prise par quelqu'un d'autre que qui pose (${hostTake})`);
+const guestTake = psql(['-d', db, '-At', '-c', `select public.plan_seat_take('${PLAN}', '${C}', 'guest')`]).trim();
+if (guestTake !== 'taken') errors.push(`plan_seat_take : une place guest libre rend « ${guestTake} » au lieu de « taken »`);
+const [[takeConfig = ''] = []] = query(`select array_to_string(proconfig, ';') from pg_proc where proname = 'plan_seat_take'`);
+if (!/search_path=public, ?pg_temp/.test(takeConfig)) errors.push(`plan_seat_take : search_path « ${takeConfig} » ; attendu « public, pg_temp »`);
 
 // ── Rapport ─────────────────────────────────────────────────────────────────
 console.log(`Schéma : ${columns.size} tables, ${compared} colonnes comparées, ${typeFunctions.size} fonctions, ${policies.length} politiques.`);

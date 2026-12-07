@@ -1,6 +1,6 @@
 # ADR 0001 — Refonte « Plans »
 
-- **Statut** : accepté (fondateur, 7 décembre 2026 ; voir « Décisions du fondateur » en fin de document).
+- **Statut** : accepté (fondateur, 7 décembre 2026 ; voir « Décisions du fondateur » en fin de document). **Amendé le même jour à 17 h 52 : la section « Correction du 7/12 : le minimoa au cœur », en fin de document, prévaut** sur le contexte (« trois onglets », « sont supprimés : soins… »), sur les §2, §3, §8, §10, §12 et §14 là où elle les contredit.
 - **Date** : 7 décembre 2026.
 - **Auteur** : Fable (stratégie et architecture produit).
 - **Références** : `docs/PLANS-MAQUETTE.md` (§1, §6, §7 prévalent), `docs/ARCHITECTURE.md`, `docs/VERSIONING.md`, `docs/ADA-2027.md`, `docs/DIRECTION-PLANS.md`.
@@ -65,6 +65,8 @@ Conséquences voulues, à écrire en tests (table de vérité, 25 cas au moins) 
 
 **La confirmation d'une place est acquise** (`confirmedAt` ne s'efface pas : les visages ont été vus). Si un départ laisse une personne protégée seule, l'app ne « dé-confirme » rien : le chat dit « Sasha quitte la table. », elle voit la tablée, se retirer reste libre et sans reproche. Si la tablée confirmée retombe sous 2 avant l'heure, le plan est `cancelled` et chacun est prévenu.
 
+**Personne de nouveau ne rejoint une personne protégée restée seule** : si la tablée active compte exactement une personne protégée et qu'elle est déjà confirmée (sa voisine est partie), aucune nouvelle place n'est confirmée ; les nouveaux (hommes ou « Je préfère ne pas le dire ») attendent l'arrivée d'une deuxième personne protégée, puis tout le monde est confirmé. Parade à la complice qui s'assoit pour faire confirmer une femme puis repart avant l'arrivée d'amis de qui pose.
+
 Une place en attente **garde sa place** (première arrivée, première assise : une règle de sécurité ne pénalise pas) et s'affiche floue comme les autres. Aucun écran, aucune réponse d'API ne porte la raison de l'attente ni un genre.
 
 **Quotas** (`rules.ts`, `PLAN_LIMITS`, branchés sur `entitlements(plus)`) — validés par le fondateur, à revoir 30 jours après l'arrivée des ambassadeurs, sur la mesure. Minimoa+ est offert aux ambassadeurs (`profiles.plus_until` posé par l'administration, journalisé) pour ne pas brider l'offre :
@@ -97,7 +99,7 @@ Un plan `expired`, ou annulé avant toute arrivée, ne consomme pas le quota (`c
 
 Formes clés : `PlanCardZ` (`id`, `title`, `startsAt`, `place: { kind, band }`, `spot` arrondi, `seatsTaken`, `capacity`, `womenOnly`, `featured`, `hostPet`) ; `PlanDetailZ` ajoute `status`, `my` (`none`, `pending`, `confirmed`, `host`), `seats: PlanSeatZ[]`, `venue` (**null tant que ma place n'est pas confirmée**), `why`, `story`, `tour` (qui pose seulement : `{ shown, joined }`, nombres réels), `chat` (`erasesAt`, `unread`). `PlanSeatZ` : `key` opaque, `face` (`FaceZ` existant), `avatarUrl`, `pet`, et `userId` + `displayName` **seulement** entre places confirmées (sauf le prénom de qui pose).
 
-Ajouts à l'existant : `ReportBody.planId`, `ReportBody.planMessageId` (facultatifs) et motifs `titre`, `lieu_non_public` (valeur en plus dans une requête : permis) ; `Me.plans` (`photoVerifiedAt`, `genderSetAt`, `tastesDone`, `limits`) ; `OnboardBody.tastes` (facultatif) ; `Link.originPlan` (facultatif : « Rencontrés au plan de jeudi »). `POST /v1/me/onboard` garde `pet` obligatoire : la nouvelle app envoie un minimoa attribué (espèce tirée par l'app, nom par défaut de l'espèce), modifiable dans Moi › Compte. `GET /v1/plans` rend aussi `cities` (les cinq villes, la mienne, celles ouvertes par Minimoa+) et `cityOpen` (faux hors des cinq villes).
+Ajouts à l'existant : `ReportBody.planId`, `ReportBody.planMessageId` (facultatifs) et motifs `titre`, `lieu_non_public` (valeur en plus dans une requête : permis) ; `Me.plans` (`photoVerifiedAt`, `genderSetAt`, `tastesDone`, `limits`) ; `OnboardBody.tastes` (facultatif) ; `Link.originPlan` (facultatif : « Rencontrés au plan de jeudi »). `POST /v1/me/onboard` garde `pet` obligatoire : la personne **choisit** son minimoa à l'inscription (espèce et nom ; décision 7 amendée), modifiable dans Moi › Compte. `GET /v1/plans` rend aussi `cities` (les cinq villes, la mienne, celles ouvertes par Minimoa+) et `cityOpen` (faux hors des cinq villes).
 
 **Ce que voient les anciennes builds** : exactement ce qu'elles voient aujourd'hui. Toutes leurs routes restent servies (chemin, soins, série, carte des personnes, rencontres). Elles ne voient aucun plan, ne reçoivent aucune notification de plan, et leurs réponses ne gagnent aucune valeur d'enum (types de notification, avantages du paywall, motifs) : filtrage par `clientApp().build` dans les présentateurs. Nouveau réglage `APP_IOS_PLANS_BUILD` / `APP_ANDROID_PLANS_BUILD` (défaut `999999999`), lu par `shared/plans-build.ts` (`buildIsPlans`), qui implique les builds « chemin » et « ADA ». `pnpm contract:snapshot` à la sortie.
 
@@ -109,7 +111,7 @@ Migration `20261208100000_plans.sql` (tables neuves : sûres sur base peuplée),
 |---|---|---|
 | `places` | `id`, `zone_id`, `city` (check : les cinq villes), `name`, `kind` (check), `street`, `lat`, `lng`, `cell`, `timezone` défaut `Europe/Paris`, `source` (`osm`, `team`, `ambassador`, `suggestion`), `source_ref`, `status` (`draft`, `listed`, `retired`) défaut `draft`, `reviewed_at`, `reviewed_by`, `created_at` | unique `(source, source_ref)` partiel ; `(zone_id, status)` ; `(cell)` où `listed`. RLS sans politique. |
 | `plans` | `id`, `host_id` (→ `profiles`, `on delete set null`), `place_id`, `zone_id`, `cell`, `title` (check 3 à 60), `starts_at`, `local_day`, `timezone`, `capacity` (check 2 à 6), `women_only`, `min_table` (check 2, 3), `status` (check), `end_reason`, `seats_version` int défaut 0, `title_review` (`pending`, `ok`, `removed`) défaut `pending`, `title_risk` smallint, `title_reviewed_at`, `title_reviewed_by`, `share_code` unique, `confirmed_at`, `ended_at`, `after_notified_at`, `chat_erased_at`, `took_place` bool nul, `review_world`, `created_at` | `(zone_id, local_day, status)` ; `(cell, local_day)` partiel sur `open`, `confirmed` ; `(host_id, created_at desc)` ; `(status, starts_at)` ; `(created_at)` partiel sur `title_review = 'pending'`. RLS sans politique. |
-| `plan_seats` | `plan_id`, `user_id` (cascade), `role`, `status`, `joined_at`, `confirmed_at`, `left_at`, `feeling` (check, nul), `feeling_at`, `last_read_at` ; clé `(plan_id, user_id)` | `(user_id, status)`. RLS : « soi : lire ses places » (`select`, `auth.uid() = user_id`). |
+| `plan_seats` | `plan_id`, `user_id` (cascade), `role`, `status`, `joined_at`, `confirmed_at`, `left_at`, `feeling` (check, nul), `feeling_at`, `last_read_at` ; clé `id` (uuid) + unique `(plan_id, user_id)` (le DELETE du temps réel ne diffuse que `id`) | `(user_id, status)`. RLS : « soi : lire ses places » (`select`, `auth.uid() = user_id`). |
 | `plan_messages` | calquée sur `group_messages` : `id`, `plan_id` (cascade), `author_kind` (`user`, `pet`, `system`), `author_id`, `kind` (`text`, `event`), `body`, `event`, `event_vars`, `created_at` | `(plan_id, created_at desc)`. RLS : lecture par les places `confirmed` du plan. Ajoutée à `supabase_realtime`. |
 | `plan_hellos` | `plan_id`, `from_user`, `to_user`, `created_at` ; clé des trois | `(to_user, from_user)`. RLS sans politique. Jamais lue par l'autre. |
 | `plan_showings` | `plan_id`, `user_id`, `featured`, `shown_at`, `pushed_at` | `(user_id, shown_at)`. Nombres réels de la tournée ; purgée à 30 jours. |
@@ -258,7 +260,7 @@ Les points laissés ouverts dans la version proposée sont tranchés ; les recom
 4. **Pas de seuil d'arrêt** : la refonte va au bout ; les indicateurs pilotent.
 5. **« Je préfère ne pas le dire »** : lecture stricte (une femme ou une personne non binaire seule face à elle attend aussi).
 6. **Blocage dans une tablée confirmée** : qui bloque quitte la table, sauf qui a posé le plan.
-7. **Minimoa à l'inscription** : attribué (espèce tirée par l'app, nom par défaut), modifiable dans Moi › Compte.
+7. **Minimoa à l'inscription** : **choisi** par la personne (Nino, Suzie, Gaston ou Pia, et son nom), modifiable dans Moi › Compte. Remplace « attribué » (fondateur, 7/12 au soir ; détail : Correction, C1 bis).
 8. **Compte de revue d'Apple** : plans d'exemple dans son monde isolé (`review_world`), jamais vus d'un vrai compte, déclarés dans les notes de revue.
 9. **Absences répétées** : mesurées seulement ; aucune sanction, et aucune règle future qui ne soit visible et dite.
 10. **Fenêtres** : ce soir de 17 h à 23 h 30 ; week-end de 9 h à 23 h 30, posable dès le jeudi ; 90 min d'avance ; retrait d'un plan non confirmé à 60 min.
@@ -270,3 +272,163 @@ Les points laissés ouverts dans la version proposée sont tranchés ; les recom
 
 1. **Ambassadeurs** : qui, combien et dans quels quartiers d'amorçage pour chacune des cinq villes (proposition : 10 à 15 par ville, deux ou trois quartiers contigus). La validation des lieux commence par ces quartiers.
 2. **Relecture du soir** : qui relit titres et lieux entre 16 h et 23 h à partir du 11 janvier.
+
+## Correction du 7/12 : le minimoa au cœur (fondateur, 17 h 52 — prévaut)
+
+> « Il ne faut pas perdre l'aspect de la carte principale de base où on peut s'occuper du minimoa, c'est l'aspect principal de l'app. On match les personnes sur leur personnalité et leur façon de faire. On leur pose des questions pour les connaître quotidiennement (les mêmes questions pour tout le monde) et comment ils s'occupent du minimoa. »
+
+Choix du fondateur : **quatre onglets Minimoa · Quartier · Chats · Moi**, l'onglet Minimoa en accueil (carte du minimoa et soins, séance du jour, aperçu « Ce soir · 5 plans » vers le Quartier) ; **séance quotidienne de 5 questions, les mêmes pour tout le monde**. Tout le reste de cet ADR tient : modèle de plan, sécurité (§1), modération (§5), `Audience` (§6), lieux (§7), photos (§9), Minimoa+ (§13).
+
+Boucle : s'occuper de son minimoa + séance du jour → il te connaît → il te tend le bon plan et compose la tablée → tu sors → tu reviens.
+
+### C1. Ce qui revient, ce qui reste supprimé
+
+| Sujet | Décision |
+|---|---|
+| Onglet `(tabs)/pet` | **Gardé, en accueil.** `HomePanel`, `PetStage`, `CareBar`, `usePetPlay`, `usePetSleep` restent. Le minimoa et la garde-robe ne passent plus dans Moi. |
+| Soins (`care.ts`, `POST /v1/pet/care`) | **Gardés**, jamais obligatoires : aucun droit n'en dépend (ni poser, ni rejoindre, ni être mis en avant). Pas de bouderie, pas de notification de besoin. |
+| Séance du jour | **Gardée, commune** (C2). L'écran `chemin/seance` est repris et branché sur les nouvelles routes. |
+| Les 5 questions de l'inscription (`taste_answers`) | **Gardées** : « ta première séance ». |
+| Chemin visuel (`CheminPath`, `CheminStepRow`, `homeSteps`, `chemin/fin`, `/v1/chemin` côté app) | **Supprimé de l'app.** Pas de progression personnelle quand la séance est la même pour tous. |
+| Série | **Gardée, sobre** (fondateur, 7/12 au soir ; C1 bis) : la puce de `StreakLine` reste, elle ouvre une feuille. Supprimés de l'app : l'écran `pet/serie`, gels, paliers en plein écran, `streak_in_danger`, objets de série, série d'un lien. Les builds « Plans » n'écrivent plus `ritual_states`. |
+| Niveaux, évolution, types de minimoa, séance bonus, « question du jour » facultative | **Supprimés.** Reste `knowsLevelOf` en une phrase (« Nino te connaît bien »), sans chiffre. |
+| Jauges (besoins chiffrés, caractère, 5 axes) | **Jamais à l'écran.** Les besoins restent calculés (ils disent si un soin est disponible et la puce d'humeur). |
+
+Conformité 2.5.19 : rien n'est masqué. Ce qui est supprimé sort du binaire ; les signaux qui servent à composer sont **documentés dans l'app** (Moi › « Ce que Nino sait de toi ») et dans la politique de confidentialité.
+
+### C1 bis. Décisions du fondateur (7/12 au soir)
+
+1. **Promesse et sous-titre validés** : « Prends soin de ton minimoa. Ce soir, il te met à la bonne table. » / « Ton minimoa te sort ce soir ».
+2. **Le minimoa est choisi à l'inscription** : Nino, Suzie, Gaston ou Pia, puis son nom (prérempli par le nom de l'espèce). L'écran existant `(onboarding)/craft` (`useDraft` : espèce + nom) est **gardé** et aligné sur la planche `V7-Minimoa` ; il passe juste après l'écran d'accueil, avant les 5 questions. Le contrat ne bouge pas : `OnboardBody.pet` est déjà obligatoire. Le tirage de l'espèce par l'app et la mention de §2 (« un minimoa attribué ») sont retirés.
+3. **La série est gardée, sobre.**
+   - **Ce qui compte pour un jour** : la séance du jour terminée (les 5 questions répondues ou passées). Un soin seul ne compte pas : une règle, une phrase (« Ta séance du jour la fait grandir. »).
+   - **Sans perte affichée** : un jour manqué ne casse rien (il ne compte pas, c'est tout) ; après deux jours manqués de suite, la série repart de 1 à la séance suivante. Aucun écran, aucun message, aucune notification ne le dit. La puce s'affiche à partir de 2 jours.
+   - **Sans bruit ni vente** : pas de palier fêté, pas de gel (ni gratuit ni Minimoa+), pas d'objet de garde-robe, pas de record.
+   - **Jamais dans le matching** : la série n'entre ni dans `pairAffinity`, ni dans `rankPlans`, ni dans `why`, ni dans l'histoire ; elle n'est montrée à personne d'autre. (Le trait `rythme` de C3 vient des soins, pas de la série, et suit ses propres règles.) Test : changer la série ne change aucun score ni aucune phrase.
+   - **Technique** : `packages/domain/src/seance/streak.ts`, pur : `seanceStreak(prev, day) → { current, lastDay }` (jour suivant ou surlendemain : + 1 ; au-delà : 1 ; même jour : inchangé). Table neuve `seance_streaks` (`user_id` clé, cascade ; `current` int ; `last_day` date ; `updated_at`), dans la migration `seance_commune`, écrite par `AnswerDailySeance`. `GET /v1/seance` et sa réponse rendent `streak: { current, week }` (`week` : 7 booléens, lundi → dimanche, lus dans `seance_answers`). `ritual_states` reste aux anciennes builds, avec leurs règles.
+
+### C2. La séance du jour commune (`packages/domain/src/seance/daily.ts`, pur)
+
+- **Source** : le catalogue existant (`chemin_units`, `chemin_steps`, `chemin_questions`, statut `live`, garde-fou `questionWarnings`, 5 langues, administration `Chemin.tsx`). Il contient 65 univers en ligne : les 6 de départ (2 étapes chacun, `seed/catalogue.ts`) et 59 univers écrits d'un bloc (10 étapes chacun, `seed/packs/`, `SEED_PACKS`, semés au démarrage par `insertMissingQuestions`), soit **602 étapes de 5 questions, 3 010 questions**, chaque étape avec son titre. **Il n'est plus promis à la suppression** (lot 5 amendé).
+- **Règle** : `seanceOfDay(steps, dayNumber)` rend l'étape `steps[dayNumber mod steps.length]`, `steps` = étapes en ligne ayant 5 questions servables en `choice` ou `slider`, triées par **(position de l'étape dans son univers, position de l'univers)** : la 1re étape de chacun des 65 univers dans l'ordre du catalogue, puis la 2e de chacun, puis les étapes 3 à 10 des 59 univers qui en ont. On change donc d'univers chaque jour (l'ordre des univers est déjà écrit pour varier les thèmes). Les questions d'une étape gardent leur ordre. `dayNumber` = nombre de jours depuis `SEANCE_EPOCH` (constante), jour de Paris (`dayOf`, comme le reste de l'app ; les cinq villes y sont). Même étape, mêmes questions, même ordre pour tout le monde. Ni horloge ni aléa : le jour est un paramètre.
+- **Gel** : la séance d'un jour est écrite la veille dans `daily_seances` (ou à la première lecture) et ne change plus, même si le catalogue est modifié dans la journée. L'administration voit les 7 jours à venir et peut échanger deux jours non commencés.
+- **Durée** : 602 jours sans redite. Après la dernière étape, on reprend à la première ; une nouvelle réponse remplace alors l'ancienne dans le calcul. Un univers ou une étape ajoutés plus tard prennent leur place dans le tri pour les jours non encore gelés ; `SEANCE_EPOCH` ne bouge pas.
+- **Passer** : chaque question peut être passée (`skipped`). Une question passée ne compte pour rien. La séance est faite quand les 5 ont une réponse ou un « je passe ».
+- **Quota** : une séance par jour, pour tous, avec ou sans Minimoa+. Pas de bonus.
+- Chaque réponse alimente toujours la vision (`VisionSignals.record`, source `daily`) : « Ta personne du jour » marche sans changement.
+
+### C3. Les signaux de soin (`packages/domain/src/plans/care-style.ts`, pur)
+
+`careStyle(days, today)` lit 28 jours de `care_days` et rend quatre traits, ou `null` pour chacun tant qu'il y a moins de 7 jours avec un soin (« Nino ne sait pas encore ») :
+
+| Trait | Valeurs | Règle |
+|---|---|---|
+| `rythme` | `quotidien`, `a_son_heure` | `quotidien` si 20 jours sur 28 ont au moins un soin |
+| `geste` | `nourrir`, `jouer`, `sieste`, `calin`, `un_peu_de_tout` | le geste qui fait 40 % des gestes ou plus (égalité : ordre de `CARE_ACTIONS`), sinon `un_peu_de_tout` |
+| `moment` | `matin` (avant 12 h), `journee` (12 h–18 h), `soir` (après 18 h), ou `null` | la tranche qui porte la moitié des gestes ou plus ; heure locale |
+| `attention` | `devance`, `repond` | `devance` si 60 % des gestes Nourrir, Jouer, Sieste sont donnés alors que le besoin est encore à 50 ou plus |
+
+Aucune heure exacte n'est gardée (tranches seulement), aucune durée d'écran, aucun jugement : il n'y a pas de valeur « néglige ».
+
+### C4. Le matching (remplace §8, points 2 et 3)
+
+**Affinité entre deux personnes** (`plans/affinity.ts`) : `pairAffinity(a, b) → { score: 0–100, facts }`, symétrique.
+- **Réponses, 0 à 60** : `n` = questions des 30 dernières séances auxquelles les deux ont répondu (hors « je passe ») ; `k` = accords (même option ; deux curseurs à moins de 20). `n < 5` → 30 (neutre). Sinon `round(60 × k / n)`.
+- **Soins, 0 à 40** : 10 par trait de C3 de même valeur ; 5 si l'un des deux est `null` ; 0 s'ils diffèrent.
+
+**Mise en avant** (`plans/compose.ts`, `rankPlans(viewer, plans, day)`), score entier, constantes nommées :
+
+| Terme | Points | Source |
+|---|---|---|
+| Goûts ↔ plan | 0 à 25 | les 5 réponses de l'inscription (verre ou activité ↔ type de lieu ; tôt ou tard ↔ heure ; « je lance » ou « j’écoute » ↔ ce qui manque à la tablée ; « par cœur » ↔ « je viens d’arriver » avec qui pose ; curiosité) |
+| Tablée | 0 à 40 | moyenne de `pairAffinity` avec les places actives (qui pose compris), × 0,4 |
+| Proximité | 10, 5, 0 | bande |
+| Urgence | + 20, + 20 | plan à une personne de la confirmation ; personne protégée en attente et spectateur protégé |
+
+Égalités : `unitFromSeed(viewer|plan|jour)`. Le premier est le plan tendu en fin de séance et sur le Quartier ; **tous les autres restent listés** (le score range, il n'exclut jamais). La tournée reste la trace réelle de cette mise en avant (`plan_showings`).
+
+**Explication** (`why`) : la phrase du terme qui pèse le plus, tirée de `packages/content` et remplie par des faits vrais. Avant confirmation, jamais de prénom ni de réponse, seulement des comptes :
+- réponses : « À cette table, on a répondu comme toi à 4 questions sur 5 aujourd’hui. » (une seule personne assise : « Qui pose ce plan a répondu comme toi à 4 questions sur 5 aujourd’hui. ») ;
+- soins : « Deux personnes de cette table passent voir leur minimoa tous les jours. Comme toi. » ;
+- goûts : « Celle qui pose ce plan connaît toutes les adresses. Toi, tu viens d’arriver. Ça devrait coller. »
+
+**Histoire de la tablée** (`tableStory(seats)`, tablée confirmée seulement) : trois phrases au plus, **une par famille de faits**, dans cet ordre : complément (goûts), réponse commune (trait `tag` d'une option choisie par deux personnes au moins, la séance du jour d'abord), soin commun.
+- « Camille connaît toutes les adresses. Toi, tu viens d’arriver. »
+- « Sasha et toi, ce matin : plutôt un dîner à quatre qu’une grosse soirée. »
+- « Léa et Tom nourrissent leur minimoa avant qu’il ait faim. Des gens prévoyants. » · « Vous êtes trois à passer voir votre minimoa tous les jours. Du monde fiable, a priori. » · « Malo et toi, vous vous occupez du vôtre le soir. Personne ne sera pressé. » · « Camille joue avec le sien plus qu’elle ne le nourrit. Toi aussi. Ça promet. »
+- Version sans prénom pour la carte partagée : « Deux qui nourrissent leur minimoa avant qu’il ait faim. Des gens prévoyants. »
+
+**Vie privée, règles testées** :
+1. Une phrase ne naît que d'un fait **partagé** par au moins deux personnes de la tablée confirmée ; jamais la réponse d'une personne seule, jamais une réponse à une question passée.
+2. `a_son_heure` et `repond` entrent dans le score mais ne sont **jamais** dits à autrui (liste `SPOKEN_CARE` : `quotidien`, `devance`, les gestes, les moments).
+3. Ni le genre, ni l'âge, ni la position exacte n'entrent dans `pairAffinity`. Aucun trait n'est déduit au-delà de C3 et des `tag` du catalogue (qui interdit santé, religion, politique, orientation).
+4. Rien n'est vendu, rien ne sert à une publicité, rien ne part chez un tiers ; pas d'IA dans le calcul.
+5. La personne voit tout ce qui sert (`GET /v1/me/known`), modifie ses 5 goûts, et peut repartir de zéro (`DELETE /v1/me/known` : efface `seance_answers`, `care_days` et les observations de vision de source `daily`).
+6. Dit à la première séance et dans Moi : « Nino s’en sert pour composer tes tablées. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun. »
+
+**Tests** (`plans.test.ts`, `seance.test.ts`) : même entrée, même sortie ; `pairAffinity(a, b) = pairAffinity(b, a)` ; un accord de plus ne baisse jamais le score ; profil vide = 30 + 20, jamais 0 ; deux `a_son_heure` valent autant que deux `quotidien` ; le genre ne change pas le score ; `rankPlans` rend tous les plans reçus ; `tableStory` ne cite aucun trait hors `SPOKEN_CARE`, aucune question passée, aucun fait porté par une seule personne ; `seanceOfDay` rend la même étape pour deux personnes, ne sert jamais deux jours de suite le même univers sur le catalogue de départ, couvre les 602 étapes une fois chacune avant de boucler ; table de `careStyle` (seuils 7, 20, 40 %, 50 %, 60 %).
+
+### C5. Architecture : ce qui change
+
+**Domaine.** Nouveau `packages/domain/src/seance/` (`daily.ts`). Dans `plans/` : `care-style.ts`, `affinity.ts`, et `compose.ts` selon C4. `care.ts` ne change pas. `chemin/` reste pour les anciennes builds ; `revelationOf` et `knowsLevelOf` sont réutilisés.
+
+**Tables** (migration additive `20261209100000_seance_commune.sql`, tables neuves, RLS sans politique) :
+
+| Table | Colonnes | Rôle, conservation |
+|---|---|---|
+| `daily_seances` | `day` (clé), `step_id`, `question_ids text[]`, `created_at` | la séance gelée de chaque jour |
+| `seance_answers` | `user_id` (cascade), `day`, `question_id`, `option_id` nul, `value` smallint nul, `skipped` bool défaut faux, `axis`, `signal`, `answered_at` ; clé `(user_id, day, question_id)` ; index `(day, question_id)` | réponses aux séances communes ; **effacées après 90 jours** (le profil de vision ne garde que des moyennes par axe) |
+| `care_days` | `user_id` (cascade), `day`, `feed`, `play`, `nap`, `cuddle`, `morning`, `daytime`, `evening`, `ahead` (smallint, défaut 0) ; clé `(user_id, day)` | un compte par jour, écrit par le cas d'usage du soin (toutes builds) ; **effacé après 35 jours** |
+
+Qui range quoi :
+- `taste_answers` (lot 0, inchangée) : les **5 goûts de sortie** de l'inscription, une ligne par question, modifiables dans Moi. La source `daily` n'est plus écrite (la contrainte reste : pas de migration destructive).
+- `seance_answers` : les réponses des builds « Plans » aux séances communes.
+- `chemin_sessions`, `chemin_answers`, `chemin_progress` : les réponses du chemin personnel des **anciennes builds**, seules à y écrire ; retirées à la phase « contract ». On n'y écrit pas les séances communes : on ne lie pas le neuf à des tables promises à la suppression (même raison que pour `groups`).
+- `pet_events` : inchangée (historique du caractère) ; elle n'a ni tranche horaire ni niveau du besoin, d'où `care_days`.
+
+**Contrat** (par ajout, `packages/contract/src/v7/seance.ts` ; les formes de question et d'option du chemin sont réutilisées, pas recopiées) :
+
+| Route | Rôle |
+|---|---|
+| `GET /v1/seance` | `{ day, state: todo | done, title, questions[5], mascot }` |
+| `POST /v1/seance/reponses` `{ day, answers[5] : { questionId, optionId? , value? , skipped? } }` | idempotent ; rend `learned` (phrase de `revelationOf`), `tonight` (`{ plan: PlanCardZ, why, others }` ou `null`), `mine` (mon plan confirmé de ce soir, s'il existe) |
+| `GET` · `DELETE /v1/me/known` | ce que le minimoa sait (goûts, traits des séances, `careStyle`) · repartir de zéro |
+
+`GET`/`POST /v1/tastes` ne sert plus que les 5 goûts. `Me.plans` gagne `seance: { day, state }`. `PlanDetailZ.why` et `story` ne changent pas de forme.
+
+**API.** Module `modules/seance/` (`GetDailySeance`, `AnswerDailySeance`, `SeanceJobs`), port de lecture sur le contenu du chemin ; `modules/pets` écrit `care_days` dans le cas d'usage du soin ; `ListPlans` charge en lot les réponses et `care_days` des places actives. `SeanceJobs.runDue(now)` (une ligne dans `tick/jobs.ts`, idempotent) : écrit la séance du lendemain, efface `seance_answers` de plus de 90 jours et `care_days` de plus de 35 jours.
+
+**Notifications** (amende §10) : le rappel de la séance n'est plus retiré pour les builds « Plans » : type existant `daily_challenge`, variante `step: 'seance'`, « Les 5 questions du jour sont là. » / « Les mêmes pour tout le monde. 2 minutes. », priorité `ritual`, rien si la séance est faite. `plan_featured` (lot 2) ne part que si la séance du jour n'a pas été faite à 17 h : au plus une relance « rituel » par jour. Restent retirés : série (aucune notification, même gardée à l'écran), besoins du minimoa, premiers pas liés au chemin.
+
+**Suppression dans l'app** (amende §12) : on ne supprime plus `(tabs)/pet`, les soins ni `chemin/seance`. On ne supprime plus `craft` (choix du minimoa). On supprime : le chemin visuel, `chemin/fin`, `pet/serie` (remplacé par une feuille), niveaux, bonus, `vision`, `ta-vision`, `pret`, `mots`. `i18n-check` : « séance », « soin », « nourrir », « jours d’affilée » sortent de la liste `FORBIDDEN` ; « chemin », « univers », « étape », « niveau », « gel », « palier » y restent.
+
+**Anciennes builds** : rien ne change pour elles (chemin personnel, série, routes actuelles).
+
+### C6. Lots : ce qui change
+
+| Lot | Changement |
+|---|---|
+| **0 · Socle** (livré, `b4af071`) | Rien à défaire. `taste_answers` reste. À ajouter avant le 13 déc. : migration `seance_commune`, `seance/daily.ts`, contrat `v7/seance.ts`, dépôts mémoire. |
+| **1 · La soirée type** | **Quatre onglets**, accueil Minimoa (panneau et soins existants, carte « Séance du jour », aperçu « Ce soir »), séance commune de bout en bout, fin de séance qui tend un plan (lot 1 : classé sur goûts, proximité et urgence seulement), écriture de `care_days` dès le premier jour, rappel de la séance, **choix du minimoa à l'inscription**, **série sobre** (puce et feuille, `seance_streaks`). **On ne supprime plus** l'accueil, les soins ni `craft` ; on supprime toujours chemin visuel, niveaux, gels, paliers. Critères en plus : deux comptes reçoivent la même séance le même jour (test e2e) ; la fin de séance mène à « J’en suis » en une touche ; aucune jauge à l'écran ; la série ne change aucun score (test). |
+| **2 · Le minimoa travaille** | `careStyle`, `pairAffinity`, terme « Tablée » dans `rankPlans`, phrases de réponses et de soin dans `why` et dans l'histoire, Moi › « Ce que Nino sait de toi » avec « Repartir de zéro », ligne « Aujourd’hui à Paris » en fin de séance (part réelle d'une réponse, par ville, à partir de 50 réponses). La « question du jour » sort du lot. |
+| **3** | Widget : séance du jour puis « Ce soir ». Le reste inchangé. |
+| **5 · Contract** | Le catalogue (`chemin_units`, `chemin_steps`, `chemin_questions`, `chemin_scenes`) et sa vue d'administration **restent** ; seuls partent `chemin_sessions`, `chemin_answers`, `chemin_progress` et les routes du chemin personnel. |
+
+Ordre de coupe du lot 1, complété (jamais dans la sécurité) : week-end, liste en plus de la carte, partage du plan, puis le plan tendu en fin de séance (remplacé par la ligne « Ce soir · 5 plans »).
+
+### C7. Conséquences et risques en plus
+
+- **Positif** : l'accueil existe déjà en production (moins à défaire) ; le catalogue relu sert tel quel ; une séance commune donne des réponses comparables entre tous, donc une affinité simple et un sujet de conversation tout trouvé.
+- **Trois choses sur l'accueil** (soins, séance, plans) contre « charge cognitive faible » : une seule action jaune à la fois (« Commencer », puis « J’en suis »), ni chemin, ni jauge ; la série tient en une puce.
+- **Profondeur du catalogue** : aucun risque, 602 jours de séances existent déjà. Reste une relecture d'échantillon des 59 univers récents avant le 11 janvier (ton, garde-fou `questionWarnings`), puisque chaque étape sera désormais vue par tout le monde le même jour.
+- **Profilage** (RGPD) : le calcul reste explicable, sans donnée sensible, effaçable ; la politique de confidentialité gagne un paragraphe « Comment ton minimoa compose les tablées » (signaux, durées de 90 et 35 jours, effacement).
+- **Petite tablée** : avec une seule personne assise, le compte « 4 sur 5 » parle d'elle. Il ne dit ni quelles questions ni quelles réponses ; accepté, à surveiller.
+- **Biais de conformité** : la part de la ville ne s'affiche qu'après la séance, jamais pendant.
+
+### C8. Moment filmable
+
+Le minimoa est un moment filmable en soi : **la séance du jour, de la gamelle au plan**. Un soin (il réagit), les 5 questions que toute la ville a reçues ce jour-là (il réagit à chaque réponse, `AnimatedMascot`), puis **il tend le plan de ce soir** (« Celui-là, il est pour toi. »). Répétable chaque jour par n'importe quel créateur, sans tablée ni autorisation de visage. Il passe en tête des moments de `DIRECTION-PLANS.md` et ouvre la première vidéo.
+
+### C9. Questions ouvertes ajoutées
+
+Aucune : promesse, choix du minimoa et série sont tranchés (C1 bis). Restent les questions 1 et 2 (ambassadeurs, relecture du soir).

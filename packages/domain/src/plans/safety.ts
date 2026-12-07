@@ -69,13 +69,23 @@ export interface TableDecision {
  * Applique `confirmedSeats` à une tablée dont certaines places sont déjà confirmées : une confirmation ne se retire
  * jamais (les visages ont été vus). Un départ qui laisse une personne protégée seule ne « dé-confirme » rien ; elle voit
  * la tablée et reste libre de se retirer.
+ *
+ * Mais personne de nouveau ne rejoint une personne protégée restée seule : si les places actives comptent exactement
+ * une personne protégée et qu'elle est déjà confirmée, aucune nouvelle place n'est confirmée (sinon `confirmedSeats`,
+ * qui la met de côté, confirmerait des hommes face à elle). Les nouveaux attendent l'arrivée d'une deuxième personne
+ * protégée ; alors tout le monde est confirmé. Parade, entre autres, à la complice qui s'assoit pour faire confirmer une
+ * femme puis repart avant que des amis de qui pose n'arrivent.
  */
 export function confirmTable(i: { hostId: string; minTable: MinTable; seats: readonly TableSeatState[] }): TableDecision {
-  const now = new Set(confirmedSeats(i));
+  const seen = new Set<string>();
+  const seats = i.seats.filter((s) => (seen.has(s.userId) ? false : (seen.add(s.userId), true)));
+  const protectedSeats = seats.filter((s) => isProtected(s.gender));
+  const aloneConfirmed = protectedSeats.length === 1 && protectedSeats[0]?.confirmed === true;
+  const now = new Set(aloneConfirmed ? [] : confirmedSeats({ ...i, seats }));
   const confirmed: string[] = [];
   const newlyConfirmed: string[] = [];
   const waiting: string[] = [];
-  for (const s of i.seats) {
+  for (const s of seats) {
     if (s.confirmed) confirmed.push(s.userId);
     else if (now.has(s.userId)) {
       confirmed.push(s.userId);
