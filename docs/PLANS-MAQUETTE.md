@@ -680,7 +680,7 @@ Pour chaque planche, Fable compte : tâches, boutons principaux, blocs au premie
 ### 9.6 Trois risques pour le code (relecture finale de Fable, 7/12/2026)
 1. **Longueurs variables** : titres jusqu'à 60 caractères en Allo capitales, noms de lieux, 4 autres langues, Dynamic Type. « 2 lignes », « une ligne d'info » et « jamais coupé » ne tiennent qu'avec les données françaises de la maquette (9 px de marge en 375) : écrire et tester une règle de repli (troncature du lieu d'abord, puis du titre sur 3 lignes, jamais de l'heure).
 2. **Une seule machine d'état** côté domaine pour séance, soir, hier, sieste, série et pastilles : les planches se contredisaient déjà entre onglets.
-3. **Composants uniques dans `packages/ui`** : barre d'onglets, ligne de liste, carte de plan, tablée. Mesurer tôt sur appareil réel le flou des visages, la carte à étiquettes inclinées et la pilule translucide (renforcée quand « Augmenter le contraste » est actif).
+3. **Composants uniques dans `packages/ui`** : barre d'onglets, ligne de liste, carte de plan, tablée. Mesurer tôt sur appareil réel le flou des visages, la carte du quartier à étiquettes et la pilule translucide (renforcée quand « Augmenter le contraste » est actif).
 
 ### 9.7 Maquette validée (Fable, 7/12/2026)
 Version de référence pour le code : **artifact `c30e7ec3-e3b4-46e3-b21d-8f74f2af37cc`, version `1796669964-fef3`** (43 planches, contrôlées par rendu réel en 390×844 et 375×667, tous états).
@@ -690,3 +690,7 @@ Réserves à porter dans le code, sans republier la maquette :
 - carte du Quartier : marge basse = hauteur de la feuille + tête du minimoa (~48 px), aucune épingle sous lui ;
 - dates courtes par un seul `formatDate` ;
 - ne pas porter les règles CSS mortes de la maquette (`.bouton44`, `.pla.ax .puce`, `G.autres`).
+
+### 9.8 Carte du minimoa, version de marque (7/12/2026, 22 h)
+Remplace les mesures du panneau de §8.2 : dégradé de l'espèce (`speciesGradient`, Nino `#FF5A3C → #FF8F6B`), rayon 32, nom en Allo 52 px (44 px en 375), minimoa en peluche 3D cadré en buste qui déborde à droite et sous la carte (208 px en 390, 184 px en 375), ombre portée des panneaux V6. Carte 208 px de haut en 390, 176 px en 375. Pas de décor (`PetStage`) : il ajoute des couleurs. `HomePanel.tsx` (184/168 px) sera aligné au code.
+Éléments du plan de quartier (nom de rue qui suit la rue, pâtés de maisons) : ce ne sont pas des cartes, ils gardent leur angle.
