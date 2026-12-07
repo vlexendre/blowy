@@ -672,6 +672,8 @@ Pour chaque planche, Fable compte : tâches, boutons principaux, blocs au premie
 - **Titre de question** : zone fixe de 3 lignes (96 px), alignée en haut, `text-wrap: balance` ; le minimoa ne bouge pas d'une question à l'autre (68 questions françaises du catalogue demandent 3 lignes).
 - **Aplat du minimoa** : les cartes au repos sont sombres ; seule la carte choisie (et le panneau du minimoa) prend l'aplat de son pelage, couleurs prises dans `packages/tokens`.
 - **Cercle pointillé = place libre**, et rien d'autre.
+- **Aucune carte penchée** (fondateur, 7/12, 21 h 46) : cartes, étiquettes, épingles, vignettes, souvenirs restent droits ; seul le minimoa bouge, et il revient droit.
+- **La carte du minimoa garde la marque de la version en production** (fondateur, 7/12) : minimoa grand et en volume, nom en Allo très gros, matière de l'espèce ; la marque vient d'une carte plus forte, jamais d'éléments en plus.
 - **« Ce que Nino a appris »** reste : dans la bulle du minimoa en fin de séance sans plan, et en puce dans « Tes réponses » de V7-Moi.
 - **Exception « série »** : le mot est permis dans le texte exact d'une option du catalogue (« un livre ou une série ») ; l'interdit vise la mécanique des jours d'affilée.
 
