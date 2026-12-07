@@ -47,7 +47,7 @@ export const grenoble: CityPage = {
         '**La culture** : la Belle Électrique, scène de musiques actuelles près de Berriat, et la MC2, maison de la culture, ont une programmation où l’on vient volontiers seul. En juillet, le festival Cabaret Frappé fait vibrer le Jardin de ville ; au printemps, le Street Art Fest Grenoble-Alpes propose des balades guidées pour découvrir les fresques.',
         '**Les tribunes** : les soirs de hockey, les Brûleurs de Loups remplissent la patinoire Polesud ; le GF38 au stade des Alpes et le FC Grenoble pour le rugby rassemblent aussi des habitués qui chantent ensemble.',
         '**Les associations** : bénévolat, chorale, théâtre, échanges de langues… Pour savoir lesquelles valent le coup, lis notre sélection d’[activités où l’on se lie vraiment](/guides/associations-activites-rencontrer-du-monde/). Fraîchement arrivé ? Suis notre plan pour [se faire des amis quand on débarque dans une nouvelle ville](/guides/se-faire-des-amis-nouvelle-ville/), et si tu sors souvent sans personne, nos idées pour [rencontrer des gens en sortant seul](/guides/rencontrer-des-gens-seul/) marchent à Saint-Bruno comme à l’Île Verte.',
-        'Grenoble n’est pas isolée : Lyon est à environ une heure et demie de train. Vois comment [rencontrer du monde à Lyon, entre Presqu’île et Croix-Rousse](/se-faire-des-amis/lyon/), comment [se faire des amis à Saint-Étienne](/se-faire-des-amis/saint-etienne/) ou, si tu traverses la frontière pour le travail, comment [trouver sa bande à Genève](/se-faire-des-amis/geneve/). Pour faire venir Minimoa dans ton coin, [ouvre ton quartier grenoblois](/quartier/) ; et pour savoir quel ami tu es, [fais le test d’amitié](/quiz/).',
+        'Grenoble n’est pas isolée : Lyon est à environ une heure et demie de train. Vois comment [rencontrer du monde à Lyon, entre Presqu’île et Croix-Rousse](/se-faire-des-amis/lyon/), comment [se faire des amis à Saint-Étienne](/se-faire-des-amis/saint-etienne/) comment [trouver sa bande à Genève](/se-faire-des-amis/geneve/) ou [se faire des amis au bord du lac d’Annecy](/se-faire-des-amis/annecy/). Pour faire venir Minimoa dans ton coin, [ouvre ton quartier grenoblois](/quartier/) ; et pour savoir quel ami tu es, [fais le test d’amitié](/quiz/).',
       ],
     },
   ],
@@ -81,5 +81,5 @@ export const grenoble: CityPage = {
   guides: ['associations-activites-rencontrer-du-monde', 'se-faire-des-amis-nouvelle-ville', 'rencontrer-des-gens-seul'],
   image: { src: '/img/m/suzie_joue.webp', width: 450, height: 500, alt: 'Suzie, une minimoa rose à antennes pompons, qui joue' },
   og: { lines: ['SE FAIRE', 'DES AMIS', 'À GRENOBLE.'], panel: 'violet' },
-  updated: '2026-11-28',
+  updated: '2026-12-07',
 };

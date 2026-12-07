@@ -247,6 +247,21 @@ SEO quand `treg` est disponible.
   mobile / 95-100-100, Brest 100-100-100. Positions (treg, 3 requêtes, 0,011 $) : « appli pour se faire des amis »
   sorti du top 30 (21e la veille : fluctuation à surveiller), absent du top 30 sur Lille (7e relevé) et Toulouse.
   Prochaine ville : Annecy (puis Limoges).
+- 7 décembre 2026 : page ville `/se-faire-des-amis/annecy/` (prochaine grande ville absente par population, populations
+  légales 2021 de l'Insee : Annecy 131 715, devant Limoges 129 760 ; requêtes « se faire des amis / rencontrer des gens à
+  Annecy ») : commune nouvelle de 2017 (six communes), campus d'Annecy-le-Vieux, frontaliers de Genève ; vieille ville,
+  Bonlieu et Pâquier, Annecy-le-Vieux, Marquisats, Novel et Teppes, communes déléguées ; marchés (vieille ville mardi,
+  vendredi, dimanche ; boulevard Taine le samedi ; Novel le jeudi ; Teppes le dimanche ; brocante le dernier samedi du
+  mois), tour du lac (36 km dont 30 aménagés, moitié en voie verte), Marathon du lac, Brise Glace (483 + 120 places,
+  6 studios), Bonlieu scène nationale, festival d'animation (21-27 juin 2026, projections gratuites au Pâquier),
+  Noctibules, Descente des alpages, marché de Noël (jusqu'au 4 janvier 2027), FC Annecy ; sans zone de quartier. Citée dans
+  le texte de Genève, Grenoble et du guide « nouvelle ville ». **JSON-LD** : les pages villes émettent désormais un
+  `Article` (titre, description, image, `dateModified`, ville en `about`) en plus de la FAQ et du fil d'Ariane.
+  Santé : 108 URLs en 200, aucune erreur ; Lighthouse mobile / 84 au premier passage (pic de TBT), 94-95 sur trois
+  mesures suivantes, Amiens 97-100-100. Positions (treg, 4 requêtes, 0,017 $) : absent du top 30 sur « appli pour se
+  faire des amis », « application pour se faire des amis », Amiens (mesure de départ) et « rencontrer des gens à lyon ».
+  Maillage : 0 page orpheline sur 109 indexables, profondeur ≤ 3. Prochaine ville : Limoges (puis Perpignan, Metz :
+  vérifier l'ordre INSEE) ; envisager d'enrichir le guide « application » (21e le 5/12, hors top 30 depuis).
 
 ## 6. Blog d'actualité et GEO
 
