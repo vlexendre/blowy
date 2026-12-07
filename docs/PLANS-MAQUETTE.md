@@ -674,3 +674,8 @@ Pour chaque planche, Fable compte : tâches, boutons principaux, blocs au premie
 - **Cercle pointillé = place libre**, et rien d'autre.
 - **« Ce que Nino a appris »** reste : dans la bulle du minimoa en fin de séance sans plan, et en puce dans « Tes réponses » de V7-Moi.
 - **Exception « série »** : le mot est permis dans le texte exact d'une option du catalogue (« un livre ou une série ») ; l'interdit vise la mécanique des jours d'affilée.
+
+### 9.6 Trois risques pour le code (relecture finale de Fable, 7/12/2026)
+1. **Longueurs variables** : titres jusqu'à 60 caractères en Allo capitales, noms de lieux, 4 autres langues, Dynamic Type. « 2 lignes », « une ligne d'info » et « jamais coupé » ne tiennent qu'avec les données françaises de la maquette (9 px de marge en 375) : écrire et tester une règle de repli (troncature du lieu d'abord, puis du titre sur 3 lignes, jamais de l'heure).
+2. **Une seule machine d'état** côté domaine pour séance, soir, hier, sieste, série et pastilles : les planches se contredisaient déjà entre onglets.
+3. **Composants uniques dans `packages/ui`** : barre d'onglets, ligne de liste, carte de plan, tablée. Mesurer tôt sur appareil réel le flou des visages, la carte à étiquettes inclinées et la pilule translucide (renforcée quand « Augmenter le contraste » est actif).
