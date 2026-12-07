@@ -43,48 +43,54 @@ L'API garde les anciennes routes tant que d'anciennes versions tournent.
 5. **L'arrivée** : six inconnus se cherchent du regard devant un bar (visages des seules personnes d'accord).
 6. **Le lendemain** : « 6 inconnus, 1 table, 0 silence gênant (d’après Nino). »
 
-**Première vidéo à tourner** (25 à 35 s, verticale, dans la ville de lancement) : écran filmé, la créatrice lit trois titres à voix haute, choisit le plus absurde, touche « J’en suis », le flou tombe ; coupe ; elle pousse la porte du bar. Titre à l'écran dès la première seconde. Uniquement de vrais plans d'ambassadeurs.
+**Première vidéo à tourner** (25 à 35 s, verticale, une par ville, la première dans la ville la plus dense) : écran filmé, la créatrice lit trois titres à voix haute, choisit le plus absurde, touche « J’en suis », le flou tombe ; coupe ; elle pousse la porte du bar. Titre à l'écran dès la première seconde. Uniquement de vrais plans d'ambassadeurs.
 
 ## Principes
 
 - **Ton** : doux, avec de l'esprit. L'absurde vient des titres ; l'interface reste calme. Aucun reproche, aucune vente sur un état vide ou raté.
 - **Amitié entre inconnus.** Une rencontre peut devenir autre chose ; l'app n'a ni mode ni mot pour cela.
-- **Sécurité visible, jamais menaçante** : photo prise à l'inscription, lieu public choisi dans une liste, jamais une femme ou une personne non binaire seule face à des hommes, à deux seulement en lieu fermé et fréquenté avant 22 h, « Entre filles », signaler en deux touches. L'app ne dit jamais pourquoi elle attend.
+- **Sécurité visible, jamais menaçante** : photo prise à l'inscription (c'est la photo de profil ; l'app ne prétend reconnaître personne : « C’est dans la boîte. »), lieu public choisi dans une liste, jamais une femme ou une personne non binaire seule face à des hommes, à deux seulement en lieu fermé et fréquenté avant 22 h, « Entre filles », signaler en deux touches. L'app ne dit jamais pourquoi elle attend.
 - **Sobriété et vérité** : trois onglets, une action par écran, aucune fonction cachée ; jamais de faux plan, des nombres réels, un chat vraiment effacé.
 - **ADA 2027.** L'histoire tient mieux qu'avant : *le compagnon · le lien · la ville*. **Social Impact** : nous dirons combien de tablées ont eu lieu et combien de liens en restent, pas des minutes d'écran. **Delight and Fun** : la tournée, le flou qui tombe, l'histoire de la tablée, trois moments signés. L'inclusivité reste le plancher : aucune règle de tablée ne révèle un genre.
 
-## Indicateurs et seuil d'arrêt
+## Cinq villes, cinq amorçages
 
-Mesurés par semaine, dans la ville, côté serveur (administration, vue « Plans ») :
+Lancement simultané à **Paris, Lyon, Marseille, Bordeaux et Lille**. Dans chacune : deux ou trois quartiers d'amorçage contigus, 10 à 15 ambassadeurs réels (Minimoa+ offert), 150 lieux publics validés à la main avant leur arrivée (import OpenStreetMap, puis relecture). **Ta ville est gratuite ; Minimoa+ ouvre les quatre autres.** Le risque est la densité : cinq cartes à remplir au lieu d'une. On le suit ville par ville, et on renforce une ville faible par des ambassadeurs, jamais par de faux plans.
 
-| Indicateur | Cible à 6 semaines |
+## Indicateurs (pilotage, sans seuil d'arrêt)
+
+Décision du fondateur : on va au bout de la refonte. Ces chiffres se lisent chaque lundi, **par ville**, côté serveur (administration, vue « Plans ») ; ils décident où mettre les ambassadeurs, les créateurs et la relecture.
+
+| Indicateur | Cible par ville, 6 semaines après les ambassadeurs |
 |---|---|
-| Plans ayant eu lieu (le chiffre qui compte) | 40 par semaine, dont la moitié posés par d'autres que les ambassadeurs |
+| Plans ayant eu lieu (le chiffre qui compte) | 15 par semaine, dont la moitié posés par d'autres que les ambassadeurs |
 | Plans confirmés / plans posés | ≥ 50 % |
 | Plans ayant eu lieu / plans confirmés | ≥ 70 % |
 | Personnes assises une 2e fois dans les 14 jours | ≥ 35 % |
 | Bonjours rendus par plan ayant eu lieu | ≥ 1 |
 | Sécurité | aucun incident grave ; titres relus dans l'heure le soir |
 
-**Seuil d'arrêt** — le 15 février, si moins de 10 plans par semaine ont lieu hors plans d'ambassadeurs, ou si moins de 30 % des plans posés sont confirmés, « Plans » n'est pas la version candidate et aucune deuxième ville n'ouvre. Un incident grave de sécurité suspend l'ouverture, quelle que soit la courbe.
+Un incident grave de sécurité suspend l'ouverture de la ville concernée, quelle que soit la courbe.
 
 ## Calendrier
 
 | Date | Jalon |
 |---|---|
-| 13 déc. | ADR accepté, socle (règles, contrat, base) |
+| 13 déc. | Socle (règles, contrat, base) ; import des lieux des cinq villes lancé |
 | 4 janv. | Lot 1 en TestFlight interne : une soirée complète |
-| 11 janv. | Ambassadeurs de la ville sur TestFlight ; première vidéo tournée dans la semaine |
+| 11 janv. | Ambassadeurs des cinq villes sur TestFlight, 150 lieux validés par ville ; premières vidéos dans la semaine |
 | 24 janv. | Lot 2 : tournée, histoire de la tablée, cartes à partager |
-| **1er fév.** | **Gel des fonctions** (lot 3 : Minimoa+, villes, 5 langues) |
-| 15 fév. | Point de non-retour : indicateurs lus, décision écrite |
+| **1er fév.** | **Gel des fonctions** (lot 3 : Minimoa+, les quatre autres villes, 5 langues) |
+| 10 fév. | Revue des quotas à 30 jours |
 | **1er mars** | **Version candidate** envoyée à Apple |
 | 12 avr. | Fin de la finition |
 
-## Décisions encore ouvertes (pour le fondateur)
+## Décisions prises (fondateur, 7 décembre 2026)
 
-1. **Quelle ville ?** Recommandation : celle où tu peux être présent aux vingt premiers plans ; à défaut, Lyon (compacte, identité forte, déjà sur la première capture).
-2. **Les quotas** (1 plan posé par semaine en gratuit, 1 par jour avec Minimoa+, 2 rejoints par jour). Recommandation : confirmer, offrir Minimoa+ aux ambassadeurs pour ne pas brider l'offre, revoir à 30 jours.
-3. **La photo.** Recommandation : la photo de l'inscription est la photo de profil, sans comparaison de visages ; remplacer « C’est bien toi. » par une phrase que l'app peut tenir.
-4. **La feuille Minimoa+.** Recommandation : produits inchangés, deux prix à l'écran (annuel avec essai, mensuel), e-mail aux abonnés avant la sortie.
-5. **Le 15 février.** Recommandation : accepter dès maintenant le seuil ci-dessus et garder la version actuelle publiable jusqu'à cette date.
+1. **Cinq villes** en même temps ; sa ville gratuite, les autres avec Minimoa+.
+2. **Quotas** validés (1 plan posé par semaine en gratuit, 1 par jour avec Minimoa+, 2 rejoints par jour), revus à 30 jours ; Minimoa+ offert aux ambassadeurs.
+3. **Photo** de l'inscription = photo de profil, sans comparaison de visages.
+4. **Pas de seuil d'arrêt.**
+5. **Feuille Minimoa+** : produits inchangés, deux prix (annuel avec essai, mensuel), e-mail aux abonnés avant la sortie.
+
+Reste ouvert : le nom des ambassadeurs et des quartiers d'amorçage de chaque ville, et qui relit les titres chaque soir à partir du 11 janvier.

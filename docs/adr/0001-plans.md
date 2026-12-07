@@ -1,6 +1,6 @@
 # ADR 0001 — Refonte « Plans »
 
-- **Statut** : proposé (à accepter par le fondateur ; les points de « Questions ouvertes » ne bloquent pas le lot 0).
+- **Statut** : accepté (fondateur, 7 décembre 2026 ; voir « Décisions du fondateur » en fin de document).
 - **Date** : 7 décembre 2026.
 - **Auteur** : Fable (stratégie et architecture produit).
 - **Références** : `docs/PLANS-MAQUETTE.md` (§1, §6, §7 prévalent), `docs/ARCHITECTURE.md`, `docs/VERSIONING.md`, `docs/ADA-2027.md`, `docs/DIRECTION-PLANS.md`.
@@ -15,7 +15,7 @@ Contraintes non négociables :
 2. **Règle 2.5.19** : aucune fonction cachée dans le binaire. On supprime, on ne masque pas. L'adaptation se fait côté serveur, par build (précédent : `APP_IOS_ADA_BUILD`).
 3. **Règles du dépôt** : API seul écrivain ; règles dans `packages/domain` (pur) ; ports + adaptateur mémoire ; « qui voit qui » seulement dans `Audience` ; un `XxxJobs.runDue(now)` idempotent par module.
 4. **Calendrier ADA** : gel des fonctions le 1er février 2027, version candidate le 1er mars.
-5. **Lancement dans une seule ville**, amorcée par de vrais ambassadeurs. Jamais de faux plan montré à un vrai compte.
+5. **Lancement dans cinq villes en même temps** — Paris, Lyon, Marseille, Bordeaux, Lille — chacune amorcée par de vrais ambassadeurs. Jamais de faux plan montré à un vrai compte.
 
 ## Décision
 
@@ -29,7 +29,7 @@ Fichiers : `model.ts`, `rules.ts` (statuts, fenêtres, quotas), `safety.ts` (con
 | `Plan` | `id`, `hostId`, `placeId`, `title`, `startsAt`, `localDay`, `timezone`, `capacity` (2 à 6, qui pose compris), `womenOnly`, `minTable` (2 ou 3, figé à la création), `status` | Le moment (`tonight`, `weekend`) se déduit de `localDay` et du jour courant, il n'est pas stocké. |
 | `Seat` (place à la tablée) | `planId`, `userId`, `role` (`host`, `guest`), `status` (`pending`, `confirmed`, `left`, `removed`), `joinedAt`, `confirmedAt` | La tablée = les places `pending` et `confirmed`, dans l'ordre d'arrivée. |
 
-**Fenêtres** (constantes de `rules.ts`, chiffres à confirmer) : « ce soir » = début le jour même entre 17 h et 23 h 30 ; « ce week-end » = samedi ou dimanche qui vient, début entre 9 h et 23 h 30, posable à partir du jeudi ; un plan se pose au moins 90 min avant son heure ; on peut s'asseoir jusqu'à l'heure du plan.
+**Fenêtres** (constantes de `rules.ts`, décidées) : « ce soir » = début le jour même entre 17 h et 23 h 30 ; « ce week-end » = samedi ou dimanche qui vient, début entre 9 h et 23 h 30, posable à partir du jeudi ; un plan se pose au moins 90 min avant son heure ; on peut s'asseoir jusqu'à l'heure du plan.
 
 **Statuts d'un plan et transitions** (`nextPlanStatus`, testé cas par cas) :
 
@@ -59,7 +59,7 @@ Algorithme : (1) si la tablée compte **exactement une** personne protégée, el
 Conséquences voulues, à écrire en tests (table de vérité, 25 cas au moins) :
 - homme pose + femme arrive → personne n'est confirmé ; un 2e homme arrive → les deux hommes confirmés, elle attend ; une 2e femme ou personne non binaire arrive → tout le monde confirmé ;
 - femme pose + hommes arrivent → rien tant qu'une 2e personne protégée n'est pas là ;
-- « Je préfère ne pas le dire » n'est jamais protégée et ne compte jamais comme 2e personne protégée ; **lecture stricte retenue** : face à elle, une femme seule attend aussi (on ne sait pas qui elle est) ;
+- « Je préfère ne pas le dire » n'est jamais protégée et ne compte jamais comme 2e personne protégée ; **lecture stricte décidée** : face à elle, une femme seule attend aussi (on ne sait pas qui elle est) ;
 - « Entre filles » : toutes protégées, donc confirmé à 2 (ou 3 selon le lieu et l'heure) ;
 - parc, place, marché, balade, ou début à 22 h et plus : jamais à 2.
 
@@ -67,14 +67,14 @@ Conséquences voulues, à écrire en tests (table de vérité, 25 cas au moins) 
 
 Une place en attente **garde sa place** (première arrivée, première assise : une règle de sécurité ne pénalise pas) et s'affiche floue comme les autres. Aucun écran, aucune réponse d'API ne porte la raison de l'attente ni un genre.
 
-**Quotas** (`rules.ts`, `PLAN_LIMITS`, branchés sur `entitlements(plus)`) — chiffres de la maquette, retenus pour le lot 1 :
+**Quotas** (`rules.ts`, `PLAN_LIMITS`, branchés sur `entitlements(plus)`) — validés par le fondateur, à revoir 30 jours après l'arrivée des ambassadeurs, sur la mesure. Minimoa+ est offert aux ambassadeurs (`profiles.plus_until` posé par l'administration, journalisé) pour ne pas brider l'offre :
 
 | Règle | Gratuit | Minimoa+ |
 |---|---|---|
 | Plans posés | 1 par semaine (lundi → dimanche, `mondayOf`) | 1 par jour |
 | Plans rejoints | 2 par jour de plan, qui pose compris, jamais deux plans à moins de 2 h d'écart | idem |
 | Personnes du jour | 1 | 3 |
-| Autres villes | non | oui (`changeCity`, existant) |
+| Villes | **sa ville** : voir, poser, rejoindre | les quatre autres en plus (`changeCity`, existant) |
 
 Un plan `expired`, ou annulé avant toute arrivée, ne consomme pas le quota (`canPose` rend `{ allowed, nextOn }` ; l'écran `limite` lit `nextOn`). Rejoindre est gratuit et le reste.
 
@@ -97,7 +97,7 @@ Un plan `expired`, ou annulé avant toute arrivée, ne consomme pas le quota (`c
 
 Formes clés : `PlanCardZ` (`id`, `title`, `startsAt`, `place: { kind, band }`, `spot` arrondi, `seatsTaken`, `capacity`, `womenOnly`, `featured`, `hostPet`) ; `PlanDetailZ` ajoute `status`, `my` (`none`, `pending`, `confirmed`, `host`), `seats: PlanSeatZ[]`, `venue` (**null tant que ma place n'est pas confirmée**), `why`, `story`, `tour` (qui pose seulement : `{ shown, joined }`, nombres réels), `chat` (`erasesAt`, `unread`). `PlanSeatZ` : `key` opaque, `face` (`FaceZ` existant), `avatarUrl`, `pet`, et `userId` + `displayName` **seulement** entre places confirmées (sauf le prénom de qui pose).
 
-Ajouts à l'existant : `ReportBody.planId`, `ReportBody.planMessageId` (facultatifs) et motifs `titre`, `lieu_non_public` (valeur en plus dans une requête : permis) ; `Me.plans` (`photoVerifiedAt`, `genderSetAt`, `tastesDone`, `limits`) ; `OnboardBody.tastes` (facultatif) ; `Link.originPlan` (facultatif : « Rencontrés au plan de jeudi »). `POST /v1/me/onboard` garde `pet` obligatoire : la nouvelle app envoie un minimoa par défaut (voir questions ouvertes).
+Ajouts à l'existant : `ReportBody.planId`, `ReportBody.planMessageId` (facultatifs) et motifs `titre`, `lieu_non_public` (valeur en plus dans une requête : permis) ; `Me.plans` (`photoVerifiedAt`, `genderSetAt`, `tastesDone`, `limits`) ; `OnboardBody.tastes` (facultatif) ; `Link.originPlan` (facultatif : « Rencontrés au plan de jeudi »). `POST /v1/me/onboard` garde `pet` obligatoire : la nouvelle app envoie un minimoa attribué (espèce tirée par l'app, nom par défaut de l'espèce), modifiable dans Moi › Compte. `GET /v1/plans` rend aussi `cities` (les cinq villes, la mienne, celles ouvertes par Minimoa+) et `cityOpen` (faux hors des cinq villes).
 
 **Ce que voient les anciennes builds** : exactement ce qu'elles voient aujourd'hui. Toutes leurs routes restent servies (chemin, soins, série, carte des personnes, rencontres). Elles ne voient aucun plan, ne reçoivent aucune notification de plan, et leurs réponses ne gagnent aucune valeur d'enum (types de notification, avantages du paywall, motifs) : filtrage par `clientApp().build` dans les présentateurs. Nouveau réglage `APP_IOS_PLANS_BUILD` / `APP_ANDROID_PLANS_BUILD` (défaut `999999999`), lu par `shared/plans-build.ts` (`buildIsPlans`), qui implique les builds « chemin » et « ADA ». `pnpm contract:snapshot` à la sortie.
 
@@ -107,7 +107,7 @@ Migration `20261208100000_plans.sql` (tables neuves : sûres sur base peuplée),
 
 | Table | Colonnes | Index, RLS |
 |---|---|---|
-| `places` | `id`, `zone_id`, `city`, `name`, `kind` (check), `street`, `lat`, `lng`, `cell`, `timezone` défaut `Europe/Paris`, `source` (`osm`, `team`, `ambassador`, `suggestion`), `source_ref`, `status` (`draft`, `listed`, `retired`) défaut `draft`, `reviewed_at`, `reviewed_by`, `created_at` | unique `(source, source_ref)` partiel ; `(zone_id, status)` ; `(cell)` où `listed`. RLS sans politique. |
+| `places` | `id`, `zone_id`, `city` (check : les cinq villes), `name`, `kind` (check), `street`, `lat`, `lng`, `cell`, `timezone` défaut `Europe/Paris`, `source` (`osm`, `team`, `ambassador`, `suggestion`), `source_ref`, `status` (`draft`, `listed`, `retired`) défaut `draft`, `reviewed_at`, `reviewed_by`, `created_at` | unique `(source, source_ref)` partiel ; `(zone_id, status)` ; `(cell)` où `listed`. RLS sans politique. |
 | `plans` | `id`, `host_id` (→ `profiles`, `on delete set null`), `place_id`, `zone_id`, `cell`, `title` (check 3 à 60), `starts_at`, `local_day`, `timezone`, `capacity` (check 2 à 6), `women_only`, `min_table` (check 2, 3), `status` (check), `end_reason`, `seats_version` int défaut 0, `title_review` (`pending`, `ok`, `removed`) défaut `pending`, `title_risk` smallint, `title_reviewed_at`, `title_reviewed_by`, `share_code` unique, `confirmed_at`, `ended_at`, `after_notified_at`, `chat_erased_at`, `took_place` bool nul, `review_world`, `created_at` | `(zone_id, local_day, status)` ; `(cell, local_day)` partiel sur `open`, `confirmed` ; `(host_id, created_at desc)` ; `(status, starts_at)` ; `(created_at)` partiel sur `title_review = 'pending'`. RLS sans politique. |
 | `plan_seats` | `plan_id`, `user_id` (cascade), `role`, `status`, `joined_at`, `confirmed_at`, `left_at`, `feeling` (check, nul), `feeling_at`, `last_read_at` ; clé `(plan_id, user_id)` | `(user_id, status)`. RLS : « soi : lire ses places » (`select`, `auth.uid() = user_id`). |
 | `plan_messages` | calquée sur `group_messages` : `id`, `plan_id` (cascade), `author_kind` (`user`, `pet`, `system`), `author_id`, `kind` (`text`, `event`), `body`, `event`, `event_vars`, `created_at` | `(plan_id, created_at desc)`. RLS : lecture par les places `confirmed` du plan. Ajoutée à `supabase_realtime`. |
@@ -130,7 +130,7 @@ Structure habituelle (`application/*.usecase.ts`, `ports.ts`, `infrastructure/{s
 1. **Filtre synchrone** (`title.ts` + `classifyText`) : nouvelle surface `plan_title` dans `decideModeration`, stricte comme un nom (refus au moindre terme listé, lien, contact), plus des listes propres au plan : domicile (« chez moi », « mon appart »), ivresse et drogue, séduction (les mots interdits du cahier §1.3), vente, emoji. Refus = `title_refused`, écran `titre-refuse`, rien n'est écrit, le texte refusé n'est jamais répété.
 2. **Publication immédiate** si le filtre passe (« poser en 15 s »), avec `title_review = 'pending'`.
 3. **Relecture par l'IA après coup** (`AiGateway`, fonction `moderation`, petit modèle ; un titre est un contenu public, aucun accord de lecture n'est en jeu) : verdict grave → plan `removed` (écran `retire`) et signalement automatique par `ReportDesk` ; doute → `title_risk` monte. IA indisponible : le titre reste simplement dans la file.
-4. **File « Titres à relire »** (administration, vue `Plans`) : **tous** les titres `pending`, les plus risqués et les plus signalés d'abord ; deux gestes : « C’est bon » / « Retirer » (journal `admin_audit_log`). Routes `/admin/plans/titles`, `/admin/plans/titles/:id`, `/admin/plans/stats`, `/admin/places`. Engagement : relu dans l'heure entre 16 h et 23 h pendant le lancement, dans la journée sinon ; alerte de l'équipe (`report-alerts`) au-delà de 20 en attente ou de 2 h.
+4. **File « Titres à relire »** (administration, vue `Plans`) : **tous** les titres `pending`, les plus risqués et les plus signalés d'abord ; deux gestes : « C’est bon » / « Retirer » (journal `admin_audit_log`). Routes `/admin/plans/titles`, `/admin/plans/titles/:id`, `/admin/plans/stats`, `/admin/places`. Engagement : relu dans l'heure entre 16 h et 23 h pendant le lancement, dans la journée sinon ; alerte de l'équipe (`report-alerts`) au-delà de 20 en attente ou de 2 h. La file est unique pour les cinq villes, filtrable par ville : prévoir une personne de relecture chaque soir, ambassadeurs exclus (ils ne modèrent pas).
 5. **Signalements** : « Le titre pose problème » et « Le lieu n’est pas public » passent par `ReportDesk` (seul créateur) ; 2 personnes distinctes → plan masqué en attendant la relecture. Un message de chat signalé garde son extrait dans le signalement : l'effacement de midi ne détruit pas la preuve.
 
 ### 6. Audience (blocages, discret, suspendus)
@@ -145,14 +145,15 @@ Tout passe par `Audience` ; nouveaux usages `plan`, `table`, `present`.
 | Suspension d'une personne assise | sa place passe à `removed`, la tablée est recalculée ; aucune notification vers elle (`canNotify`) |
 | Mode discret | n'empêche ni de poser ni de s'asseoir (acte volontaire) ; **retire la personne de « Ta personne du jour »** (usage `present`), comme l'écrit la maquette. Plus protecteur que l'ancienne règle, y compris pour les anciennes builds. |
 | Visage et prénom (`Audience.tableFace`) | `clear` seulement entre deux places confirmées du même plan, jusqu'à `chatErasesAt`, ou après un lien ; sinon vignette floue (`AvatarBlurs`) ou minimoa. Jamais avec Minimoa+. |
-| Blocage dans une tablée confirmée | qui bloque quitte la table, sauf s'il a posé le plan (alors la place de l'autre est retirée, avec un message neutre) ; un signalement reste la voie pour faire retirer quelqu'un |
+| Blocage dans une tablée confirmée (décidé) | qui bloque quitte la table, sauf s'il a posé le plan (alors la place de l'autre est retirée, avec un message neutre) ; l'écran le dit avant de valider ; un signalement reste la voie pour faire retirer quelqu'un |
 
 Changer « Tu es » : une fois tous les 90 jours, jamais avec une place en cours (limite l'abus d'« Entre filles »).
 
 ### 7. Positions et lieux
 
 - **Avant confirmation** : type de lieu + bande (`distanceBand` existant), et une épingle posée sur `shownPosition(lieu, plan.id)` (maille de 600 m, décalage stable). Le nom, la voie et le point du lieu ne quittent le serveur que pour une place confirmée. Jamais d'adresse numérotée ; « Itinéraire » ouvre Plans avec le nom et le point du lieu.
-- **Source des lieux — proposition** : table `places` à nous, **amorcée par un import OpenStreetMap de la ville de lancement** (bars, cafés, restaurants, cinémas, musées, parcs, places, marchés ; licence ODbL, mention dans Réglages › Confidentialité et conditions), puis **validée à la main** par l'équipe et les ambassadeurs dans l'administration : seul un lieu `listed` est proposé. Raisons : la règle de sécurité dépend du type de lieu, il doit donc être à nous et relu ; une ville = quelques centaines de lieux, tenable à la main ; aucun coût à la requête ; aucune clause d'un fournisseur sur la conservation. Écarté : Google Places (coût, conditions de conservation), recherche MapKit sur le téléphone (le serveur ne peut pas garantir « public »), saisie libre (contraire à « dans une liste »). « Proposer un lieu » (file d'administration) arrive au lot 3.
+- **Source des lieux (décidé)** : table `places` à nous, **amorcée par un import OpenStreetMap des cinq villes** (bars, cafés, restaurants, cinémas, musées, parcs, places, marchés ; licence ODbL, mention dans Réglages › Confidentialité et conditions), puis **validée à la main** dans l'administration : seul un lieu `listed` est proposé. Un script rejouable `apps/api/scripts/import-places.ts <ville>` écrit des lieux `draft` (clé `source_ref` = identifiant OpenStreetMap, donc sans doublon) ; la vue « Lieux » valide par lot, ville par ville. **Ordre de validation** : dans chaque ville, d'abord deux ou trois **quartiers d'amorçage** contigus (ceux des ambassadeurs), 150 lieux validés au moins par ville pour le lot 1 (750 en tout), le reste de la ville aux lots 2 et 3. Les ambassadeurs proposent, l'équipe valide. Raisons : la règle de sécurité dépend du type de lieu, il doit donc être à nous et relu ; aucun coût à la requête ; aucune clause d'un fournisseur sur la conservation.
+- **« Ta ville »** : celle de la zone de la personne (position, ou choix à la main, modifiable une fois tous les 30 jours : `manualAreaChange`, existant). Elle est gratuite en entier. Hors des cinq villes, la personne choisit la plus proche comme sa ville ; la carte de sa position réelle dit « Minimoa n’est pas encore dans ta ville. » (`cityOpen` faux), sans vente. Écarté : Google Places (coût, conditions de conservation), recherche MapKit sur le téléphone (le serveur ne peut pas garantir « public »), saisie libre (contraire à « dans une liste »). « Proposer un lieu » (file d'administration) arrive au lot 3.
 
 ### 8. Composition de la tablée par le minimoa : sans IA au départ
 
@@ -166,7 +167,7 @@ Les 5 réponses sont aussi converties en signaux de vision (`tasteSignals`) pour
 
 ### 9. Photos
 
-Tranché : **la photo prise à l'inscription est la photo de profil, et la seule** (« Refaire ma photo » repasse par le même écran). Prise dans l'app (`expo-camera`, caméra frontale, pas d'import), envoyée par le ticket existant, contrôlée par `PhotoCheck` (contenu, mineur, publicité, plus « pas un visage entier »). **Aucune comparaison de visages, aucun gabarit biométrique, aucun prestataire** : « vérifiée » veut dire « prise sur le moment et contrôlée », avec le motif de signalement « Ce n’est pas la personne de la photo ». `profiles.selfie_verified_at` est posé au verdict `ok`. IA indisponible : la personne voit la carte, mais **ne s'assoit et ne pose qu'une fois la photo contrôlée** (le minuteur rattrape en quelques minutes). Comptes existants : au premier lancement de la nouvelle version, trois écrans obligatoires (les 5 questions, « Tu es », la photo). La chaîne de vignettes floues ne change pas.
+Décidé : **la photo prise à l'inscription est la photo de profil, et la seule** (« Refaire ma photo » repasse par le même écran). Prise dans l'app (`expo-camera`, caméra frontale, pas d'import), envoyée par le ticket existant, contrôlée par `PhotoCheck` (contenu, mineur, publicité, plus « pas un visage entier »). **Aucune comparaison de visages, aucun gabarit biométrique, aucun prestataire** : « vérifiée » veut dire « prise sur le moment et contrôlée », avec le motif de signalement « Ce n’est pas la personne de la photo ». **Texte** : à l'état `ok` de `V7-Verif`, « C’est bien toi. » (l'app ne le sait pas) devient **« C’est dans la boîte. »**, avec la ligne grise « Floue pour les autres jusqu’à un plan confirmé. » ; nulle part l'app n'écrit qu'elle a reconnu ou identifié quelqu'un. La capture « Photo vérifiée, / lieu public » devient « Photo prise sur le moment, / lieu public ». `profiles.selfie_verified_at` est posé au verdict `ok`. IA indisponible : la personne voit la carte, mais **ne s'assoit et ne pose qu'une fois la photo contrôlée** (le minuteur rattrape en quelques minutes). Comptes existants : au premier lancement de la nouvelle version, trois écrans obligatoires (les 5 questions, « Tu es », la photo). La chaîne de vignettes floues ne change pas.
 
 ### 10. Notifications
 
@@ -202,16 +203,16 @@ Une ligne dans `modules/tick/jobs.ts` : `{ name: 'plans', job: PlanJobs }`. `Pla
 
 ### 13. Minimoa+
 
-**Produits StoreKit inchangés** (`app.blowy.plus.yearly`, `.monthly`, `.weekly`, même groupe) : aucun nouvel achat intégré à faire valider, les abonnés actuels continuent. Ce qui change est ce que l'abonnement ouvre : `entitlements` gagne `plansPosed` (`week`/`day`) et `peopleOfDay` (1/3), garde `changeCity` et `premiumItems` (la garde-robe reste). Les avantages liés aux fonctions supprimées sortent de la feuille des builds « Plans » (liste d'avantages servie par build). La feuille ne s'ouvre jamais depuis `vide`, `complet`, `efface`, `pas-venu`, `annule`, `pas-assez`, `sans-position`. Les abonnés actuels sont prévenus par e-mail avant la sortie (ce que l'abonnement ouvre change) ; la page « Conditions de Minimoa+ » est mise à jour le même jour.
+**Produits StoreKit inchangés** (`app.blowy.plus.yearly`, `.monthly`, `.weekly`, même groupe) : aucun nouvel achat intégré à faire valider, les abonnés actuels continuent. À l'écran (décidé) : deux prix, l'annuel avec son essai et le mensuel ; l'hebdomadaire n'est plus proposé aux nouveaux et reste servi à ses abonnés. **« Autres villes »** : ta ville est gratuite (voir, poser, rejoindre) ; Minimoa+ ouvre les quatre autres, pour y voir la carte, y poser et y rejoindre un plan. Rejoindre reste gratuit dans sa ville ; aucun visage ne s'achète nulle part. Ce qui change est ce que l'abonnement ouvre : `entitlements` gagne `plansPosed` (`week`/`day`) et `peopleOfDay` (1/3), garde `changeCity` et `premiumItems` (la garde-robe reste). Les avantages liés aux fonctions supprimées sortent de la feuille des builds « Plans » (liste d'avantages servie par build). La feuille ne s'ouvre jamais depuis `vide`, `complet`, `efface`, `pas-venu`, `annule`, `pas-assez`, `sans-position`. Les abonnés actuels sont prévenus par e-mail avant la sortie (ce que l'abonnement ouvre change) ; la page « Conditions de Minimoa+ » est mise à jour le même jour.
 
 ### 14. Livraison en lots
 
 | Lot | Dates | Contenu | Critères de sortie |
 |---|---|---|---|
 | **0 · Socle** | 7 → 13 déc. | domaine `plans/`, contrat, migrations (dev), dépôts mémoire | table de vérité de sécurité (25 cas), transitions, quotas et fenêtres testés ; `contract:check` sans cassant ; `migrations:check` et `check:schema` verts |
-| **1 · La soirée type** | 14 déc. → 4 janv. (TestFlight interne) ; 11 janv. (ambassadeurs, une ville, API de production) | inscription (5 questions, « Tu es », photo), 3 onglets, Quartier (carte et liste), fiche, poser, « J’en suis », confirmation et flou qui tombe, chat du plan, lendemain et bonjours → liens, signaler / bloquer / quitter, filtre des titres et file d'administration, lieux de la ville importés et validés, `PlanJobs`, 5 notifications, suppression du chemin, des soins, des niveaux et des séries de l'app ; français seulement | une soirée complète jouée par 6 comptes réels sur iPhone ; `plans.e2e` vert ; une ancienne build installée marche sans changement contre la même API ; aucun nom de lieu ni prénom avant confirmation (test) ; signaler en 2 touches ; `pnpm typecheck && pnpm test` et export iOS verts ; grille Fable points 1, 2, 4, 17, 18, 21, 22 |
-| **2 · Le minimoa travaille** | 11 → 24 janv. | mise en avant et tournée (nombres réels), histoire de la tablée, cartes à partager (tournée, histoire, souvenir), question du jour, personne du jour sur l'état vide, `plan_featured`, « Entre filles », page web d'un plan | 50 plans réels posés dans la ville ; taux de confirmation mesuré dans l'administration ; aucune carte partagée ne porte prénom, visage ou lieu (test) |
-| **3 · Offre et étendue** | 18 → 31 janv. | Minimoa+ (quotas, villes, 3 personnes du jour), widgets et activité en direct, le mois du quartier, « Proposer un lieu », 5 langues, site et pages légales alignés | `i18n:list` vide ; achat et restauration vérifiés en bac à sable ; e-mail aux abonnés parti ; **gel le 1er février** |
+| **1 · La soirée type** | 14 déc. → 4 janv. (TestFlight interne) ; 11 janv. (ambassadeurs des cinq villes, API de production) | inscription (5 questions, « Tu es », photo), 3 onglets, Quartier (carte et liste), fiche, poser, « J’en suis », confirmation et flou qui tombe, chat du plan, lendemain et bonjours → liens, signaler / bloquer / quitter, filtre des titres et file d'administration, lieux des quartiers d'amorçage des cinq villes importés et validés (150 par ville), choix de sa ville, `PlanJobs`, 5 notifications, suppression du chemin, des soins, des niveaux et des séries de l'app ; français seulement | une soirée complète jouée par 6 comptes réels sur iPhone ; 150 lieux `listed` et 10 ambassadeurs inscrits dans chacune des cinq villes avant le 11 janv. ; `plans.e2e` vert ; une ancienne build installée marche sans changement contre la même API ; aucun nom de lieu ni prénom avant confirmation (test) ; signaler en 2 touches ; `pnpm typecheck && pnpm test` et export iOS verts ; grille Fable points 1, 2, 4, 17, 18, 21, 22 |
+| **2 · Le minimoa travaille** | 11 → 24 janv. | mise en avant et tournée (nombres réels), histoire de la tablée, cartes à partager (tournée, histoire, souvenir), question du jour, personne du jour sur l'état vide, `plan_featured`, « Entre filles », page web d'un plan | 20 plans réels ayant eu lieu dans chacune des cinq villes ; taux de confirmation mesuré dans l'administration ; aucune carte partagée ne porte prénom, visage ou lieu (test) |
+| **3 · Offre et étendue** | 18 → 31 janv. | Minimoa+ (quotas, les quatre autres villes, 3 personnes du jour, feuille à deux prix), reste des lieux de chaque ville validé, widgets et activité en direct, le mois du quartier, « Proposer un lieu », 5 langues, site et pages légales alignés | `i18n:list` vide ; achat et restauration vérifiés en bac à sable ; e-mail aux abonnés parti ; **gel le 1er février** |
 | **4 · Finition ADA** | 1er fév. → 1er mars | accessibilité (VoiceOver, très grand texte, contrastes), sons, vibrations, animations réduites, passage sur iPhone de la grille complète ; aucun ajout | grille Fable entière ; `contract:snapshot` ; notes de revue à jour ; version candidate le 1er mars |
 | **5 · Contract** | après mise en vente + 30 j | monter `minSupportedBuild`, retirer routes, travaux et tables du chemin | moins de 5 % d'appels d'anciennes builds dans les journaux |
 
@@ -223,11 +224,12 @@ Si le lot 1 glisse, on coupe dans cet ordre, jamais dans la sécurité : week-en
 - **Coûts** : un module, sept tables, un écran d'administration et une relecture humaine quotidienne des titres ; une liste de lieux à entretenir par ville ; deux mondes servis par l'API jusqu'à la phase « contract » ; les comptes existants repassent trois écrans.
 - **Documents à mettre à jour avec le code** : `ARCHITECTURE.md` (modules, tables, temps réel, minuteur), `SCREENS.md`, `NOTIFICATIONS.md`, `BLOWY-PLUS.md`, `ADA-2027.md` (histoire, sous-titre, onglets), `APP-REVIEW.md`, politique de confidentialité (photo, genre servant à composer les tablées, effacement du chat, lecture des titres par une IA, OpenStreetMap).
 - **Risques** :
-  1. **Délai** : 8 semaines avant le gel, fêtes comprises. Parade : lot 1 étroit, ordre de coupe écrit, date de non-retour (voir `DIRECTION-PLANS.md`).
-  2. **Carte vide** hors de la ville lancée : l'état `vide` est honnête (« Poser le premier plan ») ; la densité se gagne par les ambassadeurs, jamais par de faux plans.
+  1. **Délai** : 8 semaines avant le gel, fêtes comprises, et aucun seuil d'arrêt (décision du fondateur : on va au bout). Parade : lot 1 étroit, ordre de coupe écrit, indicateurs lus chaque lundi.
+  2. **Densité par ville** : cinq villes divisent par cinq l'effort d'amorçage, la relecture et la présence sur place ; une ville peut rester vide pendant que les autres vivent. Parades : quartiers d'amorçage (deux ou trois par ville, où posent les ambassadeurs), 10 ambassadeurs au moins par ville avec Minimoa+ offert, indicateurs **par ville** dans l'administration, créateurs et vidéos envoyés d'abord vers la ville la plus dense. Une ville sous ses cibles reçoit plus d'ambassadeurs, jamais de faux plans. L'état `vide` reste honnête (« Poser le premier plan »).
+  2 bis. **Charge de relecture** : titres et lieux de cinq villes dès le premier soir ; sans relecteur désigné chaque soir, l'engagement d'une heure ne tient pas.
   3. **Inférence de genre** : dans une tablée confirmée, une place encore floue est probablement celle d'une personne protégée qui attend. Aucune identité ne fuit (ni visage, ni prénom) ; la mise en avant auprès des personnes protégées raccourcit l'attente. Résiduel accepté, à surveiller.
   4. **Fausse déclaration de genre** pour voir « Entre filles » : limite de changement, photo nette vue par la tablée, signalement prioritaire. Non éliminé.
-  5. **« Photo vérifiée » promet plus que le contrôle** (pas de comparaison de visages) : textes à tenir exacts (question ouverte 3).
+  5. **« Photo vérifiée » promet plus que le contrôle** (pas de comparaison de visages) : textes à tenir exacts (§9 : « C’est dans la boîte. », capture « Photo prise sur le moment »).
   6. **Lieu fermé ou plein** : nous ne réservons rien ; « qui pose connaît son lieu ». À mesurer par le ressenti du lendemain.
   7. **Abonnés actuels** qui perdent des avantages liés aux fonctions supprimées : prévenance par e-mail, garde-robe premium conservée.
   8. **Revue d'Apple** : contenu d'utilisateurs public (règle 1.2) → filtre, signalement, blocage, relecture sous 24 h, tous en place dès le lot 1.
@@ -239,21 +241,32 @@ Si le lot 1 glisse, on coupe dans cet ordre, jamais dans la sécurité : week-en
 - **Composition à heure fixe** (« Nino compose à 18 h ») : abandonnée par le fondateur ; elle retardait le flou qui tombe.
 - **Composition par IA dès le lot 1** : non testable, coûteuse, et une phrase inventée sur une personne est un risque ; les gabarits suffisent à l'esprit.
 - **Relecture humaine avant publication** de chaque titre : tue « poser en 15 s » et la spontanéité du soir ; remplacée par filtre strict + relecture après coup de tous les titres.
+- **Lancer dans une seule ville** (proposition initiale) : écartée par le fondateur au profit de cinq villes ; le coût est la densité (risque 2).
+- **Seuil d'arrêt au 15 février** : écarté par le fondateur ; les indicateurs servent au pilotage, pas à une décision d'abandon.
 - **Vérification d'identité par comparaison de visages ou pièce d'identité** : donnée biométrique, prestataire, friction ; disproportionné pour des tablées en lieu public.
 - **Retirer la place en attente du décompte** (pour supprimer l'inférence de genre) : la personne protégée perdrait sa place au profit des suivants.
 - **Nouveaux produits StoreKit** : délai de validation et migration des abonnés sans bénéfice.
 - **`/v2` de toute l'API** : inutile, Plans n'est que des ajouts.
 
+## Décisions du fondateur (7 décembre 2026)
+
+Les points laissés ouverts dans la version proposée sont tranchés ; les recommandations de l'auteur sur les points 5 à 12 sont appliquées comme décisions.
+
+1. **Villes** : lancement simultané à Paris, Lyon, Marseille, Bordeaux et Lille. Sa ville est gratuite ; les quatre autres avec Minimoa+.
+2. **Quotas** : 1 plan posé par semaine en gratuit, 1 par jour avec Minimoa+, 2 plans rejoints par jour. À revoir à 30 jours. Minimoa+ offert aux ambassadeurs.
+3. **Photo** : celle de l'inscription est la photo de profil, sans comparaison de visages. « C’est bien toi. » devient « C’est dans la boîte. »
+4. **Pas de seuil d'arrêt** : la refonte va au bout ; les indicateurs pilotent.
+5. **« Je préfère ne pas le dire »** : lecture stricte (une femme ou une personne non binaire seule face à elle attend aussi).
+6. **Blocage dans une tablée confirmée** : qui bloque quitte la table, sauf qui a posé le plan.
+7. **Minimoa à l'inscription** : attribué (espèce tirée par l'app, nom par défaut), modifiable dans Moi › Compte.
+8. **Compte de revue d'Apple** : plans d'exemple dans son monde isolé (`review_world`), jamais vus d'un vrai compte, déclarés dans les notes de revue.
+9. **Absences répétées** : mesurées seulement ; aucune sanction, et aucune règle future qui ne soit visible et dite.
+10. **Fenêtres** : ce soir de 17 h à 23 h 30 ; week-end de 9 h à 23 h 30, posable dès le jeudi ; 90 min d'avance ; retrait d'un plan non confirmé à 60 min.
+11. **Conservation** : titres et places gardés 24 mois au plus, et jamais au-delà du dernier compte de la tablée.
+12. **Emoji dans les titres** : refusés.
+13. **Feuille Minimoa+** : produits inchangés, deux prix à l'écran (annuel avec essai, mensuel), e-mail aux abonnés avant la sortie.
+
 ## Questions ouvertes
 
-1. **Chiffres** à confirmer : 1 plan posé par semaine en gratuit, 1 par jour avec Minimoa+, 2 plans rejoints par jour ; retrait à 60 min ; fenêtres (17 h – 23 h 30, week-end posable dès le jeudi, 90 min d'avance). Recommandation : les garder, offrir Minimoa+ aux ambassadeurs, revoir à 30 jours sur la mesure.
-2. **Ville de lancement** (la liste des lieux en dépend dès le lot 1).
-3. **Photo** : valider « photo de profil = photo de l'inscription, sans comparaison de visages » et adoucir « C’est bien toi. » (l'app ne le sait pas).
-4. **« Je préfère ne pas le dire »** : valider la lecture stricte (une femme seule face à elle attend aussi).
-5. **Blocage dans une tablée confirmée** : qui bloque quitte la table (sauf qui pose). Valider.
-6. **Le minimoa à l'inscription** : l'écran de création disparaît de la maquette alors que l'API exige `pet`. Recommandation : minimoa attribué (espèce tirée par l'app, nom par défaut), modifiable dans Moi › Compte.
-7. **Feuille Minimoa+** : un seul prix dans la maquette, trois produits en vente. Recommandation : annuel (avec essai) et mensuel à l'écran ; l'hebdomadaire n'est plus proposé aux nouveaux.
-8. **Compte de revue d'Apple** : il lui faut des plans d'exemple dans son monde isolé (`review_world`, déjà en place pour les personnes). Compatible avec « jamais de faux plans » si aucun vrai compte ne les voit ; à valider et à écrire dans les notes de revue.
-9. **Absences répétées** : la maquette n'affiche aucune sanction. On mesure seulement (`feeling = absent`) au lot 1 ; toute règle future devra être visible et dite.
-10. **Conservation** : titres et places gardés tant qu'un membre de la tablée a un compte (souvenirs) ; durée maximale à fixer avec la politique de confidentialité (proposition : 24 mois).
-11. **Emoji dans les titres** : refusés au lot 1 (étiquettes, VoiceOver). À confirmer.
+1. **Ambassadeurs** : qui, combien et dans quels quartiers d'amorçage pour chacune des cinq villes (proposition : 10 à 15 par ville, deux ou trois quartiers contigus). La validation des lieux commence par ces quartiers.
+2. **Relecture du soir** : qui relit titres et lieux entre 16 h et 23 h à partir du 11 janvier.
