@@ -262,6 +262,20 @@ SEO quand `treg` est disponible.
   faire des amis », « application pour se faire des amis », Amiens (mesure de départ) et « rencontrer des gens à lyon ».
   Maillage : 0 page orpheline sur 109 indexables, profondeur ≤ 3. Prochaine ville : Limoges (puis Perpignan, Metz :
   vérifier l'ordre INSEE) ; envisager d'enrichir le guide « application » (21e le 5/12, hors top 30 depuis).
+- 8 décembre 2026 : page ville `/se-faire-des-amis/limoges/` (prochaine grande ville absente par population ; Insee,
+  population de référence 2023 : Limoges 129 937, Limoges Métropole 207 707 ; requêtes « se faire des amis / rencontrer
+  des gens à Limoges ») : centre et République, Boucherie, Cité et jardins de l'Évêché, bords de Vienne, Carnot et
+  Marceau, Beaubreuil, Val de l'Aurence, Vigenal ; Halles centrales (1889, du mardi au dimanche dès 7 h, nocturnes le
+  2e vendredi du mois de 19 h à 22 h), marché de producteurs place de la Motte (vendredi, samedi), marché Marceau
+  (samedi), boucle des ponts Saint-Étienne et Saint-Martial (1 h) et boucle de 9 km, Fête des ponts, Frairie des Petits
+  Ventres (3e vendredi d'octobre, 16 octobre 2026), Zébrures (23 septembre-3 octobre 2026), marché de Noël (27 novembre-
+  27 décembre 2026), Limoges CSP ; sans zone de quartier. Citée dans le texte de Clermont-Ferrand, Bordeaux et du guide
+  « nouvelle ville ». Santé : 109 URLs en 200, aucune erreur ; Lighthouse mobile / 95-100-100, Annecy 100-100-100.
+  Positions (treg, 5 requêtes, 0,018 $) : **« application pour se faire des amis » 6e** (guide « application » ; hors
+  top 30 la veille), absent du top 30 sur « appli pour se faire des amis », « site pour se faire des amis », Annecy
+  (mesure de départ) et « rencontrer des gens à marseille ». Maillage : 0 page orpheline sur 110 indexables,
+  profondeur ≤ 3. Prochaine ville : Perpignan ou Metz (vérifier l'ordre avec la population de référence 2023) ;
+  surveiller la tenue du guide « application » en première page.
 
 ## 6. Blog d'actualité et GEO
 
