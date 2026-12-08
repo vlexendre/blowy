@@ -711,3 +711,9 @@ Remplace les mesures du panneau de §8.2 : dégradé de l'espèce (`speciesGradi
 5. Bulle de la scène : 2 lignes au plus dans les cinq langues ; en sieste, « Zzz… ».
 6. Nino endormi : pose à habiller.
 7. Nino habillé : l'image n'a plus d'ombre au sol, la poser dans le code.
+
+### 9.11 Marque vivante et finesse (fondateur, 8/12/2026, 23 h 30)
+- **Icônes** : objets 3D brillants (style emoji 3D vernis, sans visage), ceux de la maquette de référence du fondateur et leurs compléments générés (pomme, balle, oreiller, câlin, couronne, cadeau, éclair, maison). Remplace la phrase de §9.2 « pas des emoji 3D » : le minimoa reste le héros, les objets 3D l'accompagnent (un objet héros par écran, plus les objets des choix). PNG de référence : voile blanc à nettoyer (alpha < 34) avant usage sur fond sombre.
+- **Soins** : pomme, balle, oreiller, câlin sur disques blancs translucides, rebond au toucher ; pavé 2 × 2 en bas à gauche de la scène, jamais devant le visage.
+- **Inscription vivante** : minimoa animé (respiration, regard, petit saut), objets qui flottent, entrée en cascade, rebond et étincelles au choix ; tout coupé par « Réduire les animations ».
+- **Titres plus fins** (remplace les tailles de §9.1 et §9.5) : titres d'écran 22–24 px, une ligne si possible, deux au plus ; sous-titre 15 px ; boutons 50 px, libellé 16 px. Questions de séance : zone de 2 lignes à 22 px, repli à prévoir dans le code.
