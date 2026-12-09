@@ -38,19 +38,14 @@ export default function TabsLayout() {
   const unread = totalUnread(links.data);
   const items: BottomTabItem<TabKey>[] = [
     { key: 'pet', label: tabs.pet, glyph: 'minimoa' },
-    {
-      key: 'quartier',
-      label: tabs.quartier,
-      glyph: 'pin',
-      badge: hellos,
-      accessibilityLabel: hellos > 0 ? tabs.badgeA11y.quartier(tabs.quartier, hellos) : undefined,
-    },
+    { key: 'quartier', label: tabs.quartier, glyph: 'pin' },
     {
       key: 'chats',
       label: tabs.chats,
       glyph: 'chat',
-      badge: unread,
-      accessibilityLabel: unread > 0 ? tabs.badgeA11y.chats(tabs.chats, unread) : undefined,
+      // Les coucous reçus vivent en tête de Chats (cœur 1:1) : ils comptent avec les messages non lus.
+      badge: unread + hellos,
+      accessibilityLabel: unread + hellos > 0 ? tabs.badgeA11y.chats(tabs.chats, unread + hellos) : undefined,
     },
     { key: 'moi', label: tabs.moi, glyph: 'person' },
   ];
