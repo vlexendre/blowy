@@ -2,7 +2,8 @@
  * Plans (docs/adr/0001-plans.md) : le Quartier, la fiche, poser, « J’en suis », le chat du plan, le lendemain. Toute
  * donnée vient de l'API (`api.plans`) ; le temps réel (`plan_messages`, `plan_seats`) ne fait que relire.
  */
-import type { MyPlans, PlaceProposalBody, PlanAfterBody, ReportBody, PlanDetail, PlanMessage, PlanMessages, PlansHome, PlansQuery, PosePlanBody } from '@blowy/contract';
+import { ApiError } from '@blowy/api-client';
+import type { MeKnown, MyPlans, PlaceProposalBody, PlanRecapResult, PlanSouvenirs, Tastes, TastesBody, PlanAfterBody, ReportBody, PlanDetail, PlanMessage, PlanMessages, PlansHome, PlansQuery, PosePlanBody } from '@blowy/contract';
 import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
@@ -20,12 +21,70 @@ export const planKeys = {
   after: (id: string) => ['plans', 'after', id] as const,
   places: (q: string) => ['plans', 'places', q] as const,
   tastes: ['plans', 'tastes'] as const,
+  known: ['plans', 'known'] as const,
+  souvenirs: ['plans', 'souvenirs'] as const,
+  recap: ['plans', 'recap'] as const,
 };
+
+/** Moi › « Ce que Nino sait de toi » (goûts, soins). */
+export function useKnown(enabled = true) {
+  const api = useApi();
+  return useQuery<MeKnown>({ queryKey: planKeys.known, queryFn: api.seance.known, enabled, staleTime: 60_000 });
+}
+
+/** « Repartir de zéro » : réponses et habitudes effacées (les liens restent). Jamais optimiste. */
+export function useForgetKnown() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.seance.forget,
+    onSuccess: (known) => {
+      qc.setQueryData(planKeys.known, known);
+      void qc.invalidateQueries({ queryKey: planKeys.tastes });
+      void qc.invalidateQueries({ queryKey: keys.me });
+    },
+  });
+}
+
+/** Changer ses réponses (Moi › « Modifier », la question de Nino). */
+export function useAnswerTastes() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TastesBody) => api.plans.answerTastes(body),
+    onSuccess: (tastes: Tastes) => {
+      qc.setQueryData(planKeys.tastes, tastes);
+      void qc.invalidateQueries({ queryKey: planKeys.known });
+    },
+  });
+}
+
+/** Mes souvenirs de plans (V7-Souvenir). */
+export function useSouvenirs(enabled = true) {
+  const api = useApi();
+  return useQuery<PlanSouvenirs>({ queryKey: planKeys.souvenirs, queryFn: api.plans.souvenirs, enabled, staleTime: 5 * 60_000 });
+}
+
+/** « Le mois du quartier » du mois dernier (null sous 20 plans : rien à montrer). */
+export function useRecap(enabled = true) {
+  const api = useApi();
+  return useQuery<PlanRecapResult>({ queryKey: planKeys.recap, queryFn: () => api.plans.recap(), enabled, staleTime: 30 * 60_000 });
+}
 
 /** Le Quartier : zone, compteurs, plan mis en avant, liste, mes plans. */
 export function usePlansHome(query: PlansQuery = {}, enabled = true) {
   const api = useApi();
-  return useQuery({ queryKey: planKeys.home(query), queryFn: () => api.plans.home(query), enabled, placeholderData: (prev) => prev, staleTime: 20_000 });
+  // `GET /v1/plans` est limité (60 par minute) : relu à l'arrivée sur l'écran (si plus vieux que 30 s), au retour de
+  // l'app et au tirer-pour-rafraîchir ; jamais d'insistance sur `rate_limited` (pas de nouvel essai automatique).
+  return useQuery({
+    queryKey: planKeys.home(query),
+    queryFn: () => api.plans.home(query),
+    enabled,
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+    refetchOnReconnect: false,
+    retry: (n, e) => !(e instanceof ApiError && e.code === 'rate_limited') && n < 2,
+  });
 }
 
 /** « Plans en cours » (Chats, accueil). */

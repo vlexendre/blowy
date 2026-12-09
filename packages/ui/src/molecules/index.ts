@@ -66,3 +66,4 @@ export { TrustLine, type TrustLineProps } from './TrustLine';
 export { PlaceRow, type PlaceRowProps } from './PlaceRow';
 export { Stepper, type StepperProps } from './Stepper';
 export { StatusLine, type StatusLineProps } from './StatusLine';
+export { MeHead, type MeHeadProps } from './MeHead';

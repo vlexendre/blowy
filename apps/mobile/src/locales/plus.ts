@@ -18,14 +18,14 @@ export const plus = messages({
      * Minimoa+ seulement aux places confirmées ; places en attente et place de qui pose restent floues.
      */
     planFaces: {
-      title: 'Les visages des personnes confirmées',
-      text: 'Avant de t’asseoir. Qui pose et les places en attente restent floues.',
+      title: 'Les visages des places confirmées',
+      text: 'Nets avant d’avoir ta place, sauf qui pose.',
     },
     /** Feuille V7-Plus : avantages (titre, ligne grise), offres, renouvellement (App Store 3.1.2). */
     plans: {
       title: 'MINIMOA+',
       perks: {
-        plan_faces: ['Les visages des places confirmées', 'Qui pose et les places en attente restent floues.'],
+        plan_faces: ['Les visages des places confirmées', 'Nets avant d’avoir ta place, sauf qui pose.'],
         plans_daily: ['Pose un plan chaque jour', 'Au lieu d’un par semaine.'],
         other_cities: ['Des plans dans quatre autres villes', 'Ta ville reste gratuite.'],
       },

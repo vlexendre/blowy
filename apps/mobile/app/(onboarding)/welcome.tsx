@@ -1,4 +1,4 @@
-/** Bienvenue (V6-Welcome) : la promesse, un aperçu du chat avec le pet, puis « créer mon pet ». */
+/** Bienvenue (V7-Welcome) : « Prends soin de ton minimoa. », une bulle du minimoa, « C’est parti », « J’ai déjà un compte ». */
 import { type PetLook, WelcomeTemplate } from '@blowy/ui';
 import { router } from 'expo-router';
 

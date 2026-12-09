@@ -25,8 +25,8 @@ import {
   Stack,
   Text,
 } from '@blowy/ui';
-import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl } from 'react-native';
 
 import { ScreenMotion } from '@/core';
@@ -75,6 +75,13 @@ export default function QuartierScreen() {
     await home.refetch();
     setRefreshing(false);
   };
+  // Relu au retour sur l'onglet seulement si la liste a plus de 30 s (limite de l'API : 60 lectures par minute).
+  useFocusEffect(
+    useCallback(() => {
+      if (home.dataUpdatedAt && Date.now() - home.dataUpdatedAt > 30_000 && !home.isFetching) void home.refetch();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [home.dataUpdatedAt]),
+  );
 
   // ── Chargement, erreur ──────────────────────────────────────────────────
   if (!m || (hasZone && !h)) {
@@ -86,7 +93,12 @@ export default function QuartierScreen() {
           pills={null}
           list={
             failed ? (
-              <Banner tone="error" title={t.quartier.loadError} text={t.quartier.loadErrorText} actionLabel={t.quartier.retry} onAction={() => void Promise.all([me.refetch(), home.refetch()])} />
+              home.error instanceof ApiError && home.error.code === 'rate_limited' ? (
+                // Trop de relectures : on le dit, sans bouton pour insister ; le prochain retour sur l'écran relit.
+                <Banner tone="info" text={t.quartier.slowDown} />
+              ) : (
+                <Banner tone="error" title={t.quartier.loadError} text={t.quartier.loadErrorText} actionLabel={t.quartier.retry} onAction={() => void Promise.all([me.refetch(), home.refetch()])} />
+              )
             ) : (
               <Stack gap={12}>
                 <Skeleton height={48} width="70%" radius="md" />

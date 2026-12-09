@@ -30,17 +30,14 @@ export const onboarding = messages({
     back: 'Retour',
     /** Lu sur la barre continue de l'inscription. */
     progressLabel: 'Avancement de l’inscription',
+    /** V7-Welcome : prends soin de ton minimoa, il te met à la bonne table. */
     welcome: {
       brand: 'minimoa',
-      sticker: 'Pas de swipe · pas de pub',
-      title: [{ text: 'TON\nENTREMETTEUR\nSOCIAL.\n' }, { text: 'IL TE PRÉSENTE\nDES GENS COMME TOI.', dim: true }],
+      sticker: '',
+      title: [{ text: 'PRENDS SOIN\nDE TON MINIMOA.\n' }, { text: 'CE SOIR, IL TE MET\nÀ LA BONNE TABLE.', dim: true }],
       petName: 'Nino',
-      chat: [
-        { from: 'pet', text: 'J’apprends à te connaître 👀' },
-        { from: 'me', text: 'Et après ?' },
-        { from: 'pet', text: 'Je te présente du monde. Et pourquoi pas plus…' },
-      ],
-      create: 'Créer mon minimoa',
+      chat: [{ from: 'pet', text: 'Coucou ! Un câlin ?' }],
+      create: 'C’est parti',
       login: 'J’ai déjà un compte',
     },
     craft: {
@@ -249,19 +246,8 @@ export const onboarding = messages({
     questions: TODO,
     back: 'Back',
     progressLabel: 'Sign-up progress',
-    welcome: {
-      brand: 'minimoa',
-      sticker: 'No swiping · no ads',
-      title: [{ text: 'YOUR\nSOCIAL\nMATCHMAKER.\n' }, { text: 'IT INTRODUCES\nPEOPLE LIKE YOU.', dim: true }],
-      petName: 'Nino',
-      chat: [
-        { from: 'pet', text: 'I get to know you 👀' },
-        { from: 'me', text: 'And then?' },
-        { from: 'pet', text: 'I introduce you to people. Maybe more…' },
-      ],
-      create: 'Create my minimoa',
-      login: 'I already have an account',
-    },
+    /** Texte V7 à traduire. */
+    welcome: TODO,
     craft: {
       title: [{ text: 'YOUR MINIMOA,\n' }, { text: 'A MINI YOU.', dim: true }],
       speech: (name: string) => `Hi. I’m ${name}.`,
@@ -457,19 +443,8 @@ export const onboarding = messages({
     questions: TODO,
     back: 'Atrás',
     progressLabel: 'Progreso del registro',
-    welcome: {
-      brand: 'minimoa',
-      sticker: 'Sin swipes · sin anuncios',
-      title: [{ text: 'TU\nCELESTINO\nSOCIAL.\n' }, { text: 'TE PRESENTA\nGENTE COMO TÚ.', dim: true }],
-      petName: 'Nino',
-      chat: [
-        { from: 'pet', text: 'Aprendo a conocerte 👀' },
-        { from: 'me', text: '¿Y después?' },
-        { from: 'pet', text: 'Te presento gente. Y quién sabe, algo más…' },
-      ],
-      create: 'Crear mi minimoa',
-      login: 'Ya tengo una cuenta',
-    },
+    /** Texte V7 à traduire. */
+    welcome: TODO,
     craft: {
       title: [{ text: 'TU MINIMOA,\n' }, { text: 'TÚ EN MINI.', dim: true }],
       speech: (name: string) => `Hola. Soy ${name}.`,
@@ -665,19 +640,8 @@ export const onboarding = messages({
     questions: TODO,
     back: 'Voltar',
     progressLabel: 'Progresso do cadastro',
-    welcome: {
-      brand: 'minimoa',
-      sticker: 'Sem swipe · sem anúncios',
-      title: [{ text: 'SEU\nCUPIDO\nSOCIAL.\n' }, { text: 'ELE TE APRESENTA\nGENTE COMO VOCÊ.', dim: true }],
-      petName: 'Nino',
-      chat: [
-        { from: 'pet', text: 'Eu aprendo a te conhecer 👀' },
-        { from: 'me', text: 'E depois?' },
-        { from: 'pet', text: 'Te apresento gente. E quem sabe, algo mais…' },
-      ],
-      create: 'Criar meu minimoa',
-      login: 'Já tenho uma conta',
-    },
+    /** Texte V7 à traduire. */
+    welcome: TODO,
     craft: {
       title: [{ text: 'SEU MINIMOA,\n' }, { text: 'VOCÊ EM MINIATURA.', dim: true }],
       speech: (name: string) => `Oi. Eu sou ${name}.`,
@@ -873,19 +837,8 @@ export const onboarding = messages({
     questions: TODO,
     back: 'Terug',
     progressLabel: 'Voortgang van je aanmelding',
-    welcome: {
-      brand: 'minimoa',
-      sticker: 'Geen swipen · geen reclame',
-      title: [{ text: 'JE SOCIALE\nKOPPELAAR.\n' }, { text: 'HIJ STELT JE VOOR\nAAN MENSEN ZOALS JIJ.', dim: true }],
-      petName: 'Nino',
-      chat: [
-        { from: 'pet', text: 'Ik leer je kennen 👀' },
-        { from: 'me', text: 'En dan?' },
-        { from: 'pet', text: 'Ik stel je voor aan mensen. En wie weet meer…' },
-      ],
-      create: 'Mijn minimoa maken',
-      login: 'Ik heb al een account',
-    },
+    /** Texte V7 à traduire. */
+    welcome: TODO,
     craft: {
       title: [{ text: 'JOUW MINIMOA,\n' }, { text: 'EEN MINI-JIJ.', dim: true }],
       speech: (name: string) => `Hoi. Ik ben ${name}.`,

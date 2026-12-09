@@ -25,7 +25,7 @@ import type { PetLook, TitleContent } from '../types';
 export interface WelcomeTemplateProps {
   /** Marque (« minimoa ») : le point jaune est ajouté. */
   brand: string;
-  /** Puce à droite de la marque (« pas de swipe · pas de pub »). */
+  /** Puce à droite de la marque (« pas de swipe · pas de pub ») ; vide : pas de puce (V7-Welcome). */
   tagline: string;
   title: TitleContent;
   /** Aperçu de conversation : le pet parle, la personne répond. */
@@ -159,11 +159,13 @@ export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel
               </Text>
             </Text>
           </View>
-          <View style={styles.tagline}>
-            <Text variant="bodyHeavy" size={12} style={styles.taglineText}>
-              {tagline}
-            </Text>
-          </View>
+          {tagline ? (
+            <View style={styles.tagline}>
+              <Text variant="bodyHeavy" size={12} style={styles.taglineText}>
+                {tagline}
+              </Text>
+            </View>
+          ) : null}
         </Appear>
         <Appear delay={160} distance={16} style={styles.title}>
           <Title text={title} size={58} />

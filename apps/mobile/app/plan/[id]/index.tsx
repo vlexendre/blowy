@@ -164,8 +164,8 @@ export default function PlanScreen() {
 
   return (
     <ScreenMotion>
-      {/* Carte partagée (V7-Histoire) : ni visage, ni prénom, ni lieu, ni heure. Les phrases de l'histoire portent des
-          prénoms : elles n'y sont pas tant que l'API ne rend pas leur version sans prénom. */}
+      {/* Carte partagée (V7-Histoire) : ni visage, ni prénom, ni lieu, ni heure. L'histoire y est dans sa version sans
+          prénom (`storyShared`, D6) ; absente : le titre et la phrase seuls. */}
       {confirmed && pet ? (
         <PlanShareCard
           ref={story.card}
@@ -174,7 +174,8 @@ export default function PlanScreen() {
           planTitle={plan.title}
           pets={plan.seats.map((s) => s.pet)}
           headline={t.plan.shareHeadline(pet.name)}
-          lines={[]}
+          kicker={plan.storyShared?.length ? t.plan.shareKicker : undefined}
+          lines={plan.storyShared ?? []}
           url={displayUrl(config.webUrl)}
         />
       ) : null}

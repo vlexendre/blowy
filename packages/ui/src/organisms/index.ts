@@ -97,6 +97,11 @@ export { ShareCard, type ShareCardProps } from './ShareCard';
 export { PlusHero, type PlusHeroPose, type PlusHeroProps } from './PlusHero';
 export { type PlusPlanCard, PlusPlanCards, type PlusPlanCardsProps } from './PlusPlanCards';
 export { type PlusOfferTile, PlusOfferPair, type PlusOfferPairProps } from './PlusOfferPair';
+export { KnownCard, type KnownCardProps, type KnownSection } from './KnownCard';
+export { SouvenirTiles, type SouvenirTile, type SouvenirTilesProps } from './SouvenirTiles';
+export { NinoQuestionCard, type NinoQuestionCardProps } from './NinoQuestionCard';
+export { SouvenirCard, type SouvenirCardProps } from './SouvenirCard';
+export { RecapCard, type RecapCardProps, RecapPager, type RecapPagerProps } from './RecapCard';
 export { TrialTimeline, type TrialStepView, type TrialTimelineProps } from './TrialTimeline';
 export {
   CollectionBanner,
