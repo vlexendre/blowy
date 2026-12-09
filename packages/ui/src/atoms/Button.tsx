@@ -10,7 +10,7 @@ import { Loader } from './Loader';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 
-export type ButtonVariant = 'accent' | 'white' | 'scene' | 'dark' | 'ghost' | 'glass' | 'danger' | 'link';
+export type ButtonVariant = 'accent' | 'white' | 'scene' | 'onScene' | 'dark' | 'ghost' | 'glass' | 'danger' | 'link' | 'off';
 /** `chip` : pilule de 40 pt au libellé de puce (12 pt), comme « au hasard » dans un champ. */
 export type ButtonSize = 'chip' | 'sm' | 'md' | 'lg';
 
@@ -50,6 +50,10 @@ const VARIANTS: Record<ButtonVariant, { bg: string; ink: string; border?: string
   accent: { bg: color.accent, ink: color.dark },
   white: { bg: color.accent, ink: color.dark },
   scene: { bg: color.pure, ink: color.scene },
+  /** Encre des scènes, texte blanc : posé sur la scène d'un minimoa (« Garde-robe », « Le réveiller »), le même dans les deux modes. */
+  onScene: { bg: color.scene, ink: color.pure },
+  /** Bouton principal pas encore actif (rien de choisi) : surface, texte secondaire, filet. */
+  off: { bg: color.card, ink: color.mute, border: veil.line },
   dark: { bg: color.card, ink: color.white },
   ghost: { bg: color.card, ink: color.white },
   glass: { bg: color.card, ink: color.white },

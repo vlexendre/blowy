@@ -4,6 +4,7 @@ import { GestureDetector, type PanGestureConfig, usePanGesture } from 'react-nat
 import Animated, { measure, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Glyph } from '../atoms/Glyph';
 import { Loader } from '../atoms/Loader';
 import { Pressable } from '../atoms/Pressable';
 import { ProgressBar } from '../atoms/ProgressBar';
@@ -14,7 +15,7 @@ import { ease, springs, useReducedMotion } from '../lib/motion';
 import { useScrollLock } from '../lib/scroll-lock';
 import { lureHits, type PetLure } from '../motion/pets/lure';
 import { Pulse } from '../motion/PopIn';
-import { alpha, color, motion, opacity, size as sizes, veil, themed } from '../theme';
+import { alpha, color, motion, opacity, shadow, size as sizes, theme, veil, themed } from '../theme';
 
 export interface CareButtonProps {
   /** Le geste (« nourrir »). */
@@ -52,6 +53,11 @@ export interface CareButtonProps {
   hideLabel?: boolean;
   /** Posé sur la scène colorée du minimoa : disque blanc translucide (§9.11) au lieu de la surface. */
   onScene?: boolean;
+  /**
+   * Disque blanc à ombre douce, à cheval sur le bas de la scène (V7-Accueil) ; translucide en sombre. Un geste comblé
+   * (`refused`) garde son objet en pleine couleur et prend une coche, sans être estompé ; il reste inerte.
+   */
+  raised?: boolean;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -77,6 +83,7 @@ export function CareButton({
   carry,
   hideLabel = false,
   onScene = false,
+  raised = false,
   onPress,
   hot,
   refused,
@@ -233,11 +240,11 @@ export function CareButton({
       accessibilityLabel={[label, level?.accessibilityLabel, refused ? refusedLabel : null].filter(Boolean).join(', ')}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!inactive || !!refused, busy: !!loading }}
-      style={[styles.root, refused && styles.off, disabled && !loading && styles.inactive, lifted && styles.lifted, style]}
+      style={[styles.root, refused && !raised && styles.off, disabled && !loading && styles.inactive, lifted && styles.lifted, style]}
     >
       {/* Conseillé : deux battements pour attirer l'œil, puis repos. */}
       <Pulse active={!!lit && !lifted} beats={2} delay={700}>
-        <Animated.View style={[styles.disc, onScene ? styles.discScene : null, { width: size, height: size, borderRadius: size / 2 }, lit ? styles.hot : null, anim]}>
+        <Animated.View style={[styles.disc, onScene ? styles.discScene : null, raised ? styles.discRaised : null, { width: size, height: size, borderRadius: size / 2 }, lit ? styles.hot : null, anim]}>
           <InkProvider value={ink}>
             {loading ? (
               <Loader color={ink} size={7} />
@@ -251,6 +258,11 @@ export function CareButton({
               </Animated.View>
             )}
           </InkProvider>
+          {raised && refused ? (
+            <View style={styles.done} pointerEvents="none">
+              <Glyph name="check" size={10} color={color.pure} />
+            </View>
+          ) : null}
         </Animated.View>
       </Pulse>
       {hideLabel ? null : (
@@ -284,6 +296,10 @@ const styles = themed(() => ({
   disc: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.card, borderWidth: sizes.border, borderColor: veil.track },
   // Sur la scène du minimoa : disque blanc translucide, sans filet (l'objet réel y est centré).
   discScene: { backgroundColor: alpha(color.pure, 0.82), borderColor: 'transparent' },
+  // À cheval sur la scène et le fond (V7) : blanc plein à ombre douce ; en sombre, blanc à 14 % sans ombre.
+  discRaised: theme.scheme === 'dark' ? { backgroundColor: alpha(color.pure, 0.14), borderColor: 'transparent' } : { backgroundColor: color.panel, borderColor: 'transparent', ...shadow.soft },
+  // Geste comblé : coche blanche sur une pastille d'encre, en bas à droite du disque.
+  done: { position: 'absolute', right: -2, bottom: -2, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: color.scene, borderWidth: 2, borderColor: color.pure },
   // `.care.hot u` : jaune, ombre 0 8 18 jaune 35 %.
   hot: {
     backgroundColor: color.accent,

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useInk } from '../lib/ink';
 
@@ -32,6 +32,11 @@ export const GLYPHS = [
   'pin',
   'gear',
   'minimoa',
+  'hanger',
+  'sun',
+  'clock',
+  'people2',
+  'sofa',
 ] as const;
 export type GlyphName = (typeof GLYPHS)[number];
 
@@ -279,6 +284,40 @@ function draw(name: GlyphName, s: number, c: string, sw: number, filled: boolean
       );
     case 'dot':
       return <View style={{ width: s * 0.45, height: s * 0.45, borderRadius: s, backgroundColor: c }} />;
+    case 'hanger':
+      // Cintre au trait (« Garde-robe », façon SF Symbols).
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Path d="M12 7.2a2.2 2.2 0 1 1 2.2-2.2c0 1.2-1 1.7-2.2 2.6v1.2M12 8.8 3.4 15.2c-.9.7-.4 2 .7 2h15.8c1.1 0 1.6-1.3.7-2L12 8.8z" stroke={c} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case 'sun':
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Circle cx={12} cy={12} r={4} stroke={c} strokeWidth={1.9} fill="none" />
+          <Path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke={c} strokeWidth={1.9} strokeLinecap="round" />
+        </Svg>
+      );
+    case 'clock':
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Circle cx={12} cy={12} r={8.6} stroke={c} strokeWidth={1.9} fill="none" />
+          <Path d="M12 7.4V12l3 1.8" stroke={c} strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case 'people2':
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Circle cx={9} cy={8.5} r={3.2} stroke={c} strokeWidth={1.8} fill="none" />
+          <Path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.4c1.9.6 3.1 2.2 3.5 4.6" stroke={c} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+        </Svg>
+      );
+    case 'sofa':
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11M3.5 11a1.5 1.5 0 0 1 1.5 1.5V14h14v-1.5a1.5 1.5 0 1 1 3 0V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 3.5 11zM5 18v1.5M19 18v1.5" stroke={c} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
     case 'more':
       return (
         <View style={[styles.rowCenter, { gap: s * 0.12 }]}>

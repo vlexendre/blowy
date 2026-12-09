@@ -12,14 +12,15 @@ import type { PetPlay } from './play';
 
 
 /**
- * Panneau du minimoa de l'accueil (V6-GAccueil `.panneau`) : 184 pt (168 en petit écran), nom en Allo ExtraBold
- * (31 pt, 27 en petit), puce d'humeur, « Garde-robe » blanc sans pastille, les 4 soins de 44 pt en bas à gauche (jamais
- * jaunes ; on peut aussi les glisser jusqu'à lui), « Le réveiller » à leur place quand il dort. Toucher le minimoa :
- * un câlin.
+ * La scène du minimoa de l'accueil (V7-Accueil `.panneau`) : 360 pt (276 sur petit écran), le nom en affiche,
+ * l'humeur en un mot, « Garde-robe » et la bulle en haut à droite, le minimoa centré et posé au sol, les quatre soins
+ * (objets réels) en rangée à cheval sur le bas de la scène (sans libellé sur petit écran, le mot reste lu), « Le
+ * réveiller » à leur place quand il dort. Toucher le minimoa : un câlin.
  */
 export function HomePanel({
   pet,
   mood,
+  speech,
   play,
   sleepAfter,
   onSleepChange,
@@ -27,6 +28,7 @@ export function HomePanel({
 }: {
   pet: Pet;
   mood: HomeMood;
+  speech: string | null;
   play: PetPlay;
   sleepAfter: number | null;
   onSleepChange: (asleep: boolean) => void;
@@ -34,6 +36,7 @@ export function HomePanel({
 }) {
   const small = useHomeCompact();
   const lure = usePetLure();
+  const careSize = small ? 48 : 56;
   return (
     <PetStage
       pet={pet}
@@ -41,11 +44,13 @@ export function HomePanel({
       gradient={homePanelGradient(pet.species)}
       titleSize={small ? 56 : 66}
       moodLabel={t.mood[mood]}
-      height={small ? 168 : 184}
-      petSize={small ? 136 : 156}
+      speech={speech ?? undefined}
+      height={small ? 276 : 360}
+      petSize={small ? 124 : 198}
+      scene={{ straddle: small ? 24 : 46, careSize }}
       mood={formBodyPose(pet.form)}
       sleep={{ after: sleepAfter, wakeLabel: t.wake, wakeA11y: t.wakeA11y(pet.name), onSleepChange }}
-      action={{ label: t.wardrobe, onPress: onWardrobe, accessibilityLabel: t.wardrobeA11y, objet: 'cintre' }}
+      action={{ label: t.wardrobe, onPress: onWardrobe, accessibilityLabel: t.wardrobeA11y }}
       reaction={play.reaction}
       reactionKey={play.reactionKey}
       reactionItem={play.reactionItem}
@@ -54,11 +59,12 @@ export function HomePanel({
       lure={lure}
       care={
         <CareBar
-          compact
+          row
+          hideLabels={small}
           actions={CARE_ACTIONS}
           labels={careLabel}
           available={careAvailable(pet.needs)}
-          size={44}
+          size={careSize}
           busy={null}
           onCare={play.onCare}
           onRefused={play.onRefused}

@@ -2,7 +2,6 @@ export { AvatarPair, type AvatarPairProps } from './AvatarPair';
 export { Banner, type BannerProps, type BannerTone } from './Banner';
 export { ButtonRow } from './ButtonRow';
 export { ChoiceCard, type ChoiceCardProps } from './ChoiceCard';
-export { AnswerTile, type AnswerTileProps } from './AnswerTile';
 export { DayChip, type DayChipProps } from './DayChip';
 export { DotNote, type DotNoteProps } from './DotNote';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
@@ -56,6 +55,7 @@ export { StreakStrip, type StreakStripProps, type StreakStripStatus } from './St
 export { AvatarStack, type AvatarStackProps } from './AvatarStack';
 export { ChipChoice, type ChipChoiceOption, type ChipChoiceProps } from './ChipChoice';
 export { PerkLine, type PerkLineProps } from './PerkLine';
-export { SessionBanner, type SessionBannerProps } from './SessionBanner';
 export { AnswerSlider, type AnswerSliderProps } from './AnswerSlider';
 export { SeanceBar, type SeanceBarProps } from './SeanceBar';
+export { StreakChip, type StreakChipProps } from './StreakChip';
+export { AnswerRow, type AnswerRowProps } from './AnswerRow';

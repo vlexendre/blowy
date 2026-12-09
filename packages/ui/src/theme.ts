@@ -176,6 +176,8 @@ export const extra = live((t) => {
     roseLight: ['#FF8FC6', '#FFC4DF'] as const,
     /** Contour d'un bouton radio éteint. */
     radioOff: isDark ? '#4A4A55' : '#C9BFB1',
+    /** Trait des contours à remplir (segments à venir, places libres, radios) : 3,5:1 sur la carte. */
+    trait: isDark ? '#76767F' : '#8A8294',
     /** Fond plein écran d'un lien endormi : calme, jamais de rouge (ADA-2027 item 27). */
     sleep: (isDark ? ['#16161C', '#22222A'] : ['#EDE7DE', '#E2DACD']) as readonly [string, string],
     sleepDisc: t.surface,

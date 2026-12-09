@@ -109,27 +109,12 @@ export {
   type WornPremiumProps,
 } from './DesireCards';
 export { UpdateBanner, type UpdateBannerProps } from './UpdateBanner';
-export { cheminRowHeight, type CheminStep, type CheminStepKind, CheminStepRow, type CheminStepRowProps, cheminSwing } from './CheminPath';
-export {
-  type HelloRowProps,
-  HelloRow,
-  type HomeLink,
-  RestCard,
-  SessionDoneCard,
-  type SessionDoneCardProps,
-  StreakLine,
-  type StreakLineProps,
-} from './HomeNow';
 export { optionIcon, type SeanceOption, SeanceQuestion, type SeanceQuestionProps } from './SeanceQuestion';
 export {
-  CheminEmptyCard,
-  type CheminEmptyCardProps,
   PersonOfDayCard,
   type PersonOfDayCardProps,
-  RevelationCard,
-  type RevelationCardProps,
-  StreakRise,
-  type StreakRiseProps,
+  SeanceEndHead,
+  type SeanceEndHeadProps,
 } from './SeanceEnd';
 export { HelloCard, type HelloCardProps } from './HelloCard';
 export {
@@ -142,3 +127,4 @@ export {
 export { type PreviewPerson, PreviewPeople, type PreviewPeopleProps } from './PreviewPeople';
 export { NOW_BAR_SPACE, NowBar, type NowBarProps } from './NowBar';
 export { STREAK_TIER_BACKGROUND, STREAK_TIER_MS, StreakTier, type StreakTierProps } from './StreakTier';
+export { SeanceTodayCard, type SeanceTodayCardProps } from './SeanceTodayCard';

@@ -11,13 +11,16 @@ import { type CareProp, PROP_RATIO, propImage } from '../assets/misc';
 import type { BodyPose, PetPose } from '../assets/pets';
 import { Button } from '../atoms/Button';
 import { Chip } from '../atoms/Chip';
+import { Glyph } from '../atoms/Glyph';
+import { Text } from '../atoms/Text';
+import { Appear } from '../motion/Appear';
 import { Panel } from '../atoms/Panel';
 import { Title } from '../atoms/Title';
 import { ease, fadeTo, useReducedMotion } from '../lib/motion';
 import { SpeechBubble } from '../molecules/SpeechBubble';
 import type { PetLure } from '../motion/pets/lure';
 import { PetActor, type PetActorHandle, type PetActorReaction, type PetTouch } from '../motion/pets/PetActor';
-import { alpha, color, type GradientName, motion, speciesGradient, themed } from '../theme';
+import { alpha, color, type GradientName, motion, radius, shadow, speciesGradient, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 /** Réaction jouée par le pet : les quatre soins, plus `joy`, `no` (refus), `wave`, `surprise`. */
@@ -92,6 +95,13 @@ export interface PetStageProps {
   lure?: PetLure;
   /** En bas à gauche du panneau : la pastille des soins (`CareBar compact`, V6-GAccueil `.soins`). Cachée pendant qu'il dort. */
   care?: ReactNode;
+  /**
+   * Scène V7 (V7-Accueil) : rien d'incliné ; le nom en affiche et l'humeur en simple texte en haut à gauche,
+   * « Garde-robe » (encre, 44 pt) en haut à droite, la bulle d'encre dessous ; le minimoa centré, posé au sol ; les
+   * soins (`care`, `CareBar row`) en rangée centrée à cheval sur le bas de la scène, « Le réveiller » à leur place en
+   * sieste. `straddle` : ce qui dépasse sous la scène (moitié des disques et libellés).
+   */
+  scene?: { straddle: number; careSize: number } | null;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -123,6 +133,7 @@ export function PetStage({
   petLabel,
   lure,
   care,
+  scene,
   style,
 }: PetStageProps) {
   const reduced = useReducedMotion();
@@ -153,6 +164,95 @@ export function PetStage({
   }, [reaction, reactionKey, reduced, dim]);
   const night = useAnimatedStyle(() => ({ opacity: dim.value }));
 
+  const petNode = (
+    <View ref={lure?.target} collapsable={false} style={{ width: petSize, height: Math.round(petSize / 0.9) }}>
+      <PetActor
+        ref={actor}
+        species={pet.species}
+        outfit={pet.outfit}
+        mood={mood}
+        size={petSize}
+        seed={pet.id ?? pet.name}
+        grabbable={grabbable}
+        onGrabChange={setLifted}
+        lure={lure}
+        sleepAfter={sleep?.after ?? null}
+        onSleepChange={sleepChange}
+        onTouch={(t) => {
+          onPetTouch?.(t);
+          if (t === 'tap') onPetPress?.();
+        }}
+        accessibilityLabel={petLabel ?? pet.name}
+      />
+    </View>
+  );
+  const nameNode = <Title text={title ?? pet.name.toUpperCase()} variant={titleSize >= POSTER_FROM ? 'hero' : 'h1'} size={titleSize} numberOfLines={1} />;
+
+  if (scene) {
+    // Le minimoa est centré sur son image utile (centre à 46,5 % de la largeur du dessin), posé à 10,5 % du bas.
+    return (
+      <View style={[{ height: height + scene.straddle }, lifted && styles.lifted, style]}>
+        <View style={{ height }}>
+          <Panel gradient={gradient ?? speciesGradient[pet.species]} radius={radius.scene} padding="none" overflow={lifted} style={styles.fill}>
+            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.nightScene, night]} />
+            <View style={[styles.petCentered, { bottom: Math.round(height * 0.105), marginLeft: -Math.round(petSize * 0.4653) }]} pointerEvents="box-none">
+              {petNode}
+            </View>
+            <View style={styles.sceneName} pointerEvents="box-none">
+              {nameNode}
+              {moodLabel ? (
+                <Text size={15} color={color.scene} numberOfLines={1} style={styles.moodText}>
+                  {moodLabel}
+                </Text>
+              ) : null}
+            </View>
+            {action ? (
+              <Button
+                label={action.label}
+                onPress={action.onPress}
+                accessibilityLabel={action.accessibilityLabel}
+                variant="onScene"
+                size="sm"
+                labelSize={15}
+                icon={<Glyph name="hanger" size={18} color={color.pure} />}
+                block={false}
+                style={styles.sceneAction}
+              />
+            ) : null}
+            {speech ? (
+              <Appear key={speech} from="below" distance={6} duration={200} style={styles.sceneSpeech} pointerEvents="none">
+                <View style={styles.sceneBubble} accessibilityLiveRegion="polite">
+                  <Text variant="bodyBold" size={15} color={color.pure} numberOfLines={2}>
+                    {speech}
+                  </Text>
+                </View>
+              </Appear>
+            ) : null}
+          </Panel>
+        </View>
+        {dozing ? (
+          <View style={[styles.sceneRow, { top: height - 22 }]} pointerEvents="box-none">
+            <Button
+              label={sleep.wakeLabel}
+              onPress={() => actor.current?.wake()}
+              accessibilityLabel={sleep.wakeA11y}
+              variant="onScene"
+              size="sm"
+              labelSize={17}
+              icon={<Glyph name="sun" size={18} color={color.pure} />}
+              block={false}
+              style={styles.sceneWake}
+            />
+          </View>
+        ) : care ? (
+          <View style={[styles.sceneRow, { top: height - scene.careSize / 2 }]} pointerEvents="box-none">
+            {care}
+          </View>
+        ) : null}
+      </View>
+    );
+  }
+
   return (
     <View style={[{ height }, lifted && styles.lifted, style]}>
     <Panel
@@ -165,30 +265,11 @@ export function PetStage({
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.night, night]} />
       {habitat ? <Habitat petSize={petSize} night={!!habitat.night} /> : null}
       <View style={styles.pet} pointerEvents="box-none">
-      <View ref={lure?.target} collapsable={false} style={{ width: petSize, height: Math.round(petSize / 0.9) }}>
-        <PetActor
-          ref={actor}
-          species={pet.species}
-          outfit={pet.outfit}
-          mood={mood}
-          size={petSize}
-          seed={pet.id ?? pet.name}
-          grabbable={grabbable}
-          onGrabChange={setLifted}
-          lure={lure}
-          sleepAfter={sleep?.after ?? null}
-          onSleepChange={sleepChange}
-          onTouch={(t) => {
-            onPetTouch?.(t);
-            if (t === 'tap') onPetPress?.();
-          }}
-          accessibilityLabel={petLabel ?? pet.name}
-        />
-      </View>
+      {petNode}
       </View>
       <View style={styles.head} pointerEvents="box-none">
         <View style={styles.name}>
-          <Title text={title ?? pet.name.toUpperCase()} variant={titleSize >= POSTER_FROM ? 'hero' : 'h1'} size={titleSize} numberOfLines={1} />
+          {nameNode}
           {moodLabel ? (
             <Chip label={moodLabel} tone="dark" left={<View style={styles.dot} />} style={styles.chip} />
           ) : null}
@@ -279,4 +360,23 @@ const styles = themed(() => ({
   wake: { height: 44, paddingHorizontal: 20 },
   // `.moa` : à −6 du bord droit, −12 sous le bas du panneau.
   pet: { position: 'absolute', right: -6, bottom: -12 },
+  // Scène V7.
+  nightScene: { borderRadius: radius.scene, backgroundColor: alpha(color.scene, 1) },
+  petCentered: { position: 'absolute', left: '50%' },
+  sceneName: { position: 'absolute', left: 16, top: 14, right: 150, alignItems: 'flex-start', zIndex: 3 },
+  moodText: { marginTop: -2, lineHeight: 20 },
+  sceneAction: { position: 'absolute', right: 14, top: 14, zIndex: 4, height: 44, paddingLeft: 12, paddingRight: 16, borderRadius: radius.button },
+  sceneSpeech: { position: 'absolute', right: 14, top: 66, maxWidth: 220, zIndex: 4 },
+  sceneBubble: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
+    borderBottomRightRadius: 14,
+    borderBottomLeftRadius: 4,
+    backgroundColor: color.scene,
+    ...shadow.soft,
+  },
+  sceneRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 3 },
+  sceneWake: { height: 44, paddingLeft: 16, paddingRight: 20, borderRadius: radius.button, ...shadow.soft },
 }));

@@ -39,6 +39,12 @@ export interface CareBarProps {
   carry?: Partial<Record<CareAction, CareProp | null>>;
   /** Pastille sombre de disques sans libellé, posée dans le panneau du minimoa (V6-GAccueil `.soins`). */
   compact?: boolean;
+  /**
+   * Rangée centrée à cheval sur le bas de la scène (V7-Accueil `.soins`) : disques blancs de `size` (56, 48 sur petit
+   * écran), objet centré (3/4 du disque), libellés dessous sauf `hideLabels` (lus quand même), coche sur un geste comblé.
+   */
+  row?: boolean;
+  hideLabels?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -46,35 +52,48 @@ export interface CareBarProps {
 export const CARE_OBJETS: Record<CareAction, ObjetName> = { feed: 'pomme', play: 'tennis', nap: 'oreiller', cuddle: 'doudou' };
 
 /** Les quatre soins (nourrir, jouer, sieste, câlin) dans une carte, en disques ronds centrés sur leur objet (V6-Accueil). */
-export function CareBar({ labels, available, onCare, onRefused, hot, busy, lure, levels, size = 56, actions = CARE_ACTIONS, icons, carry, compact = false, style }: CareBarProps) {
+export function CareBar({ labels, available, onCare, onRefused, hot, busy, lure, levels, size = 56, actions = CARE_ACTIONS, icons, carry, compact = false, row = false, hideLabels = false, style }: CareBarProps) {
+  const object = Math.round(size * (row ? 0.75 : 0.66));
   return (
-    <View style={[compact ? styles.pill : styles.card, style]}>
-      {actions.map((a) => (
-        <CareButton
-          key={a}
-          label={labels[a].action}
-          icon={icons?.[a] ?? <Objet name={CARE_OBJETS[a]} size={Math.round(size * 0.66)} shadowed={false} />}
-          carry={carry?.[a] ? <Image source={propImage(carry[a] as CareProp)} contentFit="contain" style={{ width: Math.round(size * 0.62), height: Math.round(size * 0.62) }} /> : undefined}
-          size={size}
-          level={levels?.[a]}
-          hot={!!hot?.[a]}
-          refused={!available[a]}
-          refusedLabel={labels[a].refused}
-          onRefusedPress={onRefused ? () => onRefused(a) : undefined}
-          loading={busy === a}
-          disabled={!!busy && busy !== a}
-          onPress={() => onCare(a)}
-          lure={lure}
-          hideLabel={compact}
-          onScene={compact}
-          style={compact ? { flex: 0, minWidth: size } : undefined}
-        />
-      ))}
+    <View style={[row ? [styles.row, { gap: hideLabels ? 24 : 16 }] : compact ? styles.pill : styles.card, style]}>
+      {actions.map((a) => {
+        const button = (
+          <CareButton
+            key={a}
+            label={labels[a].action}
+            icon={icons?.[a] ?? <Objet name={CARE_OBJETS[a]} size={object} shadowed={row} />}
+            carry={carry?.[a] ? <Image source={propImage(carry[a] as CareProp)} contentFit="contain" style={{ width: Math.round(size * 0.62), height: Math.round(size * 0.62) }} /> : undefined}
+            size={size}
+            level={levels?.[a]}
+            hot={!!hot?.[a]}
+            refused={!available[a]}
+            refusedLabel={labels[a].refused}
+            onRefusedPress={onRefused ? () => onRefused(a) : undefined}
+            loading={busy === a}
+            disabled={!!busy && busy !== a}
+            onPress={() => onCare(a)}
+            lure={lure}
+            hideLabel={compact || hideLabels}
+            onScene={compact}
+            raised={row}
+            style={compact ? { flex: 0, minWidth: size } : row ? { flex: 0, width: Math.max(size, hideLabels ? size : 64) } : undefined}
+          />
+        );
+        // Rangée V7 : une colonne fixe par soin (64 pt, ou le disque seul), le disque et son objet centrés dedans.
+        return row ? (
+          <View key={a} style={{ width: hideLabels ? size : Math.max(size, 64), alignItems: 'center' }}>
+            {button}
+          </View>
+        ) : (
+          button
+        );
+      })}
     </View>
   );
 }
 
 const styles = themed(() => ({
+  row: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start' },
   // Soins posés sur la scène : disques blancs translucides, sans pastille autour (§9.11).
   pill: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 0, borderRadius: radius.pill },
   // `.card.row`, à l'échelle de densité, aérée en hauteur : padding 16 4, rayon des cartes.
