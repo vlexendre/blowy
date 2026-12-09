@@ -62,8 +62,8 @@ export interface PetStageProps {
   /** Ce que dit le pet (bulle sombre dans le panneau) ; chaque nouvelle phrase s'écrit mot à mot. */
   speech?: string;
   /**
-   * Scène : toutes les phrases que la bulle peut dire ici (textes de l'écran). Mesurées une fois, la plus grande fixe la
-   * taille du minimoa pour la tenue : elle ne saute jamais d'une phrase à l'autre.
+   * Scène : les phrases qui restent affichées dans la bulle (pas les réactions passagères). Mesurées une fois, chacune
+   * entière ; la plus contraignante fixe la taille du minimoa pour la tenue : elle ne saute jamais d'une phrase à l'autre.
    */
   speechSamples?: readonly string[];
   /** Sommeil au repos, avec son réveil visible. Absent : il ne s'endort jamais. */
@@ -189,14 +189,11 @@ export function PetStage({
   const [sampleSizes, setSampleSizes] = useState<{ key: string; sizes: Record<number, { width: number; height: number }> }>({ key: samplesKey, sizes: {} });
   const sizes = sampleSizes.key === samplesKey ? sampleSizes.sizes : {};
   const sampleList = Object.values(sizes);
-  const widest =
-    speechSamples && speechSamples.length > 0 && sampleList.length === speechSamples.length
-      ? { width: Math.max(...sampleList.map((x) => x.width)), height: Math.max(...sampleList.map((x) => x.height)) }
-      : null;
-  // Avec des phrases à mesurer, la scène attend `widest` avant de poser le minimoa (taille fixée une fois).
-  const waiting = !!scene && !!speechSamples && speechSamples.length > 0 && widest === null;
+  const measuredSamples = speechSamples && speechSamples.length > 0 && sampleList.length === speechSamples.length ? sampleList : null;
+  // Avec des phrases à mesurer, la scène attend les phrases mesurées avant de poser le minimoa (taille fixée une fois).
+  const waiting = !!scene && !!speechSamples && speechSamples.length > 0 && measuredSamples === null;
   const layout = scene
-    ? sceneLayout({ width: sceneWidth, height, species: pet.species, outfit: pet.outfit, pose: mood, max: petSize, bubble: measured, widest })
+    ? sceneLayout({ width: sceneWidth, height, species: pet.species, outfit: pet.outfit, pose: mood, max: petSize, bubble: measured, stableSamples: measuredSamples })
     : null;
   const shownSize = layout?.petSize ?? petSize;
 

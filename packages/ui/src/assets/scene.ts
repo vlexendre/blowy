@@ -14,8 +14,10 @@ export const SCENE_SPEECH = { top: 66, right: 14, padV: 8, size: 15, lines: 2, l
 export const SCENE_GROUND = 0.895;
 /** Air entre la pointe de la queue de la bulle et l'obstacle. */
 export const SCENE_TAIL_AIR = 4;
-/** Réduction permise avant de déplacer la bulle (4 %). */
-export const SCENE_NUDGE = 0.04;
+/** Marge ajoutée à la hauteur des phrases mesurées pour fixer la taille. */
+export const SCENE_SAMPLE_MARGIN = 3;
+/** Réduction permise avant de déplacer la bulle (8 % : 198 → 182, 126 → 116). */
+export const SCENE_NUDGE = 0.08;
 /** Air entre la bulle (queue comprise) et le couvre-chef. */
 export const SCENE_AIR = 8;
 /** Plancher de la réduction du minimoa, en dernier recours (168/105 pour 198/124). */
@@ -57,10 +59,10 @@ export function bodyRightIn(species: Species, pose: string, band: { top: number;
  * Où se pose la bulle et à quelle taille est le minimoa. Obstacles réels dans la tranche que la bulle occupe : le dessin
  * de la pose (houppette, oreilles : `silhouette.json`) et le couvre-chef (`headwearSpan`), avec 8 pt d'air sous le corps
  * de la bulle et au moins 4 pt sous la pointe de sa queue.
- * Priorité : (a) la bulle à sa place, avec sa queue, quitte à réduire le minimoa d'au plus 4 % ; (b) la bulle déplacée à
+ * Priorité : (a) la bulle à sa place, avec sa queue, quitte à réduire le minimoa d'au plus 8 % ; (b) la bulle déplacée à
  * droite de l'obstacle, sur 3 lignes ; (c) seulement si même déplacée elle ne tient pas, réduire jusqu'à 0,85.
- * La taille est fixée une fois par tenue (`stable`), d'après la plus longue phrase réellement possible dans la scène
- * (`widest`, mesurée depuis les textes) : avec ou sans bulle, elle ne bouge plus. Une bulle réelle plus longue ne fait
+ * La taille est fixée une fois par tenue (`stable`), d'après les phrases qui restent affichées dans la scène
+ * (`stableSamples`, chacune mesurée entière ; la plus contraignante) : avec ou sans bulle, elle ne bouge plus. Une bulle réelle plus longue ne fait
  * jamais descendre sous `stable` : elle se déplace, ou se tronque à 3 lignes.
  */
 export function sceneLayout(i: {
@@ -71,8 +73,12 @@ export function sceneLayout(i: {
   pose?: string;
   max: number;
   bubble: { width: number; height: number } | null;
-  /** La plus longue phrase possible dans la scène, mesurée ; null : `SCENE_WIDEST`. */
-  widest?: { width: number; height: number } | null;
+  /**
+   * Les phrases qui restent affichées dans la scène (questions, repos, sieste, coucou), chacune mesurée entière (largeur
+   * et hauteur ensemble). La plus contraignante fixe la taille ; null ou vide : `SCENE_WIDEST`. Les réactions passagères
+   * (soins, refus, erreurs) n'y entrent pas : elles se déplacent ou se tronquent.
+   */
+  stableSamples?: readonly { width: number; height: number }[] | null;
 }): SceneLayout {
   if (i.width <= 0) return { petSize: i.max, bubbleLeft: null, lines: SCENE_SPEECH.lines, tail: true };
   const bodyPose = bodyPoseFor(i.pose ?? 'neutre');
@@ -115,7 +121,9 @@ export function sceneLayout(i: {
     return { petSize: floor, bubbleLeft: Math.max(0, bRight - SCENE_SPEECH.minWidth), lines: SCENE_SPEECH.linesShifted, tail: false };
   };
   // Taille fixée une fois par tenue, d'après la plus longue phrase possible : elle ne bouge plus ensuite.
-  const stable = choose(i.widest ?? SCENE_WIDEST).petSize;
+  const samples = i.stableSamples && i.stableSamples.length > 0 ? i.stableSamples : [SCENE_WIDEST];
+  // Marge de 3 pt sur la hauteur mesurée (police, Dynamic Type légère) : la bulle réelle tient toujours à sa place.
+  const stable = Math.min(...samples.map((b) => choose({ width: b.width, height: b.height + SCENE_SAMPLE_MARGIN }).petSize));
   if (!i.bubble) return placed(stable);
   // Une bulle réelle ne fait jamais descendre sous `stable` : elle se déplace, ou se tronque à 3 lignes.
   if (inPlace(stable, i.bubble)) return placed(stable);
