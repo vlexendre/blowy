@@ -1,3 +1,4 @@
+import { appLink } from '../../shared/app-link';
 /**
  * Implémentation du port `Notifier` (docs/NOTIFICATIONS.md, règles dans `packages/domain/src/plateforme/notifications.ts`) :
  * destinataire suspendu ou personne concernée (`about`) invisible pour lui (bloquée, suspendue, supprimée : Audience) →
@@ -460,7 +461,7 @@ export class PushNotifier implements Notifier {
       kind: kind === 'league' || isPlanNotification(kind) ? 'minimoa_news' : kind,
       ...(kind === 'league' ? { topic: 'league' as const } : {}),
       ...(isPlanNotification(kind) ? { planTopic: kind, ...(vars.planId ? { planId: vars.planId } : {}) } : {}),
-      url: deepLink(kind, vars),
+      url: appLink(deepLink(kind, vars), this.env.appLinkScheme),
       ...(vars.linkId && single ? { linkId: vars.linkId } : {}),
       ...(vars.groupId ? { groupId: vars.groupId } : {}),
       ...(state ? { state } : {}),

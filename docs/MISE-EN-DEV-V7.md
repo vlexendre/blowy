@@ -92,6 +92,7 @@ une base distante (il crée une base de vérification) : vérifier plutôt `sele
 | `ADMIN_URL` | `https://admin-dev.minimoa.app` (liens des e-mails d'alerte) |
 | `AI_PROVIDER` et la clé de l'IA | **nécessaires pour Plans** : sans IA, une photo prise sur le moment reste « en attente », et personne ne peut poser ni s'asseoir (ADR §9). Plafond bas en dev |
 | `PUSH_PROVIDER`, `EXPO_ACCESS_TOKEN` | `expo` pour recevoir les notifications des plans (sinon `off`) |
+| `APP_LINK_SCHEME` | rien à poser : avec `BLOWY_ENV=staging`, l'API envoie `minimoa-dev://…` dans les notifications (le seul schéma de « Minimoa Dev ») ; la production garde `blowy://` |
 | `INTERNAL_TICK_SECRET` | déjà là : le minuteur porte maintenant aussi les plans, la relance de 17 h, la séance et l'alerte des titres |
 
 Aucune autre variable nouvelle côté API. `OVERPASS_URL` ne sert qu'au script d'import (facultative).

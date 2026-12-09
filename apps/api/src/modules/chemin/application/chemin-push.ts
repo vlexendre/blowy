@@ -14,7 +14,7 @@ import { CHEMIN_PROGRESS, CHEMIN_SESSIONS } from '../tokens';
 /**
  * Le rappel du matin (port `DAILY_PUSH_SOURCE`, envoyé par la plateforme à l'heure choisie, avec ses plafonds, ses
  * heures calmes et ses regroupements : docs/NOTIFICATIONS.md). Pour une personne dont la dernière app vue sur Ton
- * chemin l'a (build ≥ `APP_<PLATEFORME>_CHEMIN_BUILD`) : « Ta séance du jour t'attend (2 min) », vers `blowy://chemin`,
+ * chemin l'a (build ≥ `APP_<PLATEFORME>_CHEMIN_BUILD`) : « Ta séance du jour t'attend (2 min) », vers `blowy://chemin` (schéma de l'environnement : `shared/app-link.ts`),
  * rien si la séance du jour est faite. Sinon : le défi du jour, comme avant (`RitualsDailyPush`).
  * Mêmes garde-fous : personne inactive depuis ACTIVE_DAYS jours ou jour de création du minimoa → rien.
  */
