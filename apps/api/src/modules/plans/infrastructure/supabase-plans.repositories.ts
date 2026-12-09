@@ -3,6 +3,7 @@
  * capacité et l'unicité d'une place (`plan_seat_take`), les confirmations à version égale (`plan_seats_confirm`), les
  * départs et retraits qui montent la version (`plan_seat_set`), l'unicité du code de partage et de `(source, source_ref)`.
  */
+import type { Day } from '@blowy/domain';
 import { type PlaceStatus, type SeatRole, type SeatStatus, foldText } from '@blowy/domain';
 import type { Database, Db, Json } from '../../../persistence/database.types';
 import { check, iso, isoOrNull, isUniqueViolation } from '../../../persistence/supabase';
@@ -267,6 +268,20 @@ export class SupabasePlansRepository implements PlansRepository {
       out.push(...(data ?? []).map(planFromRow));
     }
     return out.sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id)).slice(0, limit);
+  }
+  async listByZoneDays(zoneId: string, fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]> {
+    // Index plans_zone_day_idx (zone_id, local_day, status).
+    const { data, error } = await this.table
+      .select('*')
+      .eq('zone_id', zoneId)
+      .gte('local_day', fromDay)
+      .lte('local_day', toDay)
+      .neq('status', 'removed')
+      .is('review_world', null)
+      .order('created_at')
+      .limit(limit);
+    check(error, 'plans.listByZoneDays');
+    return (data ?? []).map(planFromRow);
   }
   async listByHost(hostId: string, since: string): Promise<PlanRecord[]> {
     const { data, error } = await this.table.select('*').eq('host_id', hostId).gte('created_at', since).order('created_at', { ascending: false });

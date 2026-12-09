@@ -358,6 +358,49 @@ export const LinkOriginPlanZ = z.object({ planId: Id, localDay: Day });
 export const PlanBlockBody = z.object({ seatKey: z.string().min(8).max(40) });
 export type PlanBlockBody = z.infer<typeof PlanBlockBody>;
 
+// ── Souvenirs et « Le mois du quartier » (maquette §3.10, §3.11) ──────────────
+/**
+ * Un souvenir : un plan qui a eu lieu, où ma place était confirmée. Partageable tel quel : ni prénom, ni visage, ni lieu
+ * (le type de lieu seulement) ; les minimoas des autres par leur espèce seule.
+ */
+export const PlanSouvenirZ = z.object({
+  planId: Id,
+  localDay: Day,
+  title: z.string(),
+  kind: PlaceKindZ,
+  /** Places confirmées (moi compris). */
+  table: count,
+  pets: z.array(Pet),
+  /** « 6 inconnus, 1 table, 0 silence gênant (d’après Nino). » */
+  line: z.string(),
+  /** Liens nés de ce plan et encore là (« Ce qu’il en reste : 2 liens »). */
+  links: count,
+});
+export type PlanSouvenir = z.infer<typeof PlanSouvenirZ>;
+export const PlanSouvenirsZ = z.object({ items: z.array(PlanSouvenirZ) });
+export type PlanSouvenirs = z.infer<typeof PlanSouvenirsZ>;
+
+/** `GET /v1/plans/recap?month=2027-03` (défaut : le mois dernier). */
+export const PlanRecapQuery = z.object({ month: z.string().regex(/^\d{4}-\d{2}$/).optional() });
+export type PlanRecapQuery = z.infer<typeof PlanRecapQuery>;
+/** « Le mois du quartier » : chiffres agrégés de ma zone, jamais une personne ; null sous 20 plans dans le mois. */
+export const PlanRecapZ = z.object({
+  month: z.string(),
+  /** « mars », dans la langue de la requête. */
+  monthLabel: z.string(),
+  zone: z.object({ id: z.string(), name: z.string() }),
+  posed: count,
+  /** Part (%, arrondie vers le bas) des plans dans un lieu où l'on mange. */
+  eatShare: z.number().int().min(0).max(100),
+  /** Le titre du mois (relu par l'équipe), ou null. */
+  titleOfMonth: z.string().nullable(),
+  /** Moi ce mois-là : plans vécus, personnes croisées (distinctes), liens nés de ces plans et encore là. */
+  me: z.object({ plans: count, strangers: count, stayed: count }),
+});
+export type PlanRecap = z.infer<typeof PlanRecapZ>;
+export const PlanRecapResultZ = z.object({ recap: PlanRecapZ.nullable() });
+export type PlanRecapResult = z.infer<typeof PlanRecapResultZ>;
+
 // ── Administration : « Titres à relire » (ADR §5, 4) ─────────────────────────
 export const AdminPlanTitleZ = z.object({
   id: Id,
@@ -384,6 +427,10 @@ export type AdminPlanTitleDecisionBody = z.infer<typeof AdminPlanTitleDecisionBo
 
 // ── Routes ───────────────────────────────────────────────────────────────────
 export const plansRoutes = {
+  /** GET : mes souvenirs (plans vécus), du plus récent au plus ancien. */
+  planSouvenirs: () => '/v1/plans/souvenirs',
+  /** GET (`PlanRecapQuery`) : « Le mois du quartier ». */
+  planRecap: () => '/v1/plans/recap',
   /** Administration : GET la file « Titres à relire » · POST `/:id` (`AdminPlanTitleDecisionBody`). */
   adminPlanTitles: () => '/admin/plans/titles',
   adminPlanTitle: (id: string) => `/admin/plans/titles/${encodeURIComponent(id)}`,

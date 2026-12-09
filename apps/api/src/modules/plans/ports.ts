@@ -120,6 +120,8 @@ export interface PlansRepository {
   findMany(ids: readonly string[]): Promise<PlanRecord[]>;
   /** Plans `open` ou `confirmed` des cellules données, du jour `fromDay` au jour `toDay` compris, par heure. */
   listLive(cells: readonly string[], fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]>;
+  /** Plans d'une zone dont le jour est entre `fromDay` et `toDay` (compris), hors retirés et hors monde de revue (« Le mois du quartier »). */
+  listByZoneDays(zoneId: string, fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]>;
   /** Plans posés par une personne depuis `since` (ISO, création), du plus récent au plus ancien (quotas). */
   listByHost(hostId: string, since: string): Promise<PlanRecord[]>;
   /**

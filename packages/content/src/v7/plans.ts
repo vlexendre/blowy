@@ -130,6 +130,8 @@ export const plansText = defineMessages({
     /** Moi › « Ce que Nino sait de toi » (`GET /v1/me/known`) : à toi seul, tout ce qui sert. */
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Aujourd’hui à ${city}, ${pct} % ont répondu comme toi à « ${question} »`,
+    /** Souvenir d'un plan (`n` : places confirmées). */
+    souvenir: (n: number, minimoa: string): string => `${n} inconnus, 1 table, 0 silence gênant (d’après ${minimoa}).`,
     known: {
       intro: 'Nino s’en sert pour composer tes tablées. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun.',
       seances: (n: number): string => (n === 0 ? 'Pas encore de séance ces 30 derniers jours.' : n === 1 ? '1 séance ces 30 derniers jours.' : `${n} séances ces 30 derniers jours.`),
@@ -264,6 +266,8 @@ export const plansText = defineMessages({
     },
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Today in ${city}, ${pct}% answered like you to “${question}”`,
+    /** Souvenir d'un plan (`n` : places confirmées). */
+    souvenir: (n: number, minimoa: string): string => `${n} strangers, 1 table, 0 awkward silences (according to ${minimoa}).`,
     known: {
       intro: 'Nino uses this to put your tables together. He never repeats your answers: he only says what you have in common.',
       seances: (n: number): string => (n === 0 ? 'No session in the last 30 days yet.' : n === 1 ? '1 session in the last 30 days.' : `${n} sessions in the last 30 days.`),
@@ -400,6 +404,8 @@ export const plansText = defineMessages({
     },
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Hoy en ${city}, el ${pct} % respondió como tú a «${question}»`,
+    /** Souvenir d'un plan (`n` : places confirmées). */
+    souvenir: (n: number, minimoa: string): string => `${n} desconocidos, 1 mesa, 0 silencios incómodos (según ${minimoa}).`,
     known: {
       intro: 'Nino lo usa para formar tus mesas. Nunca repite tus respuestas: solo dice lo que tenéis en común.',
       seances: (n: number): string => (n === 0 ? 'Aún ninguna sesión en los últimos 30 días.' : n === 1 ? '1 sesión en los últimos 30 días.' : `${n} sesiones en los últimos 30 días.`),
@@ -533,6 +539,8 @@ export const plansText = defineMessages({
     },
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Hoje em ${city}, ${pct}% responderam como você a “${question}”`,
+    /** Souvenir d'un plan (`n` : places confirmées). */
+    souvenir: (n: number, minimoa: string): string => `${n} desconhecidos, 1 mesa, 0 silêncio constrangedor (segundo ${minimoa}).`,
     known: {
       intro: 'Nino usa isso para montar suas mesas. Ele nunca repete suas respostas: só diz o que vocês têm em comum.',
       seances: (n: number): string => (n === 0 ? 'Nenhuma sessão nos últimos 30 dias ainda.' : n === 1 ? '1 sessão nos últimos 30 dias.' : `${n} sessões nos últimos 30 dias.`),
@@ -667,6 +675,8 @@ export const plansText = defineMessages({
     },
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Vandaag in ${city} antwoordde ${pct}% zoals jij op ‘${question}’`,
+    /** Souvenir d'un plan (`n` : places confirmées). */
+    souvenir: (n: number, minimoa: string): string => `${n} onbekenden, 1 tafel, 0 ongemakkelijke stiltes (volgens ${minimoa}).`,
     known: {
       intro: 'Nino gebruikt dit om je tafels samen te stellen. Hij herhaalt nooit je antwoorden: hij zegt alleen wat jullie gemeen hebben.',
       seances: (n: number): string => (n === 0 ? 'Nog geen sessie in de afgelopen 30 dagen.' : n === 1 ? '1 sessie in de afgelopen 30 dagen.' : `${n} sessies in de afgelopen 30 dagen.`),

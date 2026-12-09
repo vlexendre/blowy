@@ -11,7 +11,8 @@ import type { PlacesRepository } from '../src/modules/plans/ports';
 import { PLACES } from '../src/modules/plans/tokens';
 import type { MemoryDb } from '../src/persistence/memory-db';
 import { MEMORY_DB } from '../src/shared/tokens';
-import { type TestWorld, onboardBody, startWorld, upload } from './helpers';
+import { PlanJobs } from '../src/modules/plans/application/plan.jobs';
+import { type TestWorld, errorCode, onboardBody, startWorld, upload } from './helpers';
 
 const PLANS_BUILD = 70;
 const BASE: TastesAnswers = { envie: 'verre', table: 'ecoute', quartier: 'arrive', curiosite: 'tout_savoir', fin: 'on_verra' };
@@ -129,5 +130,45 @@ describe('Plans, lot 2 : le minimoa travaille', () => {
     expect([...db.seanceAnswers.values()].some((a) => a.userId === me.id)).toBe(false);
     expect([...db.careDays.values()].some((c) => c.userId === me.id)).toBe(false);
     expect(db.visionSignals.some((s) => s.userId === me.id && s.source === 'daily')).toBe(false);
+  });
+
+  it('souvenirs et « Le mois du quartier » : plans vécus, espèce seule des autres, Audience ; chiffres agrégés à partir de 20 plans', async () => {
+    const host = await person('Maya', 'femme');
+    const guest = await person('Lina', 'femme');
+    const p = await host.api.plans.pose({ title: 'Qui pour refaire le monde', day: 'tonight', time: '21:45', placeId: BAR, capacity: 6 });
+    await guest.api.plans.join(p.id);
+    expect((await guest.api.plans.souvenirs()).items).toEqual([]);
+    // Le plan a lieu, puis le lendemain : bonjour mutuel.
+    const start = Date.parse(db.plans.get(p.id)!.startsAt);
+    w.clock.advanceMinutes(Math.ceil((start - w.clock.now().getTime()) / 60_000) + 12 * 60);
+    await w.app.get(PlanJobs).runDue(w.clock.now());
+    expect(db.plans.get(p.id)?.status).toBe('ended');
+    await guest.api.plans.answerAfter(p.id, { hellos: [host.id] });
+    await host.api.plans.answerAfter(p.id, { hellos: [guest.id] });
+    const [souvenir] = (await guest.api.plans.souvenirs()).items;
+    expect(souvenir).toMatchObject({ planId: p.id, title: 'Qui pour refaire le monde', kind: 'bar', table: 2, links: 1 });
+    expect(souvenir?.line).toBe('2 inconnus, 1 table, 0 silence gênant (d’après Nino).');
+    expect(souvenir?.pets.map((x) => x.name).sort()).toEqual(['', 'Nino']);
+    expect(JSON.stringify(souvenir)).not.toMatch(/Maya|Petit Zinc|rue de Bretagne/);
+    // Bloquée : son minimoa et le lien disparaissent du souvenir.
+    await guest.api.safety.block(host.id);
+    const after = (await guest.api.plans.souvenirs()).items[0];
+    expect(after).toMatchObject({ table: 2, links: 0 });
+    expect(after?.pets).toHaveLength(1);
+
+    // Le mois du quartier : rien sous 20 plans ; puis 20 plans dans la zone.
+    w.clock.advanceDays(30);
+    expect((await guest.api.plans.recap()).recap).toBeNull();
+    const base = db.plans.get(p.id)!;
+    for (let i = 0; i < 19; i++) {
+      const id = randomUUID();
+      db.plans.set(id, { ...base, id, title: i === 0 ? 'Soupe à l’oignon à 23 h' : `Plan ${i}`, titleReview: i === 0 ? 'ok' : 'pending', shareCode: null, createdAt: new Date(Date.parse(base.createdAt) + (i + 1) * 1000).toISOString() });
+    }
+    const inZone = [...db.plans.values()].filter((x) => x.zoneId === base.zoneId && x.localDay.slice(0, 7) === base.localDay.slice(0, 7) && x.status !== 'removed').length;
+    expect(inZone).toBeGreaterThanOrEqual(20);
+    const r = (await guest.api.plans.recap()).recap;
+    expect(r).toMatchObject({ month: base.localDay.slice(0, 7), posed: inZone, eatShare: 0, titleOfMonth: 'Soupe à l’oignon à 23 h', me: { plans: 1, strangers: 1, stayed: 0 } });
+    expect(r?.monthLabel).toBe('novembre');
+    expect(await errorCode(guest.api.plans.recap('2099-01'))).toBe('invalid');
   });
 });

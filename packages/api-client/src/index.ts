@@ -124,6 +124,8 @@ import {
   PublicPlanZ,
   type SeanceAnswersBody,
   SeanceResultZ,
+  PlanSouvenirsZ,
+  PlanRecapResultZ,
   MeKnownZ,
   type TastesBody,
   TastesZ,
@@ -445,6 +447,10 @@ export function createApiClient(opts: ApiClientOptions) {
       read: (id: string) => call('POST', plansRoutes.planRead(id), OkZ),
       /** Bloquer quelqu'un d'une tablée par la clé de sa place (`PlanSeat.key`) ; son identité n'est jamais rendue. */
       block: (id: string, seatKey: string) => call('POST', plansRoutes.planBlock(id), OkZ, { seatKey }),
+      /** Mes souvenirs (plans vécus). */
+      souvenirs: () => call('GET', plansRoutes.planSouvenirs(), PlanSouvenirsZ),
+      /** « Le mois du quartier » (`recap` nul sous 20 plans). */
+      recap: (month?: string) => call('GET', plansRoutes.planRecap() + (month ? `?month=${encodeURIComponent(month)}` : ''), PlanRecapResultZ),
       after: (id: string) => call('GET', plansRoutes.planAfter(id), PlanAfterZ),
       answerAfter: (id: string, body: PlanAfterBody) => call('POST', plansRoutes.planAfter(id), PlanAfterZ, body),
       places: (query: PlacesQuery = {}) => call('GET', plansRoutes.places() + queryString(query), PlacesZ),

@@ -3,6 +3,7 @@
  * `(source, source_ref)` des lieux et du code de partage, capacité et unicité d'une place (`plan_seat_take`),
  * écriture des confirmations par comparaison de `seats_version`, cascades de suppression (`MemoryDb.deleteProfile`).
  */
+import type { Day } from '@blowy/domain';
 import { type PlaceStatus, type SeatRole, type SeatStatus, foldText, isActiveSeat } from '@blowy/domain';
 import type { MemoryDb } from '../../../persistence/memory-db';
 import type {
@@ -112,6 +113,13 @@ export class MemoryPlansRepository implements PlansRepository {
     return this.all()
       .filter((p) => (p.status === 'open' || p.status === 'confirmed') && wanted.has(p.cell) && p.localDay >= fromDay && p.localDay <= toDay)
       .sort(byStart)
+      .slice(0, limit)
+      .map(copy);
+  }
+  async listByZoneDays(zoneId: string, fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]> {
+    return this.all()
+      .filter((p) => p.zoneId === zoneId && p.localDay >= fromDay && p.localDay <= toDay && p.status !== 'removed' && !p.reviewWorld)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
       .slice(0, limit)
       .map(copy);
   }

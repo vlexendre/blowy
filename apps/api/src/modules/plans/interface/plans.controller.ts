@@ -9,6 +9,9 @@ import {
   type PlanDetail,
   type PlanMessage,
   type PlanMessages,
+  PlanRecapQuery,
+  type PlanRecapResult,
+  type PlanSouvenirs,
   PlanMessagesQuery,
   type PlansHome,
   PlansQuery,
@@ -29,6 +32,7 @@ import { Idempotency } from '../../../shared/idempotency';
 import { ReqLocale } from '../../../shared/locale';
 import { RateLimit } from '../../../shared/user-rate-limit';
 import { ZodPipe } from '../../../shared/zod.pipe';
+import { PlanMemories } from '../application/plan-memories';
 import { PlansUseCases } from '../application/plans.usecases';
 
 const PlanId = new ZodPipe(Uuid);
@@ -42,6 +46,7 @@ export class PlansController {
   constructor(
     @Inject(PlansUseCases) private readonly plans: PlansUseCases,
     @Inject(Idempotency) private readonly idempotency: Idempotency,
+    @Inject(PlanMemories) private readonly memories: PlanMemories,
   ) {}
 
   @Get()
@@ -58,6 +63,16 @@ export class PlansController {
   @Get('mine')
   mine(@CurrentUser() user: AuthUser, @ReqLocale() locale: Locale): Promise<MyPlans> {
     return this.plans.mine(user.userId, locale);
+  }
+
+  @Get('souvenirs')
+  souvenirs(@CurrentUser() user: AuthUser, @ReqLocale() locale: Locale): Promise<PlanSouvenirs> {
+    return this.memories.souvenirs(user.userId, locale);
+  }
+
+  @Get('recap')
+  async recap(@CurrentUser() user: AuthUser, @Query(new ZodPipe(PlanRecapQuery)) q: PlanRecapQuery, @ReqLocale() locale: Locale): Promise<PlanRecapResult> {
+    return { recap: await this.memories.recap(user.userId, q.month, locale) };
   }
 
   @Get(':id')

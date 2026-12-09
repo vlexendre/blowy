@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { CheminModule } from '../chemin/chemin.module';
 import { LinksModule } from '../links/links.module';
 import { PlanAffinities } from './application/plan-affinities';
+import { PlanMemories } from './application/plan-memories';
 import { PlanModeration } from './application/plan-moderation';
 import { AI_GATEWAY, type AiGateway } from '../../integrations/ai/ai-gateway';
 import type { Env } from '../../config/env';
@@ -38,6 +39,7 @@ import { PlacesTastesController, PlanFacesController, PlansController, PublicPla
     PlanNotices,
     PlanAffinities,
     PlanModeration,
+    PlanMemories,
     {
       // Relecture des titres : l'IA (passerelle) avec les adaptateurs réels ; un relecteur réglable en mémoire.
       provide: PLAN_TITLE_REVIEWER,
