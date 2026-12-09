@@ -108,9 +108,9 @@ export default function PlanScreen() {
   const host = hostSeat(plan.seats);
   const mine = plan.my === 'host';
   const confirmed = plan.status === 'confirmed' && (plan.my === 'confirmed' || mine);
-  // « Voir les visages » (Minimoa+) seulement si l'abonnement en montrerait un : le serveur ne rend nettes que les places
-  // confirmées, jamais celle de qui pose ; avant la confirmation du plan, toutes ses places attendent (rien à montrer).
-  const plusWouldShow = plan.status === 'confirmed' && plan.seats.some((s) => s.face === 'blurred' && !s.host && !s.me);
+  // « Voir les visages » (Minimoa+) seulement si l'abonnement en montrerait un, d'après le serveur (`plusFaces`, D9) ;
+  // champ absent (ancienne API) : rien.
+  const plusWouldShow = (plan.plusFaces ?? 0) > 0;
   const busy = join.isPending || leave.isPending || cancel.isPending;
   const gestureError = join.error ?? leave.error ?? cancel.error;
 

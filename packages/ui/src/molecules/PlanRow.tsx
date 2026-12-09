@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import type { ReactNode } from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { Glyph } from '../atoms/Glyph';
 import { Objet } from '../atoms/Objet';
@@ -23,7 +24,8 @@ export interface PlanRowProps {
   confirmed?: boolean;
   /** Filet sous la ligne (pas sous la dernière). */
   divider?: boolean;
-  onPress: () => void;
+  /** Absent : la ligne se lit, ne se touche pas (aperçu avant la connexion : aucun bouton inactif). */
+  onPress?: () => void;
   accessibilityLabel: string;
 }
 
@@ -33,7 +35,7 @@ export interface PlanRowProps {
  */
 export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false, confirmed = false, divider = true, onPress, accessibilityLabel }: PlanRowProps) {
   return (
-    <Pressable onPress={onPress} accessibilityLabel={accessibilityLabel} style={[styles.row, divider && styles.divider]}>
+    <Wrap onPress={onPress} accessibilityLabel={accessibilityLabel} style={[styles.row, divider && styles.divider]}>
       <View style={styles.thumb}>
         <Objet name={objet} size={52} />
         {featured ? <Objet name="etoile" size={22} style={styles.star} /> : null}
@@ -56,8 +58,21 @@ export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false
         </View>
         <SeatFaces seats={seats} size={30} accessibilityLabel={seatsA11y} />
       </View>
-      <Glyph name="chevron" size={16} color={color.mute} />
+      {onPress ? <Glyph name="chevron" size={16} color={color.mute} /> : null}
+    </Wrap>
+  );
+}
+
+/** Ligne touchable, ou simple bloc lu d'un seul tenant. */
+function Wrap({ onPress, accessibilityLabel, style, children }: { onPress?: () => void; accessibilityLabel: string; style: StyleProp<ViewStyle>; children: ReactNode }) {
+  return onPress ? (
+    <Pressable onPress={onPress} accessibilityLabel={accessibilityLabel} style={style}>
+      {children}
     </Pressable>
+  ) : (
+    <View accessible accessibilityLabel={accessibilityLabel} style={style}>
+      {children}
+    </View>
   );
 }
 

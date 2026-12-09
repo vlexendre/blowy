@@ -35,6 +35,8 @@ const SHORT: readonly [RegExp, (id: string) => string][] = [
   [new RegExp(`^quartier/(${ID})/?$`), (c) => `/quartier/${c.toUpperCase()}`],
   [new RegExp(`^r/(${ID})/?$`), (id) => `/rencontre/${id}`],
   [new RegExp(`^l/(${ID})/?$`), (id) => `/link/${id}`],
+  // Plan partagé (`/p/<code>`, V7-PlanWeb) : sa page publique dans l'app.
+  [new RegExp(`^p/(${ID})/?$`), (c) => `/p/${c}`],
   [/^plus\/?$/, () => '/moi/blowy-plus'],
   // Carte et Rencontres réunies dans l'onglet Quartier (ADA 2027) : les anciens liens (notifications, widgets) y mènent.
   [/^carte\/?$/, () => '/quartier'],

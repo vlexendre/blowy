@@ -45,6 +45,8 @@ interface DraftData {
   tastes: Partial<TastesAnswers>;
   displayName: string;
   gender: Gender | null;
+  /** « Tu parles » (D7) : codes ISO 639-1, 6 au plus ; vide : rien d'envoyé. */
+  languages?: string[];
   /** Étape « Tes habitudes » (spéc. §25) : identifiants du catalogue, 2 au plus (vide : « Plus tard »). */
   habits: string[];
   birthdate: string;
@@ -204,6 +206,9 @@ export function adoptQuizResult(r: QuizResultDto, speciesName: (s: Species) => s
   });
 }
 
+/** « Tu parles » (D7) : langues proposées (codes ISO 639-1), 6 choisies au plus. */
+export const SPOKEN_LANGUAGES = ['fr', 'en', 'es', 'it', 'de', 'pt', 'nl'] as const;
+
 /** Le corps de `POST /v1/me/onboard` à partir du brouillon (contrat : `OnboardInput`). */
 export function onboardBody(d: DraftData = useDraft.getState(), fix: LatLng | null = null): OnboardInput {
   const point = fix ?? d.location;
@@ -220,6 +225,7 @@ export function onboardBody(d: DraftData = useDraft.getState(), fix: LatLng | nu
     // Un code tapé (créateur, groupe, « 3 mots ») passe avant le premier lien ouvert (docs/VIRALITE.md).
     attribution: code && kind && kind !== 'invite' ? { source: kind, ref: code } : currentAttribution(),
     gender: d.gender ?? 'non_dit',
+    ...(d.languages?.length ? { languages: d.languages.slice(0, 6) } : {}),
     locale: getLocale(),
     consents: { location: !!location },
     ...(location ? { location } : {}),

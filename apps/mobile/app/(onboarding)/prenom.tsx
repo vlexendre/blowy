@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 
 import { ScreenMotion } from '@/core';
 import { useCodeLookup } from '@/features/growth';
-import { adoptQuizResult, progressAt, useDraft, useDraftGate, useQuizResult, useStep } from '@/features/onboarding';
+import { adoptQuizResult, progressAt, SPOKEN_LANGUAGES as SPOKEN, useDraft, useDraftGate, useQuizResult, useStep } from '@/features/onboarding';
 import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
 import { onboarding } from '@/locales/onboarding';
@@ -33,6 +33,7 @@ function PrenomStep() {
   const name = useDraft((d) => d.displayName);
   const inviteCode = useDraft((d) => d.inviteCode);
   const gender = useDraft((d) => d.gender);
+  const languages = useDraft((d) => d.languages) ?? [];
   const set = useDraft((d) => d.set);
   // Revenu de la préparation : prénom refusé par le filtre (`?fix=1&reason=…`). La raison reste affichée tant que le
   // prénom n'a pas changé ; valider relance la création.
@@ -95,6 +96,15 @@ function PrenomStep() {
           selected={gender}
           onSelect={(g) => set({ gender: g })}
           note={onboarding.sexe.note}
+        />
+        <ChipChoice
+          center
+          label={t.speaks}
+          options={SPOKEN.map((k) => ({ key: k, label: t.languages[k] }))}
+          selected={null}
+          many={languages}
+          onSelect={(k) => set({ languages: languages.includes(k) ? languages.filter((x) => x !== k) : [...languages, k].slice(0, 6) })}
+          note={t.speaksNote}
         />
         <OptionalField toggleLabel={t.inviteToggle} open={showInvite} onOpen={() => setShowInvite(true)}>
           <TextField

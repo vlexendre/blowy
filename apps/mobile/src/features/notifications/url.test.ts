@@ -178,3 +178,11 @@ describe('plan mis en avant (plan_featured)', () => {
     expect(pathFromPushUrl('blowy://chemin/seance')).toBe('/chemin/seance');
   });
 });
+
+describe('plan partagé (/p/<code>) : les deux schémas de production, celui du dev et le site', () => {
+  it('ouvre la page du plan dans l’app', () => {
+    for (const url of ['minimoa://p/Ab12Cd34', 'blowy://p/Ab12Cd34', 'minimoa-dev://p/Ab12Cd34', 'https://minimoa.app/p/Ab12Cd34']) {
+      expect(appPathFromUrl(url)).toBe('/p/Ab12Cd34');
+    }
+  });
+});
