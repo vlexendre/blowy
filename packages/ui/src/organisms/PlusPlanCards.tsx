@@ -18,7 +18,7 @@ export interface PlusPlanCard<K extends string = string> {
   amount: string;
   /** Période facturée, juste sous le montant (« par an »). */
   period: string;
-  /** Équivalent mensuel en petit (annuelle seulement, « 4,99 €/mois »). */
+  /** Équivalent mensuel en petit (annuelle seulement, « 5,00 €/mois »). */
   perMonth?: string | null;
   /** Pastille au-dessus de la carte (remise exacte contre douze mensualités, « Économise 67 % »). */
   badge?: string | null;

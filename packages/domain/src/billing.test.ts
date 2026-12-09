@@ -44,14 +44,14 @@ const run = (events: StoreEvent[]): SubscriptionState => {
 };
 
 describe('offres', () => {
-  it('59,99 € par an soit 4,99 € par mois, 14,99 € par mois, remise exacte de 67 %', () => {
+  it('59,99 € par an soit 5,00 € par mois, 14,99 € par mois, remise exacte de 67 %', () => {
     expect(OFFERS.yearly.amountMinor).toBe(5999);
     expect(OFFERS.yearly.trialDays).toBe(0);
     expect(OFFERS.monthly.amountMinor).toBe(1499);
     expect(OFFERS.monthly.trialDays).toBe(0);
     expect(OFFERS.weekly).toMatchObject({ period: 'week', amountMinor: 299, trialDays: 0 });
     expect(PLANS).toEqual(['yearly', 'monthly', 'weekly']);
-    expect(monthlyEquivalentMinor(OFFERS.yearly)).toBe(499);
+    expect(monthlyEquivalentMinor(OFFERS.yearly)).toBe(500);
     expect(yearlyDiscountPercent()).toBe(67);
     // La remise se calcule toujours contre la mensuelle, jamais contre 52 semaines de l'hebdomadaire.
     expect(yearlyDiscountPercent(OFFERS.yearly, OFFERS.monthly)).toBe(67);

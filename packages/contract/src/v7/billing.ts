@@ -48,7 +48,7 @@ export const PaywallOfferZ = z.object({
   labels: z.object({
     /** « 59,99 € par an » */
     price: z.string(),
-    /** « soit 4,99 € par mois » ou null */
+    /** « soit 5,00 € par mois » ou null */
     perMonth: z.string().nullable(),
     /** « 7 jours gratuits, puis 59,99 € par an » ou null */
     trial: z.string().nullable(),

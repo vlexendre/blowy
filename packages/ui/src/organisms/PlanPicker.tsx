@@ -10,7 +10,7 @@ export interface Plan<K extends string = string> {
   key: K;
   /** « à l'année ». */
   title: string;
-  /** « 4,99 € ». */
+  /** « 5,00 € ». */
   price: string;
   /** « /mois ». */
   unit?: string;

@@ -9,7 +9,7 @@ export const abonnement: LegalPage = {
   summary: {
     title: 'In short',
     items: [
-      '**€59.99 per year** (i.e. €4.99 per month), **€14.99 per month** or **€2.99 per week**. No free trial: you pay when you buy.',
+      '**€59.99 per year** (i.e. €5.00 per month), **€14.99 per month** or **€2.99 per week**. No free trial: you pay when you buy.',
       'The subscription **renews automatically** until you cancel it.',
       'Minimoa+ is bought on iPhone: **Apple** bills you, and you cancel in your iPhone settings.',
       'Deleting the app or your account **does not cancel** the subscription.',
@@ -36,7 +36,7 @@ export const abonnement: LegalPage = {
       table: {
         head: ['Plan', 'Price', 'Free trial'],
         rows: [
-          ['Annual', '€59.99 per year, i.e. €4.99 per month', 'No trial'],
+          ['Annual', '€59.99 per year, i.e. €5.00 per month', 'No trial'],
           ['Monthly', '€14.99 per month', 'No trial'],
           ['Weekly', '€2.99 per week', 'No trial'],
         ],

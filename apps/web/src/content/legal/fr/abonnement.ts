@@ -9,7 +9,7 @@ export const abonnement: LegalPage = {
   summary: {
     title: 'En bref',
     items: [
-      '**59,99 € par an** (soit 4,99 € par mois), **14,99 € par mois** ou **2,99 € par semaine**. Pas d’essai gratuit : tu paies à l’achat.',
+      '**59,99 € par an** (soit 5,00 € par mois), **15,00 € par mois** ou **2,99 € par semaine**. Pas d’essai gratuit : tu paies à l’achat.',
       'L’abonnement **se renouvelle automatiquement** tant que tu ne l’annules pas.',
       'Minimoa+ s’achète sur iPhone : c’est **Apple** qui te facture, et c’est dans les réglages de ton iPhone que tu l’annules.',
       'Supprimer l’app ou ton compte **n’annule pas** l’abonnement.',
@@ -38,8 +38,8 @@ export const abonnement: LegalPage = {
       table: {
         head: ['Offre', 'Prix', 'Essai gratuit'],
         rows: [
-          ['Annuelle', '59,99 € par an, soit 4,99 € par mois', 'Pas d’essai'],
-          ['Mensuelle', '14,99 € par mois', 'Pas d’essai'],
+          ['Annuelle', '59,99 € par an, soit 5,00 € par mois', 'Pas d’essai'],
+          ['Mensuelle', '15,00 € par mois', 'Pas d’essai'],
           ['Hebdomadaire', '2,99 € par semaine', 'Pas d’essai'],
         ],
       },
