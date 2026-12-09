@@ -14,6 +14,7 @@ import {
   Button,
   ListRow,
   MapPill,
+  MinimoaSays,
   NoticePanel,
   PlanFloatCard,
   PlanRow,
@@ -216,6 +217,8 @@ export default function QuartierScreen() {
           );
         return (
           <Stack gap={8}>
+            {/* Le plan mis en avant : la phrase du minimoa au-dessus de sa carte (lot 2), jamais une deuxième carte. */}
+            {h?.featured && h.featured.plan.id === current.id && pet ? <MinimoaSays pet={pet} line={h.featured.line} /> : null}
             {join.isError ? <Banner tone="error" text={errorText(join.error, t.quartier.joinError, t.plan.errors)} onClose={() => join.reset()} /> : null}
             <PlanFloatCard
               title={current.title}

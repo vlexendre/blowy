@@ -12,6 +12,7 @@ import { Text } from '../atoms/Text';
 import { PlanPin, type PlanPinProps } from '../molecules/PlanPin';
 import { alpha, color, extra, radius, themed } from '../theme';
 import { type MapPoint, MapStreets, projectAround } from './MapStreets';
+import { layoutPins, PIN_H, PIN_W } from './plan-layout';
 
 export interface PlanMapPin extends PlanPinProps {
   key: string;
@@ -32,34 +33,6 @@ export interface PlanMapProps {
   decorOnly?: boolean;
 }
 
-const PIN_W = 180;
-const PIN_H = 96;
-
-/**
- * Pose les étiquettes une à une (déterministe) : chacune au plus près de son point, sans chevaucher les précédentes
- * ni sortir du cadre visible ; on essaie des décalages de plus en plus grands, à gauche, à droite, en haut, en bas.
- */
-function layoutPins(points: { x: number; y: number }[], box: { minX: number; maxX: number; minY: number; maxY: number }) {
-  const clamp = (p: { x: number; y: number }) => ({ x: Math.min(box.maxX, Math.max(box.minX, p.x)), y: Math.min(box.maxY, Math.max(box.minY, p.y)) });
-  const placed: { x: number; y: number }[] = [];
-  const free = (p: { x: number; y: number }) => placed.every((q) => Math.abs(q.x - p.x) >= PIN_W + 6 || Math.abs(q.y - p.y) >= PIN_H + 6);
-  const tries: { dx: number; dy: number }[] = [{ dx: 0, dy: 0 }];
-  for (let r = 1; r <= 8; r++)
-    for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const) tries.push({ dx: ux * r * (PIN_W / 2 + 6), dy: uy * r * (PIN_H / 2 + 6) });
-  tries.sort((a, b) => Math.hypot(a.dx, a.dy * 1.6) - Math.hypot(b.dx, b.dy * 1.6));
-  return points.map((p) => {
-    for (const t of tries) {
-      const c = clamp({ x: p.x + t.dx, y: p.y + t.dy });
-      if (free(c)) {
-        placed.push(c);
-        return c;
-      }
-    }
-    const c = clamp(p);
-    placed.push(c);
-    return c;
-  });
-}
 
 export function PlanMap({ center, radiusKm, pins, meLabel, note, insetTop = 140, insetBottom = 220, decorOnly = false }: PlanMapProps) {
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -120,7 +93,8 @@ export function PlanMap({ center, radiusKm, pins, meLabel, note, insetTop = 140,
             </>
           ) : null}
           {pins.map((p, i) => {
-            const at = placed[i] ?? { x: cx, y: cy };
+            const at = placed[i];
+            if (!at) return null;
             const { key, position: _position, ...pin } = p;
             return (
               <View key={key} style={[styles.abs, { left: at.x - PIN_W / 2, top: at.y - PIN_H / 2, width: PIN_W, zIndex: p.selected ? 2 : 1 }]}>
