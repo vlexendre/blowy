@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import type { Paywall, SubmitPurchaseBody, Subscription } from '@blowy/contract';
-import { type Locale, formatDate, formatPrice, plusPerkTextIn, plusTextIn, textOf, facturationText } from '@blowy/content';
+import { type Locale, formatDate, formatPrice, hasCents, plusPerkTextIn, plusTextIn, textOf, facturationText } from '@blowy/content';
 import {
   OFFERS,
   PLANS,
@@ -125,7 +125,7 @@ export class GetPaywall {
   async execute(userId: string, locale: Locale = 'fr'): Promise<Paywall> {
     const plusText = plusTextIn(locale);
     const plusPerkText = plusPerkTextIn(locale);
-    const euros = (amountMinor: number): string => formatPrice(locale, amountMinor, 'EUR');
+    const euros = (amountMinor: number, keepCents = false): string => formatPrice(locale, amountMinor, 'EUR', null, { keepCents });
     const [record, trialUsed, compatible] = await Promise.all([
       this.subscriptions.latestForUser(userId),
       this.subscriptions.trialUsedBy(userId),
@@ -149,12 +149,13 @@ export class GetPaywall {
         productId: products[plan],
         period: o.period,
         billed: { amountMinor: o.amountMinor, currency: o.currency, display: billed },
-        perMonth: perMonth === null ? null : { amountMinor: perMonth, currency: o.currency, display: euros(perMonth) },
+        // « soit 5,00 € par mois » à côté de « 59,99 € » : l'équivalent garde les centimes si le prix facturé en a.
+        perMonth: perMonth === null ? null : { amountMinor: perMonth, currency: o.currency, display: euros(perMonth, hasCents(o.amountMinor)) },
         trialDays: o.trialDays,
         discountPercent: o.period === 'year' ? discount : null,
         labels: {
           price,
-          perMonth: perMonth === null ? null : plusText.perMonth(euros(perMonth)),
+          perMonth: perMonth === null ? null : plusText.perMonth(euros(perMonth, hasCents(o.amountMinor))),
           trial: o.trialDays > 0 ? plusText.trial(o.trialDays, price) : null,
           name: plusText.name[plan],
         },

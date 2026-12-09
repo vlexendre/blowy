@@ -21,7 +21,7 @@ import { openLegal } from '@/features/me/links';
 import { itemLabel } from '@/locales/content';
 import { common } from '@/locales/common';
 import { plus as t } from '@/locales/plus';
-import { formatDate, formatPrice } from '@/locales/runtime';
+import { formatDate, formatPrice, hasCents } from '@/locales/runtime';
 import { noteReviewPurchase } from '@/features/review';
 
 // ── Ouvrir la feuille depuis n'importe où ────────────────────────────────────
@@ -228,7 +228,7 @@ function offerPrices(
 ): { amount: string; price: string; perMonth: string | null; perMonthShort: string | null } | null {
   if (store) {
     const perMonth =
-      o.period === 'year' && store.price !== null && store.currency ? formatPrice(Math.round((store.price * 100) / 12), store.currency) : null;
+      o.period === 'year' && store.price !== null && store.currency ? formatPrice(Math.round((store.price * 100) / 12), store.currency, { keepCents: hasCents(Math.round(store.price * 100)) }) : null;
     return {
       amount: store.displayPrice,
       price: t.price[o.period](store.displayPrice),

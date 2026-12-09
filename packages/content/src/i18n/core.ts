@@ -188,9 +188,21 @@ export const intlTag = (locale: Locale, deviceTag?: string | null): string =>
 export const formatNumber = (locale: Locale, n: number, opts?: Intl.NumberFormatOptions, deviceTag?: string | null): string =>
   new Intl.NumberFormat(intlTag(locale, deviceTag), opts).format(n);
 
-/** Prix à partir de centimes : « 4,99 € » en français, « €4.99 » en anglais. */
-export const formatPrice = (locale: Locale, amountMinor: number, currency: string, deviceTag?: string | null): string =>
-  formatNumber(locale, amountMinor / 100, { style: 'currency', currency, minimumFractionDigits: amountMinor % 100 === 0 ? 0 : 2 }, deviceTag);
+/** Options de `formatPrice`. */
+export interface PriceOptions {
+  /**
+   * Garder les centimes même sur un montant rond (« 5,00 € ») : quand le prix voisin en a (« 59,99 € par an, soit
+   * 5,00 € par mois »), deux écritures différentes côte à côte se liraient mal. Défaut : « 5 € ».
+   */
+  keepCents?: boolean;
+}
+
+/** Prix à partir de centimes : « 4,99 € » en français, « €4.99 » en anglais ; « 5 € » rond, « 5,00 € » avec `keepCents`. */
+export const formatPrice = (locale: Locale, amountMinor: number, currency: string, deviceTag?: string | null, options: PriceOptions = {}): string =>
+  formatNumber(locale, amountMinor / 100, { style: 'currency', currency, minimumFractionDigits: amountMinor % 100 === 0 && !options.keepCents ? 0 : 2 }, deviceTag);
+
+/** Vrai si un montant (en centimes) a des centimes : ses voisins gardent alors les leurs (`keepCents`). */
+export const hasCents = (amountMinor: number): boolean => amountMinor % 100 !== 0;
 
 /**
  * Étiquette des dates : l'anglais de Minimoa est américain (orthographe US), ses dates aussi (« November 22 »), quelle
