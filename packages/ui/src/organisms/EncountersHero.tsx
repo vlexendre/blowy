@@ -43,7 +43,7 @@ export function EncountersHero({ kicker, title, text, species, action }: Encount
               {action.label}
             </Text>
             {action.plus ? (
-              <LinearGradient colors={[color.violet, color.coral]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.plus}>
+              <LinearGradient colors={[color.coral, color.rose]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.plus}>
                 <InkProvider value={color.white}>
                   <Text variant="bodyHeavy" size={9}>
                     {action.plus}

@@ -20,6 +20,8 @@ const ON_GRADIENT: Record<GradientName, string> = {
   rose: color.dark,
   wine: color.white,
   night: color.white,
+  // Scène de Pia (nouvelle couleur des minimoas) : encre sombre.
+  lavande: color.dark,
 };
 
 export interface StoryCardInput {

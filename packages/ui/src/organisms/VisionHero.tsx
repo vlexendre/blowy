@@ -46,6 +46,6 @@ const styles = themed(() => ({
   panel: { minHeight: 168, paddingVertical: 20, paddingHorizontal: 20, overflow: 'hidden' },
   title: { maxWidth: '86%' },
   chips: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: color.dark },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.chip, backgroundColor: color.card },
   pet: { position: 'absolute', right: -22, bottom: -34 },
 }));

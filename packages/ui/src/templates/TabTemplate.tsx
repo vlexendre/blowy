@@ -34,8 +34,8 @@ export interface TabTemplateProps {
   bottomExtra?: number;
 }
 
-/** Grand titre d'onglet (64 dans V6 ; 56 depuis la passe « densité »). */
-const TAB_TITLE = 56;
+/** Titre d'onglet : 24 px rendus (§9.12 ; 64 dans V6, 56 à la passe « densité »). */
+const TAB_TITLE = 40;
 
 /** Texte brut d'un titre (segments joints) pour le petit titre de la barre du haut. */
 const plain = (t: TitleContent): string => (typeof t === 'string' ? t : t.map((s) => s.text).join(''));

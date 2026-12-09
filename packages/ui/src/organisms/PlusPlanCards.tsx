@@ -78,7 +78,7 @@ export function PlusPlanCards<K extends string>({ plans, selected, onSelect, lab
           >
             {on ? (
               <View style={styles.fill} pointerEvents="none">
-                <LinearGradient colors={gradient.violet} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+                <LinearGradient colors={gradient.accent} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
               </View>
             ) : null}
             <InkProvider value={color.white}>

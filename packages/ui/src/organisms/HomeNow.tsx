@@ -10,7 +10,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
 import { Appear } from '../motion/Appear';
-import { alpha, color, extra, radius, space, themed } from '../theme';
+import { alpha, color, extra, radius, shadow, space, themed } from '../theme';
 import type { PetLook } from '../types';
 
 /**
@@ -171,16 +171,14 @@ const styles = themed(() => ({
     borderTopRightRadius: 4,
     borderBottomLeftRadius: 18,
     borderBottomRightRadius: 18,
-    backgroundColor: color.dark,
-    borderWidth: 1,
-    borderColor: alpha(color.white, 0.16),
+    backgroundColor: color.panel,
+    ...shadow.card,
   },
   // `.carte` : rayon 24, marge 14 16.
   card: {
     backgroundColor: color.panel,
-    borderWidth: 1,
-    borderColor: alpha(color.white, 0.1),
-    borderRadius: 24,
+    ...shadow.card,
+    borderRadius: radius.card,
     paddingHorizontal: space.lg,
     paddingVertical: 14,
   },

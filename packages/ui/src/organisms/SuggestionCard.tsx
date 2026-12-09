@@ -56,7 +56,7 @@ export function SuggestionCard(props: SuggestionCardProps) {
         <View style={[layout.row, styles.lockedRow]}>
           <Avatar size={40} pet={pet} hidden blurred />
           <Title text={uiStrings.closeness(compatibility)} size={28} style={layout.grow} />
-          <LinearGradient colors={[color.violet, color.coral]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.lock}>
+          <LinearGradient colors={[color.coral, color.rose]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.lock}>
             <Glyph name="lock" size={13} color={color.white} />
           </LinearGradient>
         </View>

@@ -89,7 +89,7 @@ const styles = themed(() => ({
   day: { alignItems: 'center', gap: space.xs + 2, minWidth: DOT },
   dot: { width: DOT, height: DOT, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   done: { backgroundColor: color.accent },
-  joker: { backgroundColor: color.violet },
+  joker: { backgroundColor: color.link },
   missed: { backgroundColor: veil.line },
   today: { borderWidth: 2, borderStyle: 'dashed', borderColor: color.accent },
   future: { borderWidth: 1.5, borderColor: alpha(color.white, 0.24) },

@@ -222,7 +222,7 @@ export const MessageBubble = memo(function MessageBubble({
             <Avatar size={AVATAR} pet={pet} hidden bg={avatarBg ?? petTint[pet.species]} />
           ) : person && hiddenFace ? (
             <LinearGradient
-              colors={[color.rose, color.violet]}
+              colors={[color.rose, color.coral]}
               start={{ x: 0.18, y: 0.05 }}
               end={{ x: 0.82, y: 0.95 }}
               style={styles.hiddenFace}

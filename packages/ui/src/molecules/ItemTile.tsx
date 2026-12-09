@@ -143,7 +143,7 @@ export const ItemTile = memo(function ItemTile({
       {tag ? (
         <PopIn onMount={isNew} delay={isNew ? 380 : 0} style={styles.tagBox} pointerEvents="none">
           <View style={[styles.tag, violet && styles.tagPremium]}>
-            <Text variant="bodyHeavy" size={9} color={violet ? color.white : color.dark} numberOfLines={1} style={styles.tagText}>
+            <Text variant="bodyHeavy" size={9} color={violet ? color.pure : color.dark} numberOfLines={1} style={styles.tagText}>
               {tag}
             </Text>
             {premium ? <Shine /> : null}
@@ -184,7 +184,7 @@ const styles = themed(() => ({
   tagBox: { position: 'absolute', top: 7, right: 7 },
   crown: { position: 'absolute', top: 6, left: 7 },
   tag: { paddingVertical: 1, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: color.accent, overflow: 'hidden' },
-  tagPremium: { backgroundColor: color.violet },
+  tagPremium: { backgroundColor: color.link },
   tagText: { letterSpacing: 0.2, lineHeight: 16 },
   shine: { position: 'absolute', top: -6, bottom: -6, left: 0, width: 12, backgroundColor: alpha(color.white, 0.45) },
   sparkle: { position: 'absolute', left: '50%', top: '50%' },

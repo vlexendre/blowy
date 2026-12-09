@@ -30,7 +30,7 @@ export interface VisionMeterProps {
 export function VisionMeter({ title, value, low, high, sticker, stickerKey = 0, accessibilityLabel }: VisionMeterProps) {
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={accessibilityLabel ?? title} style={styles.card}>
-      <LinearGradient colors={gradient.violet} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={gradient.accent} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <InkProvider value={color.white}>
         <View style={[layout.rowBetween, styles.head]}>
           <Text variant="bodyHeavy" size={17} style={layout.grow}>

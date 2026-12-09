@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { type Indicator, useActiveInk, useIndicator, useIndicatorStyle } from '../motion/indicator';
-import { color, radius, space, veil, themed } from '../theme';
+import { color, radius, space, veil, themed, shadow } from '../theme';
 
 export interface SegmentedTabItem<K extends string = string> {
   key: K;
@@ -34,7 +34,7 @@ function TabLabel({ label, indicator, index }: { label: string; indicator: Indic
         </Text>
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, ink.on]}>
-        <Text variant="bodyHeavy" size={13} color={color.dark}>
+        <Text variant="bodyHeavy" size={13} color={color.white}>
           {label}
         </Text>
       </Animated.View>
@@ -42,7 +42,7 @@ function TabLabel({ label, indicator, index }: { label: string; indicator: Indic
   );
 }
 
-/** Contrôle segmenté pilule ; la pastille blanche glisse en ressort vers l'onglet actif (et s'étire en chemin). */
+/** Contrôle segmenté pilule sur la surface ; la pastille (carte) glisse en ressort vers l'onglet actif (et s'étire en chemin). */
 export function SegmentedTabs<K extends string>({ items, activeKey, onChange, style }: SegmentedTabsProps<K>) {
   const [width, setWidth] = useState(0);
   const index = Math.max(0, items.findIndex((i) => i.key === activeKey));
@@ -79,8 +79,8 @@ export function SegmentedTabs<K extends string>({ items, activeKey, onChange, st
 
 const styles = themed(() => ({
   // `.tabs3` : 3 colonnes séparées de 4, onglets de 34 pt, fond blanc à 8 %.
-  base: { flexDirection: 'row', gap: GAP, padding: PAD, borderRadius: radius.pill, backgroundColor: veil.line },
-  thumb: { position: 'absolute', top: PAD, bottom: PAD, left: PAD, borderRadius: radius.pill, backgroundColor: color.white },
+  base: { flexDirection: 'row', gap: GAP, padding: PAD, borderRadius: radius.pill, backgroundColor: color.card },
+  thumb: { position: 'absolute', top: PAD, bottom: PAD, left: PAD, borderRadius: radius.pill, backgroundColor: color.panel, ...shadow.card },
   tab: { flex: 1, height: 34, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.xs, borderRadius: radius.pill },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.accent },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.link },
 }));

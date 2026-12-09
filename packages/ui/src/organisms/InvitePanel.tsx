@@ -64,9 +64,9 @@ export function InvitePanel({ title, text, pet, url, copyLabel, copied, copiedLa
         <Appear key="link" distance={8} duration={200}>
           <View style={[layout.row, styles.link]}>
             <View style={layout.grow} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
-              <Text variant="bodyHeavy" size={urlSize} color={color.dark} numberOfLines={1} ellipsizeMode="middle" adjustsFontSizeToFit minimumFontScale={0.8}>
+              <Text variant="bodyHeavy" size={urlSize} color={color.white} numberOfLines={1} ellipsizeMode="middle" adjustsFontSizeToFit minimumFontScale={0.8}>
                 {url.slice(0, cut)}
-                <Text variant="bodyHeavy" size={urlSize} color={gradient.violet[0]}>
+                <Text variant="bodyHeavy" size={urlSize} color={color.link}>
                   {url.slice(cut)}
                 </Text>
               </Text>
@@ -129,8 +129,8 @@ const styles = themed(() => ({
     gap: space.md,
     paddingLeft: space.lg,
     paddingRight: LINK_INSET,
-    borderRadius: radius.pill,
-    backgroundColor: color.white,
+    borderRadius: radius.field,
+    backgroundColor: color.card,
   },
   linkGap: { marginTop: space.md },
   // Centré dans la pilule, même marge en haut, en bas et à droite ; jamais rétréci par une adresse longue.

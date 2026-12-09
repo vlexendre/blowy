@@ -8,7 +8,7 @@
  * (taille de la vitrine Minimoa+) ; `?bare=1` : sans l'objet (référence) ; `&poses=joie,danse` : d'autres poses.
  */
 import { itemById, type Outfit, type Species } from '@blowy/domain';
-import { color } from '@blowy/tokens';
+import { color } from '@blowy/ui';
 import { type BodyPose, DressedPet, EncounterStage, PetStage, Text } from '@blowy/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';

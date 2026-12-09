@@ -98,7 +98,7 @@ const styles = themed(() => ({
   textBox: { marginTop: space.md, maxWidth: '82%' },
   text: { lineHeight: 23 },
   chips: { marginTop: space.lg, gap: space.sm, alignItems: 'flex-start' },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: color.dark },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.chip, backgroundColor: color.card },
   feet: { transformOrigin: '50% 90%' },
   speech: { position: 'absolute', left: 16, top: 316, width: 236 },
 }));

@@ -7,7 +7,7 @@ import { color, space } from '../theme';
 
 export interface PointRowProps {
   glyph: GlyphName;
-  /** Couleur du disque. */
+  /** Couleur du disque (`violet` : l'ancien violet, devenu la surface). */
   disc: 'coral' | 'violet' | 'accent' | 'lime';
   title: string;
   text: string;
@@ -17,8 +17,8 @@ export interface PointRowProps {
 export function PointRow({ glyph, disc, title, text }: PointRowProps) {
   return (
     <View style={[layout.row, styles.row]}>
-      <View style={[styles.disc, { backgroundColor: color[disc] }]}>
-        <Glyph name={glyph} size={22} color={disc === 'accent' ? color.dark : disc === 'lime' ? color.scene : color.white} />
+      <View style={[styles.disc, { backgroundColor: disc === 'violet' ? color.card : color[disc] }]}>
+        <Glyph name={glyph} size={22} color={disc === 'accent' ? color.dark : disc === 'violet' ? color.white : color.scene} />
       </View>
       <View style={[layout.grow, styles.texts]}>
         <Text variant="bodyHeavy" size={17}>

@@ -69,7 +69,7 @@ export function StoryCard({ ref, brand, title, line, pet, callout, url, offscree
             <View style={styles.link}>
               <Text variant="bodyHeavy" size={19} color={color.dark} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
                 {url.slice(0, cut)}
-                <Text variant="bodyHeavy" size={19} color={gradient.violet[0]}>
+                <Text variant="bodyHeavy" size={19} color={color.link}>
                   {url.slice(cut)}
                 </Text>
               </Text>

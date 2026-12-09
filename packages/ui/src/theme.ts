@@ -97,8 +97,6 @@ export const color = live((t) => ({
   silver: '#D9D6E8',
   bronze: '#E8A15C',
   coral: '#FF5A3C',
-  /** Plus de violet d'interface : l'ancienne clé donne l'accent. */
-  violet: t.accent,
   rose: '#FF8FC6',
   orange: '#FF9A3D',
   lime: '#A8D52A',

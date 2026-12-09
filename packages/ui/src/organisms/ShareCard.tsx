@@ -91,7 +91,7 @@ export function ShareCard({ ref, brand, kicker, title, words, big, pet, callout,
           <View style={styles.link}>
             <Text variant="bodyHeavy" size={19} color={color.dark} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
               {url.slice(0, cut)}
-              <Text variant="bodyHeavy" size={19} color={color.violet}>
+              <Text variant="bodyHeavy" size={19} color={color.link}>
                 {url.slice(cut)}
               </Text>
             </Text>

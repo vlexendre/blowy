@@ -16,7 +16,7 @@ import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
 import { CountUp } from '../motion/CountUp';
 import type { MascotMoment, MascotSource } from '../motion/mascot';
-import { color, radius, space, themed } from '../theme';
+import { color, radius, space, speciesGradient, themed } from '../theme';
 import type { PetLook } from '../types';
 
 export interface StreakRiseProps {
@@ -60,19 +60,19 @@ export interface RevelationCardProps {
   /** Nom du minimoa, lu par le lecteur d'écran sur le minimoa animé. */
   name?: string;
   /**
-   * `accent` : panneau jaune (seul élément fort de l'écran) ; `quiet` : panneau de nuit, quand un bouton jaune est
-   * déjà à l'écran (fin de séance : « Dire bonjour » reste la seule chose jaune). Défaut `accent`.
+   * `accent` : scène du minimoa (seul élément fort de l'écran) ; `quiet` : sur le fond, quand l'écran a déjà son
+   * bouton principal (fin de séance : « Dire bonjour »). Défaut `accent`.
    */
   tone?: 'accent' | 'quiet';
 }
 
-/** La révélation de fin de séance : un panneau jaune, une phrase sur toi, le minimoa qui dépasse en bas à droite. */
+/** La révélation de fin de séance : la scène du minimoa (sa couleur), une phrase sur toi, le minimoa qui dépasse en bas à droite. */
 export function RevelationCard({ kicker, title, text, species, mascot, mascotMoment, mascotKey, name, tone = 'accent' }: RevelationCardProps) {
   const quiet = tone === 'quiet';
-  const ink = quiet ? undefined : color.dark;
+  const ink = quiet ? undefined : color.scene;
   return (
     <Appear distance={16} delay={quiet ? 250 : 0}>
-      <Panel gradient={quiet ? 'night' : 'accent'} radius={28} padding="lg" overflow style={[styles.revelation, quiet ? styles.revelationQuiet : null]}>
+      <Panel gradient={quiet ? 'night' : speciesGradient[species]} radius={radius.scene} padding="lg" overflow style={[styles.revelation, quiet ? styles.revelationQuiet : null]}>
         <View accessible style={styles.revelationText}>
           <Text variant="label" color={ink} muted={quiet}>
             {kicker}

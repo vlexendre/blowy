@@ -5,7 +5,7 @@
  * nues et habillées (objets hauts sur la tête), « toi » et les autres.
  */
 import type { Outfit, Species } from '@blowy/domain';
-import { color } from '@blowy/tokens';
+import { color } from '@blowy/ui';
 import { Banner, Button, MapPinCard, MapPlusStrip, MapSticker, MapTemplate, MapZoneBar, PillToggle, Sticker, Text } from '@blowy/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { LogBox, ScrollView, View } from 'react-native';

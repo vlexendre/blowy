@@ -18,7 +18,8 @@ import {
   shapeOf,
   type Species,
 } from '@blowy/domain';
-import { color, radius, space } from '@blowy/tokens';
+import { color } from '@blowy/ui';
+import { radius, space } from '@blowy/tokens';
 import {
   alpha,
   Avatar,
