@@ -4,8 +4,9 @@ import { Glyph } from '../atoms/Glyph';
 import { Text } from '../atoms/Text';
 import { color, themed } from '../theme';
 
-/** Un jour de la feuille Série : fait, manqué, aujourd'hui, à venir. */
-export type StreakDayState = 'done' | 'missed' | 'today' | 'todayDone' | 'future';
+/** Un jour de la feuille Série : fait, manqué, aujourd'hui, à venir, avant l'inscription. */
+/** `none` : jour d'avant l'inscription (pastille neutre, ni faite ni manquée). */
+export type StreakDayState = 'done' | 'missed' | 'today' | 'todayDone' | 'future' | 'none';
 
 export interface StreakWeeksProps {
   /** Les semaines, la plus ancienne d'abord (« Il y a deux semaines », « Semaine dernière », « Cette semaine »). */
@@ -39,7 +40,7 @@ export function StreakWeeks({ weeks, dayLetters, stateA11y }: StreakWeeksProps) 
           ) : null}
           <View style={styles.row}>
             {w.days.map((d, i) => (
-              <View key={i} style={[styles.disc, d === 'done' || d === 'todayDone' ? styles.done : d === 'missed' ? styles.missed : d === 'today' ? styles.today : styles.future]}>
+              <View key={i} style={[styles.disc, d === 'done' || d === 'todayDone' ? styles.done : d === 'missed' ? styles.missed : d === 'today' ? styles.today : d === 'none' ? styles.none : styles.future]}>
                 {d === 'done' || d === 'todayDone' ? <Glyph name="check" size={14} color={color.dark} /> : null}
               </View>
             ))}
@@ -61,4 +62,6 @@ const styles = themed(() => ({
   missed: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: color.mute },
   today: { borderWidth: 3, borderColor: color.link },
   future: { backgroundColor: color.card },
+  // Neutre : un petit point plein sur la surface (ni coche, ni pointillé, ni anneau).
+  none: { backgroundColor: color.card, opacity: 0.5 },
 }));

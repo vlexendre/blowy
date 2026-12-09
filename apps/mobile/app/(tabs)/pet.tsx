@@ -148,9 +148,15 @@ export default function PetHome() {
         onPress={() => setSerie(true)}
       />
     ) : null;
-  const weekStates: StreakDayState[] = week.map((done, i) =>
-    i === todayIdx ? (done ? 'todayDone' : 'today') : done ? 'done' : i < todayIdx ? 'missed' : 'future',
-  );
+  // Feuille Série : les trois semaines de l'API (D12, la dernière = en cours ; « à venir » aujourd'hui = pas encore
+  // faite), sinon la semaine seule (ancienne API). `none` : avant l'inscription, pastille neutre.
+  const fromApi = (d: string, i: number, current: boolean): StreakDayState =>
+    current && i === todayIdx ? (d === 'done' ? 'todayDone' : 'today') : d === 'done' || d === 'missed' || d === 'future' || d === 'none' ? d : 'none';
+  const apiWeeks = cm?.streak?.weeks ?? [];
+  const weekLabels = [ch.twoWeeks, ch.lastWeek, ch.thisWeek].slice(3 - apiWeeks.length);
+  const serieWeeks: { key: string; label: string; days: StreakDayState[] }[] = apiWeeks.length
+    ? apiWeeks.map((w, wi) => ({ key: w.monday, label: weekLabels[wi] ?? ch.thisWeek, days: w.days.map((d, i) => fromApi(d, i, wi === apiWeeks.length - 1)) }))
+    : [{ key: 'now', label: ch.thisWeek, days: week.map((done, i) => (i === todayIdx ? (done ? 'todayDone' : 'today') : done ? 'done' : i < todayIdx ? 'missed' : 'future')) }];
   const person = todayPeople?.[0];
   // « Ce soir » : mon plan de ce soir d'abord, sinon celui que le minimoa met en avant, sinon le premier.
   const h = tonight.data;
@@ -319,11 +325,10 @@ export default function PetHome() {
           </HomeTemplate>
         )}
       </PetRefresh>
-      {/* Feuille Série (passe « chaleur ») : la semaine en cours (les deux précédentes attendent l'API, D12). */}
+      {/* Feuille Série (passe « chaleur ») : trois semaines (D12), sinon la semaine en cours. */}
       <SheetTemplate
         visible={serie}
         onClose={() => setSerie(false)}
-        title={ch.thisWeek}
         closeLabel={common.close}
       >
         <Stack gap={16}>
@@ -334,7 +339,7 @@ export default function PetHome() {
             </Text>
           </Stack>
           <StreakWeeks
-            weeks={[{ key: 'now', label: ch.thisWeek, days: weekStates }]}
+            weeks={serieWeeks}
             dayLetters={ch.letters}
             stateA11y={ch.dayState}
           />
