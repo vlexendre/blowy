@@ -8,6 +8,8 @@ import type { TastesAnswers } from '@blowy/contract';
 import { type Gender, cellOf, dayOf } from '@blowy/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AccountGate } from '../src/modules/admin/application/account-gate';
+import type { MemoryPusher } from '../src/integrations/push/memory-pusher';
+import { PUSHER } from '../src/integrations/push/pusher';
 import { PhotoCheck } from '../src/modules/moderation/photo-check';
 import { PlanJobs } from '../src/modules/plans/application/plan.jobs';
 import { ModerationJobs } from '../src/modules/moderation/moderation.jobs';
@@ -345,6 +347,59 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect(after.open).toBe(false);
     expect(after.people).toEqual([]);
     expect(JSON.stringify(after)).not.toContain(host.id);
+  });
+});
+
+
+describe('Plans : lien né d’un bonjour mutuel', () => {
+  it('bonjour d’un seul côté : rien ; bonjour rendu : un lien « rencontrés au plan », lisible des deux côtés', async () => {
+    const w = await startWorld({ APP_IOS_PLANS_BUILD: String(PLANS_BUILD) });
+    try {
+      const db = w.app.get<MemoryDb>(MEMORY_DB);
+      const place = randomUUID();
+      await w.app.get<PlacesRepository>(PLACES).add({
+        id: place, zoneId: 'paris-3', city: 'paris', name: 'Le Petit Zinc', kind: 'bar', street: 'rue de Bretagne', lat: 48.8632, lng: 2.3622,
+        cell: cellOf({ lat: 48.8632, lng: 2.3622 }), timezone: 'Europe/Paris', source: 'team', sourceRef: null, status: 'listed', reviewedAt: null, reviewedBy: null,
+        createdAt: w.clock.now().toISOString(),
+      });
+      const mk = async (name: string) => {
+        const id = randomUUID();
+        const api = createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${id}`, getClientInfo: () => ({ platform: 'ios', build: PLANS_BUILD }) });
+        await api.me.onboard(onboardBody({ displayName: name, gender: 'femme', tastes: TASTES }));
+        const ticket = await api.me.avatarTicket('image/jpeg');
+        await upload(ticket.uploadUrl);
+        await api.me.setAvatar(ticket.path);
+        return { id, api };
+      };
+      const host = await mk('Maya');
+      const guest = await mk('Lina');
+      const p = await host.api.plans.pose({ title: 'Tisane et devinettes', day: 'tonight', time: '21:45', placeId: place, capacity: 6 });
+      await guest.api.plans.join(p.id);
+      const start = Date.parse(db.plans.get(p.id)!.startsAt);
+      w.clock.advanceMinutes(Math.ceil((start - w.clock.now().getTime()) / 60_000) + 12 * 60);
+      const linksBefore = db.links.size;
+      const token = `ExponentPushToken[lina-${guest.id.slice(0, 6)}]`;
+      await guest.api.notifications.registerDevice({ token, platform: 'ios', timeZone: 'Europe/Paris' });
+      const one = await guest.api.plans.answerAfter(p.id, { hellos: [host.id] });
+      expect(one.people[0]).toMatchObject({ helloSent: true });
+      expect(one.people[0]?.linkId).toBeUndefined();
+      expect(db.links.size).toBe(linksBefore);
+      const both = await host.api.plans.answerAfter(p.id, { hellos: [guest.id] });
+      const linkId = both.people[0]?.linkId;
+      expect(linkId).toBeTruthy();
+      expect(db.links.get(linkId!)?.originPlanId).toBe(p.id);
+      expect((await guest.api.plans.after(p.id)).people[0]?.linkId).toBe(linkId);
+      const seen = (await guest.api.links.list()).find((l) => l.id === linkId);
+      expect(seen?.originPlan).toEqual({ planId: p.id, localDay: db.plans.get(p.id)!.localDay });
+      // Idempotent : un second bonjour ne crée rien de plus.
+      await host.api.plans.answerAfter(p.id, { hellos: [guest.id] });
+      expect(db.links.size).toBe(linksBefore + 1);
+      // Qui a dit bonjour en premier est prévenu (« … t’a dit bonjour aussi »).
+      const pushes = w.app.get<MemoryPusher>(PUSHER).outbox.filter((m) => m.to === token);
+      expect(pushes.map((m) => m.title)).toContain('Maya t’a dit bonjour aussi');
+    } finally {
+      await w.close();
+    }
   });
 });
 

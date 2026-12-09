@@ -25,6 +25,7 @@ interface LinkRow {
   message_xp: number;
   last_message_at: string;
   created_at: string;
+  origin_plan_id: string | null;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -65,6 +66,7 @@ const fromRow = (r: LinkRow): LinkRecord => ({
   messageXp: r.message_xp,
   lastMessageAt: iso(r.last_message_at),
   createdAt: iso(r.created_at),
+  originPlanId: r.origin_plan_id ?? null,
 });
 
 /** Colonnes modifiables d'un lien (l'identité et la paire ne changent jamais). */
@@ -116,7 +118,7 @@ export class SupabaseLinksRepository implements LinksRepository {
 
   async create(link: LinkRecord): Promise<LinkRecord | null> {
     const { data, error } = await this.table
-      .insert({ ...stateRow(link), id: link.id, user_a: link.userA, user_b: link.userB, created_at: link.createdAt })
+      .insert({ ...stateRow(link), id: link.id, user_a: link.userA, user_b: link.userB, created_at: link.createdAt, origin_plan_id: link.originPlanId ?? null })
       .select('*')
       .single();
     if (isUniqueViolation(error)) return null;

@@ -24,8 +24,10 @@ export interface CreateLinkInput {
   with: string;
   /** Personne prévenue de la création (push, ou e-mail si elle ne reçoit pas les push). */
   notify?: string;
-  /** Pourquoi : réponse à son signe (défaut) ou invitation acceptée (texte de la notification). */
-  via?: 'wave' | 'invite';
+  /** Pourquoi : réponse à son signe (défaut), invitation acceptée, ou bonjour mutuel au lendemain d'un plan. */
+  via?: 'wave' | 'invite' | 'plan';
+  /** Plan où le lien naît (`Link.originPlan`) ; un lien déjà là garde son origine. */
+  originPlanId?: string;
 }
 
 /**
@@ -73,6 +75,7 @@ export class CreateLink {
       messageXp: 0,
       lastMessageAt: now,
       createdAt: now,
+      originPlanId: input.originPlanId ?? null,
     });
     // Course perdue contre une création simultanée : on rend le lien déjà là.
     if (!created) {

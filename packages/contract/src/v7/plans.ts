@@ -241,6 +241,8 @@ export const PlanAfterPersonZ = z.object({
   pet: Pet,
   /** Mon bonjour est parti (jamais : le sien vers moi). */
   helloSent: z.boolean(),
+  /** Bonjour mutuel : le lien (né de ce plan, ou déjà là) ; absent sinon. Ouvre le chat dans Chats. */
+  linkId: Id.optional(),
 });
 export const PlanAfterZ = z.object({
   plan: z.object({ id: Id, title: z.string(), localDay: Day, kind: PlaceKindZ }),

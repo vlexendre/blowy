@@ -10,6 +10,8 @@ export interface LinkRecord extends LinkState {
   messageXp: number;
   lastMessageAt: string;
   createdAt: string;
+  /** Plan où le lien est né (bonjour mutuel du lendemain) ; null ou absent : ailleurs. */
+  originPlanId?: string | null;
 }
 
 /** Côté d'une personne dans le lien (`a` = user_a). */

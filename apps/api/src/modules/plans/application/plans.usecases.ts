@@ -73,6 +73,9 @@ import {
 } from '@blowy/domain';
 import { DomainError } from '../../../shared/errors';
 import { ReportDesk } from '../../moderation/report-desk';
+import { CreateLink } from '../../links/application/create-link.usecase';
+import type { LinksRepository } from '../../links/ports';
+import { LINKS } from '../../../shared/tokens';
 import type { Profile } from '../../me/ports';
 import { PlanNotices } from './plan-notices';
 import { PlanPresenter, faceSignature, seatKeyOf, speciesOnly } from '../interface/plan.presenter';
@@ -114,6 +117,8 @@ export class PlansUseCases {
     @Inject(PlanPresenter) private readonly presenter: PlanPresenter,
     @Inject(ReportDesk) private readonly desk: ReportDesk,
     @Inject(PlanNotices) private readonly notices: PlanNotices,
+    @Inject(CreateLink) private readonly createLink: CreateLink,
+    @Inject(LINKS) private readonly links: LinksRepository,
   ) {}
 
   // ── Lecture ────────────────────────────────────────────────────────────────
@@ -466,6 +471,13 @@ export class PlansUseCases {
       return seat ? (faces.get(seat.id)?.url ?? null) : null;
     };
     const mine = loaded.seats.find((s) => s.userId === userId);
+    // Bonjour envoyé et lien entre nous (bonjour mutuel, ou lien déjà là) : l'app ouvre le chat.
+    const linkOf = new Map<string, string>();
+    for (const h of sent) {
+      const [a, b] = userId < h.toUser ? [userId, h.toUser] : [h.toUser, userId];
+      const link = await this.links.findBetween(a, b);
+      if (link && link.status !== 'archived') linkOf.set(h.toUser, link.id);
+    }
     return {
       plan: { id: loaded.plan.id, title: loaded.plan.title, localDay: loaded.plan.localDay, kind: loaded.place.kind },
       feeling: mine?.feeling ?? null,
@@ -473,7 +485,8 @@ export class PlansUseCases {
       // plan au 7e jour après, 10 h, heure du lieu) ; ensuite la liste disparaît.
       people: (open ? people : []).flatMap((p) => {
         const pet = ctx.pets.get(p.id);
-        return pet ? [{ userId: p.id, displayName: p.displayName, avatarUrl: urlOf(p.id), pet, helloSent: sent.some((h) => h.toUser === p.id) }] : [];
+        const linkId = linkOf.get(p.id);
+        return pet ? [{ userId: p.id, displayName: p.displayName, avatarUrl: urlOf(p.id), pet, helloSent: sent.some((h) => h.toUser === p.id), ...(linkId ? { linkId } : {}) }] : [];
       }),
       open,
     };
@@ -489,8 +502,12 @@ export class PlansUseCases {
     const allowed = new Set(people.map((p) => p.id));
     for (const to of body.hellos ?? []) {
       if (!allowed.has(to)) throw new DomainError('not_found');
-      // Bonjour mutuel : le lien naît au lot 2 (`Link.originPlan`) ; ici, le bonjour est rangé.
-      await this.core.hellos.add({ planId, fromUser: userId, toUser: to, createdAt: at });
+      // Bonjour mutuel : le lien naît (`Link.originPlan`) ; l'autre est prévenu (`new_encounter`, variante `plan`).
+      // Un blocage entre-temps : pas de lien (CreateLink refuse), le bonjour reste rangé.
+      const { mutual } = await this.core.hellos.add({ planId, fromUser: userId, toUser: to, createdAt: at });
+      if (mutual) await this.createLink.execute({ by: userId, with: to, notify: to, via: 'plan', originPlanId: planId }).catch((e: unknown) => {
+        if (!(e instanceof DomainError)) throw e;
+      });
     }
     return this.after(userId, planId);
   }

@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { LinksModule } from '../links/links.module';
 import { PlanExits } from './application/plan-exits';
 import { PlanNotices } from './application/plan-notices';
 import { PlanJobs } from './application/plan.jobs';
@@ -16,6 +17,7 @@ import { PlacesTastesController, PlanFacesController, PlansController, PublicPla
  */
 @Global()
 @Module({
+  imports: [LinksModule],
   controllers: [PlansController, PlanFacesController, PlacesTastesController, PublicPlansController],
   providers: [PlansCore, PlanTable, PlanPresenter, PlansUseCases, PlanJobs, PlanExits, PlanNotices],
   exports: [PlansUseCases, PlanJobs, PlanExits, PlanTable],

@@ -105,7 +105,9 @@ const fr = {
           ? 'Nouveaux liens'
           : v.step === 'invite'
             ? `${v.name} a accepté ton invitation`
-            : `${v.name} t’a répondu`,
+            : v.step === 'plan'
+              ? `${v.name} t’a dit bonjour aussi`
+              : `${v.name} t’a répondu`,
       body: (v) =>
         many(v)
           ? `${v.name} et ${others(v, 'autre', 'autres')} t’ont répondu. Dis-leur bonjour.`
@@ -387,7 +389,9 @@ export const notificationTexts = defineMessages({
             ? 'New links'
             : v.step === 'invite'
               ? `${v.name} accepted your invite`
-              : `${v.name} waved back`,
+              : v.step === 'plan'
+                ? `${v.name} said hi back`
+                : `${v.name} waved back`,
         body: (v) =>
           many(v)
             ? `${v.name} and ${others(v, 'other', 'others')} waved back. Say hi.`
@@ -665,7 +669,9 @@ export const notificationTexts = defineMessages({
             ? 'Nuevos vínculos'
             : v.step === 'invite'
               ? `${v.name} aceptó tu invitación`
-              : `${v.name} te ha respondido`,
+              : v.step === 'plan'
+                ? `${v.name} también te ha saludado`
+                : `${v.name} te ha respondido`,
         body: (v) =>
           many(v)
             ? `${v.name} y ${others(v, 'persona más', 'personas más')} te han respondido. Salúdalos.`
@@ -945,7 +951,9 @@ export const notificationTexts = defineMessages({
             ? 'Novos vínculos'
             : v.step === 'invite'
               ? `${v.name} aceitou seu convite`
-              : `${v.name} respondeu seu aceno`,
+              : v.step === 'plan'
+                ? `${v.name} também te deu oi`
+                : `${v.name} respondeu seu aceno`,
         body: (v) =>
           many(v)
             ? `${v.name} e mais ${others(v, 'pessoa', 'pessoas')} responderam. Dê um oi.`
@@ -1222,7 +1230,9 @@ export const notificationTexts = defineMessages({
             ? 'Nieuwe banden'
             : v.step === 'invite'
               ? `${v.name} nam je uitnodiging aan`
-              : `${v.name} zwaaide terug`,
+              : v.step === 'plan'
+                ? `${v.name} zei ook hallo`
+                : `${v.name} zwaaide terug`,
         body: (v) =>
           many(v)
             ? `${v.name} en ${others(v, 'ander', 'anderen')} zwaaiden terug. Zeg hallo.`
