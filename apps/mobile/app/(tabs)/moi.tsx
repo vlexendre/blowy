@@ -1,7 +1,7 @@
 /**
  * Onglet Moi (V7-Moi) : ta photo et ton prénom (roue → réglages) ; « La question de Nino » quand l'API en pose une ;
  * « Ce que Nino sait de toi » (`api.seance.known` : tes réponses, ta façon de t'occuper de lui ; « Modifier » ;
- * « Repartir de zéro » après une confirmation destructive) ; « Tes souvenirs » (`api.plans.souvenirs`) ; puis une
+ * « Tout effacer » après une confirmation destructive) ; « Tes souvenirs » (`api.plans.souvenirs`) ; puis une
  * liste courte : « Le mois du quartier » (seulement si l'API en rend un), le mode discret, Minimoa+. Ni type, ni
  * compteurs, ni jauges, ni « 3 mots » (§3.14). Aucun jaune.
  */
@@ -83,7 +83,7 @@ export default function Moi() {
   const month = recap.data?.recap;
 
   const confirmReset = () =>
-    Alert.alert(t.resetTitle, t.resetText, [
+    Alert.alert(t.resetTitle, t.resetText(petName), [
       { text: t.cancel, style: 'cancel' },
       {
         text: t.resetConfirm,
