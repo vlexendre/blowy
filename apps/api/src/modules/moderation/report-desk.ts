@@ -11,6 +11,7 @@
  * Le monde d'exemple du compte de revue d'Apple est mis à part : signalement enregistré (l'examinateur le voit
  * marcher), mais ni priorité, ni suspension, ni alerte, ni statistique.
  */
+import { PlanExits } from '../plans/application/plan-exits';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type ModerationCategory, REPORTS_PER_DAY, autoSuspensionHours, priorityRank, reportPriority, withinDaily } from '@blowy/domain';
 import type { Clock } from '../../shared/clock';
@@ -34,6 +35,9 @@ export interface FileReportInput {
   messageId?: string | null;
   groupId?: string | null;
   groupMessageId?: string | null;
+  /** Plans : le plan signalé, et le message de son chat. */
+  planId?: string | null;
+  planMessageId?: string | null;
   reason: string;
   details: string | null;
   source: 'person' | 'filter';
@@ -57,6 +61,7 @@ export class ReportDesk {
     @Inject(AccountGate) private readonly gate: AccountGate,
     @Inject(ReportAlerts) private readonly alerts: ReportAlerts,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(PlanExits) private readonly planExits: PlanExits,
   ) {}
 
   async file(input: FileReportInput): Promise<void> {
@@ -76,6 +81,8 @@ export class ReportDesk {
       messageId: input.messageId ?? null,
       groupId: input.groupId ?? null,
       groupMessageId: input.groupMessageId ?? null,
+      planId: input.planId ?? null,
+      planMessageId: input.planMessageId ?? null,
       reason: input.reason,
       details: input.details,
       createdAt: now.toISOString(),
@@ -109,6 +116,8 @@ export class ReportDesk {
       : 'Suspension automatique en attendant la modération : signalé comme mineur par plusieurs personnes.';
     await this.suspensions.put({ userId, since: at, until, reason, byEmail: AUTOMATIC_MODERATOR });
     this.gate.invalidate(userId);
+    // Plans (ADR §6) : ses places sont retirées, ses plans annulés.
+    await this.planExits.onSuspended(userId);
     await this.audit.append({ at, adminEmail: AUTOMATIC_MODERATOR, action: 'suspend', targetUserId: userId, targetName: name, reportId: null, reason, until });
     this.logger.warn(`compte suspendu ${hours} h en attendant la modération`);
   }

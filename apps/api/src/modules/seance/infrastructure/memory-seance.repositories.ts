@@ -1,7 +1,7 @@
 /** Séance du jour commune en mémoire, sur `MemoryDb` : mêmes garanties que la base (clés primaires, première écriture gagne). */
-import type { Day } from '@blowy/domain';
+import type { CareDayCounts, Day, SeanceStreak } from '@blowy/domain';
 import type { MemoryDb } from '../../../persistence/memory-db';
-import type { DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository } from '../ports';
+import type { CareDaysRepository, DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeanceStreaksRepository } from '../ports';
 
 export class MemoryDailySeancesRepository implements DailySeancesRepository {
   constructor(private readonly db: MemoryDb) {}
@@ -33,12 +33,53 @@ export class MemorySeanceAnswersRepository implements SeanceAnswersRepository {
     }
     return written;
   }
+  async countByDay(userId: string, from: Day, to: Day): Promise<Map<Day, number>> {
+    const out = new Map<Day, number>();
+    for (const a of this.db.seanceAnswers.values()) if (a.userId === userId && a.day >= from && a.day <= to) out.set(a.day, (out.get(a.day) ?? 0) + 1);
+    return out;
+  }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     let n = 0;
     for (const [k, a] of [...this.db.seanceAnswers]) {
       if (n >= limit) break;
       if (a.day < day) {
         this.db.seanceAnswers.delete(k);
+        n += 1;
+      }
+    }
+    return n;
+  }
+}
+
+export class MemorySeanceStreaksRepository implements SeanceStreaksRepository {
+  constructor(private readonly db: MemoryDb) {}
+  async find(userId: string): Promise<SeanceStreak | null> {
+    const s = this.db.seanceStreaks.get(userId);
+    return s ? { current: s.current, lastDay: s.lastDay } : null;
+  }
+  async save(userId: string, streak: SeanceStreak, at: string): Promise<void> {
+    this.db.seanceStreaks.set(userId, { ...streak, updatedAt: at });
+  }
+}
+
+export class MemoryCareDaysRepository implements CareDaysRepository {
+  constructor(private readonly db: MemoryDb) {}
+  async add(userId: string, day: Day, delta: CareDayCounts): Promise<void> {
+    const k = `${userId}:${day}`;
+    const prev = this.db.careDays.get(k) ?? { userId, day, feed: 0, play: 0, nap: 0, cuddle: 0, morning: 0, daytime: 0, evening: 0, ahead: 0 };
+    const next = { ...prev };
+    for (const key of Object.keys(delta) as (keyof CareDayCounts)[]) next[key] = prev[key] + delta[key];
+    this.db.careDays.set(k, next);
+  }
+  async list(userId: string, from: Day, to: Day): Promise<(CareDayCounts & { day: Day })[]> {
+    return [...this.db.careDays.values()].filter((c) => c.userId === userId && c.day >= from && c.day <= to).map(({ userId: _u, ...c }) => ({ ...c }));
+  }
+  async purgeBefore(day: Day, limit: number): Promise<number> {
+    let n = 0;
+    for (const [k, c] of [...this.db.careDays]) {
+      if (n >= limit) break;
+      if (c.day < day) {
+        this.db.careDays.delete(k);
         n += 1;
       }
     }

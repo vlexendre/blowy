@@ -39,7 +39,7 @@ declare
   v_host uuid := (p_plan ->> 'host_id')::uuid;
   v_posed integer;
   v_active integer;
-  v_row public.plans%rowtype;
+  v_id uuid := (p_plan ->> 'id')::uuid;
 begin
   if v_host is null then
     raise exception 'plan_create_checked : host_id manquant' using errcode = 'check_violation';
@@ -50,9 +50,19 @@ begin
   if v_posed is distinct from p_expect_posed or v_active is distinct from p_expect_active then
     return 'retry';
   end if;
-  v_row := jsonb_populate_record(null::public.plans, p_plan);
-  insert into public.plans select v_row.*;
-  perform public.plan_seat_take(v_row.id, v_host, 'host');
+  -- Colonnes nommées : une colonne ajoutée plus tard garde son défaut, rien n'est écrit par position.
+  insert into public.plans (
+    id, host_id, place_id, zone_id, cell, title, starts_at, local_day, timezone, capacity, women_only, min_table,
+    status, seats_version, title_review, title_risk, share_code, review_world, created_at
+  ) values (
+    v_id, v_host, (p_plan ->> 'place_id')::uuid, p_plan ->> 'zone_id', p_plan ->> 'cell', p_plan ->> 'title',
+    (p_plan ->> 'starts_at')::timestamptz, (p_plan ->> 'local_day')::date, coalesce(p_plan ->> 'timezone', 'Europe/Paris'),
+    (p_plan ->> 'capacity')::smallint, coalesce((p_plan ->> 'women_only')::boolean, false), (p_plan ->> 'min_table')::smallint,
+    coalesce(p_plan ->> 'status', 'open'), 0, coalesce(p_plan ->> 'title_review', 'pending'),
+    coalesce((p_plan ->> 'title_risk')::smallint, 0), p_plan ->> 'share_code', (p_plan ->> 'review_world')::uuid,
+    coalesce((p_plan ->> 'created_at')::timestamptz, now())
+  );
+  perform public.plan_seat_take(v_id, v_host, 'host');
   return 'created';
 end;
 $$;

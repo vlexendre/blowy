@@ -49,6 +49,7 @@ import type {
   TasteAnswerRecord,
 } from '../modules/plans/ports';
 import type { DailySeanceRecord, SeanceAnswerRecord } from '../modules/seance/ports';
+import type { CareDayCounts, SeanceStreak } from '@blowy/domain';
 import type {
   LiveActivityTokenRecord,
   NotificationLogRecord,
@@ -203,6 +204,9 @@ export class MemoryDb {
   /** Séance du jour commune (Correction C2) : séance gelée (clé jour), réponses (clé `${userId}:${day}:${question}`). */
   readonly dailySeances = new Map<string, DailySeanceRecord>();
   readonly seanceAnswers = new Map<string, SeanceAnswerRecord>();
+  /** Série sobre (clé personne) et signaux de soin (clé `${userId}:${day}`). */
+  readonly seanceStreaks = new Map<string, SeanceStreak & { updatedAt: string }>();
+  readonly careDays = new Map<string, CareDayCounts & { userId: string; day: string }>();
 
   private sequence = 0;
   nextId(): string {
@@ -322,6 +326,8 @@ export class MemoryDb {
     for (const [k, v] of this.planShowings) if (v.userId === userId) this.planShowings.delete(k);
     for (const [k, a] of this.tasteAnswers) if (a.userId === userId) this.tasteAnswers.delete(k);
     for (const [k, a] of this.seanceAnswers) if (a.userId === userId) this.seanceAnswers.delete(k);
+    this.seanceStreaks.delete(userId);
+    for (const [k, c] of this.careDays) if (c.userId === userId) this.careDays.delete(k);
     for (const s of this.subscriptions.values()) if (s.userId === userId) s.userId = null;
     this.suspensions.delete(userId);
     this.accountActivity.delete(userId);

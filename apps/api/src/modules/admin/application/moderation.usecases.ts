@@ -1,3 +1,4 @@
+import { PlanExits } from '../../plans/application/plan-exits';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type {
   AdminAudit,
@@ -58,6 +59,7 @@ export class Moderation {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(Bans) private readonly bans: Bans,
     @Inject(GROUP_MESSAGES) private readonly groupMessages: GroupMessagesRepository,
+    @Inject(PlanExits) private readonly planExits: PlanExits,
   ) {}
 
   async list(query: AdminReportsQuery): Promise<AdminReports> {
@@ -145,6 +147,8 @@ export class Moderation {
         until = body.days ? new Date(now.getTime() + body.days * 86_400_000).toISOString() : null;
         await this.suspensions.put({ userId: body.targetUserId, since: at, until, reason: body.reason, byEmail: adminEmail });
         this.gate.invalidate(body.targetUserId);
+        // Plans (ADR §6) : ses places sont retirées, ses plans annulés, sans notification vers lui.
+        await this.planExits.onSuspended(body.targetUserId);
         break;
       }
       case 'lift': {

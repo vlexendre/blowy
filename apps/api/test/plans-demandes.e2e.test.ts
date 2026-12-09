@@ -1,0 +1,152 @@
+/**
+ * Plans : demandes de l'app (D1–D5), contre-revue (« Tu es » à l'inscription, rattrapage de la photo), série sobre
+ * et signaux de soin, plans de démo (local seulement). En mémoire.
+ */
+import { randomUUID } from 'node:crypto';
+import { type ApiClient, createApiClient } from '@blowy/api-client';
+import type { TastesAnswers } from '@blowy/contract';
+import { type Gender, cellOf, dayOf } from '@blowy/domain';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PhotoCheck } from '../src/modules/moderation/photo-check';
+import { ModerationJobs } from '../src/modules/moderation/moderation.jobs';
+import type { PlacesRepository } from '../src/modules/plans/ports';
+import { PLACES } from '../src/modules/plans/tokens';
+import type { MemoryDb } from '../src/persistence/memory-db';
+import { MEMORY_DB } from '../src/shared/tokens';
+import { type TestWorld, errorCode, onboardBody, startWorld, upload } from './helpers';
+
+const PLANS_BUILD = 70;
+const TASTES: TastesAnswers = { envie: 'verre', table: 'ecoute', quartier: 'arrive', curiosite: 'tout_savoir', fin: 'on_verra' };
+const BAR = randomUUID();
+
+describe('Plans : demandes de l’app et contre-revue', () => {
+  let w: TestWorld;
+  let db: MemoryDb;
+  const app = (id: string, build = PLANS_BUILD): ApiClient => createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${id}`, getClientInfo: () => ({ platform: 'ios', build }) });
+  const person = async (name: string, gender: Gender, build = PLANS_BUILD) => {
+    const id = randomUUID();
+    const api = app(id, build);
+    await api.me.onboard(onboardBody({ displayName: name, gender, tastes: TASTES }));
+    const ticket = await api.me.avatarTicket('image/jpeg');
+    await upload(ticket.uploadUrl);
+    await api.me.setAvatar(ticket.path);
+    return { id, api };
+  };
+  const pose = (api: ApiClient, time: string, title: string) => api.plans.pose({ title, day: 'tonight', time, placeId: BAR, capacity: 6 });
+
+  beforeAll(async () => {
+    w = await startWorld({ APP_IOS_PLANS_BUILD: String(PLANS_BUILD) });
+    db = w.app.get<MemoryDb>(MEMORY_DB);
+    await w.app.get<PlacesRepository>(PLACES).add({
+      id: BAR, zoneId: 'paris-3', city: 'paris', name: 'Le Petit Zinc', kind: 'bar', street: 'rue de Bretagne', lat: 48.8632, lng: 2.3622,
+      cell: cellOf({ lat: 48.8632, lng: 2.3622 }), timezone: 'Europe/Paris', source: 'team', sourceRef: null, status: 'listed', reviewedAt: null, reviewedBy: null,
+      createdAt: w.clock.now().toISOString(),
+    });
+  });
+  afterAll(() => w.close());
+
+  it('D5. signaler un plan sans connaître qui le pose, viser une place par sa clé, bloquer par la clé sans rien révéler', async () => {
+    const host = await person('Camille', 'femme');
+    const tom = await person('Tom', 'homme');
+    const curieux = await person('Malo', 'homme');
+    const p = await pose(host.api, '20:00', 'Qui pour refaire le monde');
+    await tom.api.plans.join(p.id);
+    // Plan signalé, sans personne : qui pose est visé ; motif propre aux plans ; `reports.plan_id` rempli.
+    await curieux.api.safety.report({ planId: p.id, reason: 'titre' });
+    const r1 = db.reports.at(-1);
+    expect(r1).toMatchObject({ targetUser: host.id, planId: p.id, reason: 'titre', reporter: curieux.id });
+    // Une place floue, par sa clé : le serveur retrouve la personne.
+    const seen = await curieux.api.plans.get(p.id);
+    const tomSeat = seen.seats.find((s) => !s.host);
+    expect(tomSeat?.userId).toBeNull();
+    await curieux.api.safety.report({ planId: p.id, seatKey: tomSeat!.key, reason: 'pas_la_photo' });
+    expect(db.reports.at(-1)).toMatchObject({ targetUser: tom.id, planId: p.id, reason: 'pas_la_photo' });
+    expect(await errorCode(curieux.api.safety.report({ planId: p.id, seatKey: 'inconnue-123', reason: 'autre' }))).toBe('not_found');
+    expect(await errorCode(curieux.api.safety.report({ reason: 'autre' }))).toBe('invalid');
+    // Bloquer par la clé : fait, mais absent de « Personnes bloquées » (le prénom serait révélé).
+    await curieux.api.plans.block(p.id, tomSeat!.key);
+    expect(db.blocks.get(`${curieux.id}:${tom.id}`)?.viaPlan).toBe(true);
+    expect(await curieux.api.safety.blocks()).toEqual([]);
+    expect(await errorCode(curieux.api.plans.get(p.id))).toBe('not_found');
+    // La clé est propre au plan : la même personne a une autre clé ailleurs.
+    const p2 = await pose(tom.api, '22:30', 'Dernier verre au comptoir');
+    const keyElsewhere = (await host.api.plans.get(p2.id)).seats.find((s) => s.host)?.key;
+    expect(keyElsewhere).not.toBe(tomSeat!.key);
+  });
+
+  it('D1, D2. pile de visages des cartes (floue, sans prénom) et seuil de confirmation de la fiche', async () => {
+    const host = await person('Inès', 'femme');
+    const p = await pose(host.api, '21:00', 'Belote et chocolat chaud');
+    const viewer = await person('Sam', 'non_binaire');
+    const card = (await viewer.api.plans.home()).plans.find((c) => c.id === p.id);
+    expect(card?.faces).toHaveLength(1);
+    expect(card?.faces?.[0]?.face).not.toBe('clear');
+    expect(JSON.stringify(card?.faces)).not.toContain('Inès');
+    expect((await viewer.api.plans.get(p.id)).minTable).toBe(2);
+  });
+
+  it('D3. voisins inscrits : nombre réel, rien sous 5', async () => {
+    const lone = await person('Lou', 'femme');
+    const home = await lone.api.plans.home();
+    // Le monde de test a déjà plusieurs inscrits à Paris (même position) : le nombre est réel, jamais gonflé.
+    const inZone = [...db.profiles.keys()].length;
+    if (home.neighbors !== null && home.neighbors !== undefined) expect(home.neighbors).toBeLessThanOrEqual(inZone);
+    expect(home.neighbors === null || (home.neighbors ?? 0) >= 5).toBe(true);
+  });
+
+  it('D4. série sobre : la séance faite compte, la semaine lundi → dimanche', async () => {
+    const p = await person('Zoé', 'femme');
+    const s = await p.api.seance.get();
+    expect(s.streak).toEqual({ current: 0, week: [false, false, false, false, false, false, false] });
+    await p.api.seance.answer({ day: s.day, answers: s.questions.map((q) => ({ questionId: q.id, skipped: true })) });
+    const after = await p.api.seance.get();
+    expect(after.streak?.current).toBe(1);
+    expect(after.streak?.week.filter(Boolean)).toHaveLength(1);
+  });
+
+  it('signaux de soin : un compte par jour (geste, tranche, « devance »)', async () => {
+    const p = await person('Nina', 'femme');
+    await p.api.pet.care('cuddle');
+    const row = db.careDays.get(`${p.id}:${dayOf(w.clock.now())}`);
+    expect(row).toMatchObject({ cuddle: 1, morning: 1, ahead: 0 });
+  });
+
+  it('A. « Tu es » à l’inscription : posé seulement par une build « Plans » ; depuis non_dit, le premier choix est libre', async () => {
+    const old = await person('Hugo', 'homme', PLANS_BUILD - 1);
+    expect(db.profiles.get(old.id)?.genderSetAt ?? null).toBeNull();
+    const neuf = await person('Yanis', 'non_dit');
+    expect(db.profiles.get(neuf.id)?.genderSetAt).toBeTruthy();
+    await neuf.api.me.update({ gender: 'homme' });
+    expect(db.profiles.get(neuf.id)?.gender).toBe('homme');
+    expect(await errorCode(neuf.api.me.update({ gender: 'non_binaire' }))).toBe('conflict');
+  });
+
+  it('B. photo pas lue à l’envoi (IA indisponible) : le minuteur la rattrape au verdict ok', async () => {
+    const check = w.app.get(PhotoCheck);
+    const real = check.check.bind(check);
+    check.check = async () => ({ kind: 'unchecked' });
+    const p = await person('Clara', 'femme');
+    expect(db.profiles.get(p.id)).toMatchObject({ selfieVerifiedAt: null });
+    expect(db.profiles.get(p.id)?.selfiePendingPath).toBeTruthy();
+    check.check = async () => ({ kind: 'ok' });
+    const hour = new Date(w.clock.now());
+    hour.setUTCMinutes(1);
+    await w.app.get(ModerationJobs).runDue(hour);
+    expect(db.profiles.get(p.id)?.selfieVerifiedAt).toBeTruthy();
+    expect(db.profiles.get(p.id)?.selfiePendingPath ?? null).toBeNull();
+    check.check = real;
+  });
+});
+
+describe('Plans de démo (local, mémoire, BLOWY_DEMO=1)', () => {
+  it('des lieux listés de Paris 3e et des plans de ce soir', async () => {
+    const w = await startWorld({ BLOWY_DEMO: '1' });
+    try {
+      const db = w.app.get<MemoryDb>(MEMORY_DB);
+      expect([...db.planPlaces.values()].filter((p) => p.zoneId === 'paris-3' && p.status === 'listed').length).toBeGreaterThanOrEqual(8);
+      expect([...db.plans.values()].filter((p) => p.status === 'open' || p.status === 'confirmed').length).toBeGreaterThanOrEqual(3);
+    } finally {
+      await w.close();
+    }
+  });
+});

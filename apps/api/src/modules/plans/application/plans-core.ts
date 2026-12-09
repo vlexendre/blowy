@@ -141,6 +141,11 @@ export class PlansCore {
     };
   }
 
+  /** Positions (zones de domicile) des personnes de ces mailles, hors `excludeId`. */
+  userPlacesIn(cells: readonly string[], limit: number, excludeId: string) {
+    return this.userPlaces.listInCells(cells, limit, excludeId);
+  }
+
   /** Plans, lieux et places en lot. Les plans dont le lieu a disparu sont écartés. */
   async loadMany(plans: readonly PlanRecord[]): Promise<LoadedPlan[]> {
     if (plans.length === 0) return [];

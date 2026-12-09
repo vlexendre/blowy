@@ -22,6 +22,11 @@ export const DailySeanceZ = z.object({
   questions: z.array(CheminQuestionZ).max(5),
   /** Le minimoa animé (null : image habituelle). */
   mascot: MascotZ.nullable(),
+  /**
+   * La série sobre (ADR C1 bis) : jours de séance faite d'affilée (un jour manqué ne casse rien, deux la font repartir
+   * à la séance suivante ; l'app ne montre la puce qu'à partir de 2) et la semaine, lundi → dimanche.
+   */
+  streak: z.object({ current: z.number().int().min(0), week: z.array(z.boolean()).length(7) }).optional(),
 });
 export type DailySeance = z.infer<typeof DailySeanceZ>;
 

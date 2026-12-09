@@ -1,8 +1,8 @@
 /** Séance du jour commune sur Supabase (migration 20261209100000_seance_commune). */
-import type { Day } from '@blowy/domain';
+import type { CareDayCounts, Day, SeanceStreak } from '@blowy/domain';
 import type { Database, Db } from '../../../persistence/database.types';
 import { check, iso } from '../../../persistence/supabase';
-import type { DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository } from '../ports';
+import type { CareDaysRepository, DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeanceStreaksRepository } from '../ports';
 
 type Tables = Database['public']['Tables'];
 type SeanceRow = Tables['daily_seances']['Row'];
@@ -71,6 +71,13 @@ export class SupabaseSeanceAnswersRepository implements SeanceAnswersRepository 
     // `on conflict do nothing … returning` : seules les lignes insérées reviennent.
     return (data ?? []).map(answerFromRow);
   }
+  async countByDay(userId: string, from: Day, to: Day): Promise<Map<Day, number>> {
+    const { data, error } = await this.table.select('day').eq('user_id', userId).gte('day', from).lte('day', to);
+    check(error, 'seance_answers.countByDay');
+    const out = new Map<Day, number>();
+    for (const r of data ?? []) out.set(r.day, (out.get(r.day) ?? 0) + 1);
+    return out;
+  }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     // Par paquets : on lit des clés anciennes, puis on les supprime (pas de `delete … limit` côté PostgREST).
     const { data, error } = await this.table.select('user_id, day, question_id').lt('day', day).limit(limit);
@@ -82,6 +89,54 @@ export class SupabaseSeanceAnswersRepository implements SeanceAnswersRepository 
       const users = [...new Set(rows.filter((r) => r.day === d).map((r) => r.user_id))];
       const del = await this.table.delete().eq('day', d).in('user_id', users).select('user_id');
       check(del.error, 'seance_answers.purgeBefore');
+      n += del.data?.length ?? 0;
+    }
+    return n;
+  }
+}
+
+export class SupabaseSeanceStreaksRepository implements SeanceStreaksRepository {
+  constructor(private readonly client: Db) {}
+  async find(userId: string): Promise<SeanceStreak | null> {
+    const { data, error } = await this.client.from('seance_streaks').select('*').eq('user_id', userId).maybeSingle();
+    check(error, 'seance_streaks.find');
+    return data ? { current: data.current, lastDay: data.last_day } : null;
+  }
+  async save(userId: string, s: SeanceStreak, at: string): Promise<void> {
+    const { error } = await this.client.from('seance_streaks').upsert({ user_id: userId, current: s.current, last_day: s.lastDay, updated_at: at }, { onConflict: 'user_id' });
+    check(error, 'seance_streaks.save');
+  }
+}
+
+export class SupabaseCareDaysRepository implements CareDaysRepository {
+  constructor(private readonly client: Db) {}
+  async add(userId: string, day: Day, d: CareDayCounts): Promise<void> {
+    const { error } = await this.client.rpc('care_day_add', {
+      p_user: userId,
+      p_day: day,
+      p_feed: d.feed,
+      p_play: d.play,
+      p_nap: d.nap,
+      p_cuddle: d.cuddle,
+      p_morning: d.morning,
+      p_daytime: d.daytime,
+      p_evening: d.evening,
+      p_ahead: d.ahead,
+    });
+    check(error, 'care_day_add');
+  }
+  async list(userId: string, from: Day, to: Day): Promise<(CareDayCounts & { day: Day })[]> {
+    const { data, error } = await this.client.from('care_days').select('*').eq('user_id', userId).gte('day', from).lte('day', to);
+    check(error, 'care_days.list');
+    return (data ?? []).map(({ user_id: _u, ...c }) => c);
+  }
+  async purgeBefore(day: Day, limit: number): Promise<number> {
+    const { data, error } = await this.client.from('care_days').select('user_id, day').lt('day', day).limit(limit);
+    check(error, 'care_days.purgeBefore (lecture)');
+    let n = 0;
+    for (const d of [...new Set((data ?? []).map((r) => r.day))]) {
+      const del = await this.client.from('care_days').delete().eq('day', d).select('user_id');
+      check(del.error, 'care_days.purgeBefore');
       n += del.data?.length ?? 0;
     }
     return n;

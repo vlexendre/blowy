@@ -48,6 +48,7 @@ export type Database = {
           selfie_verified_at: string | null;
           /** Migration 20261208100000_plans : « Tu es » répondu ou changé. */
           gender_set_at: string | null;
+          selfie_pending_path: string | null;
         },
         | 'gender'
         | 'seeking'
@@ -70,6 +71,7 @@ export type Database = {
         | 'show_habits'
         | 'selfie_verified_at'
         | 'gender_set_at'
+        | 'selfie_pending_path'
       >;
       pets: Table<
         {
@@ -206,7 +208,7 @@ export type Database = {
         { id: number; target_user: string; words: string[]; voter_hash: string; created_at: string },
         'id' | 'created_at'
       >;
-      blocks: Table<{ blocker: string; blocked: string; created_at: string }, 'created_at'>;
+      blocks: Table<{ blocker: string; blocked: string; created_at: string; via_plan: boolean }, 'created_at' | 'via_plan'>;
       reports: Table<
         {
           id: number;
@@ -1042,6 +1044,13 @@ export type Database = {
       }>;
       /** Séance du jour commune (20261209100000) : la séance gelée de chaque jour. */
       daily_seances: Table<{ day: string; step_id: string; question_ids: string[]; created_at: string }, 'created_at'>;
+      /** Série sobre (20261210100200) : jours de séance faite, sans perte affichée. */
+      seance_streaks: Table<{ user_id: string; current: number; last_day: string | null; updated_at: string }, 'current' | 'last_day' | 'updated_at'>;
+      /** Signaux de soin (20261210100200) : un compte par personne et par jour, effacé après 35 jours. */
+      care_days: Table<
+        { user_id: string; day: string; feed: number; play: number; nap: number; cuddle: number; morning: number; daytime: number; evening: number; ahead: number },
+        'feed' | 'play' | 'nap' | 'cuddle' | 'morning' | 'daytime' | 'evening' | 'ahead'
+      >;
       /** Réponses aux séances communes (20261209100000) ; « je passe » : `skipped`, sans signal. */
       seance_answers: Table<
         {
@@ -1067,6 +1076,11 @@ export type Database = {
       /** Plans (20261209100100) : départ (`left`) ou retrait (`removed`) d'une place, la version monte. */
       plan_seat_set: { Args: { p_plan: string; p_user: string; p_status: 'left' | 'removed'; p_at: string }; Returns: boolean };
       /** Plans (20261210100000) : prendre une place sous verrou de la personne, si ses places actives n'ont pas bougé. */
+      /** Signaux de soin (20261210100200) : ajoute un geste au compte du jour. */
+      care_day_add: {
+        Args: { p_user: string; p_day: string; p_feed: number; p_play: number; p_nap: number; p_cuddle: number; p_morning: number; p_daytime: number; p_evening: number; p_ahead: number };
+        Returns: undefined;
+      };
       plan_seat_take_checked: { Args: { p_plan: string; p_user: string; p_role: 'host' | 'guest'; p_expect_active: number }; Returns: string };
       /** Plans (20261210100000) : poser un plan (et la place de qui pose) sous verrou, si quotas lus inchangés. */
       plan_create_checked: { Args: { p_plan: Json; p_since: string; p_expect_posed: number; p_expect_active: number }; Returns: string };

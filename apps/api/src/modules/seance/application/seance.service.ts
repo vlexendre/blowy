@@ -16,8 +16,15 @@ import {
   dayOf,
   revelationOf,
   seanceComplete,
+  NO_SEANCE_STREAK,
+  SEANCE_SIZE,
+  addDays,
+  mondayOf,
   seanceOfDay,
+  seanceStreak,
+  seanceStreakToday,
   seanceSteps,
+  seanceWeek,
 } from '@blowy/domain';
 import type { Env } from '../../../config/env';
 import type { Clock } from '../../../shared/clock';
@@ -32,14 +39,15 @@ import type { ProfilesRepository } from '../../me/ports';
 import type { PetsRepository } from '../../pets/ports';
 import { PlansUseCases } from '../../plans/application/plans.usecases';
 import { VisionRecorder } from '../../vision/application/vision-recorder';
-import type { DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository } from '../ports';
-import { DAILY_SEANCES, SEANCE_ANSWERS } from '../tokens';
+import type { DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeanceStreaksRepository } from '../ports';
+import { DAILY_SEANCES, SEANCE_ANSWERS, SEANCE_STREAKS } from '../tokens';
 
 @Injectable()
 export class SeanceService {
   constructor(
     @Inject(DAILY_SEANCES) private readonly seances: DailySeancesRepository,
     @Inject(SEANCE_ANSWERS) private readonly answers: SeanceAnswersRepository,
+    @Inject(SEANCE_STREAKS) private readonly streaks: SeanceStreaksRepository,
     @Inject(CheminContentService) private readonly content: CheminContentService,
     @Inject(VisionRecorder) private readonly vision: VisionRecorder,
     @Inject(PlansUseCases) private readonly plans: PlansUseCases,
@@ -76,7 +84,8 @@ export class SeanceService {
     const mascot = this.env.mascots[pet.species] ?? null;
     const t = cheminText.in(locale).session;
     const intro = (t.intro[seedOf('seance-intro', day) % t.intro.length] ?? t.intro[0]!)(pet.name);
-    if (!seance) return { day, state: 'todo', title: '', intro, questions: [], mascot };
+    const streak = await this.streakView(userId, day);
+    if (!seance) return { day, state: 'todo', title: '', intro, questions: [], mascot, streak };
     const step = live.steps.get(seance.stepId);
     const caps = { build: client.build, formats: null };
     const questions = seance.questionIds.flatMap((id) => {
@@ -90,6 +99,7 @@ export class SeanceService {
       intro,
       questions: questions.slice(0, 5),
       mascot,
+      streak,
     };
   }
 
@@ -128,12 +138,31 @@ export class SeanceService {
     const known = new Set(existing.map((r) => r.questionId));
     const fresh = rows.filter((r) => !known.has(r.questionId));
     const written = await this.answers.addMissing(fresh);
+    // Série sobre : un jour compte quand la séance est faite (écrite par ce passage seulement).
+    if (written.length > 0 && seanceComplete(seance.questionIds, await this.answers.listForDay(userId, day))) {
+      await this.streaks.save(userId, seanceStreak((await this.streaks.find(userId)) ?? NO_SEANCE_STREAK, day), at);
+    }
     // Seules les lignes réellement écrites alimentent la vision (deux envois concurrents ne comptent pas double).
     await this.vision.record(
       userId,
       written.flatMap((r): VisionSignal[] => (r.axis && r.signal !== null ? [{ axis: r.axis as VisionAxis, value: r.signal, source: 'daily', at }] : [])),
     );
     return this.result(userId, day, await this.answers.listForDay(userId, day), false, locale);
+  }
+
+  /**
+   * La série et sa semaine (lundi → dimanche). Un jour de la semaine est fait quand toutes ses questions ont une
+   * réponse ou un « je passe » (5, ou moins si la séance de ce jour en avait moins).
+   */
+  private async streakView(userId: string, today: Day): Promise<{ current: number; week: boolean[] }> {
+    const monday = mondayOf(today);
+    const [s, counts] = await Promise.all([this.streaks.find(userId), this.answers.countByDay(userId, monday, addDays(monday, 6))]);
+    const done = new Set<Day>();
+    for (const [day, n] of counts) {
+      const frozen = await this.seances.find(day);
+      if (n >= Math.min(SEANCE_SIZE, frozen?.questionIds.length ?? SEANCE_SIZE)) done.add(day);
+    }
+    return { current: seanceStreakToday(s ?? NO_SEANCE_STREAK, today), week: seanceWeek(done, today) };
   }
 
   /** Ce que le minimoa a retenu (rien si tout a été passé), le plan de ce soir, mon plan confirmé de ce soir. */

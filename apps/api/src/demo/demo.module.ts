@@ -9,6 +9,7 @@ import { ONBOARDED_HOOK } from '../shared/tokens';
 import { DemoWorld } from './demo-world';
 import { DevDemoLinksController, LinksDemo } from './links-demo';
 import { PlateformeDemo } from './plateforme-demo';
+import { PlansDemo } from './plans-demo';
 import { RituelsDemo } from './rituels-demo';
 import { ReviewWorld } from '../review/review-world';
 import { GroupsModule } from '../modules/groups/groups.module';
@@ -48,6 +49,7 @@ export class DemoModule {
         DemoWorld,
         RituelsDemo,
         PlateformeDemo,
+        PlansDemo,
         LinksDemo,
         GroupesDemo,
         SeedBoot,

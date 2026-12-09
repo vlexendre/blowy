@@ -30,11 +30,12 @@ export class Blocks {
     @Inject(PlanExits) private readonly planExits: PlanExits,
   ) {}
 
-  async block(userId: string, targetId: string): Promise<void> {
+  /** `viaPlan` : bloqué depuis une tablée par la clé d'une place (identité jamais révélée, absent de `list`). */
+  async block(userId: string, targetId: string, viaPlan = false): Promise<void> {
     if (userId === targetId) throw new DomainError('invalid', errorText('blockSelf'));
     if (!(await this.profiles.findById(targetId))) throw new DomainError('not_found', errorText('personNotFound'));
     const me = await this.profiles.findById(userId);
-    await this.blocks.add({ blocker: userId, blocked: targetId, createdAt: this.clock.now().toISOString() });
+    await this.blocks.add({ blocker: userId, blocked: targetId, createdAt: this.clock.now().toISOString(), viaPlan });
     const [a, b] = userId < targetId ? [userId, targetId] : [targetId, userId];
     const link = await this.links.findBetween(a, b);
     if (link && link.status !== 'archived') await this.links.save({ ...link, status: 'archived' });
@@ -49,7 +50,8 @@ export class Blocks {
   }
 
   async list(userId: string): Promise<BlockedPerson[]> {
-    const rows = await this.blocks.listBy(userId);
+    // Un blocage fait depuis une tablée floue ne s'affiche pas : la liste donnerait son prénom.
+    const rows = (await this.blocks.listBy(userId)).filter((r) => !r.viaPlan);
     const profiles = new Map((await this.profiles.findByIds(rows.map((r) => r.blocked))).map((p): [string, Profile] => [p.id, p]));
     return rows.flatMap((r) => {
       const p = profiles.get(r.blocked);

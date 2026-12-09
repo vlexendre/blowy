@@ -39,6 +39,8 @@ import { type LoadedPlan, type PlanViewer, PlansCore } from '../application/plan
 /** Ce qu'il faut pour écrire des cartes : minimoas des places et de qui pose. */
 export interface CardContext {
   pets: Map<string, PublicPet>;
+  /** Pile de visages par plan (`withFaces`) ; absente : pas de `faces` sur les cartes. */
+  faces?: Map<string, NonNullable<PlanCard['faces']>>;
 }
 
 const SATURDAY = 5;
@@ -134,6 +136,7 @@ export class PlanPresenter {
       womenOnly: plan.womenOnly,
       featured: false,
       hostPet,
+      ...(ctx.faces?.has(plan.id) ? { faces: ctx.faces.get(plan.id) } : {}),
     };
   }
 
@@ -145,41 +148,80 @@ export class PlanPresenter {
     return seat.status === 'confirmed' ? 'confirmed' : 'pending';
   }
 
-  /** Les places de la tablée vues par `viewer` (Audience `table`), visages et prénoms selon `tableFace`. */
-  private async seats(viewer: PlanViewer, loaded: LoadedPlan, ctx: CardContext): Promise<PlanSeat[]> {
+  /**
+   * Visages des places actives vues par `viewer` (Audience `table`), par ordre d'arrivée : `tableFace` décide net ou
+   * flou ; l'adresse est celle de la photo nette ou de la vignette floue (sans elle : `hidden`).
+   */
+  async faceViews(viewer: PlanViewer, loaded: readonly LoadedPlan[]): Promise<Map<string, { seat: PlanSeatRecord; profile: Profile; face: 'clear' | 'blurred' | 'hidden'; url: string | null }[]>> {
     const me = viewer.profile.id;
-    const active = tableOf(loaded.seats);
-    const visible = await this.core.audience.visible(
-      me,
-      active.map((s) => s.userId),
-      'table',
-    );
+    const ids = [...new Set(loaded.flatMap((l) => tableOf(l.seats).map((s) => s.userId)))];
+    const visible = await this.core.audience.visible(me, ids, 'table');
     const profileOf = new Map<string, Profile>([[me, viewer.profile], ...visible.map((p) => [p.id, p] as const)]);
-    const mine = this.core.mySeat(loaded, me);
-    const viewerConfirmed = mine?.status === 'confirmed';
-    const open = chatOpen(loaded.plan.localDay, loaded.plan.timezone, this.core.now());
-    const shown = active.filter((s) => profileOf.has(s.userId));
-    const faces = shown.map((s) => ({
-      seat: s,
-      profile: profileOf.get(s.userId) as Profile,
-      face: this.core.audience.tableFace({ self: s.userId === me, viewerConfirmed, seatConfirmed: s.status === 'confirmed', chatOpen: open }),
-    }));
-    const blurred = await this.blurs.urls(faces.filter((f) => f.face === 'blurred').map((f) => f.profile));
-    const clearPaths = faces.filter((f) => f.face === 'clear' && f.profile.avatarPath).map((f) => f.profile.avatarPath as string);
+    const now = this.core.now();
+    const rows = loaded.map((l) => {
+      const viewerConfirmed = this.core.mySeat(l, me)?.status === 'confirmed';
+      const open = chatOpen(l.plan.localDay, l.plan.timezone, now);
+      return {
+        planId: l.plan.id,
+        list: tableOf(l.seats)
+          .filter((s) => profileOf.has(s.userId))
+          .map((s) => ({
+            seat: s,
+            profile: profileOf.get(s.userId) as Profile,
+            face: this.core.audience.tableFace({ self: s.userId === me, viewerConfirmed, seatConfirmed: s.status === 'confirmed', chatOpen: open, viewerPlus: viewer.plus }),
+          })),
+      };
+    });
+    const all = rows.flatMap((r) => r.list);
+    const blurred = await this.blurs.urls([...new Map(all.filter((f) => f.face === 'blurred').map((f) => [f.profile.id, f.profile])).values()]);
+    const clearPaths = [...new Set(all.filter((f) => f.face === 'clear' && f.profile.avatarPath).map((f) => f.profile.avatarPath as string))];
     const signed = clearPaths.length > 0 ? await this.storage.signedUrls(clearPaths, MEDIA_URL_SECONDS).catch(() => clearPaths.map(() => null)) : [];
     const clearUrl = new Map(clearPaths.map((p, i) => [p, signed[i] ?? null]));
-    return faces.flatMap(({ seat, profile, face }) => {
+    return new Map(
+      rows.map((r) => [
+        r.planId,
+        r.list.map((f) => {
+          const url = f.face === 'clear' ? (f.profile.avatarPath ? (clearUrl.get(f.profile.avatarPath) ?? null) : null) : (blurred.get(f.profile.id) ?? null);
+          return { ...f, face: url ? f.face : ('hidden' as const), url };
+        }),
+      ]),
+    );
+  }
+
+  /** La pile de visages des cartes (D1) : visage, adresse, minimoa ; jamais de prénom ni d'identifiant. */
+  async withFaces(viewer: PlanViewer, loaded: readonly LoadedPlan[], ctx: CardContext): Promise<CardContext> {
+    const views = await this.faceViews(viewer, loaded);
+    const more = await this.context([...views.values()].flat().map((f) => f.seat.userId).filter((id) => !ctx.pets.has(id)));
+    for (const [k, v] of more.pets) ctx.pets.set(k, v);
+    const faces = new Map<string, NonNullable<PlanCard['faces']>>();
+    for (const [planId, list] of views) {
+      faces.set(
+        planId,
+        list.flatMap((f) => {
+          const pet = ctx.pets.get(f.seat.userId);
+          return pet ? [{ face: f.face, avatarUrl: f.url, pet }] : [];
+        }),
+      );
+    }
+    return { ...ctx, faces };
+  }
+
+  /** Les places de la tablée vues par `viewer`, visages et prénoms selon `tableFace`. */
+  private async seats(viewer: PlanViewer, loaded: LoadedPlan, ctx: CardContext): Promise<PlanSeat[]> {
+    const me = viewer.profile.id;
+    const views = (await this.faceViews(viewer, [loaded])).get(loaded.plan.id) ?? [];
+    return views.flatMap(({ seat, profile, face, url }) => {
       const pet = ctx.pets.get(seat.userId);
       if (!pet) return [];
-      const url = face === 'clear' ? (profile.avatarPath ? (clearUrl.get(profile.avatarPath) ?? null) : null) : (blurred.get(profile.id) ?? null);
       const host = seat.role === 'host';
-      const named = face === 'clear';
+      // Prénom et identifiant seulement entre places confirmées (visage net par la confirmation), et pour soi.
+      const named = seat.userId === me || (face === 'clear' && this.core.mySeat(loaded, me)?.status === 'confirmed' && seat.status === 'confirmed');
       return [
         {
           key: seatKeyOf(seat),
           host,
           me: seat.userId === me,
-          face: url ? face : 'hidden',
+          face,
           avatarUrl: url,
           pet,
           userId: named ? seat.userId : null,
@@ -192,7 +234,7 @@ export class PlanPresenter {
   async detail(viewer: PlanViewer, loaded: LoadedPlan, locale: Locale): Promise<PlanDetail> {
     const { plan, place } = loaded;
     const me = viewer.profile.id;
-    const ctx = await this.context([...(plan.hostId ? [plan.hostId] : []), ...tableOf(loaded.seats).map((s) => s.userId)]);
+    const ctx = await this.withFaces(viewer, [loaded], await this.context([...(plan.hostId ? [plan.hostId] : []), ...tableOf(loaded.seats).map((s) => s.userId)]));
     const card = this.card(viewer, loaded, ctx);
     if (!card) throw new Error('plan sans minimoa de qui pose');
     const my = this.my(loaded, me);
@@ -215,6 +257,7 @@ export class PlanPresenter {
       chat: confirmedSeat ? { erasesAt: chatErasesAt(plan.localDay, plan.timezone), unread } : null,
       shareUrl: plan.shareCode ? `${this.core.env.webUrl.replace(/\/$/, '')}/p/${plan.shareCode}` : null,
       ...(my === 'none' && place.city !== viewer.city && !viewer.plus ? { plusRequired: true } : {}),
+      minTable: plan.minTable,
     };
   }
 
@@ -244,7 +287,7 @@ export class PlanPresenter {
   /** Un de mes plans (Quartier, « Plans en cours ») : carte, ma place, dernier message (place confirmée), non lus. */
   async mine(viewer: PlanViewer, loaded: readonly LoadedPlan[], locale: Locale): Promise<MyPlan[]> {
     const me = viewer.profile.id;
-    const ctx = await this.context(loaded.flatMap((l) => (l.plan.hostId ? [l.plan.hostId] : [])));
+    const ctx = await this.withFaces(viewer, loaded, await this.context(loaded.flatMap((l) => (l.plan.hostId ? [l.plan.hostId] : []))));
     const confirmed = loaded.filter((l) => this.core.mySeat(l, me)?.status === 'confirmed');
     // Dernier message visible (un auteur que l'Audience cache n'apparaît pas dans l'aperçu).
     const latest = new Map<string, PlanMessageRecord>();

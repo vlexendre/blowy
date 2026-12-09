@@ -16,7 +16,10 @@ export interface SuspensionsRepository {
   find(userId: string): Promise<SuspensionRecord | null>;
   put(record: SuspensionRecord): Promise<void>;
   remove(userId: string): Promise<void>;
-  /** Suspensions en cours à `now`, de la plus récente à la plus ancienne. */
+  /**
+   * Suspensions en cours à `now`, de la plus récente à la plus ancienne (puis par personne). `cursor` : `since` de la
+   * dernière lue (ancien format), ou `since|userId` (curseur stable).
+   */
   listActive(now: string, cursor: string | null, limit: number): Promise<SuspensionRecord[]>;
   /** Parmi ces personnes, celles dont la suspension court à `now` (une requête). */
   activeAmong(userIds: readonly string[], now: string): Promise<Set<string>>;
@@ -58,6 +61,9 @@ export interface AdminReportRow {
   /** Signalement dans un groupe (spéc §26) : le groupe et le message signalé. */
   groupId?: string | null;
   groupMessageId?: string | null;
+  /** Plans : le plan signalé, et le message de son chat. */
+  planId?: string | null;
+  planMessageId?: string | null;
   reason: string;
   details: string | null;
   createdAt: string;

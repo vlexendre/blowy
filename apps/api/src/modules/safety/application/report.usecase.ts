@@ -6,6 +6,7 @@ import type { LinksRepository } from '../../links/ports';
 import type { ProfilesRepository } from '../../me/ports';
 import { ContentFilter } from '../../moderation/content-filter';
 import { ReportDesk } from '../../moderation/report-desk';
+import { PlansUseCases } from '../../plans/application/plans.usecases';
 
 /**
  * Signalement par une personne. Il passe par le bureau des signalements (`ReportDesk`) : priorité, escalade,
@@ -19,25 +20,36 @@ export class Report {
     @Inject(LINKS) private readonly links: LinksRepository,
     @Inject(ReportDesk) private readonly desk: ReportDesk,
     @Inject(ContentFilter) private readonly filter: ContentFilter,
+    @Inject(PlansUseCases) private readonly plans: PlansUseCases,
   ) {}
 
   async execute(userId: string, body: ReportBody): Promise<void> {
-    if (body.userId === userId) throw new DomainError('invalid');
-    const [target, me] = await Promise.all([this.profiles.findById(body.userId), this.profiles.findById(userId)]);
+    // Plans (ADR 0001 §5–§6) : la personne visée peut être résolue par le serveur (qui pose, une place, un message),
+    // sans que l'app connaisse son identité.
+    const plan = body.planId
+      ? await this.plans.reportTarget(userId, { planId: body.planId, userId: body.userId, seatKey: body.seatKey, planMessageId: body.planMessageId })
+      : null;
+    if (body.planMessageId && !body.planId) throw new DomainError('invalid');
+    const targetId = plan?.targetUser ?? body.userId;
+    if (!targetId) throw new DomainError('invalid');
+    if (targetId === userId) throw new DomainError('invalid');
+    const [target, me] = await Promise.all([this.profiles.findById(targetId), this.profiles.findById(userId)]);
     if (!target) throw new DomainError('not_found', errorText('personNotFound'));
     if (body.messageId && !body.linkId) throw new DomainError('invalid');
     if (body.linkId) {
       const link = await this.links.findById(body.linkId);
       const members = link ? [link.userA, link.userB] : [];
-      if (!members.includes(userId) || !members.includes(body.userId)) throw new DomainError('not_found', errorText('linkNotFound'));
+      if (!members.includes(userId) || !members.includes(targetId)) throw new DomainError('not_found', errorText('linkNotFound'));
     }
     const details = body.details ? body.details : null;
     const note = this.filter.noteCategory(details, me?.locale ?? 'fr');
     await this.desk.file({
       reporter: userId,
-      targetUser: body.userId,
+      targetUser: targetId,
       linkId: body.linkId ?? null,
       messageId: body.messageId ?? null,
+      planId: plan?.planId ?? null,
+      planMessageId: plan ? (body.planMessageId ?? null) : null,
       reason: body.reason,
       details,
       source: 'person',

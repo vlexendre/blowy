@@ -493,8 +493,8 @@ export class SupabasePlanMessagesRepository implements PlanMessagesRepository {
     return out;
   }
   async countUnread(planId: string, userId: string, since: string | null, hidden: readonly string[] = []): Promise<number> {
-    let q = this.table.select('id', { count: 'exact', head: true }).eq('plan_id', planId).or(`author_id.is.null,author_id.neq.${userId}`);
-    if (hidden.length > 0) q = q.or(`author_id.is.null,author_id.not.in.(${hidden.join(',')})`);
+    // Une seule expression : messages du minimoa et du service, ou d'auteurs autres que moi et que les personnes cachées.
+    let q = this.table.select('id', { count: 'exact', head: true }).eq('plan_id', planId).or(`author_id.is.null,author_id.not.in.(${[userId, ...hidden].join(',')})`);
     if (since !== null) q = q.gt('created_at', since);
     const { count, error } = await q;
     check(error, 'plan_messages.countUnread');

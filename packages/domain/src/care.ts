@@ -126,3 +126,29 @@ export function urgentNeed(needs: Record<NeedKey, number>): NeedKey | null {
   for (const k of NEED_KEYS) if (needs[k] < 40 && (worst === null || needs[k] < needs[worst])) worst = k;
   return worst;
 }
+
+/** Compte d'un jour de soin (`care_days`, ADR C3) : gestes, tranche horaire, gestes donnés en avance. */
+export interface CareDayCounts {
+  feed: number;
+  play: number;
+  nap: number;
+  cuddle: number;
+  morning: number;
+  daytime: number;
+  evening: number;
+  ahead: number;
+}
+
+/** Un besoin encore à 50 ou plus quand le geste est donné : il « devance » (Nourrir, Jouer, Sieste seulement). */
+export const CARE_AHEAD_FROM = 50;
+
+/**
+ * Ce qu'ajoute un geste au compte du jour : le geste, sa tranche (matin avant 12 h, journée 12 h–18 h, soir après
+ * 18 h ; heure locale) et « devance » si le besoin comblé était encore à 50 ou plus. Aucune heure exacte n'est gardée.
+ */
+export function careDayDelta(action: CareAction, needsBefore: Record<NeedKey, number>, localHour: number): CareDayCounts {
+  const zero: CareDayCounts = { feed: 0, play: 0, nap: 0, cuddle: 0, morning: 0, daytime: 0, evening: 0, ahead: 0 };
+  const slot = localHour < 12 ? 'morning' : localHour < 18 ? 'daytime' : 'evening';
+  const ahead = action !== 'cuddle' && needsBefore[CARE_EFFECTS[action].fills] >= CARE_AHEAD_FROM ? 1 : 0;
+  return { ...zero, [action]: 1, [slot]: 1, ahead };
+}

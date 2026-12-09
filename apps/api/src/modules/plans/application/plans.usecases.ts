@@ -67,12 +67,14 @@ import {
   planSchedule,
   tableOf,
   tastesDone,
+  type Zone,
   zoneById,
+  zoneOfPoint,
 } from '@blowy/domain';
 import { DomainError } from '../../../shared/errors';
 import { ReportDesk } from '../../moderation/report-desk';
 import type { Profile } from '../../me/ports';
-import { PlanPresenter } from '../interface/plan.presenter';
+import { PlanPresenter, seatKeyOf } from '../interface/plan.presenter';
 import type { PlanMessageRecord, PlanRecord } from '../ports';
 import { PlanTable } from './plan-table';
 import { type LoadedPlan, type PlanViewer, PlansCore } from './plans-core';
@@ -90,6 +92,9 @@ const PLACE_HINT_HOUR = 20;
 /** Plans posés relus pour le quota (une semaine et un jour de marge). */
 const QUOTA_LOOKBACK_DAYS = 8;
 const EXCERPT = 120;
+/** Voisins comptés seulement à partir de 5 (sinon on désignerait quelqu'un), lecture plafonnée. */
+const NEIGHBORS_MIN = 5;
+const NEIGHBORS_SCAN = 2000;
 
 const CITY_LABEL: Record<PlanCity, string> = { paris: 'Paris', lyon: 'Lyon', marseille: 'Marseille', bordeaux: 'Bordeaux', lille: 'Lille' };
 /** Motif d'un signalement automatique (même table que le chat des liens et des groupes). */
@@ -142,7 +147,7 @@ export class PlansUseCases {
     const { others } = await this.cityPlans(viewer, city);
     const ranked = await this.presenter.rank(viewer, others);
     const inMoment = ranked.filter((l) => planMoment(l.plan, now) === moment);
-    const ctx = await this.presenter.context(inMoment.flatMap((l) => (l.plan.hostId ? [l.plan.hostId] : [])));
+    const ctx = await this.presenter.withFaces(viewer, inMoment, await this.presenter.context(inMoment.flatMap((l) => (l.plan.hostId ? [l.plan.hostId] : []))));
     const plans = inMoment.flatMap((l) => {
       const card = this.presenter.card(viewer, l, ctx);
       return card ? [card] : [];
@@ -161,8 +166,22 @@ export class PlansUseCases {
       },
       featured: null,
       plans,
+      ...(zone ? { neighbors: await this.neighbors(viewer, zone) } : {}),
       mine: await this.presenter.mine(viewer, await this.myLoaded(viewer), locale),
     };
+  }
+
+  /**
+   * Inscrits de la zone (nombre réel, personnes montrables à `viewer`, lui compris) ; null sous `NEIGHBORS_MIN` pour ne
+   * désigner personne. Lecture plafonnée : le nombre peut être sous-estimé, jamais gonflé.
+   */
+  private async neighbors(viewer: PlanViewer, zone: Zone): Promise<number | null> {
+    if (!zone.center) return null;
+    const near = await this.core.userPlacesIn(cellsAround(zone.center, zone.radiusKm), NEIGHBORS_SCAN, viewer.profile.id);
+    const inZone = near.filter((p) => zoneOfPoint(p.home)?.id === zone.id).map((p) => p.userId);
+    const shown = await this.core.audience.visibleIds(viewer.profile.id, inZone, 'suggest');
+    const n = shown.size + (viewer.zone?.id === zone.id ? 1 : 0);
+    return n >= NEIGHBORS_MIN ? n : null;
   }
 
   /** La tournée : chaque plan montré à quelqu'un est compté une fois (nombre réel). */
@@ -320,7 +339,13 @@ export class PlansUseCases {
     if (loaded.plan.hostId === userId) throw new DomainError('forbidden');
     if (!this.core.mySeat(loaded, userId) || isPlanTerminal(loaded.plan.status)) return this.presenter.detail(viewer, loaded, locale);
     const outcome = await this.table.leave(loaded, userId, 'left');
-    return this.presenter.detail(viewer, outcome?.loaded ?? loaded, locale);
+    const after = outcome?.loaded ?? loaded;
+    const [visible] = await this.core.visible(viewer.profile, [after]);
+    const detail = await this.presenter.detail(viewer, after, locale);
+    if (visible) return detail;
+    // Plan qui n'existe plus pour moi (blocage) : le départ est fait, mais rien n'en est rendu (ni titre, ni places).
+    const { faces: _faces, ...rest } = detail;
+    return { ...rest, title: '', my: 'none', seats: [], venue: null, why: null, story: [], tour: null, chat: null, shareUrl: null };
   }
 
   async cancel(userId: string, planId: string, locale: Locale): Promise<PlanDetail> {
@@ -572,7 +597,7 @@ export class PlansUseCases {
     const first = tonightPlans[0];
     let tonight: { plan: PlanCard; why: string | null; others: number } | null = null;
     if (first) {
-      const ctx = await this.presenter.context(first.plan.hostId ? [first.plan.hostId] : []);
+      const ctx = await this.presenter.withFaces(viewer, [first], await this.presenter.context(first.plan.hostId ? [first.plan.hostId] : []));
       const card = this.presenter.card(viewer, first, ctx);
       if (card) {
         await this.recordShowings(userId, [card]);
@@ -585,6 +610,57 @@ export class PlansUseCases {
     );
     const [mine] = await this.presenter.mine(viewer, myTonight.slice(0, 1), locale);
     return { tonight, mine: mine ?? null };
+  }
+
+  // ── Sécurité depuis une tablée (V7-Securite) ─────────────────────────────────
+  /**
+   * Un plan que `viewerId` peut signaler ou d'où il peut bloquer : visible pour lui, ou il y a (eu) une place.
+   * Introuvable sinon.
+   */
+  private async reachablePlan(viewerId: string, planId: string): Promise<LoadedPlan> {
+    const loaded = await this.core.load(planId);
+    if (!loaded) throw new DomainError('not_found');
+    if (loaded.plan.hostId === viewerId || loaded.seats.some((s) => s.userId === viewerId)) return loaded;
+    const viewer = await this.core.profile(viewerId);
+    const [ok] = await this.core.visible(viewer, [loaded]);
+    if (!ok) throw new DomainError('not_found');
+    return ok;
+  }
+
+  /** La personne d'une place, par sa clé opaque (propre au plan) ; introuvable sinon. Jamais renvoyée à l'app. */
+  private seatUser(loaded: LoadedPlan, seatKey: string): string {
+    const seat = loaded.seats.find((s) => seatKeyOf(s) === seatKey);
+    if (!seat) throw new DomainError('not_found');
+    return seat.userId;
+  }
+
+  /**
+   * Qui vise un signalement de plan : la personne donnée (qui pose ou une place du plan), la place `seatKey`, l'auteur
+   * du message `planMessageId`, sinon qui pose. Rend aussi le plan (pour `reports.plan_id`).
+   */
+  async reportTarget(viewerId: string, i: { planId: string; userId?: string; seatKey?: string; planMessageId?: string }): Promise<{ targetUser: string; planId: string }> {
+    const loaded = await this.reachablePlan(viewerId, i.planId);
+    const members = new Set([...(loaded.plan.hostId ? [loaded.plan.hostId] : []), ...loaded.seats.map((s) => s.userId)]);
+    let target: string | null = null;
+    if (i.planMessageId) {
+      const m = await this.core.messages.find(i.planMessageId);
+      if (!m || m.planId !== loaded.plan.id || !m.authorId) throw new DomainError('not_found');
+      target = m.authorId;
+    } else if (i.seatKey) target = this.seatUser(loaded, i.seatKey);
+    else if (i.userId) {
+      if (!members.has(i.userId)) throw new DomainError('not_found');
+      target = i.userId;
+    } else target = loaded.plan.hostId;
+    if (!target || target === viewerId) throw new DomainError('invalid');
+    return { targetUser: target, planId: loaded.plan.id };
+  }
+
+  /** Bloquer depuis une tablée : la personne de la place `seatKey` (le blocage lui-même est fait par `Blocks`). */
+  async blockTarget(viewerId: string, planId: string, seatKey: string): Promise<string> {
+    const loaded = await this.reachablePlan(viewerId, planId);
+    const target = this.seatUser(loaded, seatKey);
+    if (target === viewerId) throw new DomainError('invalid');
+    return target;
   }
 
   /** Place à la tablée qui n'est plus visible pour les autres (suspension) : retirée, la tablée recalculée. */

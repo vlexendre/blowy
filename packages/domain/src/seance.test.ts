@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CheminCatalogue, CheminQuestion, CheminUnit } from './chemin/model';
-import { SEANCE_EPOCH, addDays, seanceComplete, seanceDayNumber, seanceOfDay, seanceSteps } from './index';
+import { NO_SEANCE_STREAK, SEANCE_EPOCH, addDays, seanceComplete, seanceDayNumber, seanceOfDay, seanceStreak, seanceStreakToday, seanceSteps, seanceWeek } from './index';
 
 const q = (id: string, format: CheminQuestion['format'] = 'choice'): CheminQuestion => ({
   id,
@@ -73,5 +73,24 @@ describe('seance : la séance du jour commune (C2)', () => {
     expect(seanceComplete(ids, [{ questionId: 'q1', optionId: 'o' }])).toBe(false);
     expect(seanceComplete(ids, [{ questionId: 'q1', optionId: 'o' }, { questionId: 'q2', skipped: true }])).toBe(true);
     expect(seanceComplete(ids, [{ questionId: 'q1', value: 0 }, { questionId: 'q2', skipped: false }])).toBe(false);
+  });
+});
+
+describe('série sobre', () => {
+  it('lendemain ou surlendemain : + 1 ; au-delà : repart de 1 ; même jour : inchangée', () => {
+    let s = seanceStreak(NO_SEANCE_STREAK, '2026-12-01');
+    expect(s).toEqual({ current: 1, lastDay: '2026-12-01' });
+    s = seanceStreak(s, '2026-12-02');
+    expect(s.current).toBe(2);
+    expect(seanceStreak(s, '2026-12-02')).toBe(s);
+    s = seanceStreak(s, '2026-12-04');
+    expect(s.current).toBe(3);
+    expect(seanceStreak(s, '2026-12-07')).toEqual({ current: 1, lastDay: '2026-12-07' });
+  });
+  it('affichée tant que la dernière séance date de 2 jours au plus ; semaine lundi → dimanche', () => {
+    const s = { current: 4, lastDay: '2026-12-08' };
+    expect(seanceStreakToday(s, '2026-12-10')).toBe(4);
+    expect(seanceStreakToday(s, '2026-12-11')).toBe(0);
+    expect(seanceWeek(new Set(['2026-12-07', '2026-12-09']), '2026-12-09')).toEqual([true, false, true, false, false, false, false]);
   });
 });

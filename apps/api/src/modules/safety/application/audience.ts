@@ -135,7 +135,7 @@ export class Audience {
    * Visage et prénom d'une place vue par une autre (ADR §6, `tableFace`) : nets seulement entre deux places confirmées
    * du même plan, jusqu'à l'effacement du chat ; sinon vignette floue (ou le minimoa). Sa propre place : nette.
    */
-  tableFace(i: { self: boolean; viewerConfirmed: boolean; seatConfirmed: boolean; chatOpen: boolean }): 'clear' | 'blurred' {
+  tableFace(i: { self: boolean; viewerConfirmed: boolean; seatConfirmed: boolean; chatOpen: boolean; viewerPlus?: boolean }): 'clear' | 'blurred' {
     if (i.self) return 'clear';
     return i.viewerConfirmed && i.seatConfirmed && i.chatOpen ? 'clear' : 'blurred';
   }

@@ -54,13 +54,16 @@ export class Avatar {
     // Le profil d'abord : la vignette se relit contre lui (`AvatarBlurs.make`). D'ici qu'elle existe, les personnes sans
     // lien voient le minimoa (`hidden`), jamais l'original.
     // Plans (ADR 0001 §9) : seule une photo envoyée par une build « Plans » (prise sur le moment) et au verdict `ok`
-    // (pas `unreadable`) est « contrôlée » ; toute autre nouvelle photo retire la vérification.
+    // (pas `unreadable`) est « contrôlée ». Pas encore lue (IA indisponible) : elle attend, et le minuteur de modération
+    // la rattrape (`selfiePendingPath`). Toute autre nouvelle photo retire la vérification.
     const now = this.clock.now().toISOString();
     const checked = outcome === 'ok' || outcome === 'unreadable';
+    const plans = hasPlans(this.env.appVersions);
     await this.profiles.update(userId, {
       avatarPath: path,
       avatarCheckedAt: checked ? now : null,
-      selfieVerifiedAt: outcome === 'ok' && hasPlans(this.env.appVersions) ? now : null,
+      selfieVerifiedAt: outcome === 'ok' && plans ? now : null,
+      selfiePendingPath: outcome === 'unchecked' && plans ? path : null,
     });
     await this.blurs.makeQuietly(path);
     await this.sweep(userId, path, profile.avatarPath);

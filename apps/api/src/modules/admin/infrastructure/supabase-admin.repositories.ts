@@ -32,6 +32,8 @@ const reportFromRow = (r: ReportRow): AdminReportRow => ({
   messageId: r.message_id,
   groupId: r.group_id ?? null,
   groupMessageId: r.group_message_id ?? null,
+  planId: r.plan_id ?? null,
+  planMessageId: r.plan_message_id ?? null,
   reason: r.reason,
   details: r.details,
   createdAt: iso(r.created_at),
@@ -63,8 +65,12 @@ export class SupabaseSuspensionsRepository implements SuspensionsRepository {
     check(error, 'levée de la suspension');
   }
   async listActive(now: string, cursor: string | null, limit: number): Promise<SuspensionRecord[]> {
-    let q = this.table.select('*').or(`until.is.null,until.gt.${now}`).order('since', { ascending: false }).limit(limit);
-    if (cursor) q = q.lt('since', cursor);
+    let q = this.table.select('*').or(`until.is.null,until.gt.${now}`).order('since', { ascending: false }).order('user_id').limit(limit);
+    if (cursor) {
+      // Curseur stable `since|userId` (aucune suspension sautée à `since` égal) ; `since` seul : ancien format.
+      const [since, after] = cursor.split('|');
+      q = after === undefined ? q.lt('since', cursor) : q.or(`since.lt.${since},and(since.eq.${since},user_id.gt.${after})`);
+    }
     const { data, error } = await q;
     check(error, 'lecture des suspensions');
     return (data ?? []).map((d) => ({ userId: d.user_id, since: iso(d.since), until: isoOrNull(d.until), reason: d.reason, byEmail: d.by_email }));

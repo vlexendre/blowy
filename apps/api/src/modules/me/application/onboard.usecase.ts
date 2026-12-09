@@ -21,6 +21,7 @@ import { HabitsService } from '../../rituels/application/habits.service';
 import type { OnboardedHook, Profile, ProfilesRepository } from '../ports';
 import { Growth } from '../../growth/application/growth';
 import { Codes } from '../../growth/application/codes';
+import { hasPlans } from '../../../shared/plans-build';
 import type { TasteAnswersRepository } from '../../plans/ports';
 import { TASTE_ANSWERS } from '../../plans/tokens';
 
@@ -79,7 +80,8 @@ export class Onboard {
     const nowIso = this.clock.now().toISOString();
     // On ne demande plus ce que les gens cherchent (spéc. §27) : `seeking`, `whom`, `consents.sensitive` d'une ancienne app sont ignorés.
     // « Tu es » répondu (plans : ni poser ni s'asseoir sans lui, ADR 0001 §6).
-    const identity = { gender: body.gender, ...(genderSent ? { genderSetAt: nowIso } : {}) };
+    // Seule une build « Plans » pose la question « Tu es » ; l'ancienne app envoie toujours un genre (`non_dit` par défaut).
+    const identity = { gender: body.gender, ...(genderSent && hasPlans(this.env.appVersions) ? { genderSetAt: nowIso } : {}) };
     if (body.location && !body.consents.location) throw new DomainError('invalid', textOf(visionText, (t) => t.errors.locationConsent));
     // Étape « Tes habitudes » (spéc §25) : habitudes du catalogue, 2 au plus, sans doublon.
     if (body.habits.some((h) => !habitById(h.habitId)) || new Set(body.habits.map((h) => h.habitId)).size !== body.habits.length) {

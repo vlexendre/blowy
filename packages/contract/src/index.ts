@@ -580,9 +580,21 @@ export const REPORT_REASONS = [
   'faux_profil',
   'mineur',
   'autre',
+  /** Plans (ADR 0001 §5) : « Le titre pose problème ». */
+  'titre',
+  /** Plans : « Le lieu n’est pas public ». */
+  'lieu_non_public',
+  /** Plans (ADR §9) : « Ce n’est pas la personne de la photo ». */
+  'pas_la_photo',
 ] as const;
 export const ReportBody = z.object({
-  userId: Uuid,
+  /**
+   * Personne signalée. Facultative avec `planId` : sans elle, le serveur vise qui pose le plan, ou la place `seatKey`
+   * (personne d'une tablée floue, sans que son identité soit révélée).
+   */
+  userId: Uuid.optional(),
+  /** Plans : clé opaque d'une place (`PlanSeatZ.key`, propre à ce plan), à la place de `userId`. */
+  seatKey: z.string().min(8).max(40).optional(),
   linkId: Uuid.optional(),
   /** Message signalé (dans `linkId`) : la modération voit ce message et son contexte immédiat, rien d'autre. */
   messageId: Uuid.optional(),

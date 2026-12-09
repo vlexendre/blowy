@@ -629,4 +629,8 @@ describe('plans · changer « Tu es »', () => {
     expect(genderChange({ setAt: '2027-01-15T12:00:00Z', now, seated: false })).toEqual({ allowed: false, reason: 'too_soon' });
     expect(genderChange({ setAt: '2026-12-01T12:00:00Z', now, seated: false })).toEqual({ allowed: true });
   });
+  it('depuis « non_dit », un premier choix est libre (mais jamais assis)', () => {
+    expect(genderChange({ setAt: '2027-02-28T12:00:00Z', now, seated: false, from: 'non_dit' })).toEqual({ allowed: true });
+    expect(genderChange({ setAt: '2027-02-28T12:00:00Z', now, seated: true, from: 'non_dit' })).toEqual({ allowed: false, reason: 'seated' });
+  });
 });

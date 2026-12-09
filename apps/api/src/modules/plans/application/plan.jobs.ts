@@ -24,6 +24,8 @@ const HELLO_KEEP_DAYS = 7;
 const SHOWINGS_KEEP_DAYS = 30;
 /** Ressentis « Je n’ai pas pu venir » : ne comptent pas pour dire qu'un plan a eu lieu. */
 const TOOK_PLACE_MIN = 2;
+/** Suspensions relues par le filet de sécurité du minuteur. */
+const SUSPENSION_SWEEP_HOURS = 48;
 
 @Injectable()
 export class PlanJobs implements TickJob {
@@ -44,7 +46,7 @@ export class PlanJobs implements TickJob {
       ['lendemain', () => this.afterDue(now)],
       ['effacer le chat', () => this.eraseChats(now)],
       ['sans hôte', () => this.hostless(now)],
-      ['places suspendues', () => this.suspendedSeats(now)],
+      ['places suspendues', () => this.suspendedSeats(now, deadline)],
       ['ménage', () => this.cleanup(now)],
     ];
     for (const [name, run] of steps) {
@@ -124,19 +126,24 @@ export class PlanJobs implements TickJob {
   }
 
   /**
-   * 5b. Une personne suspendue ne garde pas sa place (ADR §6) : on part des suspensions en cours (par pages, sans
-   * plafond) ; ses places sont retirées (tablées recalculées), ses plans annulés. Aucune notification vers elle.
+   * 5b. Filet de sécurité des suspensions (ADR §6) : la suspension elle-même retire déjà les places (`PlanExits`, appelé
+   * par l'administration et par `ReportDesk`). Ici, seulement les suspensions récentes (48 h), par pages à curseur
+   * stable (`since|userId`), dans le temps donné ; leurs places restantes sont retirées, leurs plans annulés.
    */
-  async suspendedSeats(now: Date): Promise<number> {
+  async suspendedSeats(now: Date, deadline?: number): Promise<number> {
+    const recent = now.getTime() - SUSPENSION_SWEEP_HOURS * 3_600_000;
     let cursor: string | null = null;
     let n = 0;
     for (;;) {
       const page = await this.suspensions.listActive(now.toISOString(), cursor, PAGE);
       for (const s of page) {
+        if (Date.parse(s.since) < recent) return n;
+        if (deadline !== undefined && Date.now() > deadline) return n;
         if ((await this.core.seats.listForUser(s.userId, ['pending', 'confirmed'])).length > 0) n += await this.exits.onSuspended(s.userId);
       }
-      if (page.length < PAGE) return n;
-      cursor = page[page.length - 1]?.since ?? null;
+      const last = page[page.length - 1];
+      if (page.length < PAGE || !last) return n;
+      cursor = `${last.since}|${last.userId}`;
     }
   }
 

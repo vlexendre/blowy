@@ -17,6 +17,6 @@ import { PlacesTastesController, PlansController, PublicPlansController } from '
 @Module({
   controllers: [PlansController, PlacesTastesController, PublicPlansController],
   providers: [PlansCore, PlanTable, PlanPresenter, PlansUseCases, PlanJobs, PlanExits],
-  exports: [PlansUseCases, PlanJobs, PlanExits],
+  exports: [PlansUseCases, PlanJobs, PlanExits, PlanTable],
 })
 export class PlansModule {}

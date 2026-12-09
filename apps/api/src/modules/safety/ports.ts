@@ -2,6 +2,8 @@ export interface BlockRecord {
   blocker: string;
   blocked: string;
   createdAt: string;
+  /** Fait depuis une tablée par la clé d'une place : identité jamais révélée, absent de la liste des bloqués. */
+  viaPlan?: boolean;
 }
 
 export interface BlocksRepository {
@@ -22,6 +24,9 @@ export interface ReportRecord {
   /** Signalement dans un groupe (spéc §26) : le groupe, et le message signalé s'il y en a un. */
   groupId?: string | null;
   groupMessageId?: string | null;
+  /** Plans (ADR 0001 §5) : le plan signalé, et le message de son chat s'il y en a un (extrait gardé après l'effacement). */
+  planId?: string | null;
+  planMessageId?: string | null;
   reason: string;
   details: string | null;
   createdAt: string;

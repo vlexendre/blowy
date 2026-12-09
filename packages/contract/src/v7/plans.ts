@@ -71,6 +71,11 @@ export const PlanCardZ = z.object({
   featured: z.boolean(),
   /** Minimoa de qui pose (médaillon de l'épingle). */
   hostPet: Pet,
+  /**
+   * La pile de visages des places actives, par ordre d'arrivée : visage (flou, sauf règles de `PlanSeatZ`), son adresse
+   * et le minimoa ; jamais de prénom ni d'identifiant.
+   */
+  faces: z.array(z.object({ face: Face, avatarUrl: z.string().nullable(), pet: Pet })).optional(),
 });
 export type PlanCard = z.infer<typeof PlanCardZ>;
 
@@ -123,6 +128,8 @@ export const PlanDetailZ = PlanCardZ.extend({
    * demande Minimoa+ (« Avec Minimoa+ » au lieu de « J’en suis »). Absent : faux.
    */
   plusRequired: z.boolean().optional(),
+  /** Seuil de confirmation figé à la pose : 2 (« dès qu’une personne dit oui ») ou 3 (« dès deux personnes »). */
+  minTable: z.union([z.literal(2), z.literal(3)]).optional(),
 });
 export type PlanDetail = z.infer<typeof PlanDetailZ>;
 
@@ -165,6 +172,11 @@ export const PlansHomeZ = z.object({
   featured: z.object({ plan: PlanCardZ, line: z.string() }).nullable(),
   plans: z.array(PlanCardZ),
   mine: z.array(MyPlanZ),
+  /**
+   * Inscrits de ma zone (nombre réel, « Nino préviendra les 12 voisins inscrits. ») ; null sous 5, pour ne désigner
+   * personne. Absent : pas de zone.
+   */
+  neighbors: count.nullable().optional(),
 });
 export type PlansHome = z.infer<typeof PlansHomeZ>;
 
@@ -340,6 +352,10 @@ export type MePlans = z.infer<typeof MePlansZ>;
 /** `LinkZ.originPlan` : « Rencontrés au plan de jeudi ». */
 export const LinkOriginPlanZ = z.object({ planId: Id, localDay: Day });
 
+/** Bloquer depuis une tablée : la place visée (`PlanSeatZ.key`) ; le serveur retrouve la personne, rien n'est révélé. */
+export const PlanBlockBody = z.object({ seatKey: z.string().min(8).max(40) });
+export type PlanBlockBody = z.infer<typeof PlanBlockBody>;
+
 // ── Routes ───────────────────────────────────────────────────────────────────
 export const plansRoutes = {
   /** GET (`PlansQuery`) : l'accueil Quartier · POST (`PosePlanBody`) : poser un plan. */
@@ -360,6 +376,8 @@ export const plansRoutes = {
   planRead: (id: string) => `/v1/plans/${id}/read`,
   /** GET · POST (`PlanAfterBody`) : le lendemain. */
   planAfter: (id: string) => `/v1/plans/${id}/after`,
+  /** POST (`PlanBlockBody`) : bloquer quelqu'un d'une tablée par sa place, sans connaître son identité. */
+  planBlock: (id: string) => `/v1/plans/${id}/block`,
   /** GET (`PlacesQuery`) : lieux de la liste. */
   places: () => '/v1/places',
   /** GET · POST (`TastesBody`) : les cinq questions et la question du jour. */

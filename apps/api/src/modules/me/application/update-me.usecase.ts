@@ -38,7 +38,7 @@ export class UpdateMe {
         // Plans (ADR 0001 §6) : jamais avec une place en cours, une fois tous les 90 jours (abus d'« Entre filles »).
         const mine = await this.seats.listForUser(userId, ['pending', 'confirmed']);
         const seated = mine.length > 0 && (await this.plans.findMany(mine.map((s) => s.planId))).some((p) => LIVE_PLAN_STATUSES.includes(p.status));
-        const rule = genderChange({ setAt: current.genderSetAt ?? null, now, seated });
+        const rule = genderChange({ setAt: current.genderSetAt ?? null, now, seated, from: current.gender });
         if (!rule.allowed) {
           if (rule.reason === 'seated') throw new DomainError('conflict', errorText('genderSeated'));
           const from = addDays(dayOf(new Date(current.genderSetAt as string)), GENDER_CHANGE_DAYS);

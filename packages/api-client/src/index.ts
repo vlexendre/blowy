@@ -442,6 +442,8 @@ export function createApiClient(opts: ApiClientOptions) {
       /** `clientId` : clé d'idempotence (envoi optimiste) ; un réessai avec la même clé n'écrit pas deux fois. */
       send: (id: string, body: string, clientId?: string) => call('POST', plansRoutes.planMessages(id), PlanMessageZ, clientId ? { body, clientId } : { body }),
       read: (id: string) => call('POST', plansRoutes.planRead(id), OkZ),
+      /** Bloquer quelqu'un d'une tablée par la clé de sa place (`PlanSeat.key`) ; son identité n'est jamais rendue. */
+      block: (id: string, seatKey: string) => call('POST', plansRoutes.planBlock(id), OkZ, { seatKey }),
       after: (id: string) => call('GET', plansRoutes.planAfter(id), PlanAfterZ),
       answerAfter: (id: string, body: PlanAfterBody) => call('POST', plansRoutes.planAfter(id), PlanAfterZ, body),
       places: (query: PlacesQuery = {}) => call('GET', plansRoutes.places() + queryString(query), PlacesZ),

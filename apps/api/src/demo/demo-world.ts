@@ -18,6 +18,7 @@ import { DEMO_LEA, DEMO_MALO, DEMO_PEOPLE, DEMO_SASHA, demoMaloMessages } from '
 import { PlateformeDemo } from './plateforme-demo';
 import { RituelsDemo } from './rituels-demo';
 import { GroupesDemo } from './groupes-demo';
+import { PlansDemo } from './plans-demo';
 import { SeedBoot } from './seed/seed-boot';
 
 /** Minimoa+ des personnes de démo qui portent des objets premium. */
@@ -49,6 +50,7 @@ export class DemoWorld implements OnApplicationBootstrap, OnboardedHook {
     @Inject(RituelsDemo) private readonly rituels: RituelsDemo,
     @Inject(PlateformeDemo) private readonly plateforme: PlateformeDemo,
     @Inject(GroupesDemo) private readonly groupes: GroupesDemo,
+    @Inject(PlansDemo) private readonly plansDemo: PlansDemo,
     @Inject(SeedBoot) private readonly seedBoot: SeedBoot,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(IDS) private readonly ids: Ids,
@@ -104,6 +106,7 @@ export class DemoWorld implements OnApplicationBootstrap, OnboardedHook {
     await this.rituels.seed();
     await this.groupes.seed();
     await this.plateforme.seed();
+    await this.attempt('plans de Paris 3e', () => this.plansDemo.seed());
     this.logger.log(`monde de démo prêt : ${DEMO_PEOPLE.map((p) => p.displayName).join(', ')}`);
     // Semis d'un environnement de test (BLOWY_SEED_CITIES), après le monde de démo : jamais en même temps.
     await this.seedBoot.start();

@@ -3,7 +3,7 @@
  * réponses des builds « Plans ». Les règles (quelle étape, quand c'est fait, combien de temps on garde) vivent dans
  * `@blowy/domain` (`seance/`).
  */
-import type { Day } from '@blowy/domain';
+import type { CareDayCounts, Day, SeanceStreak } from '@blowy/domain';
 
 /** Ligne de `daily_seances` : une fois écrite, jamais changée. */
 export interface DailySeanceRecord {
@@ -41,5 +41,23 @@ export interface SeanceAnswersRepository {
    */
   addMissing(answers: readonly SeanceAnswerRecord[]): Promise<SeanceAnswerRecord[]>;
   /** Ménage : réponses des jours avant `day`. Rend le nombre supprimé. */
+  purgeBefore(day: Day, limit: number): Promise<number>;
+  /** Nombre de réponses (« je passe » compris) par jour, du jour `from` au jour `to` compris. */
+  countByDay(userId: string, from: Day, to: Day): Promise<Map<Day, number>>;
+}
+
+/** Série sobre (C1 bis) : une ligne par personne. */
+export interface SeanceStreaksRepository {
+  find(userId: string): Promise<SeanceStreak | null>;
+  save(userId: string, streak: SeanceStreak, at: string): Promise<void>;
+}
+
+/** Signaux de soin (C3) : un compte par personne et par jour. */
+export interface CareDaysRepository {
+  /** Ajoute un geste au compte du jour (sans course entre deux soins). */
+  add(userId: string, day: Day, delta: CareDayCounts): Promise<void>;
+  /** Comptes d'une personne, du jour `from` au jour `to` compris. */
+  list(userId: string, from: Day, to: Day): Promise<(CareDayCounts & { day: Day })[]>;
+  /** Ménage à 35 jours. Rend le nombre supprimé. */
   purgeBefore(day: Day, limit: number): Promise<number>;
 }

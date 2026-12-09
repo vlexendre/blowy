@@ -34,11 +34,15 @@ export class AvatarModeration {
     const now = this.clock.now().toISOString();
     if (verdict.kind === 'unchecked') return 'unchecked';
     if (verdict.kind === 'ok' || verdict.kind === 'unreadable') {
-      if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarCheckedAt: now });
+      if (profile.avatarPath === path) {
+        // Rattrapage (ADR §9) : une photo de build « Plans » en attente, toujours la photo de profil, au verdict `ok`.
+        const selfie = verdict.kind === 'ok' && profile.selfiePendingPath === path;
+        await this.profiles.update(profile.id, { avatarCheckedAt: now, ...(selfie ? { selfieVerifiedAt: now, selfiePendingPath: null } : {}) });
+      }
       return verdict.kind;
     }
     // Le profil d'abord : une vignette que le minuteur écrirait pendant ce temps s'efface d'elle-même (`AvatarBlurs.make`).
-    if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarPath: null, avatarCheckedAt: now, selfieVerifiedAt: null });
+    if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarPath: null, avatarCheckedAt: now, selfieVerifiedAt: null, selfiePendingPath: null });
     await this.storage.remove([path]);
     await this.blurs.remove(path);
     await this.desk.file({
