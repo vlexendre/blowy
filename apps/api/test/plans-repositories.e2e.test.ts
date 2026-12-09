@@ -255,12 +255,17 @@ describe('plans · dépôts en mémoire', () => {
     it('revue globale I2 : conservation, plans supprimés avant le jour donné (places, chat, bonjours, tournée), par lots', async () => {
       await seats.take('a', 'camille', 'host', at(0));
       await messages.add([{ id: 'm1', planId: 'a', authorKind: 'user', authorId: 'camille', kind: 'text', body: 'Salut', event: null, eventVars: {}, createdAt: at(1) }]);
+      db.blocks.set('x:y', { blocker: 'x', blocked: 'y', createdAt: at(2), viaPlan: true, viaPlanId: 'a', ref: 'r1' });
+      db.reports.push({ reporter: 'x', targetUser: 'camille', linkId: null, planId: 'a', planMessageId: 'm1', reason: 'autre', details: null, createdAt: at(3) });
       expect(await plans.purgeBefore('2026-12-08', 1)).toBe(1);
       expect(await plans.purgeBefore('2026-12-08', 10)).toBe(1);
       expect(await plans.purgeBefore('2026-12-08', 10)).toBe(0);
       expect([...db.plans.keys()]).toEqual(['c']);
       expect([...db.planSeats.values()].some((x) => x.planId === 'a')).toBe(false);
       expect(db.planMessages.some((x) => x.planId === 'a')).toBe(false);
+      // Comme la base : `on delete set null` du blocage et du signalement (plan et message du chat).
+      expect(db.blocks.get('x:y')?.viaPlanId).toBeNull();
+      expect(db.reports.at(-1)).toMatchObject({ planId: null, planMessageId: null });
     });
     it('ADR §11 : un plan sans qui pose ni aucune place est supprimé (jamais au-delà du dernier compte de la tablée)', async () => {
       await seats.take('b', 'sasha', 'guest', at(0));

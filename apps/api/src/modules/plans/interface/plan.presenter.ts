@@ -165,8 +165,9 @@ export class PlanPresenter {
   }
 
   /** Ce que sait le minimoa de `viewer` et des places actives des plans donnés (une lecture en lot). */
-  async known(viewer: PlanViewer, loaded: readonly LoadedPlan[]): Promise<Map<string, KnownPerson>> {
-    return this.affinities.load([viewer.profile.id, ...loaded.flatMap((l) => tableOf(l.seats).map((s) => s.userId))]);
+  async known(viewer: PlanViewer, loaded: readonly LoadedPlan[], cached = false): Promise<Map<string, KnownPerson>> {
+    const ids = [viewer.profile.id, ...loaded.flatMap((l) => tableOf(l.seats).map((s) => s.userId))];
+    return cached ? this.affinities.loadCached(ids, [viewer.profile.id]) : this.affinities.load(ids);
   }
 
   /** Forme d'un plan pour le domaine (`planTerms`, `rankPlans`). */

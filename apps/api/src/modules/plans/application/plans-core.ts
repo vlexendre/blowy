@@ -50,6 +50,8 @@ export interface PlanViewer {
   plus: boolean;
   /** Point du domicile (arrondi à ~300 m), null sans position. */
   home: GeoPoint | null;
+  /** Le domicile vient-il de la position réelle (GPS) ? Faux pour une ville choisie à la main (son centre). */
+  homeFromGps: boolean;
   /** Zone du domicile (quartier de la liste), null hors liste ou sans position. */
   zone: Zone | null;
   /** Sa ville : celle de sa zone, sinon la plus proche des cinq. */
@@ -134,6 +136,7 @@ export class PlansCore {
       profile,
       plus: hasPlus(profile, this.now()),
       home,
+      homeFromGps: !!home && place?.source !== 'manual',
       zone,
       city,
       cityOpen: inLaunchCity(place?.last ?? home),

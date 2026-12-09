@@ -20,6 +20,8 @@ export const RATE_LIMITS = {
   message: { max: 60, windowMs: 60_000 },
   /** Autres écritures (réglages, accords, appareils). */
   write: { max: 30, windowMs: 60_000 },
+  /** Lectures coûteuses (Quartier des plans : toute une ville, affinités) : contre la relecture en boucle. */
+  read: { max: 60, windowMs: 60_000 },
   /** Routes qui peuvent appeler un modèle d'IA (preuves d'habitude…). */
   ai: { max: 6, windowMs: 60_000 },
   /** Pages publiques par code (invitation, « 3 mots ») : par IP, contre l'essai de codes en masse. */

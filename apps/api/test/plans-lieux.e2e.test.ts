@@ -61,13 +61,17 @@ describe('Lieux : proposer, relire, mention OpenStreetMap, chiffres', () => {
     expect(await errorCode(me.api.plans.proposePlace({ name: 'Encore un', kind: 'cafe', point: SQUARE }))).toBe('rate_limited');
   });
 
-  it('revue globale M2 : sans zone de domicile connue, refusé ; la limite du jour tient sous des envois simultanés', async () => {
+  it('revue globale M2 : sans position réelle, pas de contrôle des 250 m (relecture humaine) ; la limite du jour tient sous des envois simultanés', async () => {
     const lost = await person('Nour');
     await lost.api.vision.forgetLocation();
-    const refused = await apiError(lost.api.plans.proposePlace({ name: 'Square du Temple', kind: 'parc', point: SQUARE }));
-    expect(refused.code).toBe('content_refused');
-    expect(refused.message).toMatch(/Active ta position/);
-    expect([...db.planPlaces.values()].some((p) => p.proposedBy === lost.id)).toBe(false);
+    const ok = await lost.api.plans.proposePlace({ name: 'Square du Temple', kind: 'parc', point: SQUARE });
+    expect(db.planPlaces.get(ok.id)).toMatchObject({ status: 'draft', source: 'suggestion', proposedBy: lost.id });
+    // Une ville choisie à la main : son centre n'est pas un domicile, un lieu tout près passe.
+    const manual = await person('Inès');
+    const place = db.profilePlaces.get(manual.id)!;
+    db.profilePlaces.set(manual.id, { ...place, source: 'manual', home: { lat: 48.8675, lng: 2.3637 } });
+    const near = await manual.api.plans.proposePlace({ name: 'Le comptoir', kind: 'bar', point: { latitude: 48.8675, longitude: 2.3637 } });
+    expect(near.status).toBe('draft');
     // Cinq envois en même temps : trois passent, jamais plus.
     const busy = await person('Iris');
     const names = ['Café Un', 'Café Deux', 'Café Trois', 'Café Quatre', 'Café Cinq'];

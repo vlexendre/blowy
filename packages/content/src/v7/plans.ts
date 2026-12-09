@@ -17,7 +17,7 @@ export const plansText = defineMessages({
     someone: 'Quelqu’un',
     /** Avantages de Minimoa+ montrés aux builds « Plans » (ADR §13 et C10). */
     perks: {
-      plan_faces: 'Les visages des plans, nets avant la confirmation',
+      plan_faces: 'Les visages des places confirmées, nets avant d’avoir ta place',
       other_cities: 'Les plans des quatre autres villes',
       plans_daily: 'Un plan posé par jour au lieu d’un par semaine',
       people_of_day: '3 personnes du jour au lieu d’une',
@@ -157,7 +157,6 @@ export const plansText = defineMessages({
       content: 'Ce lieu ne passe pas. Donne juste son nom et sa rue.',
       far: 'Ce lieu est trop loin de ta ville.',
       limit: 'Tu as déjà proposé trois lieux aujourd’hui. Merci ! Reviens demain.',
-      noHome: 'Active ta position, ou choisis ton quartier, pour proposer un lieu.',
     },
     known: {
       intro: 'Nino s’en sert pour composer tes tablées. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun.',
@@ -189,7 +188,7 @@ export const plansText = defineMessages({
     },
     someone: 'Someone',
     perks: {
-      plan_faces: 'Faces in plans, clear before confirmation',
+      plan_faces: 'Faces of confirmed seats, clear before you have your seat',
       other_cities: 'Plans in the four other cities',
       plans_daily: 'One plan a day instead of one a week',
       people_of_day: '3 people of the day instead of one',
@@ -302,7 +301,6 @@ export const plansText = defineMessages({
       content: 'This place doesn’t work. Just give its name and street.',
       far: 'This place is too far from your city.',
       limit: 'You’ve already suggested three places today. Thank you! Come back tomorrow.',
-      noHome: 'Turn on your location, or choose your neighbourhood, to suggest a place.',
     },
     storyShared: {
       complement: 'At this table, someone knows every spot and someone just moved here.',
@@ -351,7 +349,7 @@ export const plansText = defineMessages({
     },
     someone: 'Alguien',
     perks: {
-      plan_faces: 'Las caras de los planes, nítidas antes de la confirmación',
+      plan_faces: 'Las caras de los sitios confirmados, nítidas antes de tener tu sitio',
       other_cities: 'Los planes de las otras cuatro ciudades',
       plans_daily: 'Un plan publicado al día en lugar de uno a la semana',
       people_of_day: '3 personas del día en lugar de una',
@@ -466,7 +464,6 @@ export const plansText = defineMessages({
       content: 'Este lugar no vale. Indica solo su nombre y su calle.',
       far: 'Este lugar está demasiado lejos de tu ciudad.',
       limit: 'Ya has propuesto tres lugares hoy. ¡Gracias! Vuelve mañana.',
-      noHome: 'Activa tu ubicación, o elige tu barrio, para proponer un lugar.',
     },
     storyShared: {
       complement: 'En esta mesa, alguien conoce todos los sitios y alguien acaba de llegar.',
@@ -515,7 +512,7 @@ export const plansText = defineMessages({
     },
     someone: 'Alguém',
     perks: {
-      plan_faces: 'Os rostos dos planos, nítidos antes da confirmação',
+      plan_faces: 'Os rostos dos lugares confirmados, nítidos antes de você ter seu lugar',
       other_cities: 'Os planos das outras quatro cidades',
       plans_daily: 'Um plano publicado por dia em vez de um por semana',
       people_of_day: '3 pessoas do dia em vez de uma',
@@ -627,7 +624,6 @@ export const plansText = defineMessages({
       content: 'Esse lugar não passa. Informe só o nome e a rua.',
       far: 'Esse lugar está longe demais da sua cidade.',
       limit: 'Você já sugeriu três lugares hoje. Obrigado! Volte amanhã.',
-      noHome: 'Ative sua localização, ou escolha seu bairro, para sugerir um lugar.',
     },
     storyShared: {
       complement: 'Nesta mesa, alguém conhece todos os lugares e alguém acabou de chegar.',
@@ -676,7 +672,7 @@ export const plansText = defineMessages({
     },
     someone: 'Iemand',
     perks: {
-      plan_faces: 'Gezichten in plannen, scherp vóór de bevestiging',
+      plan_faces: 'Gezichten van bevestigde plekken, scherp voordat je je plek hebt',
       other_cities: 'De plannen in de vier andere steden',
       plans_daily: 'Eén plan per dag plaatsen in plaats van één per week',
       people_of_day: '3 mensen van de dag in plaats van één',
@@ -789,7 +785,6 @@ export const plansText = defineMessages({
       content: 'Deze plek kan niet. Geef alleen de naam en de straat.',
       far: 'Deze plek ligt te ver van je stad.',
       limit: 'Je hebt vandaag al drie plekken voorgesteld. Bedankt! Kom morgen terug.',
-      noHome: 'Zet je locatie aan, of kies je buurt, om een plek voor te stellen.',
     },
     storyShared: {
       complement: 'Aan deze tafel kent iemand alle adresjes en woont iemand hier net.',

@@ -164,9 +164,15 @@ export class MemoryPlansRepository implements PlansRepository {
   }
   /** `delete from plans` : cascades, et `on delete set null` des liens et des signalements. */
   private forget(id: string): void {
+    // Messages du chat d'abord lus : `reports.plan_message_id` passe à null avec eux (`on delete set null`).
+    const messages = new Set(this.db.planMessages.filter((m) => m.planId === id).map((m) => m.id));
     this.db.deletePlan(id);
     for (const [k, l] of this.db.links) if (l.originPlanId === id) this.db.links.set(k, { ...l, originPlanId: null });
-    for (const r of this.db.reports) if (r.planId === id) r.planId = null;
+    for (const r of this.db.reports) {
+      if (r.planId === id) r.planId = null;
+      if (r.planMessageId && messages.has(r.planMessageId)) r.planMessageId = null;
+    }
+    for (const [k, b] of this.db.blocks) if (b.viaPlanId === id) this.db.blocks.set(k, { ...b, viaPlanId: null });
   }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     const old = this.all().filter((p) => p.localDay < day).slice(0, limit);

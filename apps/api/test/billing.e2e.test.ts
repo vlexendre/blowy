@@ -87,7 +87,7 @@ describe('Minimoa+', () => {
     // Sans build connue (site, outils) : la feuille d'aujourd'hui (« Plans ») ; les avantages anciens restent aux anciennes builds.
     expect(p.perks).toEqual([]);
     expect(p.plansPerks?.map((x) => x.key)).toEqual(['plan_faces', 'other_cities', 'plans_daily', 'people_of_day', 'premium_items']);
-    expect(p.plansPerks?.[0]?.label).toBe('Les visages des plans, nets avant la confirmation');
+    expect(p.plansPerks?.[0]?.label).toBe('Les visages des places confirmées, nets avant d’avoir ta place');
     // Une ancienne build : ses avantages, aucune clé nouvelle.
     const myId = (await api.me.get()).id;
     const old = createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${myId}`, getClientInfo: () => ({ platform: 'ios', build: 60 }) });

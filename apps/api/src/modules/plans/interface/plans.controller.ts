@@ -52,6 +52,7 @@ export class PlansController {
   ) {}
 
   @Get()
+  @RateLimit('read')
   home(@CurrentUser() user: AuthUser, @Query(new ZodPipe(PlansQuery)) query: PlansQuery, @ReqLocale() locale: Locale): Promise<PlansHome> {
     return this.plans.home(user.userId, query, locale);
   }

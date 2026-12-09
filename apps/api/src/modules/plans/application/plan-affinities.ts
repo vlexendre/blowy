@@ -26,8 +26,14 @@ export interface KnownPerson {
   tastes: Record<string, string>;
 }
 
+/** Cache court par personne (revue globale, `GET /v1/plans`) : une ville entière se relit au plus toutes les minutes. */
+const CACHE_MS = 60_000;
+const CACHE_MAX = 5_000;
+
 @Injectable()
 export class PlanAffinities {
+  private readonly cache = new Map<string, { at: number; day: Day; known: KnownPerson }>();
+
   constructor(
     @Inject(PlansCore) private readonly core: PlansCore,
     @Inject(SEANCE_ANSWERS) private readonly answers: SeanceAnswersRepository,
@@ -35,8 +41,39 @@ export class PlanAffinities {
     @Inject(CheminContentService) private readonly content: CheminContentService,
   ) {}
 
-  /** Réponses, soins et goûts de chacun (une personne sans rien a des listes vides et des traits inconnus). */
+  /** Réponses, soins et goûts de chacun, relus (une personne sans rien a des listes vides et des traits inconnus). */
   async load(userIds: readonly string[], today: Day = this.core.today()): Promise<Map<string, KnownPerson>> {
+    return this.read(userIds, today);
+  }
+
+  /**
+   * Comme `load`, avec un cache court (une minute, borné) pour les autres : le Quartier (`GET /v1/plans`) relit toute une
+   * ville. Les personnes de `fresh` (qui regarde) sont toujours relues : ses propres réponses comptent tout de suite.
+   */
+  async loadCached(userIds: readonly string[], fresh: readonly string[], today: Day = this.core.today()): Promise<Map<string, KnownPerson>> {
+    const now = this.core.now().getTime();
+    const out = new Map<string, KnownPerson>();
+    const missing: string[] = [];
+    for (const id of new Set(userIds)) {
+      const hit = fresh.includes(id) ? undefined : this.cache.get(id);
+      if (hit && hit.day === today && now - hit.at < CACHE_MS) out.set(id, hit.known);
+      else missing.push(id);
+    }
+    for (const [id, known] of await this.read(missing, today)) {
+      out.set(id, known);
+      this.cache.delete(id);
+      this.cache.set(id, { at: now, day: today, known });
+    }
+    // Borné : les plus anciennes entrées sortent d'abord.
+    for (const key of this.cache.keys()) {
+      if (this.cache.size <= CACHE_MAX) break;
+      this.cache.delete(key);
+    }
+    return out;
+  }
+
+  /** Réponses, soins et goûts de chacun (une personne sans rien a des listes vides et des traits inconnus). */
+  private async read(userIds: readonly string[], today: Day): Promise<Map<string, KnownPerson>> {
     const ids = [...new Set(userIds)];
     if (ids.length === 0) return new Map();
     const [answers, care, tastes] = await Promise.all([

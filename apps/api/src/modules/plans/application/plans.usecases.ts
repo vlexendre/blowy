@@ -162,7 +162,8 @@ export class PlansUseCases {
     const moment = query.moment ?? 'tonight';
     const now = this.core.now();
     const { others } = await this.cityPlans(viewer, city);
-    const known = await this.presenter.known(viewer, others);
+    // Cache court des affinités : le Quartier relit toute la ville (contre-revue).
+    const known = await this.presenter.known(viewer, others, true);
     const ranked = await this.presenter.rank(viewer, others, known);
     const inMoment = ranked.filter((l) => planMoment(l.plan, now) === moment);
     const ctx = await this.presenter.withFaces(viewer, inMoment, await this.presenter.context(inMoment.flatMap((l) => (l.plan.hostId ? [l.plan.hostId] : []))));
@@ -554,8 +555,9 @@ export class PlansUseCases {
 
   /**
    * « Proposer un lieu » : un lieu public qui manque, toujours `draft` (relu à la main avant d'être proposé à quiconque).
-   * Refusé tout de suite : texte qui parle d'un domicile ou d'un lieu privé, point à moins de 250 m de ma zone de domicile,
-   * hors de ma ville ; trois propositions par jour au plus. Qui propose n'est jamais montré à l'équipe.
+   * Refusé tout de suite : texte qui parle d'un domicile ou d'un lieu privé, point à moins de 250 m de ma zone de domicile
+   * (seulement si elle vient de ma position réelle : sinon la relecture humaine suffit), hors de ma ville ; trois
+   * propositions par jour au plus. Qui propose n'est jamais montré à l'équipe.
    */
   async proposePlace(userId: string, body: PlaceProposalBody, locale: Locale): Promise<PlaceProposal> {
     this.core.assertPlansBuild();
@@ -564,15 +566,13 @@ export class PlansUseCases {
     const now = this.core.now();
     const since = new Date(now.getTime() - 86_400_000).toISOString();
     if ((await this.core.places.countProposedSince(userId, since)) >= PLACE_PROPOSALS_PER_DAY) throw new DomainError('rate_limited', () => t.limit);
-    // Sans zone de domicile connue, le contrôle anti-domicile ne peut pas se faire : la proposition est refusée.
-    if (!viewer.home) throw new DomainError('content_refused', () => t.noHome);
     const point = { lat: body.point.latitude, lng: body.point.longitude };
     const zone = zoneOfPoint(point);
     const city = zone ? planCityOfZone(zone) : null;
     const problem =
       !zone || city !== viewer.city
         ? 'far'
-        : placeProposalProblem({ name: body.name, street: body.street ?? null, note: body.note ?? null, point, home: viewer.home, cityCenter: PLAN_CITY_AREAS[viewer.city].center, locale });
+        : placeProposalProblem({ name: body.name, street: body.street ?? null, note: body.note ?? null, point, home: viewer.homeFromGps ? viewer.home : null, cityCenter: PLAN_CITY_AREAS[viewer.city].center, locale });
     if (problem || !zone || !city) throw new DomainError('content_refused', () => t[problem ?? 'far']);
     const at = this.core.stamp();
     const place = {

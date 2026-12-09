@@ -171,6 +171,14 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect([...db.planSeats.values()].some((x) => x.planId === p.id)).toBe(false);
   });
 
+  it('contre-revue : GET /v1/plans a sa limite de débit par personne (lecture d’une ville entière)', async () => {
+    const who = await person('Basile', 'homme');
+    for (let i = 0; i < 60; i++) await who.api.plans.home();
+    expect(await errorCode(who.api.plans.home())).toBe('rate_limited');
+    w.clock.advanceMinutes(2);
+    expect((await who.api.plans.home()).plans).toBeDefined();
+  });
+
   it('revue C1 : aucune réponse des plans ne porte l’identifiant d’une place non nommée, adresses des visages comprises', async () => {
     const host = await person('Rose', 'femme');
     const guest = await person('Mila', 'femme');
