@@ -48,6 +48,7 @@ import type {
   PlanShowingRecord,
   TasteAnswerRecord,
 } from '../modules/plans/ports';
+import type { DailySeanceRecord, SeanceAnswerRecord } from '../modules/seance/ports';
 import type {
   LiveActivityTokenRecord,
   NotificationLogRecord,
@@ -199,6 +200,9 @@ export class MemoryDb {
   readonly planHellos = new Map<string, PlanHelloRecord>();
   readonly planShowings = new Map<string, PlanShowingRecord>();
   readonly tasteAnswers = new Map<string, TasteAnswerRecord>();
+  /** Séance du jour commune (Correction C2) : séance gelée (clé jour), réponses (clé `${userId}:${day}:${question}`). */
+  readonly dailySeances = new Map<string, DailySeanceRecord>();
+  readonly seanceAnswers = new Map<string, SeanceAnswerRecord>();
 
   private sequence = 0;
   nextId(): string {
@@ -317,6 +321,7 @@ export class MemoryDb {
     for (const [k, h] of this.planHellos) if (h.fromUser === userId || h.toUser === userId) this.planHellos.delete(k);
     for (const [k, v] of this.planShowings) if (v.userId === userId) this.planShowings.delete(k);
     for (const [k, a] of this.tasteAnswers) if (a.userId === userId) this.tasteAnswers.delete(k);
+    for (const [k, a] of this.seanceAnswers) if (a.userId === userId) this.seanceAnswers.delete(k);
     for (const s of this.subscriptions.values()) if (s.userId === userId) s.userId = null;
     this.suspensions.delete(userId);
     this.accountActivity.delete(userId);
