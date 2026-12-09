@@ -5,7 +5,7 @@ import { Platform, View } from 'react-native';
 import type { ObjetName } from '../assets/objets';
 import { RENDER_RATIO } from '../assets/pets';
 import { Avatar } from '../atoms/Avatar';
-import { DressedPet } from '../atoms/DressedPet';
+import { DressedPet, dressedHeadroom } from '../atoms/DressedPet';
 import { Objet } from '../atoms/Objet';
 import { Title } from '../atoms/Title';
 import { AnimatedMascot } from '../molecules/AnimatedMascot';
@@ -208,6 +208,8 @@ export interface SeanceEndHeadProps {
  */
 export function SeanceEndHead({ title, objet, line, species, outfit, bubble, mascot, mascotMoment, mascotKey, name, focusTitle = false }: SeanceEndHeadProps) {
   const titleRef = useAccessibilityFocus(focusTitle);
+  // Place du couvre-chef (et de la respiration) réservée au-dessus du minimoa : il ne couvre pas la ligne d'au-dessus.
+  const room = dressedHeadroom(species, outfit ?? null, END_HOST, 'joie', true);
   return (
     <View style={styles.endHead}>
       <View style={styles.endTitleRow}>
@@ -223,9 +225,11 @@ export function SeanceEndHead({ title, objet, line, species, outfit, bubble, mas
         </Text>
       ) : null}
       <View style={styles.endHost}>
-        <AnimatedMascot source={mascot} size={END_HOST} moment={mascotMoment} momentKey={mascotKey} accessibilityLabel={name} fallback={<DressedPet species={species} outfit={outfit ?? null} pose="joie" size={END_HOST} animated />} />
+        <View style={{ paddingTop: room }}>
+          <AnimatedMascot source={mascot} size={END_HOST} moment={mascotMoment} momentKey={mascotKey} accessibilityLabel={name} fallback={<DressedPet species={species} outfit={outfit ?? null} pose="joie" size={END_HOST} animated />} />
+        </View>
         {bubble ? (
-          <Appear delay={200} distance={8} style={styles.endBubbleWrap}>
+          <Appear delay={200} distance={8} style={[styles.endBubbleWrap, { paddingTop: room }]}>
             <View style={styles.endBubble}>
               <Text variant="bodyBold" size={15} style={styles.endBubbleText}>
                 {bubble}

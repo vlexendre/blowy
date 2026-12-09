@@ -306,6 +306,34 @@ export function outfitLayers(
   return { back, front };
 }
 
+/**
+ * Haut de ce que la tenue dessine (couvre-chef, oreilles, aura), en fraction de la hauteur de la toile : négatif quand
+ * il dépasse au-dessus ; null sans objet. Coins de chaque objet tournés et écrasés comme au rendu. Pour réserver la
+ * place du couvre-chef au-dessus du minimoa au lieu de le centrer à l'aveugle.
+ */
+export function outfitTopEdge(species: Species, outfit: Outfit | null | undefined, pose?: BodyPose): number | null {
+  if (!hasOutfit(outfit)) return null;
+  const { back, front } = outfitLayers(species, outfit, FRONT_ORDER, pose);
+  if (!back.length && !front.length) return null;
+  let top = Infinity;
+  for (const p of [...back, ...front]) {
+    const ox = p.left + p.originX * p.width;
+    const oy = p.top + p.originY * p.height;
+    const t = (p.rotate * Math.PI) / 180;
+    for (const [cx, cy] of [
+      [p.left, p.top],
+      [p.left + p.width, p.top],
+      [p.left, p.top + p.height],
+      [p.left + p.width, p.top + p.height],
+    ] as const) {
+      const dx = cx - ox;
+      const dy = (cy - oy) * p.scaleY;
+      top = Math.min(top, oy + dx * Math.sin(t) + dy * Math.cos(t));
+    }
+  }
+  return top / FIT_CANVAS.height;
+}
+
 /** Vrai si la tenue contient au moins un objet dessinable. */
 export function hasOutfit(outfit: Outfit | null | undefined): outfit is Outfit {
   if (!outfit) return false;

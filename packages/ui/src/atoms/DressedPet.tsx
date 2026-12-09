@@ -5,7 +5,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, FeColorMatrix, FeGaussianBlur, Filter, G, Image as SvgImage, LinearGradient, Mask, Rect, Stop } from 'react-native-svg';
 
-import { type ItemPlacement, FIT_CANVAS, fitAnchor, hasOutfit, outfitLayers, poseArms } from '../assets/fit';
+import { type ItemPlacement, FIT_CANVAS, fitAnchor, hasOutfit, outfitLayers, outfitTopEdge, poseArms } from '../assets/fit';
 import { itemImage } from '../assets/items';
 import { type BodyPose, bodyPoseFor, type PetPose, petBodyImage, RENDER_RATIO, type Src } from '../assets/pets';
 import { useLoop, useReducedMotion } from '../lib/motion';
@@ -329,6 +329,22 @@ function FrontLayers({ layers, k, hidden, tint, flat, pet, cut, uid }: { layers:
   );
 }
 
+/** Respiration : le minimoa monte de `lift` pt et s'étire de `stretch` en hauteur depuis ses pieds. */
+const BREATHE = { lift: 5, stretch: 0.03 } as const;
+
+/**
+ * Place (pt) que le minimoa habillé dessine au-dessus de sa boîte : le plus haut de la tête (`headTop`) ou de la tenue
+ * (`outfitTopEdge`, couvre-chef qui dépasse de la toile), monté par la respiration s'il est animé (la respiration
+ * s'étire depuis les pieds). À réserver au-dessus de lui (paddingTop) pour que rien ne recouvre le texte d'au-dessus.
+ */
+export function dressedHeadroom(species: Species, outfit: Outfit | null | undefined, size: number, pose?: string, animated = false): number {
+  const height = size / RENDER_RATIO;
+  const body = bodyPoseFor(pose ?? 'neutre');
+  const edge = Math.min(fitAnchor(species, 'headTop', body).y, outfitTopEdge(species, outfit, body) ?? Infinity) * height;
+  const raised = animated ? edge - BREATHE.lift - BREATHE.stretch * (height - edge) : edge;
+  return raised < 0 ? Math.ceil(-raised) : 0;
+}
+
 /**
  * Le minimoa en pied, dans une pose du pack, avec les objets de sa tenue portés, d'après `assets/fit.json` :
  * chaque pose a ses ancres (la tête penchée en `dodo`, tournée en `boude` ; de profil, rien sur le visage), les
@@ -358,7 +374,7 @@ export const DressedPet = memo(function DressedPet({
   const k = size / W;
   const t = useLoop(1300, animated, delay);
   const breathe = useAnimatedStyle(() => ({
-    transform: [{ translateY: -5 * t.value }, { scaleX: 1 - 0.02 * t.value }, { scaleY: 1 + 0.03 * t.value }],
+    transform: [{ translateY: -BREATHE.lift * t.value }, { scaleX: 1 - 0.02 * t.value }, { scaleY: 1 + BREATHE.stretch * t.value }],
   }));
   const body: BodyPose = bodyPoseFor(pose ?? mood ?? 'neutre');
   const layers = dressed ? outfitLayers(species, outfit, slots, body) : { back: [], front: [] };

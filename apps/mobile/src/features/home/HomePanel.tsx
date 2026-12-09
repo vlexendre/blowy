@@ -1,6 +1,6 @@
 import type { Pet } from '@blowy/contract';
 import { CARE_ACTIONS } from '@blowy/domain';
-import { CareBar, formBodyPose, PetStage, usePetLure } from '@blowy/ui';
+import { CareBar, formBodyPose, PetStage, scenePetSize, usePetLure } from '@blowy/ui';
 
 import { careAvailable } from '@/features/pet';
 import { accueil as t } from '@/locales/accueil';
@@ -37,6 +37,11 @@ export function HomePanel({
   const small = useHomeCompact();
   const lure = usePetLure();
   const careSize = small ? 48 : 56;
+  const height = small ? 276 : 360;
+  const pose = formBodyPose(pet.form);
+  // 198 pt (124 sur petit écran) sans couvre-chef ; avec un couvre-chef, la plus grande taille qui laisse 8 pt sous la
+  // bulle (hauteur réelle du chapeau tirée de `assets/fit`).
+  const petSize = scenePetSize({ height, species: pet.species, outfit: pet.outfit, pose, max: small ? 124 : 198 });
   return (
     <PetStage
       pet={pet}
@@ -45,11 +50,10 @@ export function HomePanel({
       titleSize={small ? 56 : 66}
       moodLabel={t.mood[mood]}
       speech={speech ?? undefined}
-      height={small ? 276 : 360}
-      // Taille choisie pour garder 16 pt entre le bas de la bulle et le haut du minimoa (couvre-chef compris).
-      petSize={small ? 100 : 160}
+      height={height}
+      petSize={petSize}
       scene={{ straddle: small ? 24 : 46, careSize }}
-      mood={formBodyPose(pet.form)}
+      mood={pose}
       sleep={{ after: sleepAfter, wakeLabel: t.wake, wakeA11y: t.wakeA11y(pet.name), onSleepChange }}
       action={{ label: t.wardrobe, onPress: onWardrobe, accessibilityLabel: t.wardrobeA11y }}
       reaction={play.reaction}

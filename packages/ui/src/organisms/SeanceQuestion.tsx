@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '../atoms/Icon';
-import { DressedPet } from '../atoms/DressedPet';
+import { DressedPet, dressedHeadroom } from '../atoms/DressedPet';
 import { RENDER_RATIO } from '../assets/pets';
 import { announce } from '../lib/a11y';
 import { Text } from '../atoms/Text';
@@ -67,6 +67,8 @@ const HOST = 96;
 export function SeanceQuestion({ kicker, text, pet, format, options, picked, onPick, slider, reaction, reactKey, questionKey, note, mascot, mascotMoment, mascotKey }: SeanceQuestionProps) {
   const low = options[0];
   const high = options[options.length - 1];
+  // Le couvre-chef (et la respiration) dépassent au-dessus de la toile : leur place est réservée, rien ne couvre la ligne d'au-dessus.
+  const room = dressedHeadroom(pet.species, pet.outfit ?? null, HOST, 'joie', true);
   // VoiceOver lit la réaction du minimoa à chaque réponse.
   useEffect(() => {
     if (reaction) announce(reaction);
@@ -87,16 +89,18 @@ export function SeanceQuestion({ kicker, text, pet, format, options, picked, onP
         {note ?? ''}
       </Text>
       <View style={styles.host}>
-        <AnimatedMascot
-          source={mascot}
-          size={HOST}
-          moment={mascotMoment}
-          momentKey={mascotKey}
-          accessibilityLabel={pet.name}
-          fallback={<DressedPet species={pet.species} outfit={pet.outfit ?? null} pose="joie" size={HOST} animated />}
-        />
+        <View style={{ paddingTop: room }}>
+          <AnimatedMascot
+            source={mascot}
+            size={HOST}
+            moment={mascotMoment}
+            momentKey={mascotKey}
+            accessibilityLabel={pet.name}
+            fallback={<DressedPet species={pet.species} outfit={pet.outfit ?? null} pose="joie" size={HOST} animated />}
+          />
+        </View>
         {reaction ? (
-          <PopIn key={reactKey} from={0.9} style={styles.bubbleWrap}>
+          <PopIn key={reactKey} from={0.9} style={[styles.bubbleWrap, { paddingTop: room }]}>
             <View style={styles.bubble}>
               <Text variant="bodyBold" size={17} style={styles.bubbleText}>
                 {reaction}

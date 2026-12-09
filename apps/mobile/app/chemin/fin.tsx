@@ -5,7 +5,7 @@
  * vente, et l'action utile s'il y en a une. Les plans du soir prendront cette place avec l'API des plans. Aux paliers 7, 30, 100, 365 jours seulement : la fête plein écran (`StreakTier`,
  * moins de 3 s, coupée d'un tap), une fois par séance. Les objets gagnés attendent l'accueil.
  */
-import { Button, EmptyState, PersonOfDayCard, ScreenTemplate, SeanceBar, SeanceEndHead, Stack, StreakTier } from '@blowy/ui';
+import { Button, EmptyState, PersonOfDayCard, ScreenTemplate, SeanceBar, SeanceEndHead, Stack, StreakTier, Text } from '@blowy/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
@@ -76,6 +76,7 @@ export default function Fin() {
         ? { label: t.location, run: () => router.push('/moi/position') }
         : null;
   const celebrating = milestone !== null;
+  const helloNote = waveBlock ?? (hello.wave.isError && !isWaveLimit(hello.wave.error) ? errorText(hello.wave.error, rencontres.actionError) : null);
 
   return (
     <ScreenMotion>
@@ -95,6 +96,12 @@ export default function Fin() {
               />
             ) : !person && emptyAction ? (
               <Button label={emptyAction.label} onPress={emptyAction.run} />
+            ) : null}
+            {/* Pourquoi on ne peut pas dire bonjour : juste sous le bouton qu'elle explique. */}
+            {person && helloNote ? (
+              <Text size={14} muted center>
+                {helloNote}
+              </Text>
             ) : null}
             <Button label={t.tomorrow} variant={person || emptyAction ? 'link' : 'accent'} onPress={home} />
             {bonusLeft ? <Button label={t.bonusNow} variant="link" onPress={() => router.replace('/chemin/seance')} /> : null}
@@ -123,7 +130,6 @@ export default function Fin() {
               togetherTitle={person.together.title}
               points={person.together.points.slice(0, 2)}
               opener={person.opener.text ? t.opener(person.opener.text) : null}
-              helloNote={waveBlock ?? (hello.wave.isError && !isWaveLimit(hello.wave.error) ? errorText(hello.wave.error, rencontres.actionError) : null)}
             />
           ) : null}
         </Stack>

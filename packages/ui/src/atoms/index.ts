@@ -21,7 +21,7 @@ export { Text, type TextProps } from './Text';
 export { RichText, type RichTextProps, type TextRun } from './RichText';
 export { TextField, type TextFieldProps } from './TextField';
 export { countWords, fitTitleSize, Title, titleWidthEm, type TitleProps } from './Title';
-export { DressedPet, type DressedPetProps } from './DressedPet';
+export { DressedPet, dressedHeadroom, type DressedPetProps } from './DressedPet';
 export { ItemImage, type ItemImageProps } from './ItemImage';
 export { PetBadge, type PetBadgeProps } from './PetBadge';
 export { Toggle, type ToggleProps } from './Toggle';

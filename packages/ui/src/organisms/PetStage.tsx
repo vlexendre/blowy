@@ -1,14 +1,15 @@
 import { POSTER_FROM } from '@blowy/tokens';
 import type { ObjetName } from '../assets/objets';
 import { Objet } from '../atoms/Objet';
-import type { Mood } from '@blowy/domain';
+import type { Mood, Outfit, Species } from '@blowy/domain';
 import { Image } from 'expo-image';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 
 import { type CareProp, PROP_RATIO, propImage } from '../assets/misc';
-import type { BodyPose, PetPose } from '../assets/pets';
+import { type BodyPose, bodyPoseFor, type PetPose, RENDER_RATIO } from '../assets/pets';
+import { fitAnchor, outfitTopEdge } from '../assets/fit';
 import { Button } from '../atoms/Button';
 import { Chip } from '../atoms/Chip';
 import { Glyph } from '../atoms/Glyph';
@@ -25,6 +26,31 @@ import { alpha, color, type GradientName, motion, radius, shadow, speciesGradien
 import type { PetLook, TitleContent } from '../types';
 
 /** Réaction jouée par le pet : les quatre soins, plus `joy`, `no` (refus), `wave`, `surprise`. */
+/** Bulle de la scène V7 : son haut, sa marge, sa taille de texte, 2 lignes au plus, sa queue (12 × 8, 7 sous la bulle). */
+const SCENE_SPEECH = { top: 66, padV: 8, size: 15, lines: 2, tail: 7 } as const;
+/** Le minimoa de la scène est posé à 10,5 % du bas : le bas de sa toile est à 89,5 % de la hauteur. */
+const SCENE_GROUND = 0.895;
+/** Air entre le bas de la bulle (queue comprise) et le haut du couvre-chef. */
+const SCENE_AIR = 8;
+
+/**
+ * Largeur du minimoa de la scène V7 : `max` sans couvre-chef ; avec un couvre-chef qui monte plus haut que la tête, la
+ * plus grande largeur qui laisse `SCENE_AIR` sous la bulle la plus haute (2 lignes) : place libre = hauteur × 0,895 −
+ * bas de bulle − 8, divisée par la hauteur dessinée (toile + ce qui dépasse, mesuré dans `assets/fit`).
+ */
+export function scenePetSize(i: { height: number; species: Species; outfit: Outfit | null | undefined; pose?: string; max: number }): number {
+  const pose = bodyPoseFor(i.pose ?? 'neutre');
+  const edge = outfitTopEdge(i.species, i.outfit, pose);
+  // Sans objet plus haut que la tête : la taille pleine (la tête reste sous la bulle).
+  if (edge === null || edge >= fitAnchor(i.species, 'headTop', pose).y) return i.max;
+  const line = Math.round((SCENE_SPEECH.size * 22) / 16);
+  const bubbleBottom = SCENE_SPEECH.top + 2 * SCENE_SPEECH.padV + SCENE_SPEECH.lines * line + SCENE_SPEECH.tail;
+  const free = i.height * SCENE_GROUND - bubbleBottom - SCENE_AIR;
+  // Hauteur dessinée, en part de la hauteur de la toile : du bas de la toile au plus haut de la tenue.
+  const drawn = 1 - Math.min(edge, 1);
+  return Math.max(0, Math.min(i.max, Math.floor((free / drawn) * RENDER_RATIO)));
+}
+
 export type PetReaction = PetActorReaction;
 
 export interface PetStageAction {
@@ -164,8 +190,12 @@ export function PetStage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reaction, reactionKey, reduced, dim]);
   const night = useAnimatedStyle(() => ({ opacity: dim.value }));
-  // VoiceOver lit la bulle de la scène quand elle change (`accessibilityLiveRegion` ne vaut que sur Android).
+  // VoiceOver lit la bulle de la scène quand sa phrase change (`accessibilityLiveRegion` ne vaut que sur Android) ;
+  // pas au premier affichage : la bulle se lit alors dans l'ordre de l'écran.
+  const lastSpeech = useRef(speech);
   useEffect(() => {
+    if (lastSpeech.current === speech) return;
+    lastSpeech.current = speech;
     if (scene && speech) announce(speech);
   }, [scene, speech]);
 
@@ -201,7 +231,7 @@ export function PetStage({
           <Panel gradient={gradient ?? speciesGradient[pet.species]} radius={radius.scene} padding="none" overflow={lifted} style={styles.fill}>
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.nightScene, night]} />
             {/* Les dessins sont centrés sur leur toile (centre utile à 50 % ± 0,4 %) : la toile centrée centre le minimoa. */}
-            <View style={[styles.petCentered, { bottom: Math.round(height * 0.105), marginLeft: -petSize / 2 }]} pointerEvents="box-none">
+            <View style={[styles.petCentered, { bottom: Math.round(height * (1 - SCENE_GROUND)), marginLeft: -petSize / 2 }]} pointerEvents="box-none">
               {petNode}
             </View>
             <View style={styles.sceneName} pointerEvents="box-none">
@@ -228,7 +258,7 @@ export function PetStage({
             {speech ? (
               <Appear key={speech} from="below" distance={6} duration={200} style={styles.sceneSpeech} pointerEvents="none">
                 <View style={styles.sceneBubble} accessibilityLiveRegion="polite">
-                  <Text variant="bodyBold" size={15} color={color.pure} numberOfLines={2}>
+                  <Text variant="bodyBold" size={SCENE_SPEECH.size} color={color.pure} numberOfLines={SCENE_SPEECH.lines}>
                     {speech}
                   </Text>
                   {/* Queue de 12 × 8 en bas à gauche, vers la tête du minimoa. */}
@@ -374,10 +404,10 @@ const styles = themed(() => ({
   sceneName: { position: 'absolute', left: 16, top: 14, right: 150, alignItems: 'flex-start', zIndex: 3 },
   moodText: { marginTop: -2, lineHeight: 20 },
   sceneAction: { position: 'absolute', right: 14, top: 14, zIndex: 4, height: 44, paddingLeft: 12, paddingRight: 16, borderRadius: radius.button },
-  sceneSpeech: { position: 'absolute', right: 14, top: 66, maxWidth: 220, zIndex: 4 },
+  sceneSpeech: { position: 'absolute', right: 14, top: SCENE_SPEECH.top, maxWidth: 220, zIndex: 4 },
   sceneBubble: {
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: SCENE_SPEECH.padV,
     borderTopLeftRadius: 14,
     borderTopRightRadius: 14,
     borderBottomRightRadius: 14,

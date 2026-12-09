@@ -89,7 +89,8 @@ const fr = {
     title: 'Ta personne du jour',
     together: 'Vous deux :',
     line: [
-      (m: string, name: string) => `${m} a trouvé quelqu’un qui a répondu comme toi : ${name}.`,
+      // Le prénom est déjà écrit sur la carte, juste au-dessus : la phrase ne le redit pas.
+      (m: string, _name: string) => `${m} a trouvé quelqu’un qui a répondu comme toi.`,
       (m: string, name: string) => `${name} n’habite pas loin. ${m} pense que vous allez bien vous entendre.`,
     ],
     openerFallback: 'Demande-lui ce qui a rendu sa journée meilleure.',

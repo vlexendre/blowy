@@ -2,7 +2,7 @@ export * from './assets/pets';
 export { itemImage, hasItemImage, type ItemId } from './assets/items';
 export { OBJETS, objetImage, type ObjetName } from './assets/objets';
 export { CARE_PROPS, type CareProp, careProp, propImage, PROP_RATIO } from './assets/misc';
-export { FIT_CANVAS, placeItem, outfitLayers, hasOutfit, badgeFrame, badgeFrameFitting, fitAnchor, type FitAnchor, type ItemPlacement } from './assets/fit';
+export { FIT_CANVAS, placeItem, outfitLayers, outfitTopEdge, hasOutfit, badgeFrame, badgeFrameFitting, fitAnchor, type FitAnchor, type ItemPlacement } from './assets/fit';
 export * from './atoms';
 export * from './molecules';
 export * from './organisms';
