@@ -358,8 +358,35 @@ export const LinkOriginPlanZ = z.object({ planId: Id, localDay: Day });
 export const PlanBlockBody = z.object({ seatKey: z.string().min(8).max(40) });
 export type PlanBlockBody = z.infer<typeof PlanBlockBody>;
 
+// ── Administration : « Titres à relire » (ADR §5, 4) ─────────────────────────
+export const AdminPlanTitleZ = z.object({
+  id: Id,
+  title: z.string(),
+  city: z.string(),
+  zoneId: z.string(),
+  startsAt: z.string(),
+  status: z.string(),
+  /** 0 à 100 : monte quand l'IA hésite. */
+  risk: z.number().int().min(0).max(100),
+  /** Signalements ouverts de ce plan. */
+  reports: z.number().int().min(0),
+  /** Masqué après deux signalements distincts, en attendant cette relecture. */
+  hidden: z.boolean(),
+  createdAt: z.string(),
+});
+export type AdminPlanTitle = z.infer<typeof AdminPlanTitleZ>;
+export const AdminPlanTitlesZ = z.object({ items: z.array(AdminPlanTitleZ) });
+export type AdminPlanTitles = z.infer<typeof AdminPlanTitlesZ>;
+export const AdminPlanTitlesQuery = z.object({ city: z.string().max(20).optional() });
+/** « C’est bon » ou « Retirer ». */
+export const AdminPlanTitleDecisionBody = z.object({ decision: z.enum(['ok', 'remove']) });
+export type AdminPlanTitleDecisionBody = z.infer<typeof AdminPlanTitleDecisionBody>;
+
 // ── Routes ───────────────────────────────────────────────────────────────────
 export const plansRoutes = {
+  /** Administration : GET la file « Titres à relire » · POST `/:id` (`AdminPlanTitleDecisionBody`). */
+  adminPlanTitles: () => '/admin/plans/titles',
+  adminPlanTitle: (id: string) => `/admin/plans/titles/${encodeURIComponent(id)}`,
   /** GET (`PlansQuery`) : l'accueil Quartier · POST (`PosePlanBody`) : poser un plan. */
   plans: () => '/v1/plans',
   /** GET : « Plans en cours ». */

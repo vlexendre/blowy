@@ -6,6 +6,7 @@
  * Les règles (confirmation, sécurité, quotas, fenêtres) restent dans `@blowy/domain` (`plans/`) : ces dépôts ne
  * garantissent que ce que la base garantit (capacité et unicité d'une place, version de la tablée).
  */
+import type { PlanTitleVerdict } from '@blowy/domain';
 import type {
   Day,
   MinTable,
@@ -86,6 +87,8 @@ export interface PlanRecord extends PlanModel {
   /** Monde d'exemple du compte de revue d'Apple ; null pour un vrai plan. */
   reviewWorld: string | null;
   createdAt: string;
+  /** Masqué après deux signalements distincts, en attendant la relecture (ADR §5) ; null ou absent : visible. */
+  hiddenAt?: string | null;
 }
 export type PlanPatch = Partial<
   Pick<
@@ -101,6 +104,7 @@ export type PlanPatch = Partial<
     | 'afterNotifiedAt'
     | 'chatErasedAt'
     | 'tookPlace'
+    | 'hiddenAt'
   >
 >;
 
@@ -133,7 +137,7 @@ export interface PlansRepository {
   listChatNotErased(startedBefore: string, limit: number): Promise<PlanRecord[]>;
   /** Plans vivants dont qui pose a disparu (`hostId` null). */
   listLiveWithoutHost(limit: number): Promise<PlanRecord[]>;
-  /** File « Titres à relire » : titres `pending`, les plus risqués d'abord, puis les plus anciens. */
+  /** File « Titres à relire » : titres `pending` des plans vivants, les masqués d'abord, puis les plus risqués, puis les plus anciens. */
   titleQueue(limit: number): Promise<PlanRecord[]>;
   /** Pose le code de partage ; faux s'il est déjà pris par un autre plan. */
   setShareCode(id: string, code: string): Promise<boolean>;
@@ -264,4 +268,10 @@ export interface TasteAnswersRepository {
   put(answers: readonly TasteAnswerRecord[]): Promise<void>;
   listForUser(userId: string): Promise<TasteAnswerRecord[]>;
   listForUsers(userIds: readonly string[]): Promise<TasteAnswerRecord[]>;
+}
+
+// ── Relecture des titres (ADR §5, 3) ───────────────────────────────────────
+/** Relecture d'un titre après coup (IA, petit modèle) ; null : pas de verdict (IA coupée, budget, panne). */
+export interface PlanTitleReviewer {
+  review(input: { userId: string; title: string; locale: string }): Promise<PlanTitleVerdict | null>;
 }

@@ -8,7 +8,7 @@
  * Lot 1 : français seulement ; les listes propres aux plans sont en français (plus quelques mots anglais courants).
  */
 import type { Locale } from '../vision';
-import { classifyText, decideModeration, wordsOf } from '../moderation';
+import { type ModerationCategory, classifyText, decideModeration, wordsOf } from '../moderation';
 
 export const PLAN_TITLE_MIN = 3;
 export const PLAN_TITLE_MAX = 60;
@@ -141,3 +141,30 @@ export function checkPlanTitle(raw: string, locale: Locale = 'fr', options: Plan
   if (any(LISTS.sale)) return { ok: false, reason: 'sale' };
   return { ok: true, title };
 }
+
+// ── Relecture après coup (ADR §5, 3 à 5) ─────────────────────────────────────
+/** Réponses attendues de l'IA de relecture des titres (un mot). */
+export const PLAN_TITLE_AI_LABELS = ['OK', 'DOUBT', 'HOME', 'DRUGS', 'SEDUCTION', 'SALE', 'SEXUAL', 'MINOR', 'THREAT', 'HATE', 'SPAM'] as const;
+export type PlanTitleAiLabel = (typeof PLAN_TITLE_AI_LABELS)[number];
+export type PlanTitleVerdict = { verdict: 'ok' } | { verdict: 'doubt' } | { verdict: 'grave'; label: Exclude<PlanTitleAiLabel, 'OK' | 'DOUBT'> };
+
+/** Risque posé par un doute de l'IA : le titre monte dans la file. */
+export const PLAN_TITLE_DOUBT_RISK = 60;
+/** Personnes distinctes dont le signalement (titre, lieu) masque un plan en attendant la relecture. */
+export const PLAN_HIDE_REPORTERS = 2;
+/** Motifs de signalement qui comptent pour masquer un plan. */
+export const PLAN_HIDE_REASONS: readonly string[] = ['titre', 'lieu_non_public'];
+
+/** Lit la réponse de l'IA ; null si elle ne veut rien dire (le titre reste dans la file, sans rien changer). */
+export function parsePlanTitleVerdict(text: string): PlanTitleVerdict | null {
+  const word = text.trim().split(/\s+/)[0]?.replace(/[^a-z_]/gi, '').toUpperCase() ?? '';
+  if (!(PLAN_TITLE_AI_LABELS as readonly string[]).includes(word)) return null;
+  const label = word as PlanTitleAiLabel;
+  if (label === 'OK') return { verdict: 'ok' };
+  if (label === 'DOUBT') return { verdict: 'doubt' };
+  return { verdict: 'grave', label };
+}
+
+/** Catégorie de signalement d'un verdict grave (`ReportDesk`). */
+export const planTitleReportCategory = (label: Exclude<PlanTitleAiLabel, 'OK' | 'DOUBT'>): ModerationCategory | null =>
+  label === 'SEXUAL' || label === 'SEDUCTION' ? 'sexual' : label === 'MINOR' ? 'minor_sexual' : label === 'THREAT' ? 'threat' : label === 'HATE' ? 'hate' : label === 'SPAM' || label === 'SALE' ? 'scam' : null;

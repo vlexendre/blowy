@@ -171,6 +171,7 @@ const planFromRow = (r: PlanRow): PlanRecord => ({
   tookPlace: r.took_place,
   reviewWorld: r.review_world,
   createdAt: iso(r.created_at),
+  hiddenAt: isoOrNull(r.hidden_at ?? null),
 });
 
 const planPatchRow = (p: PlanPatch): Partial<PlanRow> => {
@@ -186,6 +187,7 @@ const planPatchRow = (p: PlanPatch): Partial<PlanRow> => {
   if (p.afterNotifiedAt !== undefined) row.after_notified_at = p.afterNotifiedAt;
   if (p.chatErasedAt !== undefined) row.chat_erased_at = p.chatErasedAt;
   if (p.tookPlace !== undefined) row.took_place = p.tookPlace;
+  if (p.hiddenAt !== undefined) row.hidden_at = p.hiddenAt;
   return row;
 };
 
@@ -320,6 +322,8 @@ export class SupabasePlansRepository implements PlansRepository {
     const { data, error } = await this.table
       .select('*')
       .eq('title_review', 'pending')
+      .in('status', ['open', 'confirmed'])
+      .order('hidden_at', { ascending: false, nullsFirst: false })
       .order('title_risk', { ascending: false })
       .order('created_at')
       .limit(limit);

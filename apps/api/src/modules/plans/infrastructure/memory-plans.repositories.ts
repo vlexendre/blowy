@@ -146,8 +146,8 @@ export class MemoryPlansRepository implements PlansRepository {
   }
   async titleQueue(limit: number): Promise<PlanRecord[]> {
     return this.all()
-      .filter((p) => p.titleReview === 'pending')
-      .sort((a, b) => b.titleRisk - a.titleRisk || a.createdAt.localeCompare(b.createdAt))
+      .filter((p) => p.titleReview === 'pending' && (p.status === 'open' || p.status === 'confirmed'))
+      .sort((a, b) => Number(!!b.hiddenAt) - Number(!!a.hiddenAt) || b.titleRisk - a.titleRisk || a.createdAt.localeCompare(b.createdAt))
       .slice(0, limit)
       .map(copy);
   }

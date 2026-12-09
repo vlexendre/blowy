@@ -983,8 +983,10 @@ export type Database = {
           took_place: boolean | null;
           review_world: string | null;
           created_at: string;
+          hidden_at: string | null;
         },
         | 'id'
+        | 'hidden_at'
         | 'host_id'
         | 'timezone'
         | 'women_only'

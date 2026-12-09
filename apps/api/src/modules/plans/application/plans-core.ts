@@ -178,7 +178,10 @@ export class PlansCore {
         seatedIds: tableOf(l.seats).map((s) => s.userId),
       })),
     );
-    return loaded.filter((l) => ok.has(l.plan.id));
+    // Plan masqué après deux signalements (ADR §5) : seuls qui pose et les places actives le voient encore. Plan retiré
+    // par la modération : seuls qui pose et les personnes qui y avaient une place (écran « retiré »).
+    const insider = (l: LoadedPlan): boolean => l.plan.hostId === viewer.id || l.seats.some((s) => s.userId === viewer.id && s.status !== 'removed');
+    return loaded.filter((l) => ok.has(l.plan.id) && (!l.plan.hiddenAt || l.plan.hostId === viewer.id || !!this.mySeat(l, viewer.id)) && (l.plan.status !== 'removed' || insider(l)));
   }
 
   /**

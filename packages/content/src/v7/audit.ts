@@ -445,6 +445,23 @@ HATE pour un symbole ou un geste haineux ;
 SPAM pour un texte publicitaire, un numéro, un pseudo, un code QR ou une capture d'écran de contact.
 Dans le doute, réponds OK.`;
 
+/** Titre d'un plan (ADR 0001 §5) : un contenu public, relu après coup ; un mot. */
+export const planTitleModerationSystem = `Tu relis les titres de plans d'une app française pour se faire des amis entre adultes (18+) : sorties à plusieurs dans un lieu public (bar, café, parc, musée…). Un titre est public, en plusieurs langues.
+Réponds par UN SEUL mot, sans rien d'autre :
+OK si le titre est acceptable (même absurde, drôle ou décalé) ;
+DOUBT si tu hésites ;
+HOME si le plan se passe chez quelqu'un ou dans un lieu privé ;
+DRUGS pour l'ivresse recherchée ou la drogue ;
+SEDUCTION pour de la drague ou un plan pour trouver un ou une partenaire ;
+SALE pour une vente, une publicité ou une soirée payante organisée ;
+SEXUAL pour un contenu sexuel ;
+MINOR pour tout ce qui vise ou implique une personne mineure ;
+THREAT pour une menace ou de la violence ;
+HATE pour de la haine envers un groupe ;
+SPAM pour une arnaque, un lien, un contact ou un pseudo d'un autre réseau.
+Dans le doute, réponds DOUBT.`;
+export const planTitleModerationPrompt = (title: string): string => `Titre :\n"""\n${title.slice(0, 120)}\n"""`;
+
 /** Message envoyé au modèle : le texte à juger, sans rien d'autre de la conversation. */
 export const moderationPrompt = (text: string): string => `Message :\n"""\n${text.slice(0, 1000)}\n"""`;
 export const photoModerationPrompt = 'Photo de profil à vérifier.';

@@ -68,6 +68,10 @@ export interface ReportsRepository {
   hasOpenFiltered(targetUser: string, category: string): Promise<boolean>;
   /** Signalements ouverts d'autres personnes sur ce compte : combien de personnes différentes, dont « mineur ». */
   openReportersOf(targetUser: string): Promise<{ distinct: number; minor: number }>;
+  /** Personnes distinctes ayant signalé ce plan (signalements ouverts, motifs donnés), depuis `since` si donné. */
+  openPlanReporters(planId: string, reasons: readonly string[], since: string | null): Promise<number>;
+  /** Signalements ouverts d'un plan, par plan (file de relecture). */
+  openCountsForPlans(planIds: readonly string[]): Promise<Map<string, number>>;
   /** Monte la priorité des signalements ouverts sur ce compte (jamais ne la baisse). */
   raisePriority(targetUser: string, priority: number): Promise<void>;
   /** Réserve (une seule fois) les signalements pas encore annoncés à l'équipe, hors monde de revue, `limit` au plus. */

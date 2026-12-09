@@ -95,6 +95,23 @@ export class SupabaseReportsRepository implements ReportsRepository {
     return { distinct: new Set(rows.map((r) => r.reporter)).size, minor: new Set(rows.filter((r) => r.reason === 'mineur').map((r) => r.reporter)).size };
   }
 
+  async openPlanReporters(planId: string, reasons: readonly string[], since: string | null): Promise<number> {
+    let q = this.client.from('reports').select('reporter').eq('plan_id', planId).is('handled_at', null).eq('source', 'person').not('reporter', 'is', null).in('reason', [...reasons]);
+    if (since) q = q.gt('created_at', since);
+    const { data, error } = await q.limit(500);
+    check(error, 'lecture des signalements d’un plan');
+    return new Set((data ?? []).map((r) => r.reporter)).size;
+  }
+
+  async openCountsForPlans(planIds: readonly string[]): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    if (planIds.length === 0) return out;
+    const { data, error } = await this.client.from('reports').select('plan_id').in('plan_id', [...planIds]).is('handled_at', null).limit(2000);
+    check(error, 'signalements des plans');
+    for (const r of data ?? []) if (r.plan_id) out.set(r.plan_id, (out.get(r.plan_id) ?? 0) + 1);
+    return out;
+  }
+
   async raisePriority(targetUser: string, priority: number): Promise<void> {
     const { error } = await this.client.from('reports').update({ priority }).eq('target_user', targetUser).is('handled_at', null).lt('priority', priority);
     check(error, 'priorité des signalements');

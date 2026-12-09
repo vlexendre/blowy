@@ -2,6 +2,13 @@ import { Global, Module } from '@nestjs/common';
 import { CheminModule } from '../chemin/chemin.module';
 import { LinksModule } from '../links/links.module';
 import { PlanAffinities } from './application/plan-affinities';
+import { PlanModeration } from './application/plan-moderation';
+import { AI_GATEWAY, type AiGateway } from '../../integrations/ai/ai-gateway';
+import type { Env } from '../../config/env';
+import { ENV } from '../../shared/tokens';
+import { AiPlanTitleReviewer, MemoryPlanTitleReviewer } from './infrastructure/title-reviewers';
+import { PLAN_TITLE_REVIEWER } from './tokens';
+import { PlansAdminController } from './interface/plans-admin.controller';
 import { PlanExits } from './application/plan-exits';
 import { PlanNotices } from './application/plan-notices';
 import { PlanJobs } from './application/plan.jobs';
@@ -20,8 +27,24 @@ import { PlacesTastesController, PlanFacesController, PlansController, PublicPla
 @Global()
 @Module({
   imports: [LinksModule, CheminModule],
-  controllers: [PlansController, PlanFacesController, PlacesTastesController, PublicPlansController],
-  providers: [PlansCore, PlanTable, PlanPresenter, PlansUseCases, PlanJobs, PlanExits, PlanNotices, PlanAffinities],
-  exports: [PlansUseCases, PlanJobs, PlanExits, PlanTable],
+  controllers: [PlansAdminController, PlansController, PlanFacesController, PlacesTastesController, PublicPlansController],
+  providers: [
+    PlansCore,
+    PlanTable,
+    PlanPresenter,
+    PlansUseCases,
+    PlanJobs,
+    PlanExits,
+    PlanNotices,
+    PlanAffinities,
+    PlanModeration,
+    {
+      // Relecture des titres : l'IA (passerelle) avec les adaptateurs réels ; un relecteur réglable en mémoire.
+      provide: PLAN_TITLE_REVIEWER,
+      useFactory: (env: Env, ai: AiGateway) => (env.adapters === 'memory' ? new MemoryPlanTitleReviewer() : new AiPlanTitleReviewer(ai)),
+      inject: [ENV, AI_GATEWAY],
+    },
+  ],
+  exports: [PlansUseCases, PlanJobs, PlanExits, PlanTable, PlanModeration, PLAN_TITLE_REVIEWER],
 })
 export class PlansModule {}

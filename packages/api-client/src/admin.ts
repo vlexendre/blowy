@@ -23,6 +23,7 @@ import { AdminGroupZ, groupRoutes } from '@blowy/contract';
 import { type AdminCheminQuestionBody, AdminCheminQuestionZ, AdminCheminStatsZ, type AdminCheminUnitBody, AdminCheminUnitZ, AdminCheminZ } from '@blowy/contract';
 import type { CheminStatusZ } from '@blowy/contract';
 type CheminStatus = z.infer<typeof CheminStatusZ>;
+import { AdminPlanTitlesZ, type AdminPlanTitleDecisionBody, OkZ, plansRoutes } from '@blowy/contract';
 import { AdminCreatorsZ, AdminGrowthZ, AdminQuartiersZ, growthRoutes, quizRoutes } from '@blowy/contract';
 import type { z } from 'zod';
 import { ApiError } from './index';
@@ -97,6 +98,9 @@ export function createAdminClient(opts: AdminClientOptions) {
     createCheminUnit: (body: AdminCheminUnitBody) => call('POST', adminRoutes.cheminUnits(), AdminCheminUnitZ, body),
     updateCheminUnit: (id: string, body: AdminCheminUnitBody) => call('PUT', adminRoutes.cheminUnit(id), AdminCheminUnitZ, body),
     setCheminUnitStatus: (id: string, status: CheminStatus) => call('POST', adminRoutes.cheminUnitStatus(id), AdminCheminUnitZ, { status }),
+    /** Plans : la file « Titres à relire » (masqués d'abord), une ville au choix ; « C’est bon » ou « Retirer ». */
+    planTitles: (city?: string) => call('GET', plansRoutes.adminPlanTitles() + qs({ city }), AdminPlanTitlesZ),
+    decidePlanTitle: (id: string, decision: AdminPlanTitleDecisionBody['decision']) => call('POST', plansRoutes.adminPlanTitle(id), OkZ, { decision }),
   };
 }
 export type AdminClient = ReturnType<typeof createAdminClient>;

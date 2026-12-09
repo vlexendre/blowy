@@ -6,3 +6,4 @@ export const PLAN_MESSAGES = Symbol('PLAN_MESSAGES');
 export const PLAN_HELLOS = Symbol('PLAN_HELLOS');
 export const PLAN_SHOWINGS = Symbol('PLAN_SHOWINGS');
 export const TASTE_ANSWERS = Symbol('TASTE_ANSWERS');
+export const PLAN_TITLE_REVIEWER = Symbol('PLAN_TITLE_REVIEWER');

@@ -77,6 +77,7 @@ import { CreateLink } from '../../links/application/create-link.usecase';
 import type { LinksRepository } from '../../links/ports';
 import { LINKS } from '../../../shared/tokens';
 import type { Profile } from '../../me/ports';
+import { PlanModeration } from './plan-moderation';
 import { PlanNotices } from './plan-notices';
 import { PlanPresenter, faceSignature, seatKeyOf, speciesOnly } from '../interface/plan.presenter';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -119,6 +120,7 @@ export class PlansUseCases {
     @Inject(PlanNotices) private readonly notices: PlanNotices,
     @Inject(CreateLink) private readonly createLink: CreateLink,
     @Inject(LINKS) private readonly links: LinksRepository,
+    @Inject(PlanModeration) private readonly moderation: PlanModeration,
   ) {}
 
   // ── Lecture ────────────────────────────────────────────────────────────────
@@ -316,6 +318,8 @@ export class PlansUseCases {
     }
     // Le code de partage ne bloque jamais la pose : s'il est pris, le plan ne se partage pas.
     if (!plan.reviewWorld) await this.core.plans.setShareCode(id, this.core.ids.code());
+    // Relecture du titre après coup (IA), sans retarder la pose ; jamais pour le monde d'exemple de la revue d'Apple.
+    if (!plan.reviewWorld) this.moderation.afterPose(id);
     const outcome = await this.table.settle(id, { actorId: userId });
     if (!outcome) throw new DomainError('not_found');
     return this.presenter.detail(viewer, outcome.loaded, locale);
@@ -586,7 +590,7 @@ export class PlansUseCases {
   async publicPlan(code: string, locale: Locale): Promise<PublicPlan> {
     const plan = await this.core.plans.findByShareCode(code);
     // Un plan retiré (modération, titre) n'a plus de page : rien n'en est dit.
-    if (!plan || plan.reviewWorld || !plan.hostId || plan.status === 'removed' || plan.titleReview === 'removed') throw new DomainError('not_found');
+    if (!plan || plan.reviewWorld || !plan.hostId || plan.status === 'removed' || plan.titleReview === 'removed' || plan.hiddenAt) throw new DomainError('not_found');
     const host = await this.core.audience.publiclyVisible(await this.core.profiles.findById(plan.hostId));
     if (!host) throw new DomainError('not_found');
     const loaded = (await this.core.loadMany([plan]))[0];

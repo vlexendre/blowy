@@ -6,6 +6,7 @@ import type { LinksRepository } from '../../links/ports';
 import type { ProfilesRepository } from '../../me/ports';
 import { ContentFilter } from '../../moderation/content-filter';
 import { ReportDesk } from '../../moderation/report-desk';
+import { PlanModeration } from '../../plans/application/plan-moderation';
 import { PlansUseCases } from '../../plans/application/plans.usecases';
 
 /**
@@ -21,6 +22,7 @@ export class Report {
     @Inject(ReportDesk) private readonly desk: ReportDesk,
     @Inject(ContentFilter) private readonly filter: ContentFilter,
     @Inject(PlansUseCases) private readonly plans: PlansUseCases,
+    @Inject(PlanModeration) private readonly planModeration: PlanModeration,
   ) {}
 
   async execute(userId: string, body: ReportBody): Promise<void> {
@@ -55,5 +57,7 @@ export class Report {
       source: 'person',
       category: note.category,
     });
+    // Deux personnes distinctes (titre, lieu) : le plan est masqué en attendant la relecture (ADR §5).
+    if (plan) await this.planModeration.afterReport(plan.planId);
   }
 }
