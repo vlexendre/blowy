@@ -61,7 +61,7 @@ export default function PoseScreen() {
   const limits = me?.plans?.limits;
   const refused = pose.error instanceof ApiError && pose.error.code === 'title_refused' ? pose.error.message : null;
   const limitHit = (limits && !limits.canPose) || (pose.error instanceof ApiError && pose.error.code === 'plan_limit');
-  const header = <Header onBack={close} backGlyph="close" backLabel={t.poser.close} />;
+  const header = <Header backVariant="white" onBack={close} backGlyph="close" backLabel={t.poser.close} />;
   const timeLabel = (v: string) => {
     const { hour, minute } = parseTime(v);
     return t.clock(hour, minute);
@@ -88,7 +88,7 @@ export default function PoseScreen() {
   if (step === 'places') {
     return (
       <ScreenMotion>
-        <ScreenTemplate header={<Header onBack={() => setStep('form')} backLabel={t.poser.back} title={t.poser.wherePick} />}>
+        <ScreenTemplate header={<Header backVariant="white" onBack={() => setStep('form')} backLabel={t.poser.back} title={t.poser.wherePick} />}>
           <Stack gap={10}>
             <TextField value={q} onChangeText={setQ} placeholder={t.poser.search} accessibilityLabel={t.poser.search} autoCorrect={false} />
             {(places.data?.places ?? []).map((p) => (
@@ -128,7 +128,7 @@ export default function PoseScreen() {
     <ScreenMotion>
       <ScreenTemplate
         header={<Header right={<IconButton glyph="close" variant="white" label={t.poser.close} onPress={close} />} />}
-        footer={<Button label={t.poser.submit} block disabled={!ready} loading={pose.isPending} onPress={submit} />}
+        footer={<Button label={t.poser.submit} block variant={ready ? 'accent' : 'off'} disabled={!ready} loading={pose.isPending} onPress={submit} />}
       >
         <Stack gap={14}>
           <Title text={t.poser.title} variant="h1" />

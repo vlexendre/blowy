@@ -5,6 +5,7 @@ import { Objet } from '../atoms/Objet';
 import type { ObjetName } from '../assets/objets';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
+import { balanceTitle } from '../lib/balance';
 import { color, themed } from '../theme';
 import { SeatFaces, type SeatFace } from './SeatFaces';
 
@@ -36,16 +37,17 @@ export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false
         {featured ? <Objet name="etoile" size={22} style={styles.star} /> : null}
       </View>
       <View style={styles.body}>
-        <Text variant="bodyBold" size={17} numberOfLines={2}>
-          {title}
+        <Text variant="bodyBold" size={17} numberOfLines={3}>
+          {balanceTitle(title)}
         </Text>
         <View style={styles.infoRow}>
           <Glyph name="clock" size={15} color={color.mute} />
-          <Text size={15} muted numberOfLines={1} style={styles.info}>
+          {/* L'heure et le type de lieu ne sont jamais coupés : la ligne passe à la ligne s'il le faut. */}
+          <Text size={15} muted style={styles.info}>
             {info}
           </Text>
-          <SeatFaces seats={seats} size={22} accessibilityLabel={seatsA11y} />
         </View>
+        <SeatFaces seats={seats} size={22} accessibilityLabel={seatsA11y} />
       </View>
       <Glyph name="chevron" size={16} color={color.mute} />
     </Pressable>
@@ -58,6 +60,6 @@ const styles = themed(() => ({
   thumb: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
   star: { position: 'absolute', right: -4, top: -2 },
   body: { flex: 1, gap: 6 },
-  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  info: { flex: 1, minWidth: 96 },
+  infoRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  info: { flex: 1 },
 }));

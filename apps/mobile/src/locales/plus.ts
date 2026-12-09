@@ -3,12 +3,16 @@
  * avantages, frise de l'essai, mentions, nombre de personnes compatibles) viennent de l'API dans la langue de l'app ;
  * ici, seulement ce que l'app compose elle-même. Un prix n'est jamais écrit dans une phrase : il arrive mis en forme.
  */
+import { TODO } from '@blowy/content';
+
 import { messages } from './runtime';
 
 export const plus = messages({
   fr: {
     brand: 'minimoa',
     /** Grand titre bénéfice (le composant le met en capitales) : ce que la personne vient d'essayer de faire. */
+    /** Feuille des builds « Plans » (V7-Plus). */
+    plansHeadline: 'Ce soir, tu choisis ta table.',
     headline: {
       generic: (pet: string) => `${pet} te présente\nplus de monde.`,
       onboarding: (pet: string) => `${pet} te présente\nplus de monde.`,
@@ -117,6 +121,7 @@ export const plus = messages({
     morePerks: (n: number) => `Et ${n} de plus`,
   } as const,
   en: {
+    plansHeadline: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} introduces you\nto more people.`,
@@ -213,6 +218,7 @@ export const plus = messages({
     morePerks: (n: number) => `And ${n} more`,
   },
   es: {
+    plansHeadline: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} te presenta\na más gente.`,
@@ -309,6 +315,7 @@ export const plus = messages({
     morePerks: (n: number) => `Y ${n} más`,
   },
   pt: {
+    plansHeadline: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} te apresenta\nmais gente.`,
@@ -405,6 +412,7 @@ export const plus = messages({
     morePerks: (n: number) => `E mais ${n}`,
   },
   nl: {
+    plansHeadline: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} stelt je aan\nmeer mensen voor.`,

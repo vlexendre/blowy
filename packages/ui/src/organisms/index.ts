@@ -138,3 +138,4 @@ export { TourRing, type TourRingProps } from './TourRing';
 export { FeelingPicker, type FeelingChoice, type FeelingPickerProps } from './FeelingPicker';
 export { PlanChatHeader, type PlanChatHeaderProps } from './PlanChatHeader';
 export { TonightCard, type TonightCardProps } from './TonightCard';
+export { PlanShareCard, type PlanShareCardProps } from './PlanShareCard';

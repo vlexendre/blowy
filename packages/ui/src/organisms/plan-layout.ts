@@ -1,8 +1,8 @@
 /** Pose des étiquettes de plans sur la carte dessinée (pur, testé). */
 
 /** Taille d'une étiquette (`PlanPin`), médaillon compris. */
-export const PIN_W = 180;
-export const PIN_H = 96;
+export const PIN_W = 168;
+export const PIN_H = 62;
 
 /**
  * Pose les étiquettes une à une (déterministe) : chacune au plus près de son point, sans chevaucher les précédentes

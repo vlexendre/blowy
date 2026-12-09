@@ -16,6 +16,7 @@ import {
   MapPill,
   MinimoaSays,
   NoticePanel,
+  StatusLine,
   PlanFloatCard,
   PlanRow,
   QuartierTemplate,
@@ -105,7 +106,6 @@ export default function QuartierScreen() {
   const radiusKm = m.identity.location.zone?.radiusKm ?? 1.5;
   const otherMoment = moment === 'tonight' ? 'weekend' : 'tonight';
   const momentLabel = moment === 'tonight' ? t.tonight : t.weekend;
-  const otherLabel = otherMoment === 'tonight' ? t.tonight : t.weekend;
 
   // ── Sans position ───────────────────────────────────────────────────────
   if (state === 'noLocation') {
@@ -178,7 +178,13 @@ export default function QuartierScreen() {
   );
   const pillsEnd = (
     <>
-      <MapPill label={otherLabel} quiet onPress={() => setMoment(otherMoment)} accessibilityLabel={t.quartier.momentA11y(otherLabel)} />
+      <MapPill
+        label={t.weekend}
+        quiet={moment === 'tonight'}
+        selected={moment === 'weekend'}
+        onPress={() => setMoment(otherMoment)}
+        accessibilityLabel={t.quartier.momentA11y(moment === 'weekend' ? t.tonight : t.weekend)}
+      />
       <MapPill
         label={t.quartier.list}
         glyph="list"
@@ -196,10 +202,9 @@ export default function QuartierScreen() {
         const my = mineOf(current.id);
         const info = planInfo(current);
         const action =
-          my === 'host' ? (
-            <Button label={t.quartier.yours} variant="off" icon="check" onPress={() => openPlan(current.id)} block />
-          ) : my === 'pending' || my === 'confirmed' ? (
-            <Button label={my === 'confirmed' ? t.quartier.confirmed : t.quartier.joined} variant="off" icon="check" onPress={() => openPlan(current.id)} block />
+          my === 'host' || my === 'pending' || my === 'confirmed' ? (
+            // Un statut, pas un bouton : la carte entière ouvre la fiche.
+            <StatusLine label={my === 'host' ? t.quartier.yours : my === 'confirmed' ? t.quartier.confirmed : t.quartier.joined} />
           ) : (
             <Button
               label={t.quartier.join}
@@ -292,6 +297,8 @@ export default function QuartierScreen() {
             meLabel={ownCity ? t.quartier.me : null}
             insetTop={frame.top}
             insetBottom={frame.bottom}
+            moreLabel={t.quartier.moreInList}
+            onMore={() => setListChoice(true)}
             pins={pins.map((p) => ({
               key: p.id,
               position: p.spot,

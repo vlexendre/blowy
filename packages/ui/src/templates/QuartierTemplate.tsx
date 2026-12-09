@@ -56,7 +56,7 @@ export function QuartierTemplate({ map, pills, pillsEnd, list, refreshControl, f
       {list ? (
         <ScrollView
           style={styles.fill}
-          contentContainerStyle={{ paddingTop: head + space.sm, paddingBottom: tabSpace + 72 + space.lg, paddingHorizontal: 16 }}
+          contentContainerStyle={{ paddingTop: head + space.sm, paddingBottom: cardGap + Math.max(foot, 50) + space.lg, paddingHorizontal: 16 }}
           refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
         >

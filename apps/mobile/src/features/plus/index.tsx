@@ -9,8 +9,8 @@
  */
 import { ApiError } from '@blowy/api-client';
 import type { Paywall, PaywallOffer, PlanDto, Subscription } from '@blowy/contract';
-import { ITEMS, type ItemSlot, OFFERS, type Outfit, PLUS_PERKS, PLUS_TRIGGERS, type PlusPerk, collectionOfItem, type PlusTrigger, type Species, yearlyDiscountPercent } from '@blowy/domain';
-import { type IconName, PlusTemplate, type PlusHeroPose, type PlusOfferView, type PlusPerkView, SheetTemplate } from '@blowy/ui';
+import { ITEMS, type ItemSlot, OFFERS, type Outfit, PLUS_PERKS, PLUS_TRIGGERS, type PlansPlusPerk, type PlusPerk, collectionOfItem, type PlusTrigger, type Species, yearlyDiscountPercent } from '@blowy/domain';
+import { type IconName, type ObjetName, PlusTemplate, type PlusHeroPose, type PlusOfferView, type PlusPerkView, SheetTemplate } from '@blowy/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -263,6 +263,14 @@ const TEASER_SPECIES: readonly Species[] = ['suzie', 'gaston', 'pia'];
 /** Ordre des lignes d'avantages (après celui de la raison). */
 const PERK_ORDER = SHOWN_PERKS;
 /** Icône 3D de chaque avantage. */
+/** Objets réels des avantages des builds « Plans » (§9.16). */
+const PLANS_PERK_OBJET: Record<PlansPlusPerk, ObjetName> = {
+  plan_faces: 'lunettes',
+  plans_daily: 'calendrier',
+  other_cities: 'cle-or',
+  people_of_day: 'etoile',
+  premium_items: 'cintre',
+};
 const PERK_ICON: Partial<Record<PlusPerk, IconName>> = {
   more_encounters: 'coeurs',
   map_everywhere: 'balle',
@@ -352,6 +360,10 @@ export function PlusOffer({ pet, reason = 'generic', item, member = false, onClo
       return { key, icon: PERK_ICON[key] ?? 'etoiles', title: t.colon(title), text, label: key === 'streak_jokers' ? undefined : data?.perks.find((p) => p.key === key)?.label, highlight: key === highlight };
     })
     .sort((a, b) => Number(!!b.highlight) - Number(!!a.highlight) || PERK_ORDER.indexOf(a.key as PlusPerk) - PERK_ORDER.indexOf(b.key as PlusPerk));
+  // Builds « Plans » : les avantages d'aujourd'hui viennent de l'API (`plansPerks`), chacun avec son objet réel.
+  const plansPerks: PlusPerkView[] | null = data?.plansPerks?.length
+    ? data.plansPerks.map((p) => ({ key: p.key, icon: 'etoiles' as const, objet: PLANS_PERK_OBJET[p.key], title: p.label, text: '', label: p.label }))
+    : null;
   const short = t.perks(pet.name) as Partial<Record<PlusPerk, readonly string[]>>;
   const poses: PlusHeroPose[] = HERO.map((h) => ({
     key: h.perk,
@@ -453,12 +465,12 @@ export function PlusOffer({ pet, reason = 'generic', item, member = false, onClo
         onClose={onClose}
         closeLabel={common.close}
         brand={t.brand}
-        headline={headlineFor(reason, pet.name, item, data?.collection ? formatDate(new Date(`${data.collection.until}T12:00:00Z`), { day: 'numeric', month: 'long' }) : null)}
+        headline={plansPerks && (reason === 'generic' || reason === 'map' || reason === 'change_city' || isGenericHeadline(reason)) ? t.plansHeadline : headlineFor(reason, pet.name, item, data?.collection ? formatDate(new Date(`${data.collection.until}T12:00:00Z`), { day: 'numeric', month: 'long' }) : null)}
         pet={{ species: pet.species, name: pet.name }}
         poses={poses}
         floatingItems={floatingFor(item)}
         teaser={teaserCount > 0 && data?.teaser.label ? { label: data.teaser.label, species: TEASER_SPECIES } : null}
-        perks={perks}
+        perks={plansPerks ?? perks}
         heroPerks={HERO.map((h) => h.perk)}
         morePerksLabel={t.morePerks}
         offers={views}

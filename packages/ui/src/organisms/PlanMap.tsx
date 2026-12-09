@@ -8,9 +8,10 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
+import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { PlanPin, type PlanPinProps } from '../molecules/PlanPin';
-import { alpha, color, extra, radius, themed } from '../theme';
+import { alpha, color, extra, radius, shadow, themed } from '../theme';
 import { type MapPoint, MapStreets, projectAround } from './MapStreets';
 import { layoutPins, PIN_H, PIN_W } from './plan-layout';
 
@@ -31,10 +32,13 @@ export interface PlanMapProps {
   insetBottom?: number;
   /** Décor seul (sans position, hors zone) : ni cercle, ni « Toi ». */
   decorOnly?: boolean;
+  /** Des étiquettes ne tiennent pas : une puce « +n dans la liste » qui ouvre la liste. */
+  moreLabel?: (hidden: number) => string;
+  onMore?: () => void;
 }
 
 
-export function PlanMap({ center, radiusKm, pins, meLabel, note, insetTop = 140, insetBottom = 220, decorOnly = false }: PlanMapProps) {
+export function PlanMap({ center, radiusKm, pins, meLabel, note, insetTop = 140, insetBottom = 220, decorOnly = false, moreLabel, onMore }: PlanMapProps) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const onLayout = (e: LayoutChangeEvent) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
   const usable = Math.max(200, box.h - insetTop - insetBottom);
@@ -60,6 +64,7 @@ export function PlanMap({ center, radiusKm, pins, meLabel, note, insetTop = 140,
     return layoutPins(raw, { minX: PIN_W / 2 + 8, maxX: box.w - PIN_W / 2 - 8, minY: insetTop + PIN_H / 2, maxY: box.h - insetBottom - PIN_H / 2 });
   }, [pins, center, pxPerKm, cx, cy, box.w, box.h, insetTop, insetBottom]);
 
+  const hidden = placed.filter((p) => p === null).length;
   return (
     <View style={styles.root} onLayout={onLayout}>
       {box.w > 0 ? (
@@ -102,6 +107,15 @@ export function PlanMap({ center, radiusKm, pins, meLabel, note, insetTop = 140,
               </View>
             );
           })}
+          {hidden > 0 && moreLabel && onMore ? (
+            <View style={[styles.abs, styles.moreWrap, { top: box.h - insetBottom - 48 }]} pointerEvents="box-none">
+              <Pressable onPress={onMore} accessibilityRole="button" accessibilityLabel={moreLabel(hidden)} style={styles.more}>
+                <Text variant="bodyBold" size={14}>
+                  {moreLabel(hidden)}
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
         </>
       ) : null}
     </View>
@@ -121,5 +135,7 @@ const styles = themed(() => ({
   abs: { position: 'absolute' },
   anchor: { position: 'absolute', alignItems: 'center' },
   me: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.chip, backgroundColor: color.card },
+  moreWrap: { left: 0, right: 0, alignItems: 'center' },
+  more: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: color.panel, ...shadow.soft },
   note: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.compact, backgroundColor: color.accent },
 }));

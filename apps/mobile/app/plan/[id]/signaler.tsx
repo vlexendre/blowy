@@ -58,7 +58,7 @@ export default function PlanReport() {
   return (
     <ScreenMotion>
       <ScreenTemplate
-        header={<Header onBack={back} backLabel={t.securite.back} right={<Objet name="cadenas" size={44} />} />}
+        header={<Header backVariant="white" onBack={back} backLabel={t.securite.back} right={<Objet name="cadenas" size={44} />} />}
         footer={<Button label={t.securite.send} block loading={report.isPending} onPress={send} />}
       >
         <Stack gap={12}>

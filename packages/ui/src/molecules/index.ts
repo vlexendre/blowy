@@ -65,3 +65,4 @@ export { MinimoaSays, type MinimoaSaysProps } from './MinimoaSays';
 export { TrustLine, type TrustLineProps } from './TrustLine';
 export { PlaceRow, type PlaceRowProps } from './PlaceRow';
 export { Stepper, type StepperProps } from './Stepper';
+export { StatusLine, type StatusLineProps } from './StatusLine';

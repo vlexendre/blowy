@@ -18,7 +18,7 @@ import { HomePanel, homeState, useHomeCompact, usePetPlay } from '@/features/hom
 import { errorText } from '@/features/links';
 import { usePushIntroOnce, usePushPermission } from '@/features/notifications';
 import { useLivePet, usePetSleep, useUnlocks } from '@/features/pet';
-import { cardFaces, livePlans, PLACE_OBJET, planInfo, usePlansHome } from '@/features/plans';
+import { cardFaces, livePlans, mapPlans, PLACE_OBJET, planInfo, usePlansHome } from '@/features/plans';
 import { useDailySeance } from '@/features/seance';
 import { plans as plansText } from '@/locales/plans';
 import { UnlockCelebration } from '@/features/pet/UnlockCelebration';
@@ -92,6 +92,8 @@ export default function PetHome() {
   const h = tonight.data;
   const myTonight = h ? (livePlans(h.mine).find((m) => m.moment === 'tonight') ?? null) : null;
   const shownPlan = myTonight ?? h?.featured?.plan ?? h?.plans[0] ?? null;
+  // Le même compte qu'au Quartier (une seule source : les plans de la carte, les miens compris).
+  const tonightCount = h ? mapPlans(h).length : 0;
   const openChat = myTonight && myTonight.status === 'confirmed' && state.seance === 'done';
   const speech =
     play.said ?? (state.bubble === 'sleep' ? t.sleepLine : state.bubble === 'questions' ? t.questionsLine(SESSION_SIZE) : state.bubble === 'done' ? (openChat ? plansText.tonightBlock.speechOut : t.restLine) : null);
@@ -132,8 +134,8 @@ export default function PetHome() {
             )}
             {h ? (
               <TonightCard
-                title={h.counts.tonight > 0 ? plansText.tonightBlock.title(h.counts.tonight) : plansText.tonightBlock.empty}
-                titleA11y={plansText.tonightBlock.titleA11y(h.counts.tonight)}
+                title={tonightCount > 0 ? plansText.tonightBlock.title(tonightCount) : plansText.tonightBlock.empty}
+                titleA11y={plansText.tonightBlock.titleA11y(tonightCount)}
                 onTitle={() => router.push('/(tabs)/quartier')}
                 row={
                   shownPlan ? (

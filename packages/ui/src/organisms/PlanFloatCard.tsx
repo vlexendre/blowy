@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { SeatFaces, type SeatFace } from '../molecules/SeatFaces';
+import { balanceTitle } from '../lib/balance';
 import { color, radius, shadow, themed } from '../theme';
 
 export interface PlanFloatCardProps {
@@ -23,8 +24,8 @@ export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, o
   return (
     <View style={styles.card}>
       <Pressable onPress={onOpen} accessibilityLabel={openA11y} scaleTo={1} style={styles.top}>
-        <Text variant="bodyBold" size={19} numberOfLines={2}>
-          {title}
+        <Text variant="bodyBold" size={19} numberOfLines={3}>
+          {balanceTitle(title)}
         </Text>
         <Text size={15} muted numberOfLines={1}>
           {info}

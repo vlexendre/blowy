@@ -38,7 +38,7 @@ export default function PlanBlock() {
     ]);
   return (
     <ScreenMotion>
-      <ScreenTemplate header={<Header onBack={back} backLabel={t.securite.back} />}>
+      <ScreenTemplate header={<Header backVariant="white" onBack={back} backLabel={t.securite.back} />}>
         <Stack gap={12}>
           <Title text={t.securite.blockTitle} variant="h1" />
           <Text muted>{t.securite.blockText}</Text>

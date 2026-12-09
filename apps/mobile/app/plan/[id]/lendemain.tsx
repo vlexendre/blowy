@@ -24,7 +24,7 @@ export default function PlanAfterScreen() {
     if (router.canDismiss()) router.dismissAll();
     router.replace('/(tabs)/quartier');
   };
-  const header = <Header onBack={close} backGlyph="close" backLabel={t.lendemain.back} />;
+  const header = <Header backVariant="white" onBack={close} backGlyph="close" backLabel={t.lendemain.back} />;
   if (!a) {
     return (
       <ScreenTemplate header={header}>

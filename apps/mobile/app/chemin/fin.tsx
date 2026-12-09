@@ -4,7 +4,7 @@
  * toi », sa phrase, « J’en suis » en une touche), ou rien (« Rien ce soir, pour l’instant », « Poser le premier plan »).
  * Ce qu'il a retenu de tes réponses parle dans sa bulle. Aucune vente, aucun palier fêté.
  */
-import { Banner, Button, EmptyState, PlanFloatCard, ScreenTemplate, SeanceBar, SeanceEndHead, Stack, announce } from '@blowy/ui';
+import { Banner, Button, NoticePanel, PlanFloatCard, ScreenTemplate, SeanceBar, SeanceEndHead, Stack, announce } from '@blowy/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { ScreenMotion } from '@/core';
@@ -31,9 +31,14 @@ export default function Fin() {
     return (
       <ScreenMotion>
         <ScreenTemplate header={header}>
-          <Stack top={48}>
-            <EmptyState peek species={species} mood="joie" title={chemin.home.doneKicker} text={t.fin.missing} actionLabel={t.fin.toQuartier} onAction={() => router.replace('/(tabs)/quartier')} />
-          </Stack>
+          <NoticePanel
+            pet={pet ? { species: pet.species, outfit: pet.outfit } : { species }}
+            petSize={96}
+            title={t.fin.recorded}
+            text={t.fin.missing}
+            actionLabel={t.fin.toQuartier}
+            onAction={() => router.replace('/(tabs)/quartier')}
+          />
         </ScreenTemplate>
       </ScreenMotion>
     );

@@ -36,6 +36,7 @@ function FreeSeat({ size }: { size: number }) {
 }
 
 /**
+ * Les visages se chevauchent (pile) ; les places libres sont côte à côte, sans chevauchement.
  * La tablée en visages : les places prises puis les places libres. Les visages arrivent déjà floutés par le serveur
  * (`face` = `blurred` : la vignette, minimoa en médaillon) ; rien n'est flouté ici.
  */
@@ -45,7 +46,7 @@ export function SeatFaces({ seats, size = 30, layout = 'pile', accessibilityLabe
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} style={[styles.row, !pile && styles.gapRow, style]}>
       {seats.map((s, i) => (
-        <View key={s.key} style={[styles.cell, i > 0 && { marginLeft: overlap }, !pile && { width: size + 10 }]}>
+        <View key={s.key} style={[styles.cell, i > 0 && { marginLeft: s.free ? 4 : overlap }, !pile && { width: size + 10 }]}>
           {s.free ? (
             <FreeSeat size={size} />
           ) : 'anonymous' in s ? (

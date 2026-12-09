@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { IconButton } from '../atoms/IconButton';
+import { IconButton, type IconButtonVariant } from '../atoms/IconButton';
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
 import { space, veil, themed } from '../theme';
@@ -14,6 +14,8 @@ export interface HeaderProps {
   backLabel?: string;
   /** Icône du bouton de gauche (`back` ou `close` pour une modale). */
   backGlyph?: 'back' | 'close';
+  /** Style du bouton retour (« white » : le même disque blanc que les boutons de droite). */
+  backVariant?: IconButtonVariant;
   title?: string;
   /** Corps du titre ; défaut 17 (15 pour « ton lien avec Léa »). */
   titleSize?: number;
@@ -26,11 +28,11 @@ export interface HeaderProps {
 }
 
 /** Barre du haut : retour rond, titre, emplacement à droite. */
-export function Header({ onBack, backLabel, backGlyph = 'back', title, titleSize = 17, subtitle, center, right, style }: HeaderProps) {
+export function Header({ onBack, backLabel, backGlyph = 'back', backVariant, title, titleSize = 17, subtitle, center, right, style }: HeaderProps) {
   const uiStrings = useUiStrings();
   return (
     <View style={[layout.row, styles.base, style]}>
-      {onBack ? <IconButton glyph={backGlyph} label={backLabel ?? uiStrings.back} onPress={onBack} size={40} style={styles.back} /> : null}
+      {onBack ? <IconButton glyph={backGlyph} label={backLabel ?? uiStrings.back} onPress={onBack} size={backVariant ? undefined : 40} variant={backVariant} style={styles.back} /> : null}
       <View style={[layout.grow, styles.center]}>
         {center ?? (
           <>

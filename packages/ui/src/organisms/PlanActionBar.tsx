@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { Button } from '../atoms/Button';
 import { Text } from '../atoms/Text';
+import { StatusLine } from '../molecules/StatusLine';
 import { color, space, themed } from '../theme';
 
 export interface PlanActionBarProps {
@@ -10,31 +11,28 @@ export interface PlanActionBarProps {
   /** Lien à gauche (« Me retirer », « Annuler mon plan »), 44 pt. */
   linkLabel?: string;
   onLink?: () => void;
-  /** Le seul bouton principal, ou l'état (`done` : « Tu es partant », coché, sans action). */
+  /** Le seul bouton principal, ou un statut (`done` : « Tu es partant », coché, non actionnable). */
   label: string;
   onPress?: () => void;
   done?: boolean;
+  /** Statut sans coche (« Complet »). */
+  plain?: boolean;
   disabled?: boolean;
   loading?: boolean;
 }
 
 /** Pied d'une fiche de plan, épinglé en bas : une phrase, un lien, un bouton. */
-export function PlanActionBar({ note, linkLabel, onLink, label, onPress, done = false, disabled, loading }: PlanActionBarProps) {
+export function PlanActionBar({ note, linkLabel, onLink, label, onPress, done = false, plain = false, disabled, loading }: PlanActionBarProps) {
   return (
     <View style={styles.root}>
       {note ? <Text size={16}>{note}</Text> : null}
       <View style={styles.row}>
         {linkLabel && onLink ? <Button label={linkLabel} variant="link" onPress={onLink} /> : null}
-        <Button
-          label={label}
-          onPress={onPress}
-          variant={done ? 'off' : 'accent'}
-          icon={done ? 'check' : undefined}
-          disabled={disabled || (done && !onPress)}
-          loading={loading}
-          block
-          style={styles.main}
-        />
+        {done ? (
+          <StatusLine label={label} plain={plain} style={styles.main} />
+        ) : (
+          <Button label={label} onPress={onPress} disabled={disabled} loading={loading} block style={styles.main} />
+        )}
       </View>
     </View>
   );

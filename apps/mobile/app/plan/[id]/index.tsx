@@ -15,6 +15,7 @@ import {
   MinimoaSays,
   PlanActionBar,
   PlanHeading,
+  PlanShareCard,
   PlanStoryCard,
   ScreenTemplate,
   SeatFaces,
@@ -23,11 +24,12 @@ import {
   Text,
   TrustLine,
 } from '@blowy/ui';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Platform, Share } from 'react-native';
 
-import { presentShare, ScreenMotion } from '@/core';
+import { config, presentShare, ScreenMotion } from '@/core';
+import { displayUrl, useStoryShare } from '@/features/me';
 import { errorText } from '@/features/links';
 import { useMe } from '@/features/me';
 import { detailInfo, hostSeat, planFooter, seatFaces, useCancelPlan, useJoinPlan, useLeavePlan, usePlan, usePlanSeen } from '@/features/plans';
@@ -44,12 +46,15 @@ export default function PlanScreen() {
   const cancel = useCancelPlan();
   const seen = usePlanSeen();
   const [shareFailed, setShareFailed] = useState(false);
+  const story = useStoryShare();
   const plan = query.data;
   const pet = me.data?.pet;
   const petName = pet?.name ?? '';
 
   // Ta place vient d'être confirmée : le flou tombe, une fois (V7-Confirme).
-  const confirmedNow = plan && plan.my === 'confirmed' && plan.status === 'confirmed' && !seen.confirmed.includes(plan.id);
+  // Seulement quand la fiche est à l'écran (pas sous le chat ouvert par un lien profond).
+  const focused = useIsFocused();
+  const confirmedNow = focused && plan && plan.my === 'confirmed' && plan.status === 'confirmed' && !seen.confirmed.includes(plan.id);
   useEffect(() => {
     if (!confirmedNow || !plan) return;
     seen.markConfirmed(plan.id);
@@ -61,6 +66,7 @@ export default function PlanScreen() {
     <Header
       onBack={back}
       backLabel={t.plan.back}
+      backVariant="white"
       right={
         plan ? (
           <Stack direction="row" gap={10}>
@@ -141,13 +147,27 @@ export default function PlanScreen() {
     ) : footer.kind === 'chat' ? (
       <PlanActionBar label={t.plan.openChat} onPress={openChat} />
     ) : footer.kind === 'full' ? (
-      <PlanActionBar note={t.plan.fullText} label={t.plan.full} done disabled />
+      <PlanActionBar note={t.plan.fullText} label={t.plan.full} done plain />
     ) : (
       <PlanActionBar note={plan.status === 'cancelled' || plan.status === 'removed' || plan.status === 'expired' ? t.plan.cancelled : t.plan.over} label={t.plan.back} onPress={back} />
     );
 
   return (
     <ScreenMotion>
+      {/* Carte partagée (V7-Histoire) : ni visage, ni prénom, ni lieu, ni heure. Les phrases de l'histoire portent des
+          prénoms : elles n'y sont pas tant que l'API ne rend pas leur version sans prénom. */}
+      {confirmed && pet ? (
+        <PlanShareCard
+          ref={story.card}
+          offscreen
+          pet={pet}
+          planTitle={plan.title}
+          pets={plan.seats.map((s) => s.pet)}
+          headline={t.plan.shareHeadline(pet.name)}
+          lines={[]}
+          url={displayUrl(config.webUrl)}
+        />
+      ) : null}
       <ScreenTemplate header={header} footer={bar}>
         <Stack gap={20} top={4}>
           <PlanHeading title={plan.title} info={detailInfo(plan)} badge={mine ? t.plan.yours : null} />
@@ -161,7 +181,9 @@ export default function PlanScreen() {
           {!confirmed ? <Text muted>{mine ? t.plan.postedByYou : host?.displayName ? t.plan.postedBy(host.displayName) : ''}</Text> : null}
           {plan.tour && mine ? <Button label={t.plan.tour(petName, plan.tour.shown)} variant="link" iconRight="chevron" onPress={() => router.push({ pathname: '/plan/[id]/tournee', params: { id: plan.id } })} /> : null}
           {plan.why && pet && !confirmed ? <MinimoaSays pet={pet} kicker={t.plan.why(petName)} line={plan.why} /> : null}
-          {confirmed && plan.story.length > 0 && pet ? <PlanStoryCard pet={pet} title={t.plan.story} lines={plan.story} /> : null}
+          {confirmed && plan.story.length > 0 && pet ? (
+            <PlanStoryCard pet={pet} title={t.plan.story} lines={plan.story} shareLabel={t.plan.shareStory} onShare={() => void story.share(t.plan.shareStoryMessage(pet.name), config.webUrl)} />
+          ) : null}
           {confirmed && plan.venue ? <Button label={t.plan.route} icon="route" variant="off" onPress={openRoute} block /> : null}
           {gestureError ? <Banner tone="error" text={errorText(gestureError, t.plan.error, t.plan.errors)} onClose={() => (join.reset(), leave.reset(), cancel.reset())} /> : null}
           {shareFailed ? <Banner tone="error" text={t.plan.error} onClose={() => setShareFailed(false)} /> : null}

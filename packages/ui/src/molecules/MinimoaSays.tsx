@@ -7,7 +7,7 @@ import type { PetLook } from '../types';
 
 export interface MinimoaSaysProps {
   pet: PetLook;
-  /** Surtitre (« Pourquoi Nino te le montre »). */
+  /** Surtitre (« Pourquoi Nino te le montre »), aligné sur le bord de la bulle. */
   kicker?: string;
   line: string;
 }
@@ -15,14 +15,14 @@ export interface MinimoaSaysProps {
 /** Le minimoa explique en une phrase, dans une bulle blanche (« Pourquoi Nino te le montre »). */
 export function MinimoaSays({ pet, kicker, line }: MinimoaSaysProps) {
   return (
-    <View style={styles.wrap} accessible accessibilityLabel={kicker ? `${kicker}. ${line}` : line}>
-      {kicker ? (
-        <Text variant="bodyBold" size={15} muted style={styles.kicker}>
-          {kicker}
-        </Text>
-      ) : null}
-      <View style={styles.row}>
-        <PetBadge species={pet.species} outfit={pet.outfit} size={40} background={petTint[pet.species]} />
+    <View style={styles.row} accessible accessibilityLabel={kicker ? `${kicker}. ${line}` : line}>
+      <PetBadge species={pet.species} outfit={pet.outfit} size={40} background={petTint[pet.species]} style={styles.avatar} />
+      <View style={styles.col}>
+        {kicker ? (
+          <Text variant="bodyBold" size={15} muted>
+            {kicker}
+          </Text>
+        ) : null}
         <View style={styles.bubble}>
           <Text size={16}>{line}</Text>
         </View>
@@ -32,8 +32,8 @@ export function MinimoaSays({ pet, kicker, line }: MinimoaSaysProps) {
 }
 
 const styles = themed(() => ({
-  wrap: { gap: 6 },
-  kicker: { marginLeft: 48 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  bubble: { flexShrink: 1, backgroundColor: color.panel, borderRadius: radius.compact, paddingVertical: 10, paddingHorizontal: 14 },
+  row: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  avatar: { marginBottom: 2 },
+  col: { flexShrink: 1, gap: 6 },
+  bubble: { alignSelf: 'flex-start', backgroundColor: color.panel, borderRadius: radius.compact, paddingVertical: 10, paddingHorizontal: 14 },
 }));

@@ -10,6 +10,8 @@ import { space, themed } from '../theme';
 export interface NoticePanelProps {
   /** Le minimoa qui parle (en entier, habillé). */
   pet?: { species: Species; outfit?: Outfit | null } | null;
+  /** Taille du minimoa (en entier, couvre-chef compris). Défaut 120. */
+  petSize?: number;
   title: string;
   text?: string;
   /** Le seul bouton principal. */
@@ -23,10 +25,10 @@ export interface NoticePanelProps {
 }
 
 /** Panneau d'un état (sans position, hors zone, vide) : le minimoa, une phrase, un bouton, un lien. */
-export function NoticePanel({ pet, title, text, actionLabel, onAction, loading, linkLabel, onLink, children }: NoticePanelProps) {
+export function NoticePanel({ pet, petSize = 120, title, text, actionLabel, onAction, loading, linkLabel, onLink, children }: NoticePanelProps) {
   return (
     <View style={styles.root}>
-      {pet ? <DressedPet species={pet.species} outfit={pet.outfit} size={120} animated /> : null}
+      {pet ? <DressedPet species={pet.species} outfit={pet.outfit} size={petSize} animated style={{ marginTop: Math.round(petSize * 0.2) }} /> : null}
       <Text variant="bodyBold" size={22} center accessibilityRole="header">
         {title}
       </Text>

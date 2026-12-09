@@ -1,3 +1,4 @@
+import type { ObjetName } from '../assets/objets';
 import type { Species } from '@blowy/domain';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
@@ -35,6 +36,8 @@ export interface PlusOfferView<K extends string = string> extends PlusPlanCard<K
 export interface PlusPerkView {
   key: string;
   icon: IconName;
+  /** Objet réel à la place de l'icône (feuille des builds « Plans »). */
+  objet?: ObjetName;
   title: string;
   text: string;
   /** Phrase complète lue par le lecteur d'écran. */
@@ -192,7 +195,7 @@ export function PlusTemplate<K extends string>({
             <View style={[styles.perks, short && styles.perksShort]}>
               {listed.slice(0, cut).map((p, i) => (
                 <Appear key={p.key} delay={160 + Math.min(i, 8) * 40} distance={8}>
-                  <PerkLine icon={p.icon} title={p.title} text={p.text} highlight={p.highlight} compact={short} accessibilityLabel={p.label} />
+                  <PerkLine icon={p.icon} objet={p.objet} title={p.title} text={p.text} highlight={p.highlight} compact={short} accessibilityLabel={p.label} />
                 </Appear>
               ))}
               {cut < listed.length && morePerksLabel ? (
