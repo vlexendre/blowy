@@ -33,6 +33,7 @@ pas de build : jamais bloqués.
 | `APP_ANDROID_…` | les mêmes pour Android | `0`, `0`, aucune |
 | `APP_IOS_CHEMIN_BUILD` (`APP_ANDROID_…`) | premier build avec Ton chemin : défi du jour retiré (`challengeRetired`), rappel du matin de la séance (docs/CHEMIN.md) | `999999999` (inactif) |
 | `APP_IOS_ADA_BUILD` (`APP_ANDROID_…`) | premier build de la version simplifiée (docs/ADA-2027.md) : plus de notifications ligue, défi hors chemin, habitudes, bilans, groupes vers un compte dont la dernière app vue (Ton chemin) l'atteint ; ce build a forcément Ton chemin (`shared/ada-build.ts`) | `999999999` (inactif) |
+| `APP_IOS_PLANS_BUILD` (`APP_ANDROID_…`) | premier build « Plans » (docs/adr/0001-plans.md §2) : `Me.plans` n'est rendu qu'à partir de lui (`shared/plans-build.ts`) ; les routes `/v1/plans`, `/v1/places`, `/v1/tastes` et `/v1/seance` sont neuves, les anciennes builds ne les appellent pas | `999999999` (inactif) |
 
 L'API refuse de démarrer si le minimum dépasse le dernier build. Le numéro de build est celui d'EAS
 (`appVersionSource: remote`, `autoIncrement`) : il se lit dans App Store Connect › TestFlight.
