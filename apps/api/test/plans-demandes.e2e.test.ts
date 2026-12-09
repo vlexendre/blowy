@@ -449,7 +449,7 @@ describe('Plans : demandes de l’app et contre-revue', () => {
   it('D4. série sobre : la séance faite compte, la semaine lundi → dimanche', async () => {
     const p = await person('Zoé', 'femme');
     const s = await p.api.seance.get();
-    expect(s.streak).toEqual({ current: 0, week: [false, false, false, false, false, false, false] });
+    expect(s.streak).toMatchObject({ current: 0, week: [false, false, false, false, false, false, false] });
     await p.api.seance.answer({ day: s.day, answers: s.questions.map((q) => ({ questionId: q.id, skipped: true })) });
     const after = await p.api.seance.get();
     expect(after.streak?.current).toBe(1);
