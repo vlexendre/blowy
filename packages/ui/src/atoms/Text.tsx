@@ -4,7 +4,7 @@ import { Platform, Text as RNText, type TextProps as RNTextProps, type StyleProp
 
 import { useInk, useMute } from '../lib/ink';
 import { frenchChildren } from '../lib/runs';
-import { opacity, type } from '../theme';
+import { type } from '../theme';
 
 export interface TextProps extends RNTextProps {
   /** Style typographique de `tokens.type`. Défaut : `body`. */
@@ -64,7 +64,8 @@ export function Text({ variant = 'body', color: tint, dim, muted, center, size, 
   const mute = useMute();
   const nested = useContext(InText);
   const base = type[variant];
-  const fg = tint ?? (muted ? mute : ink);
+  // `dim` : la couleur secondaire du contexte (jamais une encre transparente sur du texte : 2:1).
+  const fg = tint ?? (muted || dim ? mute : ink);
   const wanted = renderedSize(variant, size);
   const px = tabLabel ? wanted : Math.max(MIN_TEXT_SIZE, wanted);
   const sized =
@@ -73,7 +74,7 @@ export function Text({ variant = 'body', color: tint, dim, muted, center, size, 
       : null;
   // Relevé au plancher : l'interlignage serré prévu pour la petite taille ferait chevaucher les lignes.
   const raised = px !== wanted ? { lineHeight: Math.round(px * 1.25) } : null;
-  const composed = [base, { color: fg }, sized, dim && styles.dim, center && styles.center, style, raised];
+  const composed = [base, { color: fg }, sized, center && styles.center, style, raised];
   // Un morceau imbriqué ne reçoit pas le recadrage iOS (marges et marge intérieure de `fitLineHeight`) : seul le
   // parent a un cadre. Les espaces normales avant « ? ! : ; » deviennent insécables (voir `lib/runs`).
   const text = (
@@ -170,6 +171,5 @@ function fitWebBox(flat: TextStyle, fontSize: number, lineHeight: number, { line
 }
 
 const styles = StyleSheet.create({
-  dim: { opacity: opacity.dim },
   center: { textAlign: 'center' },
 });

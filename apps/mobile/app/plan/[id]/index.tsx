@@ -159,7 +159,12 @@ export default function PlanScreen() {
     ) : footer.kind === 'full' ? (
       <PlanActionBar note={t.plan.fullText} label={t.plan.full} done plain />
     ) : (
-      <PlanActionBar note={plan.status === 'cancelled' || plan.status === 'removed' || plan.status === 'expired' ? t.plan.cancelled : t.plan.over} label={t.plan.back} onPress={back} />
+      // Plan terminé ou annulé : la phrase seule (le retour est déjà en haut) ; une tablée qui a une histoire la propose.
+      <PlanActionBar
+        note={plan.status === 'cancelled' || plan.status === 'removed' || plan.status === 'expired' ? t.plan.cancelled : t.plan.over}
+        label={confirmed && plan.story.length > 0 && pet ? t.plan.shareStory : ''}
+        onPress={confirmed && plan.story.length > 0 && pet ? () => void story.share(t.plan.shareStoryMessage(pet.name), config.webUrl) : undefined}
+      />
     );
 
   return (
@@ -188,7 +193,7 @@ export default function PlanScreen() {
             layout={confirmed ? 'row' : 'pile'}
             accessibilityLabel={t.seatsA11y(plan.seatsTaken, plan.capacity)}
           />
-          {plusWouldShow && !me.data?.plus ? <Button label={t.plan.seeFaces} icon="eye" variant="link" onPress={() => openPlus('map')} /> : null}
+          {plusWouldShow && !me.data?.plus ? <Button label={t.plan.seeFaces} icon="eye" variant="accentLink" onPress={() => openPlus('map')} /> : null}
           {!confirmed ? <Text muted>{mine ? t.plan.postedByYou : host?.displayName ? t.plan.postedBy(host.displayName) : ''}</Text> : null}
           {plan.tour && mine ? <Button label={t.plan.tour(petName, plan.tour.shown)} variant="link" iconRight="chevron" onPress={() => router.push({ pathname: '/plan/[id]/tournee', params: { id: plan.id } })} /> : null}
           {plan.why && pet && !confirmed ? <MinimoaSays pet={pet} kicker={t.plan.why(petName)} line={plan.why} /> : null}

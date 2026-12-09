@@ -1,6 +1,6 @@
 import type { Outfit, Species } from '@blowy/domain';
 import { type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { Glyph } from '../atoms/Glyph';
 import { Objet } from '../atoms/Objet';
@@ -14,13 +14,18 @@ export interface VerifCompareProps {
   pet: { species: Species; outfit?: Outfit | null };
   /** La photo prise (après la prise de vue) ; avant : l'appareil photo. */
   photoUri?: string | null;
+  /**
+   * La même photo, floutée ici pour l'exemple seulement (ta propre photo, que tu vois déjà nette) ; absente : un visage
+   * fictif déjà flouté. Les autres ne reçoivent jamais que la vignette floue faite par le serveur.
+   */
+  blurUri?: string | null;
   leftLabel: string;
   rightLabel: string;
   accessibilityLabel: string;
 }
 
 /** V7-Verif : ta photo → ce que les autres voient avant la confirmation (floue, ton minimoa en médaillon). */
-export function VerifCompare({ pet, photoUri, leftLabel, rightLabel, accessibilityLabel }: VerifCompareProps) {
+export function VerifCompare({ pet, photoUri, blurUri, leftLabel, rightLabel, accessibilityLabel }: VerifCompareProps) {
   return (
     <View style={styles.compare} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       <View style={styles.side}>
@@ -32,6 +37,9 @@ export function VerifCompare({ pet, photoUri, leftLabel, rightLabel, accessibili
       <Glyph name="arrow" size={22} color={color.mute} />
       <View style={styles.side}>
         <View style={[styles.disc, styles.blur]}>
+          <View style={styles.face}>
+            <Image source={blurUri ? { uri: blurUri } : EXAMPLE_BLURRED} blurRadius={blurUri ? 18 : 0} style={styles.faceImg} accessibilityIgnoresInvertColors />
+          </View>
           <View style={styles.medal}>
             <PetBadge species={pet.species} outfit={pet.outfit} size={30} background={petTint[pet.species]} />
           </View>
@@ -68,11 +76,15 @@ export function CameraOval({ children, onShutter, shutterLabel, busy }: CameraOv
 }
 
 const DISC = 72;
+/** Visage fictif (portrait généré), déjà flouté dans le fichier : aucune image nette n'est livrée. */
+const EXAMPLE_BLURRED = require('../../assets/misc/visage_flou.jpg') as number;
 const styles = themed(() => ({
   compare: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
   side: { alignItems: 'center', gap: 6, width: 140 },
   disc: { width: DISC, height: DISC, borderRadius: DISC / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: color.card },
   blur: { backgroundColor: theme.disqueFlou },
+  face: { width: DISC, height: DISC, borderRadius: DISC / 2, overflow: 'hidden' },
+  faceImg: { width: DISC, height: DISC },
   medal: { position: 'absolute', right: -4, bottom: -4, borderRadius: 999, padding: 2, backgroundColor: color.night },
   cam: { alignItems: 'center', gap: 28 },
   oval: { width: 232, height: 300, borderRadius: 150, overflow: 'hidden', borderWidth: 4, borderColor: color.accent, backgroundColor: color.card },

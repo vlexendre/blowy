@@ -1,6 +1,6 @@
 import { Text as RNText, type StyleProp, StyleSheet, type TextStyle } from 'react-native';
 
-import { useInk } from '../lib/ink';
+import { useInk, useMute } from '../lib/ink';
 import { countRunWords, normalizeRuns, revealTokens } from '../lib/runs';
 import { DISPLAY_SCALE, displayLeading, displaySize, displayTracking } from '@blowy/tokens';
 
@@ -62,13 +62,16 @@ export function countWords(text: TitleContent): number {
 /** Titre en capitales (Allo ExtraBold), avec sa partie estompée. `size` est une taille de maquette (`displaySize`). */
 export function Title({ text, variant = 'h1', size, color, center, numberOfLines, style, accessibilityLabel, reveal }: TitleProps) {
   const contextInk = useInk();
+  const mute = useMute();
   const ink = color ?? contextInk;
   const segments = typeof text === 'string' ? [{ text }] : text;
   // Un seul `Text` parent ; espaces des jointures au début du morceau suivant (voir `lib/runs`).
   const runs = normalizeRuns(segments);
   const fontSize = size === undefined ? type[variant].fontSize : displaySize(size);
   const metrics = { fontSize, lineHeight: Math.round(fontSize * displayLeading), letterSpacing: fontSize * displayTracking };
-  const dimColor = alpha(ink, opacity.dim);
+  // Segments estompés : la couleur secondaire du contexte (texte2 sur le fond, encre des scènes sur une scène),
+  // jamais une encre transparente (2:1 sur le corail).
+  const dimColor = color && color !== contextInk ? alpha(color, opacity.mute) : mute;
   const composed = [type[variant], styles.base, { color: ink }, metrics, center && styles.center, style];
   return (
     <RNText

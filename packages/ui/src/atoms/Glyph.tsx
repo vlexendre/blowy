@@ -232,8 +232,15 @@ function draw(name: GlyphName, s: number, c: string, sw: number, filled: boolean
       // Réglages (en-tête de Moi).
       return (
         <Svg width={s} height={s} viewBox="0 0 24 24">
-          <Path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" stroke={c} strokeWidth={2} fill="none" />
-          <Path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke={c} strokeWidth={2} strokeLinecap="round" />
+          {/* Engrenage au trait (forme des réglages d'iOS), jamais un soleil. */}
+          <Circle cx={12} cy={12} r={3} stroke={c} strokeWidth={2} fill="none" />
+          <Path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+            stroke={c}
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+            fill="none"
+          />
         </Svg>
       );
     case 'heart':

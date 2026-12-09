@@ -30,7 +30,14 @@ export interface PlanFloatCardProps {
 export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, openA11y, says }: PlanFloatCardProps) {
   return (
     <View style={styles.card}>
-      <Pressable onPress={onOpen} accessibilityLabel={openA11y} scaleTo={1} style={styles.top}>
+      {/* Un seul élément pour VoiceOver : ouvrir, l'heure et le lieu, la phrase du minimoa, la tablée. */}
+      <Pressable
+        onPress={onOpen}
+        accessibilityRole="button"
+        accessibilityLabel={[openA11y, info, says?.line, seatsA11y].filter(Boolean).join('. ')}
+        scaleTo={1}
+        style={styles.top}
+      >
         <Text variant="bodyBold" size={19} numberOfLines={3}>
           {balanceTitle(title)}
         </Text>

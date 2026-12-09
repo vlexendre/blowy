@@ -6,7 +6,7 @@
  * existant n'en a pas encore (`Me.plans.photoVerifiedAt` nul).
  */
 import { ApiError } from '@blowy/api-client';
-import { announce, Avatar, Banner, Button, CameraOval, Header, ScreenTemplate, Stack, Text, Title, TrustLine, VerifCompare } from '@blowy/ui';
+import { announce, Avatar, Banner, Button, CameraOval, Header, ScreenTemplate, Stack, Text, Title, VerifCompare } from '@blowy/ui';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -125,7 +125,9 @@ export default function Verif() {
           <Stack gap={16} top={8}>
             <Title text={t.retryTitle} variant="h1" />
             <Text size={16}>{selfie.error instanceof ApiError && selfie.error.message ? selfie.error.message : t.retryLine}</Text>
-            <TrustLine text={t.rule} glyph="eye" />
+            <Text size={15} muted>
+              {t.rule}
+            </Text>
           </Stack>
         </ScreenTemplate>
       </ScreenMotion>
@@ -148,9 +150,11 @@ export default function Verif() {
           <Text size={16} muted>
             {t.line}
           </Text>
-          {pet ? <VerifCompare pet={pet} photoUri={shot && !retryCode && !refusedCode ? shot : null} leftLabel={t.yours} rightLabel={t.before} accessibilityLabel={t.compareA11y} /> : null}
-          {/* La règle, dite avant la prise de vue. */}
-          <TrustLine text={t.rule} glyph="eye" />
+          {pet ? <VerifCompare pet={pet} blurUri={me?.avatarUrl ?? null} photoUri={shot && !retryCode && !refusedCode ? shot : null} leftLabel={t.yours} rightLabel={t.before} accessibilityLabel={t.compareA11y} /> : null}
+          {/* La règle, dite avant la prise de vue (centrée, sans pictogramme, comme la maquette). */}
+          <Text size={15} muted center>
+            {t.rule}
+          </Text>
           {refusedCode ? <Banner tone="error" title={t.refused} text={errorText(selfie.error, t.error)} /> : selfie.isError ? <Banner tone="error" text={t.error} /> : null}
           {denied ? <Banner tone="info" text={t.cameraDenied} /> : null}
         </Stack>

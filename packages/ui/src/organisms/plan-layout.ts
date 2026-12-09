@@ -2,7 +2,8 @@
 
 /** Taille d'une étiquette (`PlanPin`), médaillon compris. */
 export const PIN_W = 168;
-export const PIN_H = 62;
+/** Hauteur d'une étiquette : titre sur deux lignes + une ligne d'info (la grille n'en pose jamais deux l'une sur l'autre). */
+export const PIN_H = 80;
 
 /**
  * Pose les étiquettes une à une (déterministe) : chacune au plus près de son point, sans chevaucher les précédentes

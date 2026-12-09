@@ -4,7 +4,6 @@
  * évènement, un seul endroit). Ni bandeau de série ni « + » (§3.13) : on rencontre par les plans.
  */
 
-import { speciesColor } from '@blowy/tokens';
 import {
   Appear,
   Banner,
@@ -121,12 +120,14 @@ export default function ChatsScreen() {
                 );
               })}
             </Card>
-            {list.length > 0 ? (
-              <Text variant="bodyBold" size={18} accessibilityRole="header">
-                {plansText.chats.links}
-              </Text>
-            ) : null}
           </Stack>
+        ) : null}
+
+        {/* « Tes liens », même sans plan en cours (V7-Chats). */}
+        {list.length > 0 ? (
+          <Text variant="bodyBold" size={18} accessibilityRole="header">
+            {plansText.chats.links}
+          </Text>
         ) : null}
 
         {links.isError && !links.data ? (
@@ -177,9 +178,6 @@ export default function ChatsScreen() {
                       : l.lastMessage?.author === 'other_pet'
                         ? `${l.other.pet.name} :`
                         : undefined
-                  }
-                  previewAuthorColor={
-                    l.lastMessage?.author === 'other_pet' ? speciesColor[l.other.pet.species] : undefined
                   }
                   streak={0}
                   streakUnit={t.streakUnit}

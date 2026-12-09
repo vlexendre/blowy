@@ -528,7 +528,8 @@ export function PlusOffer({ pet, reason = 'generic', item, member = false, onClo
           }}
           offersLabel={t.offersLabel}
           renewal={chosenTile ? { strong: chosenTile.renewal, rest: t.plans.renewalRest } : null}
-          ctaLabel={unavailable ? t.cta.retry : !sellable ? t.cta.unavailable : t.plans.subscribe}
+          // Hors iPhone (rien à vendre ici) : pas de bouton désactivé, la ligne d'état le dit.
+          ctaLabel={unavailable ? t.cta.retry : !sellable ? undefined : t.plans.subscribe}
           onCta={unavailable ? retry : sellable && chosenTile && !buy.isPending ? buyTile : undefined}
           ctaDisabled={unavailable ? paywall.isFetching || store.isFetching : !sellable || !chosenTile}
           ctaLoading={buy.isPending || paywall.isLoading || storeLoading}

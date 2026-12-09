@@ -54,7 +54,7 @@ export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false
             {info}
           </Text>
         </View>
-        <SeatFaces seats={seats} size={22} accessibilityLabel={seatsA11y} />
+        <SeatFaces seats={seats} size={30} accessibilityLabel={seatsA11y} />
       </View>
       <Glyph name="chevron" size={16} color={color.mute} />
     </Pressable>

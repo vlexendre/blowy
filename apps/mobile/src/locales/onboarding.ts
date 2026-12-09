@@ -4,7 +4,7 @@
  * connexion, préparation, « tout est prêt », invitations ; puis l'écran « compte suspendu ». Minimoa+ : `locales/plus.ts`.
  * À partir de la création, c'est le minimoa qui parle : il pose les questions (première personne, tutoiement).
  */
-import { TODO, visionText } from '@blowy/content';
+import { visionText } from '@blowy/content';
 import type { VisionAxis } from '@blowy/domain';
 import { liveMessages, messages } from './runtime';
 

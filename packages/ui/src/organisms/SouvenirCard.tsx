@@ -26,7 +26,7 @@ export interface SouvenirCardProps {
 }
 
 /**
- * Souvenir d'un plan (V7-Souvenir) : fond orange, encre sombre ; la date, le titre en étiquette d'encre (droite), les
+ * Souvenir d'un plan (V7-Souvenir) : scène corail, encre sombre ; la date, le titre posé sur la scène, les
  * minimoas de la tablée, la phrase. Ni prénom, ni visage, ni nom de lieu, dans l'app comme sur la carte partagée.
  */
 export function SouvenirCard({ ref, date, title, pets, line, story, offscreen, accessibilityLabel }: SouvenirCardProps) {
@@ -35,21 +35,16 @@ export function SouvenirCard({ ref, date, title, pets, line, story, offscreen, a
       <Text variant="bodyBold" size={story ? 20 : 17} color={SCENE_INK}>
         {date}
       </Text>
-      <View style={styles.chip}>
-        <Text variant="bodyBold" size={story ? 20 : 17} color={color.pure}>
-          {title}
-        </Text>
-      </View>
+      {/* Le titre posé directement sur la scène (maquette), pas d'étiquette. */}
+      <Title text={title.toUpperCase()} size={story ? 30 : 24} color={SCENE_INK} />
       <View style={styles.pets}>
         {pets.slice(0, 6).map((p, i) => (
           <PetBadge key={i} species={p.species} outfit={p.outfit} size={story ? 48 : 40} background={petTint[p.species]} ring={color.pure} />
         ))}
       </View>
-      {story ? <Title text={line} size={30} color={SCENE_INK} /> : (
-        <Text variant="bodyBold" size={18} color={SCENE_INK}>
-          {line}
-        </Text>
-      )}
+      <Text variant="bodyBold" size={story ? 20 : 17} color={SCENE_INK}>
+        {line}
+      </Text>
     </>
   );
   if (story) {
@@ -61,7 +56,7 @@ export function SouvenirCard({ ref, date, title, pets, line, story, offscreen, a
         style={offscreen ? captureOnly.host : undefined}
       >
         <View ref={ref} collapsable={false} style={styles.story}>
-          <Panel gradient="orange" radius={0} padding="none" ink={SCENE_INK} style={styles.storyFill}>
+          <Panel gradient="coral" radius={0} padding="none" ink={SCENE_INK} style={styles.storyFill}>
             {body}
             <Text variant="bodyBold" size={16} color={SCENE_INK} center style={styles.url}>
               {story.url}
@@ -73,7 +68,7 @@ export function SouvenirCard({ ref, date, title, pets, line, story, offscreen, a
   }
   return (
     <View accessible accessibilityLabel={accessibilityLabel}>
-      <Panel gradient="orange" radius={radius.card} padding="none" ink={SCENE_INK} style={styles.app}>
+      <Panel gradient="coral" radius={radius.card} padding="none" ink={SCENE_INK} style={styles.app}>
         {body}
       </Panel>
     </View>
@@ -85,7 +80,6 @@ const styles = themed(() => ({
   story: { ...STORY_SIZE, overflow: 'hidden' },
   // Zones libres de texte des stories : 84 pt en haut, 114 pt en bas.
   storyFill: { flex: 1, paddingTop: 96, paddingHorizontal: 28, gap: space.lg },
-  chip: { alignSelf: 'flex-start', backgroundColor: SCENE_INK, borderRadius: radius.field, paddingHorizontal: 12, paddingVertical: 8 },
   pets: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   url: { position: 'absolute', left: 0, right: 0, bottom: 120 },
 }));

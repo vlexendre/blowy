@@ -3,7 +3,6 @@
  * (Moi), la carte « on t'a dit bonjour » des chats et l'épingle de la carte. Les questions, les options, les réactions,
  * les titres des unités et la personne du jour viennent du serveur : rien de tout ça n'est ici.
  */
-import { TODO } from '@blowy/content';
 
 import { messages, plural } from './runtime';
 

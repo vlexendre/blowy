@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Button } from '../atoms/Button';
 import { Text } from '../atoms/Text';
 import { StatusLine } from '../molecules/StatusLine';
-import { color, space, themed } from '../theme';
+import { space, themed } from '../theme';
 
 export interface PlanActionBarProps {
   /** Une phrase au-dessus (« Nino attend encore quelqu’un pour confirmer. »). */
@@ -28,7 +28,7 @@ export function PlanActionBar({ note, linkLabel, onLink, label, onPress, done = 
       {note ? <Text size={16}>{note}</Text> : null}
       <View style={styles.row}>
         {linkLabel && onLink ? <Button label={linkLabel} variant="link" onPress={onLink} /> : null}
-        {done ? (
+        {!label ? null : done ? (
           <StatusLine label={label} plain={plain} style={styles.main} />
         ) : (
           <Button label={label} onPress={onPress} disabled={disabled} loading={loading} block style={styles.main} />
@@ -39,7 +39,8 @@ export function PlanActionBar({ note, linkLabel, onLink, label, onPress, done = 
 }
 
 const styles = themed(() => ({
-  root: { gap: space.sm, paddingTop: space.sm, borderTopWidth: 1, borderTopColor: color.line },
+  // Pas de filet au-dessus du pied (revue V7).
+  root: { gap: space.sm, paddingTop: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   main: { flex: 1 },
 }));

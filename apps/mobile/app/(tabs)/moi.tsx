@@ -59,7 +59,7 @@ export default function Moi() {
   if (!me.data) {
     return (
       <ScreenMotion>
-        <TabTemplate gutter={12} gap={8} top={6}>
+        <TabTemplate gutter={16} gap={8} top={6}>
           {me.isError ? (
             <Banner tone="error" title={common.errorTitle} text={moi.tab.errorText} actionLabel={common.retry} onAction={() => void me.refetch()} />
           ) : (
@@ -94,7 +94,7 @@ export default function Moi() {
 
   return (
     <ScreenMotion>
-      <TabTemplate refreshControl={refresh} gutter={12} gap={20} top={6}>
+      <TabTemplate refreshControl={refresh} gutter={16} gap={20} top={6}>
         <Stagger onceKey="moi-v7" step={55}>
           <MeHead
             key="head"

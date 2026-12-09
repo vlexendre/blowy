@@ -6,12 +6,12 @@ import { Badge } from '../atoms/Badge';
 import { Chip } from '../atoms/Chip';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
-import { AvatarPair } from '../molecules/AvatarPair';
+import { Avatar } from '../atoms/Avatar';
 import { LevelPill } from '../molecules/LevelPill';
 import { LinkMoodIcon } from '../molecules/LinkMoodIcon';
 import { StreakPill } from '../molecules/StreakPill';
 import { layout } from '../lib/styles';
-import { color, extra, space, speciesColor, veil, themed } from '../theme';
+import { color, extra, space, veil, themed } from '../theme';
 import type { LinkLook } from '../types';
 
 export interface LinkRowProps {
@@ -24,6 +24,7 @@ export interface LinkRowProps {
   levelLabel?: string;
   /** Préfixe coloré de l'aperçu (« nino : »). */
   previewAuthor?: string;
+  /** Ignoré en V7 : l'auteur s'écrit à l'encre (contraste). Gardé pour les anciens appels. */
   previewAuthorColor?: string;
   /** Aperçu quand aucun message n'existe encore. */
   emptyPreview?: string;
@@ -55,7 +56,6 @@ export const LinkRow = memo(function LinkRow({
   timeLabel,
   levelLabel,
   previewAuthor,
-  previewAuthorColor,
   emptyPreview,
   mood,
   newLabel,
@@ -73,7 +73,7 @@ export const LinkRow = memo(function LinkRow({
   const preview = link.lastMessage?.preview ?? emptyPreview ?? '';
   const a11y =
     accessibilityLabel ??
-    [other.displayName, preview, timeLabel, mood?.label, turnLabel, levelLabel].filter(Boolean).join(', ');
+    [other.displayName, newLabel, preview, timeLabel, mood?.label, turnLabel, noteLabel, levelLabel].filter(Boolean).join(', ');
   return (
     <Pressable
       onPress={onPress}
@@ -83,11 +83,8 @@ export const LinkRow = memo(function LinkRow({
       accessibilityLabel={a11y}
       style={[layout.row, styles.row]}
     >
-      <AvatarPair
-        size={42}
-        first={{ pet: myPet, hidden: true }}
-        second={{ pet: other.pet, uri: other.avatarUrl, face: other.face, name: other.displayName }}
-      />
+      {/* Un seul portrait de 56 pt (V7-Chats) : la personne, son minimoa en médaillon si son visage est flou. */}
+      <Avatar size={56} uri={other.avatarUrl} face={other.face} pet={other.pet} name={other.displayName} />
       <View style={[layout.grow, styles.body]}>
         <View style={[layout.row, layout.gapSm]}>
           <Text variant="bodyHeavy" size={17} numberOfLines={1} style={layout.shrink}>
@@ -109,14 +106,14 @@ export const LinkRow = memo(function LinkRow({
             style={layout.grow}
           >
             {previewAuthor ? (
-              <Text variant="bodyBold" size={14} color={previewAuthorColor ?? speciesColor[myPet.species]}>
+              <Text variant="bodyBold" size={14} color={color.white}>
                 {previewAuthor}
               </Text>
             ) : null}
             {/* L'espace ouvre la suite plutôt que de finir le nom en couleur (voir `lib/runs`). */}
             {previewAuthor ? ` ${preview}` : preview}
           </Text>
-          <Badge count={unread} />
+          <Badge count={unread} tone="accent" />
         </View>
         {mood ? (
           <View style={[layout.row, styles.mood]}>

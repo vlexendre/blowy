@@ -2,7 +2,6 @@
  * Accueil (V7-Accueil) : la scène du minimoa (humeur, bulle, soins), la séance du jour et sa série ; plus l'écran
  * d'avant-demande des notifications, montré une fois depuis l'accueil.
  */
-import { TODO } from '@blowy/content';
 
 import { messages, plural } from './runtime';
 

@@ -10,7 +10,7 @@ import { Loader } from './Loader';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 
-export type ButtonVariant = 'accent' | 'white' | 'scene' | 'onScene' | 'dark' | 'ghost' | 'glass' | 'danger' | 'link' | 'off';
+export type ButtonVariant = 'accent' | 'white' | 'scene' | 'onScene' | 'dark' | 'ghost' | 'glass' | 'danger' | 'link' | 'accentLink' | 'off';
 /** `chip` : pilule de 40 pt au libellé de puce (12 pt), comme « au hasard » dans un champ. */
 export type ButtonSize = 'chip' | 'sm' | 'md' | 'lg';
 
@@ -60,6 +60,8 @@ const VARIANTS: Record<ButtonVariant, { bg: string; ink: string; border?: string
   danger: { bg: color.danger, ink: color.pure },
   /** Texte seul, gris (« pas cette fois » sous un bouton principal). */
   link: { bg: 'transparent', ink: color.mute },
+  /** Lien d'accent, aligné à gauche (« Voir les visages »). */
+  accentLink: { bg: 'transparent', ink: color.link },
 }));
 
 const isGlyph = (v: unknown): v is GlyphName => typeof v === 'string';
@@ -89,7 +91,7 @@ export function Button({ label, onPress, variant = 'accent', size = 'lg', icon, 
         subLabel ? { minHeight: h + 10, paddingVertical: 6 } : { height: h },
         { backgroundColor: v.bg, paddingHorizontal: size === 'chip' ? space.md + 2 : size === 'sm' ? space.lg : space.xl - 2 },
         v.border ? { borderWidth: sizes.border, borderColor: v.border } : null,
-        full ? styles.block : styles.inline,
+        variant === 'accentLink' ? styles.start : full ? styles.block : styles.inline,
         // « Pas encore actif » (`off`) dit déjà son état par ses couleurs, lisibles (≥ 4,5:1) : pas d'opacité en plus.
         disabled && !loading && variant !== 'off' ? styles.disabled : null,
         style,
@@ -125,6 +127,7 @@ const styles = StyleSheet.create({
   base: { borderRadius: radius.button, alignItems: 'center', justifyContent: 'center' },
   block: { alignSelf: 'stretch' },
   inline: { alignSelf: 'flex-start' },
+  start: { alignSelf: 'flex-start', paddingHorizontal: 0, minHeight: 44 },
   content: { gap: space.sm + 2 },
   disabled: { opacity: opacity.disabled },
   hidden: { opacity: 0 },

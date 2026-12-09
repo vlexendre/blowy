@@ -42,7 +42,8 @@ function FreeSeat({ size }: { size: number }) {
  */
 export function SeatFaces({ seats, size = 30, layout = 'pile', accessibilityLabel, style }: SeatFacesProps) {
   const pile = layout === 'pile';
-  const overlap = pile ? -Math.round(size * 0.34) : 0;
+  // Chevauchement léger (~10 %) : le médaillon d'espèce de chaque visage reste visible.
+  const overlap = pile ? -Math.round(size * 0.1) : 0;
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} style={[styles.row, !pile && styles.gapRow, style]}>
       {seats.map((s, i) => (

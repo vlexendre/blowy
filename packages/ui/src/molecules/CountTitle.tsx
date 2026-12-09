@@ -2,9 +2,8 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
-import { useInk } from '../lib/ink';
+import { useMute } from '../lib/ink';
 import { CountUp } from '../motion/CountUp';
-import { alpha, opacity } from '../theme';
 
 export interface CountTitleProps {
   /** « VOS ÉTAPES ». */
@@ -22,8 +21,7 @@ export interface CountTitleProps {
 
 /** Titre de section suivi de son compteur estompé (« VOS ÉTAPES · 4 »), le nombre défile comme un compteur. */
 export function CountTitle({ title, count, from = 0, size = 24, hint, style }: CountTitleProps) {
-  const ink = useInk();
-  const dim = alpha(ink, opacity.dim);
+  const dim = useMute();
   return (
     <View style={[styles.row, style]}>
       <View style={styles.title} accessible accessibilityRole="header" accessibilityLabel={`${title} · ${count}`}>

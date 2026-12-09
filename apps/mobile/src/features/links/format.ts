@@ -3,7 +3,7 @@ import type { Link } from '@blowy/contract';
 import { APP_TIMEZONE, dayOf, daysBetween } from '@blowy/domain';
 
 import { dates } from '@/locales/chats';
-import { formatDate, upperFirst } from '@/locales/runtime';
+import { formatDate, getLocale, upperFirst } from '@/locales/runtime';
 
 const weekdayOf = (day: string): number => new Date(`${day}T12:00:00Z`).getUTCDay();
 
@@ -26,7 +26,10 @@ export function timeLabel(at: string, now: Date = new Date()): string {
   const day = dayOf(date);
   const diff = daysBetween(day, dayOf(now));
   if (diff <= 0) {
-    return formatDate(date, { timeZone: APP_TIMEZONE, hour: '2-digit', minute: '2-digit' });
+    // « 21 h 04 » (typographie française, comme les plans) ; les autres langues gardent leur format.
+    return getLocale() === 'fr'
+      ? formatDate(date, { timeZone: APP_TIMEZONE, hour: 'numeric', minute: '2-digit', hour12: false }).replace(/^(\d{1,2})[:h]\s?(\d{2})$/, '$1 h $2')
+      : formatDate(date, { timeZone: APP_TIMEZONE, hour: 'numeric', minute: '2-digit' });
   }
   if (diff === 1) return upperFirst(dates.yesterday);
   if (diff < 7) return dates.weekdaysShort[weekdayOf(day)] ?? '';

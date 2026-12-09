@@ -32,7 +32,7 @@ export function PlanPin({ title, info, hostPet, featured = false, selected = fal
     <Pressable onPress={onPress} accessibilityLabel={accessibilityLabel} accessibilityState={{ selected }} style={[styles.wrap, { maxWidth }]}>
       <View style={[styles.ring, selected && styles.ringOn]}>
         <View style={styles.card}>
-          <Text variant="bodyBold" size={14} color={color.dark} numberOfLines={1}>
+          <Text variant="bodyBold" size={14} color={color.dark} numberOfLines={2}>
             {title}
           </Text>
           <Text size={13} color={color.dark} numberOfLines={1} style={styles.info}>

@@ -11,6 +11,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
 import { MessageBubble } from '../molecules/MessageBubble';
+import { SpeechBubble } from '../molecules/SpeechBubble';
 import { InkProvider } from '../lib/ink';
 import { hapticFor } from '../lib/haptics';
 import { ease, springs, useReducedMotion } from '../lib/motion';
@@ -19,7 +20,7 @@ import { Appear } from '../motion/Appear';
 import { Burst } from '../motion/Burst';
 import { Pulse } from '../motion/PopIn';
 import { TypingDots } from '../motion/TypingDots';
-import { alpha, color, craft, motion, radius, shadow, size, space, veil, themed } from '../theme';
+import { alpha, color, craft, motion, radius, SCENE_INK, shadow, size, space, veil, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 export interface WelcomeTemplateProps {
@@ -152,7 +153,7 @@ export function WelcomeTemplate({ brand, tagline, title, subtitle, chat, pet, pr
       </Appear>
 
       <InkProvider value={color.scene}>
-        <Appear from="above" distance={10} delay={80} style={[layout.rowBetween, styles.top, { paddingTop: insets.top + 10 }]}>
+        <Appear from="above" distance={10} delay={80} style={[layout.rowBetween, styles.top, { paddingTop: subtitle ? Math.max(insets.top, 0) + 24 : insets.top + 10 }]}>
           <View style={styles.brand}>
             <Text variant="bodyHeavy" size={26} color={color.pure} style={styles.brandText}>
               {brand}
@@ -170,9 +171,10 @@ export function WelcomeTemplate({ brand, tagline, title, subtitle, chat, pet, pr
           ) : null}
         </Appear>
         <Appear delay={160} distance={16} style={styles.title}>
-          <Title text={title} size={subtitle ? 44 : 58} />
+          <Title text={title} size={subtitle ? 26 : 58} />
+          {/* V7 : la sous-ligne est séparée du titre, en encre des scènes pleine (jamais estompée). */}
           {subtitle ? (
-            <Text variant="bodyBold" size={18} style={styles.subtitle}>
+            <Text variant="bodyBold" size={17} color={SCENE_INK} style={styles.subtitle}>
               {subtitle}
             </Text>
           ) : null}
@@ -194,7 +196,11 @@ export function WelcomeTemplate({ brand, tagline, title, subtitle, chat, pet, pr
       {chat.map((m, i) =>
         i < shown || typing === i ? (
           <View key={i} pointerEvents="none" style={[styles.chat, { top: chatTop(i), width: chatWidth(i) }]}>
-            {i < shown ? (
+            {i < shown && chat.length === 1 ? (
+              <Appear key="msg" from="below" distance={8} scale={0.92} duration={200}>
+                <SpeechBubble text={m.text} tone="light" tail="left" />
+              </Appear>
+            ) : i < shown ? (
               <Appear key="msg" from={m.from === 'me' ? 'right' : 'below'} distance={m.from === 'me' ? 18 : 8} scale={0.92} duration={200}>
                 <MessageBubble
                   message={{ author: m.from === 'pet' ? 'my_pet' : 'me', kind: 'text', body: m.text, mediaUrl: null }}
@@ -218,7 +224,7 @@ export function WelcomeTemplate({ brand, tagline, title, subtitle, chat, pet, pr
           <Button label={primaryLabel} onPress={onPrimary} iconRight="arrow" />
         </Pulse>
         <Pressable onPress={onSecondary} accessibilityLabel={secondaryLabel} style={styles.secondary}>
-          <Text variant="bodyBold" size={15} color={color.mute}>
+          <Text variant="bodyBold" size={15} color={color.mute} style={styles.underline}>
             {secondaryLabel}
           </Text>
         </Pressable>
@@ -250,4 +256,5 @@ const styles = themed(() => ({
   chat: { position: 'absolute', left: space.lg, zIndex: 3 },
   actions: { position: 'absolute', left: 18, right: 18, gap: space.xs, zIndex: 4 },
   secondary: { height: 48, alignItems: 'center', justifyContent: 'center' },
+  underline: { textDecorationLine: 'underline' },
 }));
