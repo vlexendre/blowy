@@ -193,6 +193,8 @@ export function PetStage({
     speechSamples && speechSamples.length > 0 && sampleList.length === speechSamples.length
       ? { width: Math.max(...sampleList.map((x) => x.width)), height: Math.max(...sampleList.map((x) => x.height)) }
       : null;
+  // Avec des phrases à mesurer, la scène attend `widest` avant de poser le minimoa (taille fixée une fois).
+  const waiting = !!scene && !!speechSamples && speechSamples.length > 0 && widest === null;
   const layout = scene
     ? sceneLayout({ width: sceneWidth, height, species: pet.species, outfit: pet.outfit, pose: mood, max: petSize, bubble: measured, widest })
     : null;
@@ -230,7 +232,11 @@ export function PetStage({
           <Panel gradient={gradient ?? speciesGradient[pet.species]} radius={radius.scene} padding="none" overflow={lifted} style={styles.fill}>
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.nightScene, night]} />
             {/* Les dessins sont centrés sur leur toile (centre utile à 50 % ± 0,4 %) : la toile centrée centre le minimoa. */}
-            <View style={[styles.petCentered, { bottom: Math.round(height * (1 - SCENE_GROUND)), marginLeft: -shownSize / 2 }]} pointerEvents="box-none">
+            {/* Tant que les phrases possibles ne sont pas mesurées (une image), le minimoa attend : sa taille ne saute pas. */}
+            <View
+              style={[styles.petCentered, { bottom: Math.round(height * (1 - SCENE_GROUND)), marginLeft: -shownSize / 2 }, waiting ? styles.measure : null]}
+              pointerEvents="box-none"
+            >
               {petNode}
             </View>
             <View style={styles.sceneName} pointerEvents="box-none">

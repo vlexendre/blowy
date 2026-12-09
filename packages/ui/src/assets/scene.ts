@@ -12,6 +12,10 @@ import silhouette from './silhouette.json';
 export const SCENE_SPEECH = { top: 66, right: 14, padV: 8, size: 15, lines: 2, linesShifted: 3, tail: 7, maxWidth: 220, minWidth: 96 } as const;
 /** Le minimoa de la scène est posé à 10,5 % du bas : le bas de sa toile est à 89,5 % de la hauteur. */
 export const SCENE_GROUND = 0.895;
+/** Air entre la pointe de la queue de la bulle et l'obstacle. */
+export const SCENE_TAIL_AIR = 4;
+/** Réduction permise avant de déplacer la bulle (4 %). */
+export const SCENE_NUDGE = 0.04;
 /** Air entre la bulle (queue comprise) et le couvre-chef. */
 export const SCENE_AIR = 8;
 /** Plancher de la réduction du minimoa, en dernier recours (168/105 pour 198/124). */
@@ -50,13 +54,14 @@ export function bodyRightIn(species: Species, pose: string, band: { top: number;
 }
 
 /**
- * Le minimoa garde sa taille (`max`) : c'est la bulle qui s'adapte. Obstacles réels dans la tranche que la bulle occupe
- * (haut de bulle → bas + 8 pt) : le dessin de la pose (houppette, oreilles : `silhouette.json`) et le couvre-chef
- * (`headwearSpan`). S'ils la croisent, la bulle passe à droite de l'obstacle (+ 8 pt), sur 3 lignes au plus, sans queue
- * si elle ne pointe plus vers la tête.
- * La taille est fixée une fois par tenue et par pose (`stable`), d'après la plus longue phrase réellement possible dans
- * la scène (`widest`, mesurée depuis les textes) : elle ne saute jamais, avec ou sans bulle. Une phrase plus longue que
- * prévu se déplace ; le minimoa ne rapetisse (plancher 0,85) que si même la bulle déplacée ne tient pas.
+ * Où se pose la bulle et à quelle taille est le minimoa. Obstacles réels dans la tranche que la bulle occupe : le dessin
+ * de la pose (houppette, oreilles : `silhouette.json`) et le couvre-chef (`headwearSpan`), avec 8 pt d'air sous le corps
+ * de la bulle et au moins 4 pt sous la pointe de sa queue.
+ * Priorité : (a) la bulle à sa place, avec sa queue, quitte à réduire le minimoa d'au plus 4 % ; (b) la bulle déplacée à
+ * droite de l'obstacle, sur 3 lignes ; (c) seulement si même déplacée elle ne tient pas, réduire jusqu'à 0,85.
+ * La taille est fixée une fois par tenue (`stable`), d'après la plus longue phrase réellement possible dans la scène
+ * (`widest`, mesurée depuis les textes) : avec ou sans bulle, elle ne bouge plus. Une bulle réelle plus longue ne fait
+ * jamais descendre sous `stable` : elle se déplace, ou se tronque à 3 lignes.
  */
 export function sceneLayout(i: {
   width: number;
@@ -69,40 +74,50 @@ export function sceneLayout(i: {
   /** La plus longue phrase possible dans la scène, mesurée ; null : `SCENE_WIDEST`. */
   widest?: { width: number; height: number } | null;
 }): SceneLayout {
-  const full: SceneLayout = { petSize: i.max, bubbleLeft: null, lines: SCENE_SPEECH.lines, tail: true };
-  if (i.width <= 0) return full;
+  if (i.width <= 0) return { petSize: i.max, bubbleLeft: null, lines: SCENE_SPEECH.lines, tail: true };
   const bodyPose = bodyPoseFor(i.pose ?? 'neutre');
   const hatted = hasOutfit(i.outfit);
   const cx = i.width / 2;
-  const fits = (size: number, b: { width: number; height: number }): SceneLayout | null => {
+  /** Bord droit de l'obstacle (dessin + couvre-chef) dans la tranche de la bulle, en points ; -Infinity si rien. */
+  const obstacle = (size: number, b: { width: number; height: number }): number => {
     const h = size / RENDER_RATIO;
     const boxTop = i.height * SCENE_GROUND - h;
-    const bRight = i.width - SCENE_SPEECH.right;
-    const bLeft = bRight - b.width;
-    const bBottom = SCENE_SPEECH.top + b.height + SCENE_SPEECH.tail;
-    const band = { top: (SCENE_SPEECH.top - boxTop) / h, bottom: (bBottom + SCENE_AIR - boxTop) / h };
+    const body = SCENE_SPEECH.top + b.height;
+    // 8 pt d'air sous le corps de la bulle, au moins 4 pt sous la pointe de sa queue.
+    const bottom = Math.max(body + SCENE_AIR, body + SCENE_SPEECH.tail + SCENE_TAIL_AIR);
+    const band = { top: (SCENE_SPEECH.top - boxTop) / h, bottom: (bottom - boxTop) / h };
     const span = hatted ? headwearSpan(i.species, i.outfit, band, bodyPose) : null;
-    const body = bodyRightIn(i.species, bodyPose, band);
-    const right = Math.max(span ? span.right : -1, body);
-    const edge = right < 0 ? -Infinity : cx - size / 2 + right * size;
-    if (right < 0 || bLeft >= edge + SCENE_AIR) return { petSize: size, bubbleLeft: null, lines: SCENE_SPEECH.lines, tail: true };
-    const left = Math.ceil(edge + SCENE_AIR);
+    const right = Math.max(span ? span.right : -1, bodyRightIn(i.species, bodyPose, band));
+    return right < 0 ? -Infinity : cx - size / 2 + right * size;
+  };
+  const bRight = i.width - SCENE_SPEECH.right;
+  /** La bulle à sa place (en haut à droite, sa queue vers la tête) tient-elle ? */
+  const inPlace = (size: number, b: { width: number; height: number }) => bRight - b.width >= obstacle(size, b) + SCENE_AIR;
+  /** La bulle déplacée à droite de l'obstacle (3 lignes), ou null si elle serait trop étroite. */
+  const shifted = (size: number, b: { width: number; height: number }): SceneLayout | null => {
+    const left = Math.ceil(obstacle(size, b) + SCENE_AIR);
     if (bRight - left < SCENE_SPEECH.minWidth) return null;
-    // La queue (en bas à gauche) pointe encore vers la tête si la bulle commence au-dessus d'elle.
-    const headRight = cx + size * 0.3;
-    return { petSize: size, bubbleLeft: left, lines: SCENE_SPEECH.linesShifted, tail: left <= headRight };
+    return { petSize: size, bubbleLeft: left, lines: SCENE_SPEECH.linesShifted, tail: left <= cx + size * 0.3 };
   };
+  const placed = (size: number): SceneLayout => ({ petSize: size, bubbleLeft: null, lines: SCENE_SPEECH.lines, tail: true });
   const floor = Math.round(i.max * SCENE_MIN_SCALE);
-  const fitFrom = (start: number, b: { width: number; height: number }): SceneLayout | null => {
-    for (let size = start; size >= floor; size -= 2) {
-      const ok = fits(size, b);
-      if (ok) return ok;
+  const nudge = Math.round(i.max * (1 - SCENE_NUDGE));
+  /** Priorité : (a) réduire d'au plus 4 % en gardant la bulle à sa place, (b) la déplacer, (c) réduire jusqu'au plancher. */
+  const choose = (b: { width: number; height: number }): SceneLayout => {
+    for (let size = i.max; size >= nudge; size -= 2) if (inPlace(size, b)) return placed(size);
+    const moved = shifted(i.max, b);
+    if (moved) return moved;
+    for (let size = i.max - 2; size >= floor; size -= 2) {
+      if (inPlace(size, b)) return placed(size);
+      const m = shifted(size, b);
+      if (m) return m;
     }
-    return null;
+    return { petSize: floor, bubbleLeft: Math.max(0, bRight - SCENE_SPEECH.minWidth), lines: SCENE_SPEECH.linesShifted, tail: false };
   };
-  const stable = fitFrom(i.max, i.widest ?? SCENE_WIDEST)?.petSize ?? floor;
-  if (!i.bubble) return { ...full, petSize: stable };
-  const real = fitFrom(stable, i.bubble);
-  if (real) return real;
-  return { petSize: floor, bubbleLeft: Math.ceil(cx + (floor / 2) * 0.6 + SCENE_AIR), lines: SCENE_SPEECH.linesShifted, tail: false };
+  // Taille fixée une fois par tenue, d'après la plus longue phrase possible : elle ne bouge plus ensuite.
+  const stable = choose(i.widest ?? SCENE_WIDEST).petSize;
+  if (!i.bubble) return placed(stable);
+  // Une bulle réelle ne fait jamais descendre sous `stable` : elle se déplace, ou se tronque à 3 lignes.
+  if (inPlace(stable, i.bubble)) return placed(stable);
+  return shifted(stable, i.bubble) ?? { petSize: stable, bubbleLeft: Math.max(0, bRight - SCENE_SPEECH.minWidth), lines: SCENE_SPEECH.linesShifted, tail: false };
 }

@@ -47,9 +47,10 @@ export function HomePanel({
     () => [t.questionsLine(SESSION_SIZE), t.restLine, t.sleepLine, t.hello, ...CARE_ACTIONS.flatMap((a) => [careLabel[a]?.done ?? '', careLabel[a]?.refused ?? ''].filter(Boolean))],
     [],
   );
-  // 198 pt (150 sur petit écran), chapeau ou non : la bulle s'adapte à la tête et au couvre-chef (8 pt d'air dessous,
-  // `sceneLayout`) ; la taille est fixée une fois par tenue, jamais sous 0,85 × cette taille.
-  const petSize = small ? 150 : 198;
+  // 198 pt (126 sur petit écran : ~111 pt de corps, comme la maquette ; à 150 la bulle ne tient plus à sa place sous
+  // « Garde-robe »), chapeau ou non : la bulle reste à sa place si possible (8 pt d'air, `sceneLayout`) ; la taille est
+  // fixée une fois par tenue, jamais sous 0,85 × cette taille.
+  const petSize = small ? 126 : 198;
   return (
     <PetStage
       pet={pet}
