@@ -56,7 +56,7 @@ export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false
         <View style={[styles.infoRow, tint ? styles.infoCompact : null]}>
           <Glyph name="clock" size={15} color={tint ? theme.pastel.texte2 : color.mute} />
           {/* L'heure et le type de lieu ne sont jamais coupés : la ligne passe à la ligne s'il le faut. */}
-          <Text size={15} muted style={styles.info}>
+          <Text size={15} muted style={tint ? styles.infoFixed : styles.info}>
             {info}
           </Text>
           {/* Variante teintée, compacte : les visages à droite de l'info (24 pt). */}
@@ -94,6 +94,8 @@ const styles = themed(() => ({
   divider: { borderBottomWidth: 1, borderBottomColor: color.line },
   tinted: { borderRadius: radius.card, paddingHorizontal: 14, paddingVertical: 10, minHeight: 72, ...shadow.card },
   infoCompact: { alignItems: 'center' },
+  // Compacte : l'heure garde sa largeur (jamais coupée), les visages prennent le reste.
+  infoFixed: { flexShrink: 0, marginRight: 4 },
   thumb: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
   star: { position: 'absolute', right: -4, top: -2 },
   check: {
