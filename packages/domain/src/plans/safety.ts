@@ -94,3 +94,19 @@ export function confirmTable(i: { hostId: string; minTable: MinTable; seats: rea
   }
   return { newlyConfirmed, confirmed, waiting };
 }
+
+/** « Tu es » se change au plus une fois tous les 90 jours (limite l'abus d'« Entre filles », ADR §6). */
+export const GENDER_CHANGE_DAYS = 90;
+
+export type GenderChangeRefusal = 'seated' | 'too_soon';
+
+/**
+ * Peut-on changer « Tu es » ? Jamais avec une place en cours (en attente ou confirmée, à un plan vivant), et pas avant
+ * 90 jours après la dernière réponse (`setAt`, null : jamais répondu, donc libre). Un même genre renvoyé n'est pas un
+ * changement (à l'appelant de ne pas appeler).
+ */
+export function genderChange(i: { setAt: string | null; now: Date; seated: boolean }): { allowed: true } | { allowed: false; reason: GenderChangeRefusal } {
+  if (i.seated) return { allowed: false, reason: 'seated' };
+  if (i.setAt !== null && i.now.getTime() - Date.parse(i.setAt) < GENDER_CHANGE_DAYS * 86_400_000) return { allowed: false, reason: 'too_soon' };
+  return { allowed: true };
+}

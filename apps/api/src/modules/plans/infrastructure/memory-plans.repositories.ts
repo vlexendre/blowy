@@ -87,6 +87,16 @@ export class MemoryPlansRepository implements PlansRepository {
     if (plan.shareCode !== null && this.all().some((p) => p.shareCode === plan.shareCode)) throw new Error('plans.share_code déjà pris');
     this.db.plans.set(plan.id, copy(plan));
   }
+  async createChecked(plan: PlanRecord, since: string, expectPosed: number, expectActive: number): Promise<'created' | 'retry'> {
+    const host = plan.hostId;
+    if (!host) throw new Error('plan_create_checked : host_id manquant');
+    const posed = this.all().filter((p) => p.hostId === host && p.createdAt >= since).length;
+    const active = [...this.db.planSeats.values()].filter((s) => s.userId === host && isActiveSeat(s.status)).length;
+    if (posed !== expectPosed || active !== expectActive) return 'retry';
+    await this.create(plan);
+    await new MemoryPlanSeatsRepository(this.db).take(plan.id, host, 'host', plan.createdAt);
+    return 'created';
+  }
   async find(id: string): Promise<PlanRecord | null> {
     const p = this.db.plans.get(id);
     return p ? copy(p) : null;
@@ -111,10 +121,11 @@ export class MemoryPlansRepository implements PlansRepository {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .map(copy);
   }
-  async update(id: string, patch: PlanPatch, expectStatus?: PlanRecord['status']): Promise<boolean> {
+  async update(id: string, patch: PlanPatch, expectStatus?: PlanRecord['status'], expectSeatsVersion?: number): Promise<boolean> {
     const p = this.db.plans.get(id);
     if (!p) return false;
     if (expectStatus !== undefined && p.status !== expectStatus) return false;
+    if (expectSeatsVersion !== undefined && p.seatsVersion !== expectSeatsVersion) return false;
     this.db.plans.set(id, { ...p, ...patch });
     return true;
   }
@@ -187,6 +198,11 @@ export class MemoryPlanSeatsRepository implements PlanSeatsRepository {
     this.bump(planId);
     return 'taken';
   }
+  async takeChecked(planId: string, userId: string, role: SeatRole, at: string, expectActive: number): Promise<SeatTakeResult | 'retry'> {
+    const active = [...this.db.planSeats.values()].filter((s) => s.userId === userId && isActiveSeat(s.status)).length;
+    if (active !== expectActive) return 'retry';
+    return this.take(planId, userId, role, at);
+  }
   async find(planId: string, userId: string): Promise<PlanSeatRecord | null> {
     const s = this.db.planSeats.get(seatKey(planId, userId));
     return s ? copy(s) : null;
@@ -204,12 +220,15 @@ export class MemoryPlanSeatsRepository implements PlanSeatsRepository {
       .sort(byArrival)
       .map(copy);
   }
-  async update(planId: string, userId: string, patch: PlanSeatPatch): Promise<void> {
+  async update(planId: string, userId: string, patch: PlanSeatPatch): Promise<boolean> {
     const s = this.db.planSeats.get(seatKey(planId, userId));
-    if (!s) return;
+    if (!s) return false;
     if (patch.status === 'confirmed') throw new Error('plan_seats : une confirmation ne s’écrit que par confirm()');
+    // Comme `plan_seat_set` : un départ ou un retrait ne vaut que pour une place encore active.
+    if ((patch.status === 'left' || patch.status === 'removed') && !isActiveSeat(s.status)) return false;
     this.db.planSeats.set(seatKey(planId, userId), { ...s, ...patch });
     if (patch.status !== undefined && patch.status !== s.status) this.bump(planId);
+    return true;
   }
   async confirm(planId: string, userIds: readonly string[], at: string, expectVersion: number): Promise<boolean> {
     const plan = this.db.plans.get(planId);
@@ -249,8 +268,9 @@ export class MemoryPlanMessagesRepository implements PlanMessagesRepository {
     for (const m of [...this.db.planMessages].sort(newestFirst)) if (wanted.has(m.planId) && !out.has(m.planId)) out.set(m.planId, copy(m));
     return out;
   }
-  async countUnread(planId: string, userId: string, since: string | null): Promise<number> {
-    return this.db.planMessages.filter((m) => m.planId === planId && m.authorId !== userId && (since === null || m.createdAt > since)).length;
+  async countUnread(planId: string, userId: string, since: string | null, hidden: readonly string[] = []): Promise<number> {
+    const skip = new Set(hidden);
+    return this.db.planMessages.filter((m) => m.planId === planId && m.authorId !== userId && !(m.authorId && skip.has(m.authorId)) && (since === null || m.createdAt > since)).length;
   }
   async context(planId: string, messageId: string, around: number): Promise<PlanMessageRecord[]> {
     const thread = this.db.planMessages.filter((m) => m.planId === planId).sort((a, b) => -newestFirst(a, b));

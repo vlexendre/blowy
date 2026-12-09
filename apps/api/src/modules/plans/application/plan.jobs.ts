@@ -10,10 +10,12 @@
  *    place d'une personne suspendue → retirée (la tablée est recalculée).
  */
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { PLAN_WINDOWS, afterDueAt, chatErasesAt, isActiveSeat, nextPlanStatus, planEndsAt, planExpiresAt } from '@blowy/domain';
+import { PLAN_WINDOWS, afterDueAt, chatErasesAt, nextPlanStatus, planEndsAt, planExpiresAt } from '@blowy/domain';
 import type { TickJob } from '../../tick/tick-job';
 import type { PlanRecord } from '../ports';
-import { PlanTable } from './plan-table';
+import type { SuspensionsRepository } from '../../admin/ports';
+import { SUSPENSIONS } from '../../admin/tokens';
+import { PlanExits } from './plan-exits';
 import { PlansCore } from './plans-core';
 
 const PAGE = 200;
@@ -29,7 +31,8 @@ export class PlanJobs implements TickJob {
 
   constructor(
     @Inject(PlansCore) private readonly core: PlansCore,
-    @Inject(PlanTable) private readonly table: PlanTable,
+    @Inject(PlanExits) private readonly exits: PlanExits,
+    @Inject(SUSPENSIONS) private readonly suspensions: SuspensionsRepository,
   ) {}
 
   async runDue(now: Date, deadline?: number): Promise<number> {
@@ -121,26 +124,20 @@ export class PlanJobs implements TickJob {
   }
 
   /**
-   * 5b. Une personne suspendue ne garde pas sa place (ADR §6) : sa place passe à `removed` et la tablée est recalculée.
-   * Qui pose suspendu : son plan est annulé. Lu dans les plans vivants ; aucune notification vers elle.
+   * 5b. Une personne suspendue ne garde pas sa place (ADR §6) : on part des suspensions en cours (par pages, sans
+   * plafond) ; ses places sont retirées (tablées recalculées), ses plans annulés. Aucune notification vers elle.
    */
   async suspendedSeats(now: Date): Promise<number> {
-    const horizon = new Date(now.getTime() + 9 * 86_400_000).toISOString();
-    const [open, confirmed] = await Promise.all([this.core.plans.listOpenStartingBefore(horizon, PAGE), this.core.plans.listConfirmedStartedBefore(horizon, PAGE)]);
-    const loaded = await this.core.loadMany([...open, ...confirmed]);
-    const suspended = await this.core.audience.suspendedAmong(loaded.flatMap((l) => l.seats.filter((s) => isActiveSeat(s.status)).map((s) => s.userId)));
-    if (suspended.size === 0) return 0;
+    let cursor: string | null = null;
     let n = 0;
-    for (const l of loaded) {
-      for (const seat of l.seats.filter((s) => isActiveSeat(s.status) && suspended.has(s.userId))) {
-        if (seat.role === 'host') {
-          const change = nextPlanStatus(l.plan, { kind: 'host_gone' });
-          if (change.changed) await this.core.plans.update(l.plan.id, { status: change.status, endReason: change.endReason, endedAt: now.toISOString() }, l.plan.status);
-        } else await this.table.leave(l, seat.userId, 'removed');
-        n += 1;
+    for (;;) {
+      const page = await this.suspensions.listActive(now.toISOString(), cursor, PAGE);
+      for (const s of page) {
+        if ((await this.core.seats.listForUser(s.userId, ['pending', 'confirmed'])).length > 0) n += await this.exits.onSuspended(s.userId);
       }
+      if (page.length < PAGE) return n;
+      cursor = page[page.length - 1]?.since ?? null;
     }
-    return n;
   }
 
   /** 5c. Ménage : bonjours sans réponse (7 jours), tournée (30 jours). */

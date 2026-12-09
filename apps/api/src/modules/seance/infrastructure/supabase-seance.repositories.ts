@@ -51,9 +51,9 @@ export class SupabaseSeanceAnswersRepository implements SeanceAnswersRepository 
     check(error, 'seance_answers.listForDay');
     return (data ?? []).map(answerFromRow);
   }
-  async addMissing(answers: readonly SeanceAnswerRecord[]): Promise<void> {
-    if (answers.length === 0) return;
-    const { error } = await this.table.upsert(
+  async addMissing(answers: readonly SeanceAnswerRecord[]): Promise<SeanceAnswerRecord[]> {
+    if (answers.length === 0) return [];
+    const { data, error } = await this.table.upsert(
       answers.map((a) => ({
         user_id: a.userId,
         day: a.day,
@@ -66,8 +66,10 @@ export class SupabaseSeanceAnswersRepository implements SeanceAnswersRepository 
         answered_at: a.answeredAt,
       })),
       { onConflict: 'user_id,day,question_id', ignoreDuplicates: true },
-    );
+    ).select('*');
     check(error, 'seance_answers.addMissing');
+    // `on conflict do nothing … returning` : seules les lignes insérées reviennent.
+    return (data ?? []).map(answerFromRow);
   }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     // Par paquets : on lit des clés anciennes, puis on les supprime (pas de `delete … limit` côté PostgREST).

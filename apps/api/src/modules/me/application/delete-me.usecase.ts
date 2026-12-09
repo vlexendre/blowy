@@ -1,4 +1,5 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
+import { PlanExits } from '../../plans/application/plan-exits';
 import { FIXTURE_ACCOUNTS, type FixtureAccounts } from '../../../review/review-auth';
 import { AppleRevocation } from '../../../integrations/auth/apple-revocation';
 import type { AuthAdmin } from '../../../integrations/auth/ports';
@@ -30,6 +31,7 @@ export class DeleteMe {
     @Inject(AUTH_ADMIN) private readonly auth: AuthAdmin,
     @Inject(RITUAL_PHOTOS) private readonly ritualPhotos: RitualPhotosRepository,
     @Inject(AppleRevocation) private readonly apple: AppleRevocation,
+    @Inject(PlanExits) private readonly planExits: PlanExits,
     @Optional() @Inject(FIXTURE_ACCOUNTS) private readonly fixtures: FixtureAccounts | null = null,
   ) {}
 
@@ -52,6 +54,8 @@ export class DeleteMe {
       for (const f of await this.profiles.listFixtures(userId)) await this.fixtures?.remove(f.id).catch(() => undefined);
       await this.profiles.deleteFixtures(userId);
     }
+    // Plans : ses places sont retirées (tablées recalculées), ses plans annulés, avant la suppression en cascade.
+    await this.planExits.onAccountDeleted(userId);
     await this.apple.revokeFor(userId);
     await this.auth.deleteUser(userId);
   }

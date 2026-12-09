@@ -35,8 +35,11 @@ export interface SeanceAnswerRecord {
 export interface SeanceAnswersRepository {
   /** Réponses d'une personne pour un jour. */
   listForDay(userId: string, day: Day): Promise<SeanceAnswerRecord[]>;
-  /** Ajoute les réponses absentes ; une réponse déjà écrite (même personne, jour, question) ne change pas. */
-  addMissing(answers: readonly SeanceAnswerRecord[]): Promise<void>;
+  /**
+   * Ajoute les réponses absentes ; une réponse déjà écrite (même personne, jour, question) ne change pas. Rend les lignes
+   * réellement écrites (deux envois concurrents : chacune n'est rendue qu'une fois).
+   */
+  addMissing(answers: readonly SeanceAnswerRecord[]): Promise<SeanceAnswerRecord[]>;
   /** Ménage : réponses des jours avant `day`. Rend le nombre supprimé. */
   purgeBefore(day: Day, limit: number): Promise<number>;
 }

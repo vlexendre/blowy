@@ -42,6 +42,8 @@ export interface CardContext {
 }
 
 const SATURDAY = 5;
+/** Messages relus pour trouver le dernier visible de l'aperçu. */
+const PREVIEW_SCAN = 30;
 
 /** Clé opaque et stable d'une place pour ce plan : ni identifiant, ni rang (empreinte de la clé de la ligne). */
 export const seatKeyOf = (seat: Pick<PlanSeatRecord, 'id'>): string => createHash('sha256').update(`plan-seat:${seat.id}`).digest('base64url').slice(0, 16);
@@ -212,6 +214,7 @@ export class PlanPresenter {
       tour,
       chat: confirmedSeat ? { erasesAt: chatErasesAt(plan.localDay, plan.timezone), unread } : null,
       shareUrl: plan.shareCode ? `${this.core.env.webUrl.replace(/\/$/, '')}/p/${plan.shareCode}` : null,
+      ...(my === 'none' && place.city !== viewer.city && !viewer.plus ? { plusRequired: true } : {}),
     };
   }
 
@@ -222,11 +225,19 @@ export class PlanPresenter {
     return { shown: Math.max(shown, joined), joined };
   }
 
+  /** Auteurs possibles du chat (places du plan) que `userId` ne voit pas (Audience `table`) : leurs messages ne comptent pas. */
+  async hiddenAuthors(loaded: LoadedPlan, userId: string): Promise<string[]> {
+    const others = [...new Set(loaded.seats.map((s) => s.userId).filter((id) => id !== userId))];
+    const visible = await this.core.audience.visibleIds(userId, others, 'table');
+    return others.filter((id) => !visible.has(id));
+  }
+
   async unread(loaded: LoadedPlan, userId: string): Promise<number> {
     const seat = loaded.seats.find((s) => s.userId === userId);
     if (!seat || seat.status !== 'confirmed') return 0;
+    const hidden = await this.hiddenAuthors(loaded, userId);
     // Tout le chat compte tant qu'il n'a pas été lu (l'annonce de la confirmation comprise).
-    return this.core.messages.countUnread(loaded.plan.id, userId, seat.lastReadAt);
+    return this.core.messages.countUnread(loaded.plan.id, userId, seat.lastReadAt, hidden);
   }
 
   /** Un de mes plans (Quartier, « Plans en cours ») : carte, ma place, dernier message (place confirmée), non lus. */
@@ -234,7 +245,13 @@ export class PlanPresenter {
     const me = viewer.profile.id;
     const ctx = await this.context(loaded.flatMap((l) => (l.plan.hostId ? [l.plan.hostId] : [])));
     const confirmed = loaded.filter((l) => this.core.mySeat(l, me)?.status === 'confirmed');
-    const latest = await this.core.messages.latest(confirmed.map((l) => l.plan.id));
+    // Dernier message visible (un auteur que l'Audience cache n'apparaît pas dans l'aperçu).
+    const latest = new Map<string, PlanMessageRecord>();
+    for (const l of confirmed) {
+      const hidden = new Set(await this.hiddenAuthors(l, me));
+      const last = (await this.core.messages.page(l.plan.id, null, PREVIEW_SCAN)).find((m) => !(m.authorId && hidden.has(m.authorId)));
+      if (last) latest.set(l.plan.id, last);
+    }
     const authors = await this.core.profiles.findByIds([...new Set([...latest.values()].flatMap((m) => (m.authorId ? [m.authorId] : [])))]);
     const out: MyPlan[] = [];
     for (const l of loaded) {

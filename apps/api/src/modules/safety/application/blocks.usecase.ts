@@ -8,6 +8,7 @@ import type { GroupMembersRepository, GroupMessagesRepository } from '../../grou
 import { GROUP_MEMBERS, GROUP_MESSAGES } from '../../groups/tokens';
 import type { LinksRepository } from '../../links/ports';
 import type { Profile, ProfilesRepository } from '../../me/ports';
+import { PlanExits } from '../../plans/application/plan-exits';
 import type { BlocksRepository } from '../ports';
 
 export interface BlockedPerson {
@@ -15,7 +16,7 @@ export interface BlockedPerson {
   displayName: string;
 }
 
-/** Bloquer coupe tout : le lien est archivé, la personne disparaît des rencontres (dans les deux sens), on quitte les groupes partagés. */
+/** Bloquer coupe tout : le lien est archivé, la personne disparaît des rencontres (dans les deux sens), on quitte les groupes et les tablées partagés. */
 @Injectable()
 export class Blocks {
   constructor(
@@ -26,6 +27,7 @@ export class Blocks {
     @Inject(GROUP_MEMBERS) private readonly groupMembers: GroupMembersRepository,
     @Inject(GROUP_MESSAGES) private readonly groupMessages: GroupMessagesRepository,
     @Inject(IDS) private readonly ids: Ids,
+    @Inject(PlanExits) private readonly planExits: PlanExits,
   ) {}
 
   async block(userId: string, targetId: string): Promise<void> {
@@ -38,6 +40,8 @@ export class Blocks {
     if (link && link.status !== 'archived') await this.links.save({ ...link, status: 'archived' });
     // Groupes (spéc §26) : celui qui bloque quitte les groupes qu'ils partagent.
     if (me) await leaveGroupsSharedWith({ members: this.groupMembers, messages: this.groupMessages, ids: this.ids }, me, targetId, this.clock.now().toISOString());
+    // Plans (ADR 0001 §6) : à une table partagée, qui bloque part ; s'il a posé le plan, la place de l'autre est retirée.
+    await this.planExits.onBlock(userId, targetId);
   }
 
   async unblock(userId: string, targetId: string): Promise<void> {

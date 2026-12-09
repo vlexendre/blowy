@@ -116,12 +116,16 @@ export class Audience {
     for (const p of plans) {
       if (!p.hostId) continue;
       if ((p.reviewWorld ?? null) !== (viewer.reviewWorld ?? null)) continue;
-      if (p.seatedIds.some((id) => blocked.has(id))) continue;
-      if (p.hostId !== viewer.id) {
-        const host = byId.get(p.hostId);
-        if (!host || blocked.has(p.hostId) || suspended.has(p.hostId) || (host.reviewWorld ?? null) !== (viewer.reviewWorld ?? null)) continue;
-        if (p.womenOnly && !protectedViewer) continue;
+      // Qui pose voit toujours son plan (sinon un invité qui le bloque enfermerait toute la tablée) ; le blocage fait
+      // partir l'un des deux (`PlanExits.onBlock`).
+      if (p.hostId === viewer.id) {
+        out.add(p.id);
+        continue;
       }
+      if (p.seatedIds.some((id) => blocked.has(id))) continue;
+      const host = byId.get(p.hostId);
+      if (!host || blocked.has(p.hostId) || suspended.has(p.hostId) || (host.reviewWorld ?? null) !== (viewer.reviewWorld ?? null)) continue;
+      if (p.womenOnly && !protectedViewer) continue;
       out.add(p.id);
     }
     return out;

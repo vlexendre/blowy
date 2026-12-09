@@ -4,7 +4,9 @@ import type { Clock } from '../../../shared/clock';
 import { EXTENSIONS, type Storage, type UploadTicket, isFresh } from '../../../integrations/storage/ports';
 import { DomainError, errorText } from '../../../shared/errors';
 import type { Ids } from '../../../shared/ids';
-import { CLOCK, IDS, PROFILES, STORAGE } from '../../../shared/tokens';
+import type { Env } from '../../../config/env';
+import { hasPlans } from '../../../shared/plans-build';
+import { CLOCK, ENV, IDS, PROFILES, STORAGE } from '../../../shared/tokens';
 import type { ProfilesRepository } from '../ports';
 import { AvatarModeration } from '../../moderation/avatar-moderation';
 import { AvatarBlurs, avatarFoldersOf, blurPathOf } from './avatar-blurs';
@@ -31,6 +33,7 @@ export class Avatar {
     @Inject(AvatarModeration) private readonly moderation: AvatarModeration,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(AvatarBlurs) private readonly blurs: AvatarBlurs,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async ticket(userId: string, contentType: string): Promise<UploadTicket> {
@@ -50,9 +53,15 @@ export class Avatar {
     if (outcome === 'rejected') throw new DomainError('content_refused', (l) => refusedText(l, 'photo', null));
     // Le profil d'abord : la vignette se relit contre lui (`AvatarBlurs.make`). D'ici qu'elle existe, les personnes sans
     // lien voient le minimoa (`hidden`), jamais l'original.
-    // Verdict `ok` : la photo est contrôlée (plans : `selfieVerifiedAt`, ADR 0001 §9) ; sinon le minuteur la relira.
-    const checkedAt = outcome === 'ok' ? this.clock.now().toISOString() : null;
-    await this.profiles.update(userId, { avatarPath: path, avatarCheckedAt: checkedAt, selfieVerifiedAt: checkedAt });
+    // Plans (ADR 0001 §9) : seule une photo envoyée par une build « Plans » (prise sur le moment) et au verdict `ok`
+    // (pas `unreadable`) est « contrôlée » ; toute autre nouvelle photo retire la vérification.
+    const now = this.clock.now().toISOString();
+    const checked = outcome === 'ok' || outcome === 'unreadable';
+    await this.profiles.update(userId, {
+      avatarPath: path,
+      avatarCheckedAt: checked ? now : null,
+      selfieVerifiedAt: outcome === 'ok' && hasPlans(this.env.appVersions) ? now : null,
+    });
     await this.blurs.makeQuietly(path);
     await this.sweep(userId, path, profile.avatarPath);
   }

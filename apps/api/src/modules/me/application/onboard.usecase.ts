@@ -28,6 +28,8 @@ export interface OnboardInput {
   userId: string;
   email: string | null;
   body: OnboardBody;
+  /** « Tu es » vraiment envoyé par l'app (le contrat le met à `non_dit` par défaut) : seul lui pose `genderSetAt`. */
+  genderSent?: boolean;
 }
 
 const CODE_ATTEMPTS = 8;
@@ -61,7 +63,7 @@ export class Onboard {
     @Inject(TASTE_ANSWERS) private readonly tastes: TasteAnswersRepository,
   ) {}
 
-  async execute({ userId, email, body }: OnboardInput): Promise<void> {
+  async execute({ userId, email, body, genderSent = false }: OnboardInput): Promise<void> {
     const today = todayOf(this.clock);
     if (ageOn(body.birthdate, today) < MIN_AGE) throw new DomainError('too_young');
     const existing = await this.profiles.findById(userId);
@@ -77,7 +79,7 @@ export class Onboard {
     const nowIso = this.clock.now().toISOString();
     // On ne demande plus ce que les gens cherchent (spéc. §27) : `seeking`, `whom`, `consents.sensitive` d'une ancienne app sont ignorés.
     // « Tu es » répondu (plans : ni poser ni s'asseoir sans lui, ADR 0001 §6).
-    const identity = { gender: body.gender, genderSetAt: nowIso };
+    const identity = { gender: body.gender, ...(genderSent ? { genderSetAt: nowIso } : {}) };
     if (body.location && !body.consents.location) throw new DomainError('invalid', textOf(visionText, (t) => t.errors.locationConsent));
     // Étape « Tes habitudes » (spéc §25) : habitudes du catalogue, 2 au plus, sans doublon.
     if (body.habits.some((h) => !habitById(h.habitId)) || new Set(body.habits.map((h) => h.habitId)).size !== body.habits.length) {
@@ -146,7 +148,7 @@ export class Onboard {
     }
   }
 
-  private async createProfile(userId: string, body: OnboardBody, identity: Pick<Profile, 'gender' | 'genderSetAt'>): Promise<Profile> {
+  private async createProfile(userId: string, body: OnboardBody, identity: Pick<Profile, 'gender'> & Partial<Pick<Profile, 'genderSetAt'>>): Promise<Profile> {
     const now = this.clock.now().toISOString();
     const profile: Profile = {
       id: userId,

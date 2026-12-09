@@ -189,41 +189,51 @@ const planPatchRow = (p: PlanPatch): Partial<PlanRow> => {
   return row;
 };
 
+
+/** Ligne de `plans` d'un plan (insertion directe ou `plan_create_checked`). */
+const planRow = (p: PlanRecord): Tables['plans']['Insert'] => ({
+  id: p.id,
+  host_id: p.hostId,
+  place_id: p.placeId,
+  zone_id: p.zoneId,
+  cell: p.cell,
+  title: p.title,
+  starts_at: p.startsAt,
+  local_day: p.localDay,
+  timezone: p.timezone,
+  capacity: p.capacity,
+  women_only: p.womenOnly,
+  min_table: p.minTable,
+  status: p.status,
+  end_reason: p.endReason,
+  seats_version: p.seatsVersion,
+  title_review: p.titleReview,
+  title_risk: p.titleRisk,
+  title_reviewed_at: p.titleReviewedAt,
+  title_reviewed_by: p.titleReviewedBy,
+  share_code: p.shareCode,
+  confirmed_at: p.confirmedAt,
+  ended_at: p.endedAt,
+  after_notified_at: p.afterNotifiedAt,
+  chat_erased_at: p.chatErasedAt,
+  took_place: p.tookPlace,
+  review_world: p.reviewWorld,
+  created_at: p.createdAt,
+});
+
 export class SupabasePlansRepository implements PlansRepository {
   constructor(private readonly client: Db) {}
   private get table() {
     return this.client.from('plans');
   }
+  async createChecked(p: PlanRecord, since: string, expectPosed: number, expectActive: number): Promise<'created' | 'retry'> {
+    const { data, error } = await this.client.rpc('plan_create_checked', { p_plan: planRow(p) as Json, p_since: since, p_expect_posed: expectPosed, p_expect_active: expectActive });
+    check(error, 'plan_create_checked');
+    if (data !== 'created' && data !== 'retry') throw new Error(`plan_create_checked : réponse inattendue ${String(data)}`);
+    return data;
+  }
   async create(p: PlanRecord): Promise<void> {
-    const { error } = await this.table.insert({
-      id: p.id,
-      host_id: p.hostId,
-      place_id: p.placeId,
-      zone_id: p.zoneId,
-      cell: p.cell,
-      title: p.title,
-      starts_at: p.startsAt,
-      local_day: p.localDay,
-      timezone: p.timezone,
-      capacity: p.capacity,
-      women_only: p.womenOnly,
-      min_table: p.minTable,
-      status: p.status,
-      end_reason: p.endReason,
-      seats_version: p.seatsVersion,
-      title_review: p.titleReview,
-      title_risk: p.titleRisk,
-      title_reviewed_at: p.titleReviewedAt,
-      title_reviewed_by: p.titleReviewedBy,
-      share_code: p.shareCode,
-      confirmed_at: p.confirmedAt,
-      ended_at: p.endedAt,
-      after_notified_at: p.afterNotifiedAt,
-      chat_erased_at: p.chatErasedAt,
-      took_place: p.tookPlace,
-      review_world: p.reviewWorld,
-      created_at: p.createdAt,
-    });
+    const { error } = await this.table.insert(planRow(p));
     check(error, 'plans.create');
   }
   async find(id: string): Promise<PlanRecord | null> {
@@ -261,9 +271,10 @@ export class SupabasePlansRepository implements PlansRepository {
     check(error, 'plans.listByHost');
     return (data ?? []).map(planFromRow);
   }
-  async update(id: string, patch: PlanPatch, expectStatus?: PlanRecord['status']): Promise<boolean> {
+  async update(id: string, patch: PlanPatch, expectStatus?: PlanRecord['status'], expectSeatsVersion?: number): Promise<boolean> {
     let q = this.table.update(planPatchRow(patch)).eq('id', id);
     if (expectStatus !== undefined) q = q.eq('status', expectStatus);
+    if (expectSeatsVersion !== undefined) q = q.eq('seats_version', expectSeatsVersion);
     const { data, error } = await q.select('id');
     check(error, 'plans.update');
     return (data?.length ?? 0) > 0;
@@ -357,6 +368,13 @@ export class SupabasePlanSeatsRepository implements PlanSeatsRepository {
     if (!isTakeResult(data)) throw new Error(`plan_seat_take : réponse inattendue ${String(data)}`);
     return data;
   }
+  async takeChecked(planId: string, userId: string, role: SeatRole, _at: string, expectActive: number): Promise<SeatTakeResult | 'retry'> {
+    const { data, error } = await this.client.rpc('plan_seat_take_checked', { p_plan: planId, p_user: userId, p_role: role, p_expect_active: expectActive });
+    check(error, 'plan_seat_take_checked');
+    if (data === 'retry') return 'retry';
+    if (!isTakeResult(data)) throw new Error(`plan_seat_take_checked : réponse inattendue ${String(data)}`);
+    return data;
+  }
   async find(planId: string, userId: string): Promise<PlanSeatRecord | null> {
     const { data, error } = await this.table.select('*').eq('plan_id', planId).eq('user_id', userId).maybeSingle();
     check(error, 'plan_seats.find');
@@ -380,24 +398,28 @@ export class SupabasePlanSeatsRepository implements PlanSeatsRepository {
     check(error, 'plan_seats.listForUser');
     return (data ?? []).map(seatFromRow).sort(byArrival);
   }
-  async update(planId: string, userId: string, patch: PlanSeatPatch): Promise<void> {
+  async update(planId: string, userId: string, patch: PlanSeatPatch): Promise<boolean> {
     if (patch.status === 'confirmed') throw new Error('plan_seats : une confirmation ne s’écrit que par confirm()');
+    let wrote = false;
     if (patch.status === 'left' || patch.status === 'removed') {
-      const { error } = await this.client.rpc('plan_seat_set', {
+      const { data, error } = await this.client.rpc('plan_seat_set', {
         p_plan: planId,
         p_user: userId,
         p_status: patch.status,
         p_at: patch.leftAt ?? new Date().toISOString(),
       });
       check(error, 'plan_seat_set');
+      if (data !== true) return false;
+      wrote = true;
     }
     const row: Partial<SeatRow> = {};
     if (patch.feeling !== undefined) row.feeling = patch.feeling;
     if (patch.feelingAt !== undefined) row.feeling_at = patch.feelingAt;
     if (patch.lastReadAt !== undefined) row.last_read_at = patch.lastReadAt;
-    if (Object.keys(row).length === 0) return;
-    const { error } = await this.table.update(row).eq('plan_id', planId).eq('user_id', userId);
+    if (Object.keys(row).length === 0) return wrote;
+    const { data, error } = await this.table.update(row).eq('plan_id', planId).eq('user_id', userId).select('id');
     check(error, 'plan_seats.update');
+    return wrote || (data?.length ?? 0) > 0;
   }
   async confirm(planId: string, userIds: readonly string[], at: string, expectVersion: number): Promise<boolean> {
     const { data, error } = await this.client.rpc('plan_seats_confirm', { p_plan: planId, p_users: [...userIds], p_at: at, p_version: expectVersion });
@@ -470,8 +492,9 @@ export class SupabasePlanMessagesRepository implements PlanMessagesRepository {
     }
     return out;
   }
-  async countUnread(planId: string, userId: string, since: string | null): Promise<number> {
+  async countUnread(planId: string, userId: string, since: string | null, hidden: readonly string[] = []): Promise<number> {
     let q = this.table.select('id', { count: 'exact', head: true }).eq('plan_id', planId).or(`author_id.is.null,author_id.neq.${userId}`);
+    if (hidden.length > 0) q = q.or(`author_id.is.null,author_id.not.in.(${hidden.join(',')})`);
     if (since !== null) q = q.gt('created_at', since);
     const { count, error } = await q;
     check(error, 'plan_messages.countUnread');

@@ -106,6 +106,12 @@ export type PlanPatch = Partial<
 
 export interface PlansRepository {
   create(plan: PlanRecord): Promise<void>;
+  /**
+   * Pose le plan et la place de qui pose (`plan_create_checked`, verrou consultatif de la personne) seulement si, depuis
+   * la lecture de l'API, ni ses plans posés depuis `since` (`expectPosed`) ni ses places actives (`expectActive`) n'ont
+   * bougé ; sinon `retry` (relire, réappliquer les règles du domaine, recommencer).
+   */
+  createChecked(plan: PlanRecord, since: string, expectPosed: number, expectActive: number): Promise<'created' | 'retry'>;
   find(id: string): Promise<PlanRecord | null>;
   findMany(ids: readonly string[]): Promise<PlanRecord[]>;
   /** Plans `open` ou `confirmed` des cellules données, du jour `fromDay` au jour `toDay` compris, par heure. */
@@ -116,7 +122,7 @@ export interface PlansRepository {
    * Écrit le patch ; avec `expectStatus`, seulement si le statut n'a pas changé entre-temps (deux minuteurs, ou le
    * minuteur et un geste : un seul gagne). Rend vrai si la ligne a été écrite.
    */
-  update(id: string, patch: PlanPatch, expectStatus?: PlanStatus): Promise<boolean>;
+  update(id: string, patch: PlanPatch, expectStatus?: PlanStatus, expectSeatsVersion?: number): Promise<boolean>;
   /** Plans `open` qui commencent au plus tard à `startsBefore` (minuteur : retrait 60 min avant). */
   listOpenStartingBefore(startsBefore: string, limit: number): Promise<PlanRecord[]>;
   /** Plans `confirmed` qui ont commencé au plus tard à `startedBefore` (minuteur : fin 3 h après). */
@@ -159,6 +165,8 @@ export interface PlanSeatsRepository {
    * La place `host` est réservée à qui pose (`plans.host_id`) : sinon erreur (bogue de l'appelant).
    */
   take(planId: string, userId: string, role: SeatRole, at: string): Promise<SeatTakeResult>;
+  /** Comme `take`, sous verrou de la personne, si ses places actives sont encore `expectActive` ; sinon `retry`. */
+  takeChecked(planId: string, userId: string, role: SeatRole, at: string, expectActive: number): Promise<SeatTakeResult | 'retry'>;
   find(planId: string, userId: string): Promise<PlanSeatRecord | null>;
   /** Places d'un plan (toutes), par ordre d'arrivée. */
   listForPlan(planId: string): Promise<PlanSeatRecord[]>;
@@ -167,9 +175,10 @@ export interface PlanSeatsRepository {
   listForUser(userId: string, statuses: readonly SeatStatus[]): Promise<PlanSeatRecord[]>;
   /**
    * Change une place (départ, retrait, ressenti, lu). Un départ ou un retrait monte `seats_version`. `confirmedAt` ne
-   * s'écrit jamais ici : seulement par `confirm`.
+   * s'écrit jamais ici : seulement par `confirm`. Rend vrai si la ligne a été écrite (un départ ou un retrait : vrai
+   * seulement si la place était encore active, réponse de `plan_seat_set`).
    */
-  update(planId: string, userId: string, patch: PlanSeatPatch): Promise<void>;
+  update(planId: string, userId: string, patch: PlanSeatPatch): Promise<boolean>;
   /**
    * Écrit les confirmations décidées par le domaine (`confirmTable`) si la tablée n'a pas bougé depuis la lecture
    * (`seats_version` = `expectVersion`), et monte la version. Faux si elle a bougé : relire et recommencer.
@@ -197,8 +206,8 @@ export interface PlanMessagesRepository {
   /** Du plus récent au plus ancien, strictement avant `before`. */
   page(planId: string, before: string | null, limit: number): Promise<PlanMessageRecord[]>;
   latest(planIds: readonly string[]): Promise<Map<string, PlanMessageRecord>>;
-  /** Messages écrits par d'autres que `userId` depuis `since` (non lus). */
-  countUnread(planId: string, userId: string, since: string | null): Promise<number>;
+  /** Messages écrits par d'autres que `userId` depuis `since` (non lus), hors auteurs `hidden` (Audience). */
+  countUnread(planId: string, userId: string, since: string | null, hidden?: readonly string[]): Promise<number>;
   /** Le message et au plus `around` messages avant et après (modération). */
   context(planId: string, messageId: string, around: number): Promise<PlanMessageRecord[]>;
   /** Effacement du lendemain midi : lignes supprimées (pas masquées). Rend le nombre de messages supprimés. */

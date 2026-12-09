@@ -24,8 +24,14 @@ export class MemorySeanceAnswersRepository implements SeanceAnswersRepository {
   async listForDay(userId: string, day: Day): Promise<SeanceAnswerRecord[]> {
     return [...this.db.seanceAnswers.values()].filter((a) => a.userId === userId && a.day === day).map((a) => ({ ...a }));
   }
-  async addMissing(answers: readonly SeanceAnswerRecord[]): Promise<void> {
-    for (const a of answers) if (!this.db.seanceAnswers.has(answerKey(a))) this.db.seanceAnswers.set(answerKey(a), { ...a });
+  async addMissing(answers: readonly SeanceAnswerRecord[]): Promise<SeanceAnswerRecord[]> {
+    const written: SeanceAnswerRecord[] = [];
+    for (const a of answers) {
+      if (this.db.seanceAnswers.has(answerKey(a))) continue;
+      this.db.seanceAnswers.set(answerKey(a), { ...a });
+      written.push({ ...a });
+    }
+    return written;
   }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     let n = 0;

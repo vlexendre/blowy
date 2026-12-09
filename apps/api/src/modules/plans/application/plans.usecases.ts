@@ -191,26 +191,29 @@ export class PlansUseCases {
   }
 
   /** Mes places actives (pour `canSit`), avec le statut de leur plan. */
-  private async mySeatsOnPlans(userId: string): Promise<MySeatOnPlan[]> {
+  private async mySeatsOnPlans(userId: string): Promise<MySeatOnPlan[] & { active: number }> {
     const seats = await this.core.seats.listForUser(userId, ['pending', 'confirmed']);
     const plans = await this.core.plans.findMany([...new Set(seats.map((s) => s.planId))]);
     const byId = new Map(plans.map((p) => [p.id, p]));
-    return seats.flatMap((s) => {
+    const out = seats.flatMap((s) => {
       const p = byId.get(s.planId);
       return p ? [{ planId: p.id, localDay: p.localDay, startsAt: p.startsAt, planStatus: p.status, seatStatus: s.status }] : [];
     });
+    // Nombre de places actives lu (comparé sous verrou à l'écriture : `takeChecked`, `createChecked`).
+    return Object.assign(out, { active: seats.length });
   }
 
   /** Plans posés récemment, pour le quota (un plan sans invité, annulé, ne compte pas). */
-  private async posed(userId: string): Promise<PosedPlan[]> {
+  private async posed(userId: string): Promise<PosedPlan[] & { since: string }> {
     const since = new Date(this.core.now().getTime() - QUOTA_LOOKBACK_DAYS * 86_400_000).toISOString();
     const plans = await this.core.plans.listByHost(userId, since);
     const seats = await this.core.seats.listForPlans(plans.map((p) => p.id));
-    return plans.map((p) => ({
+    const out = plans.map((p) => ({
       posedOn: dayOf(new Date(p.createdAt)),
       status: p.status,
       hadGuest: seats.some((s) => s.planId === p.id && s.role === 'guest'),
     }));
+    return Object.assign(out, { since });
   }
 
   async pose(userId: string, body: PosePlanBody, locale: Locale): Promise<PlanDetail> {
@@ -231,11 +234,7 @@ export class PlansUseCases {
     if (!schedule.ok) throw new DomainError('plan_too_late');
     const min = minTable(place.kind, Math.floor(schedule.localStartMinutes / 60));
     if (!capacityAllowed(body.capacity, min)) throw new DomainError('invalid');
-    const quota = canPose({ plus: viewer.plus, today: this.core.today(), posed: await this.posed(userId) });
-    if (!quota.allowed) throw new DomainError('plan_limit');
     const id = this.core.ids.uuid();
-    const sit = canSit({ plan: { id, localDay: schedule.localDay, startsAt: schedule.startsAt }, mine: await this.mySeatsOnPlans(userId) });
-    if (!sit.allowed) throw new DomainError('join_limit');
     const at = now.toISOString();
     const plan: PlanRecord = {
       id,
@@ -266,10 +265,19 @@ export class PlansUseCases {
       reviewWorld: viewer.profile.reviewWorld ?? null,
       createdAt: at,
     };
-    await this.core.plans.create(plan);
+    // Quotas lus puis vérifiés sous verrou à l'écriture : deux poses simultanées ne passent pas toutes les deux.
+    for (let attempt = 0; ; attempt++) {
+      const posed = await this.posed(userId);
+      const quota = canPose({ plus: viewer.plus, today: this.core.today(), posed });
+      if (!quota.allowed) throw new DomainError('plan_limit');
+      const mine = await this.mySeatsOnPlans(userId);
+      const sit = canSit({ plan: { id, localDay: schedule.localDay, startsAt: schedule.startsAt }, mine });
+      if (!sit.allowed) throw new DomainError('join_limit');
+      if ((await this.core.plans.createChecked(plan, posed.since, posed.length, mine.active)) === 'created') break;
+      if (attempt >= 2) throw new DomainError('conflict');
+    }
     // Le code de partage ne bloque jamais la pose : s'il est pris, le plan ne se partage pas.
     if (!plan.reviewWorld) await this.core.plans.setShareCode(id, this.core.ids.code());
-    await this.core.seats.take(id, userId, 'host', at);
     const outcome = await this.table.settle(id);
     if (!outcome) throw new DomainError('not_found');
     return this.presenter.detail(viewer, outcome.loaded, locale);
@@ -283,10 +291,18 @@ export class PlansUseCases {
     if (loaded.plan.hostId === userId || this.core.mySeat(loaded, userId)) return this.presenter.detail(viewer, loaded, locale);
     this.ready(viewer);
     const { plan } = loaded;
+    // Une autre ville que la sienne : avec Minimoa+ seulement (la fiche reste lisible par un lien partagé).
+    if (loaded.place.city !== viewer.city && !viewer.plus) throw new DomainError('forbidden');
     if (isPlanTerminal(plan.status) || !canStillSit(plan.startsAt, this.core.now())) throw new DomainError('conflict');
-    const sit = canSit({ plan, mine: await this.mySeatsOnPlans(userId) });
-    if (!sit.allowed) throw new DomainError('join_limit');
-    const taken = await this.core.seats.take(plan.id, userId, 'guest', this.core.stamp());
+    // Quotas lus puis vérifiés sous verrou à l'écriture : deux « J’en suis » simultanés ne dépassent pas la limite du jour.
+    let taken: Awaited<ReturnType<typeof this.core.seats.takeChecked>> = 'retry';
+    for (let attempt = 0; attempt < 3 && taken === 'retry'; attempt++) {
+      const mine = await this.mySeatsOnPlans(userId);
+      const sit = canSit({ plan, mine });
+      if (!sit.allowed) throw new DomainError('join_limit');
+      taken = await this.core.seats.takeChecked(plan.id, userId, 'guest', this.core.stamp(), mine.active);
+    }
+    if (taken === 'retry') throw new DomainError('conflict');
     if (taken === 'full') throw new DomainError('plan_full');
     // Place retirée (modération, blocage) ou plan disparu : rien n'est dit de plus.
     if (taken === 'closed' || taken === 'missing') throw new DomainError('not_found');
@@ -298,7 +314,9 @@ export class PlansUseCases {
   async leave(userId: string, planId: string, locale: Locale): Promise<PlanDetail> {
     this.core.assertPlansBuild();
     const viewer = await this.core.viewer(userId);
-    const loaded = await this.core.visibleOne(viewer.profile, planId);
+    // « Me retirer » reste possible pour qui a une place active, même si le plan n'est plus visible pour lui (blocage).
+    const raw = await this.core.load(planId);
+    const loaded = raw && this.core.mySeat(raw, userId) ? raw : await this.core.visibleOne(viewer.profile, planId);
     if (loaded.plan.hostId === userId) throw new DomainError('forbidden');
     if (!this.core.mySeat(loaded, userId) || isPlanTerminal(loaded.plan.status)) return this.presenter.detail(viewer, loaded, locale);
     const outcome = await this.table.leave(loaded, userId, 'left');
@@ -498,13 +516,17 @@ export class PlansUseCases {
   // ── Page publique d'un plan partagé ────────────────────────────────────────
   async publicPlan(code: string, locale: Locale): Promise<PublicPlan> {
     const plan = await this.core.plans.findByShareCode(code);
-    if (!plan || plan.reviewWorld || !plan.hostId) throw new DomainError('not_found');
+    // Un plan retiré (modération, titre) n'a plus de page : rien n'en est dit.
+    if (!plan || plan.reviewWorld || !plan.hostId || plan.status === 'removed' || plan.titleReview === 'removed') throw new DomainError('not_found');
     const host = await this.core.audience.publiclyVisible(await this.core.profiles.findById(plan.hostId));
     if (!host) throw new DomainError('not_found');
     const loaded = (await this.core.loadMany([plan]))[0];
     if (!loaded) throw new DomainError('not_found');
     const now = this.core.now();
-    const active = tableOf(loaded.seats);
+    // Minimoas des places : seulement des personnes montrables sur une page publique (Audience).
+    const seatedProfiles = await this.core.profiles.findByIds(tableOf(loaded.seats).map((s) => s.userId));
+    const shown = (await Promise.all(seatedProfiles.map((p) => this.core.audience.publiclyVisible(p)))).flatMap((p) => (p ? [p.id] : []));
+    const active = tableOf(loaded.seats).filter((s) => shown.includes(s.userId));
     const ctx = await this.presenter.context(active.map((s) => s.userId));
     const zone = zoneById(plan.zoneId);
     const open = LIVE_PLAN_STATUSES.includes(plan.status) && canStillSit(plan.startsAt, now);
@@ -515,7 +537,7 @@ export class PlansUseCases {
       moment: planMoment(plan, now),
       kind: loaded.place.kind,
       zone: { id: plan.zoneId, name: zone ? zoneLabel(zone, locale) : plan.zoneId },
-      seatsTaken: active.length,
+      seatsTaken: tableOf(loaded.seats).length,
       capacity: plan.capacity,
       pets: open ? active.flatMap((s) => (ctx.pets.get(s.userId) ? [ctx.pets.get(s.userId)!] : [])) : [],
       open,

@@ -14,7 +14,8 @@ import type { Profile, ProfilesRepository } from '../me/ports';
 import { PhotoCheck } from './photo-check';
 import { ReportDesk } from './report-desk';
 
-export type AvatarOutcome = 'ok' | 'rejected' | 'unchecked';
+/** `unreadable` : l'IA n'a pas pu lire l'image ; la photo reste, mais elle n'est pas « contrôlée » (plans). */
+export type AvatarOutcome = 'ok' | 'unreadable' | 'rejected' | 'unchecked';
 
 @Injectable()
 export class AvatarModeration {
@@ -33,8 +34,8 @@ export class AvatarModeration {
     const now = this.clock.now().toISOString();
     if (verdict.kind === 'unchecked') return 'unchecked';
     if (verdict.kind === 'ok' || verdict.kind === 'unreadable') {
-      if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarCheckedAt: now, selfieVerifiedAt: now });
-      return 'ok';
+      if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarCheckedAt: now });
+      return verdict.kind;
     }
     // Le profil d'abord : une vignette que le minuteur écrirait pendant ce temps s'efface d'elle-même (`AvatarBlurs.make`).
     if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarPath: null, avatarCheckedAt: now, selfieVerifiedAt: null });

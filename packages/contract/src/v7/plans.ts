@@ -118,6 +118,11 @@ export const PlanDetailZ = PlanCardZ.extend({
   chat: z.object({ erasesAt: Iso, unread: count }).nullable(),
   /** Lien de partage (`minimoa.app/p/<code>`), null si le plan ne se partage pas. */
   shareUrl: z.string().nullable(),
+  /**
+   * Plan d'une autre ville que la mienne, sans Minimoa+ (ouvert par un lien partagé) : la fiche se lit, mais s'asseoir
+   * demande Minimoa+ (« Avec Minimoa+ » au lieu de « J’en suis »). Absent : faux.
+   */
+  plusRequired: z.boolean().optional(),
 });
 export type PlanDetail = z.infer<typeof PlanDetailZ>;
 

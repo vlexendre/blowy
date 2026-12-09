@@ -27,12 +27,21 @@ export class PlanTable {
   constructor(@Inject(PlansCore) private readonly core: PlansCore) {}
 
   async settle(planId: string): Promise<TableOutcome | null> {
+    // Confirmations écrites par un essai précédent (la tablée a bougé avant le passage de statut) : gardées pour le chat.
+    const written: string[] = [];
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       const loaded = await this.core.load(planId);
       if (!loaded) return null;
       const { plan } = loaded;
       if (isPlanTerminal(plan.status) || !plan.hostId) return { loaded, newlyConfirmed: [], statusChanged: null };
-      const active = tableOf(loaded.seats);
+      const seated = tableOf(loaded.seats);
+      // Une personne suspendue ne compte pas : sa place est retirée (un nouvel essai relit la tablée).
+      const suspended = await this.core.audience.suspendedAmong(seated.filter((s) => s.role !== 'host').map((s) => s.userId));
+      if (suspended.size > 0) {
+        for (const id of suspended) await this.core.seats.update(plan.id, id, { status: 'removed', leftAt: this.core.stamp() });
+        continue;
+      }
+      const active = seated;
       const profiles = await this.core.profiles.findByIds(active.map((s) => s.userId));
       const genderOf = new Map(profiles.map((p) => [p.id, p.gender]));
       // Une place sans profil (compte en cours de suppression) ne compte pas.
@@ -45,9 +54,11 @@ export class PlanTable {
         }),
       });
       const at = this.core.stamp();
+      let version = plan.seatsVersion;
       if (decision.newlyConfirmed.length > 0) {
-        const written = await this.core.seats.confirm(plan.id, decision.newlyConfirmed, at, plan.seatsVersion);
-        if (!written) continue; // la tablée a bougé : relire et recommencer
+        if (!(await this.core.seats.confirm(plan.id, decision.newlyConfirmed, at, version))) continue; // la tablée a bougé : relire et recommencer
+        written.push(...decision.newlyConfirmed);
+        version += 1;
       }
       const change = nextPlanStatus(plan, {
         kind: 'table',
@@ -60,11 +71,13 @@ export class PlanTable {
         const patch: Partial<PlanRecord> = { status: change.status, endReason: change.endReason };
         if (change.status === 'confirmed') patch.confirmedAt = at;
         if (isPlanTerminal(change.status)) patch.endedAt = at;
-        if (await this.core.plans.update(plan.id, patch, plan.status)) statusChanged = { from: plan.status, to: change.status };
+        // Le statut ne s'écrit que sur la tablée lue (même version) : sinon, relire et recommencer.
+        if (!(await this.core.plans.update(plan.id, patch, plan.status, version))) continue;
+        statusChanged = { from: plan.status, to: change.status };
       }
-      await this.events(loaded, decision.newlyConfirmed, statusChanged, at);
+      await this.events(loaded, written, statusChanged, at);
       const after = (await this.core.load(planId)) ?? loaded;
-      return { loaded: after, newlyConfirmed: decision.newlyConfirmed, statusChanged };
+      return { loaded: after, newlyConfirmed: written, statusChanged };
     }
     this.logger.warn(`tablée ${planId} : la confirmation n'a pas pu s'écrire (la tablée bougeait)`);
     const loaded = await this.core.load(planId);
@@ -105,8 +118,9 @@ export class PlanTable {
     const seat = loaded.seats.find((s) => s.userId === userId && isActiveSeat(s.status));
     if (!seat) return this.settle(loaded.plan.id);
     const at = this.core.stamp();
-    await this.core.seats.update(loaded.plan.id, userId, { status, leftAt: at });
-    if (seat.status === 'confirmed' && status === 'left') {
+    const left = await this.core.seats.update(loaded.plan.id, userId, { status, leftAt: at });
+    // « X quitte la table » seulement si ce départ a vraiment eu lieu (pas un second appel concurrent).
+    if (left && seat.status === 'confirmed' && status === 'left') {
       const profile = await this.core.profiles.findById(userId);
       await this.core.messages.add([
         {

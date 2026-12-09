@@ -1066,6 +1066,10 @@ export type Database = {
       plan_seats_confirm: { Args: { p_plan: string; p_users: string[]; p_at: string; p_version: number }; Returns: boolean };
       /** Plans (20261209100100) : départ (`left`) ou retrait (`removed`) d'une place, la version monte. */
       plan_seat_set: { Args: { p_plan: string; p_user: string; p_status: 'left' | 'removed'; p_at: string }; Returns: boolean };
+      /** Plans (20261210100000) : prendre une place sous verrou de la personne, si ses places actives n'ont pas bougé. */
+      plan_seat_take_checked: { Args: { p_plan: string; p_user: string; p_role: 'host' | 'guest'; p_expect_active: number }; Returns: string };
+      /** Plans (20261210100000) : poser un plan (et la place de qui pose) sous verrou, si quotas lus inchangés. */
+      plan_create_checked: { Args: { p_plan: Json; p_since: string; p_expect_posed: number; p_expect_active: number }; Returns: string };
       admin_daily_metrics: { Args: { p_day: string }; Returns: Json };
       /** Socle des chiffres du jour (20261115160000), appelé par `admin_daily_metrics` (20261115190000, + liens écrits à deux). */
       admin_daily_metrics_base: { Args: { p_day: string }; Returns: Json };

@@ -12,6 +12,7 @@ import {
   canSit,
   canStillSit,
   canUseWomenOnly,
+  genderChange,
   capacityAllowed,
   chatErasesAt,
   chatOpen,
@@ -615,5 +616,17 @@ describe('plans · bandes de distance et questions', () => {
     expect(isTasteChoice('inconnue', 'verre')).toBe(false);
     expect(tastesDone(['envie', 'table', 'quartier', 'curiosite'])).toBe(false);
     expect(tastesDone(['envie', 'table', 'quartier', 'curiosite', 'fin'])).toBe(true);
+  });
+});
+
+describe('plans · changer « Tu es »', () => {
+  const now = new Date('2027-03-01T12:00:00Z');
+  it('jamais avec une place en cours', () => {
+    expect(genderChange({ setAt: null, now, seated: true })).toEqual({ allowed: false, reason: 'seated' });
+  });
+  it('une fois tous les 90 jours ; libre si jamais répondu', () => {
+    expect(genderChange({ setAt: null, now, seated: false })).toEqual({ allowed: true });
+    expect(genderChange({ setAt: '2027-01-15T12:00:00Z', now, seated: false })).toEqual({ allowed: false, reason: 'too_soon' });
+    expect(genderChange({ setAt: '2026-12-01T12:00:00Z', now, seated: false })).toEqual({ allowed: true });
   });
 });

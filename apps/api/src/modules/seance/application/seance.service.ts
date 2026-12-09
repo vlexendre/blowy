@@ -127,10 +127,11 @@ export class SeanceService {
     // Une réponse déjà écrite (envoi précédent interrompu) ne change pas : on n'ajoute que les manquantes.
     const known = new Set(existing.map((r) => r.questionId));
     const fresh = rows.filter((r) => !known.has(r.questionId));
-    await this.answers.addMissing(fresh);
+    const written = await this.answers.addMissing(fresh);
+    // Seules les lignes réellement écrites alimentent la vision (deux envois concurrents ne comptent pas double).
     await this.vision.record(
       userId,
-      fresh.flatMap((r): VisionSignal[] => (r.axis && r.signal !== null ? [{ axis: r.axis as VisionAxis, value: r.signal, source: 'daily', at }] : [])),
+      written.flatMap((r): VisionSignal[] => (r.axis && r.signal !== null ? [{ axis: r.axis as VisionAxis, value: r.signal, source: 'daily', at }] : [])),
     );
     return this.result(userId, day, await this.answers.listForDay(userId, day), false, locale);
   }
