@@ -220,3 +220,4 @@ export function useProposePlace() {
   const api = useApi();
   return useMutation({ mutationFn: (body: PlaceProposalBody) => api.plans.proposePlace(body) });
 }
+export { useSelfie } from './verif';

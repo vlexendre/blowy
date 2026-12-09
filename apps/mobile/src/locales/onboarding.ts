@@ -4,7 +4,7 @@
  * connexion, préparation, « tout est prêt », invitations ; puis l'écran « compte suspendu ». Minimoa+ : `locales/plus.ts`.
  * À partir de la création, c'est le minimoa qui parle : il pose les questions (première personne, tutoiement).
  */
-import { visionText } from '@blowy/content';
+import { TODO, visionText } from '@blowy/content';
 import type { VisionAxis } from '@blowy/domain';
 import { liveMessages, messages } from './runtime';
 
@@ -21,6 +21,12 @@ const listNl = list(' en ');
 
 export const onboarding = messages({
   fr: {
+    /** Les cinq questions (V7-Questions) : « Ta première séance · 1 sur 5 ». */
+    questions: {
+      kicker: (n: number, total: number): string => `Ta première séance · ${n} sur ${total}`,
+      next: 'Continuer',
+      reactions: { verre: 'Je garde une chaise au comptoir.', activite: 'Je sors les dés.', lance: 'Parfait, tu brises la glace.', ecoute: 'Les meilleures phrases arrivent en dernier.', par_coeur: 'Tu me feras la visite ?', arrive: 'Je te montre tout.', tout_savoir: 'Toi, tu vas te faire des amis.', sortie: 'Noté : pas de trains.', tot: 'Je te ramène tôt, promis.', on_verra: 'On ne regarde pas l’heure.' } as Record<string, string>,
+    },
     back: 'Retour',
     /** Lu sur la barre continue de l'inscription. */
     progressLabel: 'Avancement de l’inscription',
@@ -206,6 +212,10 @@ export const onboarding = messages({
       title: (name: string) => [{ text: 'TOUT EST PRÊT,\n' }, { text: `${up(name)} !`, dim: true }],
       text: (pet: string) => `${pet} est arrivé. Chaque jour, il apprend à te connaître, puis il te présente des gens près de chez toi qui te ressemblent. Des potes, et pourquoi pas plus.`,
       cta: 'On y va',
+      /** Fin de l'inscription V7 : un seul bouton. */
+      ready: (name: string): string => (name ? `Tout est prêt, ${name}.` : 'Tout est prêt.'),
+      readyLine: (pet: string): string => `${pet} t’attend. Ta séance du jour, puis les plans de ce soir.`,
+      find: (pet: string): string => `Retrouver ${pet}`,
     },
     invite: {
       title: [{ text: 'DONNE-LUI\n' }, { text: 'DES POTES', dim: true }],
@@ -236,6 +246,7 @@ export const onboarding = messages({
     },
   } as const,
   en: {
+    questions: TODO,
     back: 'Back',
     progressLabel: 'Sign-up progress',
     welcome: {
@@ -411,6 +422,9 @@ export const onboarding = messages({
       title: (name: string) => [{ text: 'ALL SET,\n' }, { text: `${up(name)}!`, dim: true }],
       text: (pet: string) => `${pet} has arrived. It’ll introduce you to people near you who see life like you do.`,
       cta: 'Let’s go',
+      ready: TODO,
+      readyLine: TODO,
+      find: TODO,
     },
     invite: {
       title: [{ text: 'GIVE IT\n' }, { text: 'SOME FRIENDS', dim: true }],
@@ -440,6 +454,7 @@ export const onboarding = messages({
     },
   },
   es: {
+    questions: TODO,
     back: 'Atrás',
     progressLabel: 'Progreso del registro',
     welcome: {
@@ -615,6 +630,9 @@ export const onboarding = messages({
       title: (name: string) => [{ text: '¡TODO LISTO,\n' }, { text: `${up(name)}!`, dim: true }],
       text: (pet: string) => `${pet} ya está aquí. Te presentará a gente cerca de ti que ve la vida como tú.`,
       cta: 'Vamos',
+      ready: TODO,
+      readyLine: TODO,
+      find: TODO,
     },
     invite: {
       title: [{ text: 'DALE\n' }, { text: 'COMPAÑÍA', dim: true }],
@@ -644,6 +662,7 @@ export const onboarding = messages({
     },
   },
   pt: {
+    questions: TODO,
     back: 'Voltar',
     progressLabel: 'Progresso do cadastro',
     welcome: {
@@ -819,6 +838,9 @@ export const onboarding = messages({
       title: (name: string) => [{ text: 'TUDO PRONTO,\n' }, { text: `${up(name)}!`, dim: true }],
       text: (pet: string) => `${pet} chegou. Ele vai te apresentar gente perto de você que vê a vida como você.`,
       cta: 'Vamos lá',
+      ready: TODO,
+      readyLine: TODO,
+      find: TODO,
     },
     invite: {
       title: [{ text: 'ARRUME\n' }, { text: 'UMA GALERA', dim: true }],
@@ -848,6 +870,7 @@ export const onboarding = messages({
     },
   },
   nl: {
+    questions: TODO,
     back: 'Terug',
     progressLabel: 'Voortgang van je aanmelding',
     welcome: {
@@ -1023,6 +1046,9 @@ export const onboarding = messages({
       title: (name: string) => [{ text: 'ALLES KLAAR,\n' }, { text: `${up(name)}!`, dim: true }],
       text: (pet: string) => `${pet} is er. Hij gaat je mensen in je buurt voorstellen die het leven zien zoals jij.`,
       cta: 'Daar gaan we',
+      ready: TODO,
+      readyLine: TODO,
+      find: TODO,
     },
     invite: {
       title: [{ text: 'GEEF HEM\n' }, { text: 'VRIENDEN', dim: true }],

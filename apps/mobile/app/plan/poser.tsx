@@ -166,7 +166,12 @@ export default function PoseScreen() {
     if (!ready || !day || !chosenTime || !place) return;
     pose.mutate(
       { title: trimmed, day, time: chosenTime, placeId: place.id, capacity, ...(canWomenOnly && womenOnly ? { womenOnly: true } : {}) },
-      { onSuccess: (plan) => router.replace({ pathname: '/plan/[id]', params: { id: plan.id } }) },
+      {
+        onSuccess: (plan) => router.replace({ pathname: '/plan/[id]', params: { id: plan.id } }),
+        onError: (e) => {
+          if (e instanceof ApiError && e.code === 'photo_required') router.push({ pathname: '/verif', params: { next: '/plan/poser' } });
+        },
+      },
     );
   };
 

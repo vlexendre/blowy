@@ -311,6 +311,33 @@ export const plans = messages({
       speechOut: 'Ce soir, on sort.',
     },
 
+    /** Photo prise sur le moment (V7-Verif) : la règle dite avant la prise de vue (§9.14, ADR §9). */
+    verif: {
+      title: 'Une photo, et c’est parti',
+      needed: 'Pour t’asseoir à une table, une photo prise sur le moment.',
+      line: 'Dix secondes. Tout le monde y passe.',
+      yours: 'Ta photo',
+      before: 'Avant la confirmation',
+      rule: 'Floue pour tous, sauf ta tablée confirmée et les membres Minimoa+.',
+      compareA11y: 'Ta photo, puis ce que les autres voient avant la confirmation : floue, avec ton minimoa.',
+      take: 'Prendre ma photo',
+      look: 'Regarde l’objectif',
+      shutter: 'Prendre la photo',
+      sending: 'Envoi…',
+      okTitle: 'C’est dans la boîte.',
+      okLine: 'Floue pour les autres jusqu’à un plan confirmé, sauf les membres Minimoa+.',
+      continue: 'Continuer',
+      retryTitle: 'On recommence ?',
+      retry: 'Réessayer',
+      refused: 'Cette photo ne passe pas.',
+      cameraDenied: 'L’appareil photo est refusé. Ouvre les Réglages pour l’autoriser.',
+      openSettings: 'Ouvrir les Réglages',
+      noCamera: 'Pas d’appareil photo ici. Prends ta photo depuis l’iPhone.',
+      error: 'Ça n’a pas marché. Réessaie.',
+      back: 'Retour',
+      progress: (n: number, total: number): string => `Étape ${n} sur ${total}`,
+    },
+
     lendemain: {
       title: 'C’était comment ?',
       feelings: { super: 'Super', sympa: 'Sympa', bof: 'Bof', absent: 'Je n’ai pas pu venir' } satisfies Record<PlanFeeling, string>,

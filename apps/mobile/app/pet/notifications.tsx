@@ -6,7 +6,7 @@
  * 4.5.4) : on le dit, on revient à l'accueil, et le réglage reste dans Moi › Réglages › Notifications.
  */
 import { Appear, Banner, NotifPreview, OnboardingTemplate, Text } from '@blowy/ui';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { ScreenMotion } from '@/core';
@@ -24,7 +24,14 @@ export default function NotificationsIntro() {
   const [denied, setDenied] = useState(false);
   const species = pet.data?.pet.species ?? 'nino';
   const petName = pet.data?.pet.name ?? common.speciesNames.nino;
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/pet'));
+  // Dans l'inscription (`?then=verif`) : la photo prise sur le moment vient ensuite, puis « Retrouver Nino ».
+  const { then } = useLocalSearchParams<{ then?: string }>();
+  const close = () =>
+    then === 'verif'
+      ? router.replace({ pathname: '/verif', params: { next: '/(onboarding)/pret' } })
+      : router.canGoBack()
+        ? router.back()
+        : router.replace('/(tabs)/pet');
 
   const onContinue = async () => {
     if (denied) return close();

@@ -1,5 +1,5 @@
-import type { Gender, LatLng, Me, OnboardInput, QuizResultDto, VisionAnswer } from '@blowy/contract';
-import { type Gauges, type Species, VISION_TEST_IDS } from '@blowy/domain';
+import type { Gender, LatLng, Me, OnboardInput, QuizResultDto, TastesAnswers, VisionAnswer } from '@blowy/contract';
+import { type Gauges, type Species, TASTE_QUESTIONS, VISION_TEST_IDS } from '@blowy/domain';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Href } from 'expo-router';
@@ -25,7 +25,7 @@ export * from './permissions';
  * chemin), connexion, préparation, « tout est prêt » (ou « Nino a quelqu'un pour toi »). Les notifications se demandent
  * au moment où elles servent (accueil), les invitations depuis l'accueil.
  */
-export const RESUMABLE = ['craft', 'vision', 'ta-vision', 'prenom', 'naissance', 'localisation', 'connexion'] as const;
+export const RESUMABLE = ['craft', 'questions', 'prenom', 'naissance', 'localisation', 'connexion'] as const;
 export type OnboardingStep = (typeof RESUMABLE)[number];
 
 export type PermissionAnswer = 'granted' | 'denied' | 'unavailable';
@@ -41,6 +41,8 @@ interface DraftData {
   species: Species;
   /** Réponses au test de vision (une par situation, la dernière compte). */
   visionAnswers: VisionAnswer[];
+  /** Les cinq questions de l'inscription (V7-Questions, « ta première séance »). */
+  tastes: Partial<TastesAnswers>;
   displayName: string;
   gender: Gender | null;
   /** Étape « Tes habitudes » (spéc. §25) : identifiants du catalogue, 2 au plus (vide : « Plus tard »). */
@@ -74,6 +76,7 @@ const empty: DraftData = {
   petName: '',
   species: 'nino',
   visionAnswers: [],
+  tastes: {},
   displayName: '',
   gender: null,
   habits: [],
@@ -131,8 +134,12 @@ export const isValidBirthdate = (v: string): boolean => /^\d{4}-\d{2}-\d{2}$/.te
 export const visionDone = (answers: readonly VisionAnswer[]): boolean => VISION_TEST_IDS.every((id) => answers.some((a) => a.questionId === id));
 
 /** Le brouillon a tout ce qu'il faut pour créer le compte et le minimoa (« Tu es… » est facultatif). */
+/** Les cinq questions ont une réponse. */
+export const tastesDone = (t: Partial<TastesAnswers> | undefined): t is TastesAnswers =>
+  !!t && (Object.keys(TASTE_QUESTIONS) as (keyof TastesAnswers)[]).every((k) => typeof t[k] === 'string');
+
 export function isDraftComplete(d: DraftData = useDraft.getState()): boolean {
-  return !!d.petName.trim() && !!d.displayName.trim() && isValidBirthdate(d.birthdate) && visionDone(d.visionAnswers);
+  return !!d.petName.trim() && !!d.displayName.trim() && !!d.gender && isValidBirthdate(d.birthdate) && tastesDone(d.tastes);
 }
 
 /** Le brouillon a un minimoa (sinon, l'inscription repart de la création). */
@@ -143,6 +150,9 @@ export const hasDraftPet = (): boolean => !!useDraft.getState().petName.trim();
  * habitudes, position, notifications, promesse) : il reprend à l'étape qui suit dans le parcours court.
  */
 const LEGACY_STEP: Readonly<Record<string, OnboardingStep>> = {
+  // Le test de vision (12 situations) est remplacé par les cinq questions (V7).
+  vision: 'questions',
+  'ta-vision': 'questions',
   cherche: 'naissance',
   sexe: 'naissance',
   habitudes: 'naissance',
@@ -214,6 +224,7 @@ export function onboardBody(d: DraftData = useDraft.getState(), fix: LatLng | nu
     consents: { location: !!location },
     ...(location ? { location } : {}),
     visionAnswers: d.visionAnswers,
+    ...(tastesDone(d.tastes) ? { tastes: d.tastes } : {}),
     // Brouillon d'avant l'étape : pas de champ, aucune habitude (« tous les jours » par défaut côté serveur).
     habits: (d.habits ?? []).slice(0, 2).map((habitId) => ({ habitId })),
   };
@@ -256,8 +267,7 @@ export function useVisionTest() {
  */
 const FLOW: readonly [OnboardingStep, number][] = [
   ['craft', 1],
-  ['vision', 12],
-  ['ta-vision', 1],
+  ['questions', 5],
   ['prenom', 1],
   ['naissance', 1],
   ['localisation', 1],

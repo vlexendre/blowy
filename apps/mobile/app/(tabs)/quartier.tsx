@@ -6,6 +6,7 @@
  * des cinq villes : la plus proche ; rien : « Poser le premier plan ». Les épingles sont posées sur des points décalés
  * par le serveur, jamais sur le lieu ; aucune distance exacte. VoiceOver : la liste s'ouvre d'elle-même.
  */
+import { ApiError } from '@blowy/api-client';
 import type { PlanCard } from '@blowy/contract';
 import { PLAN_CITIES, type PlanCity } from '@blowy/domain';
 import {
@@ -216,6 +217,9 @@ export default function QuartierScreen() {
                     announce(t.plan.joinedA11y(plan.title));
                     openPlan(plan.id);
                   },
+                  onError: (e) => {
+                    if (e instanceof ApiError && e.code === 'photo_required') router.push({ pathname: '/verif', params: { next: '/quartier' } });
+                  },
                 })
               }
             />
@@ -224,6 +228,10 @@ export default function QuartierScreen() {
           <Stack gap={8}>
             {/* Le plan mis en avant : la phrase du minimoa au-dessus de sa carte (lot 2), jamais une deuxième carte. */}
             {h?.featured && h.featured.plan.id === current.id && pet ? <MinimoaSays pet={pet} line={h.featured.line} /> : null}
+            {/* Compte d'avant les plans, sans photo prise sur le moment : la proposer, une ligne. */}
+            {m.plans && !m.plans.photoVerifiedAt ? (
+              <Banner tone="info" text={t.verif.needed} actionLabel={t.verif.take} onAction={() => router.push({ pathname: '/verif', params: { next: '/quartier' } })} />
+            ) : null}
             {join.isError ? <Banner tone="error" text={errorText(join.error, t.quartier.joinError, t.plan.errors)} onClose={() => join.reset()} /> : null}
             <PlanFloatCard
               title={current.title}

@@ -58,7 +58,7 @@ function CraftStep() {
       onPrimary={() => {
         set({ petName: cleanPetName(name) });
         if (fix) router.replace('/(onboarding)/preparation');
-        else router.push('/(onboarding)/vision');
+        else router.push('/(onboarding)/questions');
       }}
     >
       {/* Le pet choisi bondit au centre, les autres passent la tête ; le nom tapé le fait hocher la tête. */}

@@ -110,8 +110,6 @@ export {
 export { UpdateBanner, type UpdateBannerProps } from './UpdateBanner';
 export { optionIcon, type SeanceOption, SeanceQuestion, type SeanceQuestionProps } from './SeanceQuestion';
 export {
-  PersonOfDayCard,
-  type PersonOfDayCardProps,
   SeanceEndHead,
   type SeanceEndHeadProps,
 } from './SeanceEnd';
@@ -123,7 +121,6 @@ export {
   MinimoaTypeCard,
   type MinimoaTypeCardProps,
 } from './CheminProfile';
-export { type PreviewPerson, PreviewPeople, type PreviewPeopleProps } from './PreviewPeople';
 export { NOW_BAR_SPACE, NowBar, type NowBarProps } from './NowBar';
 export { STREAK_TIER_BACKGROUND, STREAK_TIER_MS, StreakTier, type StreakTierProps } from './StreakTier';
 export { SeanceTodayCard, type SeanceTodayCardProps } from './SeanceTodayCard';
@@ -139,3 +136,5 @@ export { FeelingPicker, type FeelingChoice, type FeelingPickerProps } from './Fe
 export { PlanChatHeader, type PlanChatHeaderProps } from './PlanChatHeader';
 export { TonightCard, type TonightCardProps } from './TonightCard';
 export { PlanShareCard, type PlanShareCardProps } from './PlanShareCard';
+export { CameraOval, type CameraOvalProps, VerifCompare, type VerifCompareProps } from './VerifParts';
+export { TasteCard, type TasteCardProps, type TasteChoice } from './TasteCard';

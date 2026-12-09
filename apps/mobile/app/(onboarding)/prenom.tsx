@@ -55,7 +55,7 @@ function PrenomStep() {
   const codeHint = found ? t.codeFound[found.kind](found.label ?? found.code) : undefined;
   const codeError = inviteCode.trim().length >= 3 && lookup.isSuccess && !found ? t.codeUnknown : undefined;
   const next = () => {
-    if (!name.trim() || refusal) return;
+    if (!name.trim() || !gender || refusal) return;
     set({ displayName: name.trim() });
     if (fix) router.replace('/(onboarding)/preparation');
     else router.push('/(onboarding)/naissance');
@@ -64,12 +64,12 @@ function PrenomStep() {
     <ScreenMotion>
       <OnboardingTemplate
         {...progressAt('prenom')}
-        onBack={fix ? undefined : () => goBack('/(onboarding)/ta-vision')}
+        onBack={fix ? undefined : () => goBack('/(onboarding)/questions')}
         backLabel={common.back}
         host={{ species, line: t.nameHost, seed: petName, name: petName }}
         centerBody
         primaryLabel={fix ? onboarding.preparation.fixCta : t.cta}
-        primaryDisabled={!name.trim() || !!refusal}
+        primaryDisabled={!name.trim() || !gender || !!refusal}
         onPrimary={next}
       >
         <TextField

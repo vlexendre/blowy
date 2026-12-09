@@ -138,7 +138,15 @@ export default function PlanScreen() {
       <PlanActionBar
         label={t.plan.join}
         loading={join.isPending}
-        onPress={() => join.mutate(plan.id, { onSuccess: (p) => announce(t.plan.joinedA11y(p.title)) })}
+        onPress={() =>
+          join.mutate(plan.id, {
+            onSuccess: (p) => announce(t.plan.joinedA11y(p.title)),
+            // Pas encore de photo prise sur le moment : V7-Verif, puis retour ici.
+            onError: (e) => {
+              if (e instanceof ApiError && e.code === 'photo_required') router.push({ pathname: '/verif', params: { next: `/plan/${plan.id}` } });
+            },
+          })
+        }
       />
     ) : footer.kind === 'pending' ? (
       <PlanActionBar note={t.plan.waiting(petName)} linkLabel={t.plan.leave} onLink={askLeave} label={t.plan.joined} done disabled={busy} />
