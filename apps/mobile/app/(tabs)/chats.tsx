@@ -1,6 +1,6 @@
 /**
- * Onglet Chats : les coucous reçus et les présentations du jour en tête, puis « Tes liens » (les conversations à
- * deux), puis « Plans en cours » (les miens, posés ou rejoints, encore vivants), et
+ * Onglet Chats : « Plans en cours » en haut (les miens, posés ou rejoints, encore vivants), puis les coucous reçus et
+ * les présentations du jour, puis « Tes liens » (les conversations à deux), et
  * « Déjà croisés » replié tout en bas (rencontres passées, ADA 2027). Les bonjours reçus vivent dans Quartier (un
  * évènement, un seul endroit). Ni bandeau de série ni « + » (§3.13) : on rencontre par les plans.
  */
@@ -92,7 +92,42 @@ export default function ChatsScreen() {
       >
         {/* Plans en cours (V7-Chats) : les miens, posés ou rejoints, encore vivants ; une ligne chacun → la fiche. */}
 
-        {/* Cœur 1:1 : les coucous reçus et les présentations du jour, en tête (GET /v1/encounters). */}
+        {/* Les chats des plans en haut (fondateur), puis les coucous et présentations, puis les conversations à deux. */}
+        {plansNow.length > 0 ? (
+          <Stack gap={6}>
+            <Text variant="bodyBold" size={18} accessibilityRole="header">
+              {plansText.chats.title}
+            </Text>
+            <Card padding="sm">
+              {plansNow.map((p, i) => {
+                const confirmed = p.status === 'confirmed' && p.my === 'confirmed';
+                return (
+                  <PlanRow
+                    key={p.id}
+                    title={p.title}
+                    info={whenLabel(p)}
+                    objet={PLACE_OBJET[p.place.kind]}
+                    seats={cardFaces(p)}
+                    seatsA11y={plansText.seatsA11y(p.seatsTaken, p.capacity)}
+                    confirmed={confirmed}
+                    divider={i < plansNow.length - 1}
+                    onPress={() =>
+                      router.push(confirmed ? { pathname: '/plan/[id]/chat', params: { id: p.id } } : { pathname: '/plan/[id]', params: { id: p.id } })
+                    }
+                    accessibilityLabel={plansText.chats.rowA11y(
+                      p.title,
+                      planInfo(p),
+                      confirmed ? plansText.chats.confirmed : plansText.chats.waiting,
+                      p.unread,
+                    )}
+                  />
+                );
+              })}
+            </Card>
+          </Stack>
+        ) : null}
+
+        {/* Cœur 1:1 : les coucous reçus et les présentations du jour (GET /v1/encounters), au-dessus des liens. */}
         <EncountersBlock petName={pet.data?.pet.name ?? ''} />
 
         {/* « Tes liens », même sans plan en cours (V7-Chats). */}
@@ -163,40 +198,6 @@ export default function ChatsScreen() {
             ))}
           </LinkList>
         )}
-        {/* Les chats de plans après les conversations à deux. */}
-        {plansNow.length > 0 ? (
-          <Stack gap={6}>
-            <Text variant="bodyBold" size={18} accessibilityRole="header">
-              {plansText.chats.title}
-            </Text>
-            <Card padding="sm">
-              {plansNow.map((p, i) => {
-                const confirmed = p.status === 'confirmed' && p.my === 'confirmed';
-                return (
-                  <PlanRow
-                    key={p.id}
-                    title={p.title}
-                    info={whenLabel(p)}
-                    objet={PLACE_OBJET[p.place.kind]}
-                    seats={cardFaces(p)}
-                    seatsA11y={plansText.seatsA11y(p.seatsTaken, p.capacity)}
-                    confirmed={confirmed}
-                    divider={i < plansNow.length - 1}
-                    onPress={() =>
-                      router.push(confirmed ? { pathname: '/plan/[id]/chat', params: { id: p.id } } : { pathname: '/plan/[id]', params: { id: p.id } })
-                    }
-                    accessibilityLabel={plansText.chats.rowA11y(
-                      p.title,
-                      planInfo(p),
-                      confirmed ? plansText.chats.confirmed : plansText.chats.waiting,
-                      p.unread,
-                    )}
-                  />
-                );
-              })}
-            </Card>
-          </Stack>
-        ) : null}
 
         {/* Rencontres passées (liés, rangés, pas cette fois, en attente), repliées en bas : jamais une personne bloquée. */}
         <EncounterHistory
