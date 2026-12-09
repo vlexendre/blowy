@@ -26,6 +26,7 @@ import {
   seanceStreakToday,
   seanceSteps,
   seanceWeek,
+  entitlements,
 } from '@blowy/domain';
 import type { Env } from '../../../config/env';
 import type { Clock } from '../../../shared/clock';
@@ -35,6 +36,8 @@ import { hasPlans } from '../../../shared/plans-build';
 import { seedOf } from '../../../shared/seed';
 import { CLOCK, ENV, PETS, PROFILES } from '../../../shared/tokens';
 import { CheminContentService, renderCheminQuestion, toDomainQuestion } from '../../chemin/application/chemin-content';
+import { PersonOfDayService } from '../../chemin/application/person-of-day';
+import { hasPlus } from '../../me/application/plus';
 import { inLocale } from '../../chemin/ports';
 import type { ProfilesRepository } from '../../me/ports';
 import type { PetsRepository } from '../../pets/ports';
@@ -56,6 +59,7 @@ export class SeanceService {
     @Inject(PETS) private readonly pets: PetsRepository,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ENV) private readonly env: Env,
+    @Inject(PersonOfDayService) private readonly personOfDay: PersonOfDayService,
   ) {}
 
   today(): Day {
@@ -172,7 +176,7 @@ export class SeanceService {
   private async result(userId: string, day: Day, rows: readonly SeanceAnswerRecord[], alreadyRecorded: boolean, locale: Locale): Promise<SeanceResult> {
     const counted = rows.flatMap((r) => (!r.skipped && r.axis && r.signal !== null ? [{ axis: r.axis as VisionAxis, value: r.signal }] : []));
     const rev = revelationOf(counted);
-    const [{ tonight, mine }, todayIn] = await Promise.all([this.plans.tonight(userId, locale), this.todayIn(userId, day, rows, locale)]);
+    const [{ tonight, mine }, todayIn, people] = await Promise.all([this.plans.tonight(userId, locale), this.todayIn(userId, day, rows, locale), this.people(userId, day, rows, locale)]);
     return {
       day,
       alreadyRecorded,
@@ -180,7 +184,35 @@ export class SeanceService {
       tonight,
       mine,
       todayIn,
+      people: people.people,
+      peopleEmpty: people.empty,
     };
+  }
+
+  /**
+   * « Ta personne du jour », en plus du plan (fondateur, 9/12 : le cœur historique) : les présentations du jour qui ont
+   * répondu comme moi à la séance commune, aujourd'hui (une, ou trois avec Minimoa+). Même règle que Ton chemin.
+   */
+  private async people(userId: string, day: Day, rows: readonly SeanceAnswerRecord[], locale: Locale): Promise<Awaited<ReturnType<PersonOfDayService['pick']>>> {
+    const [profile, pet, live, snapshot] = await Promise.all([this.profiles.findById(userId), this.pets.findByOwner(userId), this.content.live(), this.vision.current(userId)]);
+    const session = rows.flatMap((r) => {
+      const content = r.skipped ? undefined : live.questions.get(r.questionId);
+      return content ? [{ question: toDomainQuestion(content), answer: { optionId: r.optionId, value: r.value } }] : [];
+    });
+    return this.personOfDay.pick({
+      userId,
+      locale,
+      minimoa: pet?.name ?? 'Nino',
+      session,
+      live,
+      vision: snapshot.profile,
+      count: entitlements(!!profile && hasPlus(profile, this.clock.now())).peopleOfDay,
+      // Leurs réponses du jour à la même séance (« je passe » exclu).
+      answersOf: async (ids, questionIds) =>
+        (await this.answers.listForUsers(ids, day, day))
+          .filter((a) => !a.skipped && questionIds.includes(a.questionId))
+          .map((a) => ({ userId: a.userId, questionId: a.questionId, optionId: a.optionId, value: a.value })),
+    });
   }
 
   /**

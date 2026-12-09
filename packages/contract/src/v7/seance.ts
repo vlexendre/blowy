@@ -4,7 +4,11 @@
  * Les anciennes builds gardent `/v1/chemin`.
  */
 import { z } from 'zod';
-import { CheminQuestionZ, MascotZ } from './chemin';
+import { CheminEmptyZ, CheminQuestionZ, MascotZ } from './chemin';
+// Circulaire (`../index`) : lu au premier usage (`z.lazy`), comme dans v7/plans.ts.
+import { CheminPersonZ } from '../index';
+
+const Person = z.lazy(() => CheminPersonZ);
 import { MyPlanZ, PlanCardZ } from './plans';
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -59,6 +63,13 @@ export const SeanceResultZ = z.object({
    * de 50 réponses et de 10 réponses pareilles ; null sinon. Absent : ancienne API.
    */
   todayIn: z.object({ city: z.string(), line: z.string() }).nullable().optional(),
+  /**
+   * « Ta personne du jour », en plus du plan : les présentations du jour qui ont répondu comme moi à la séance commune
+   * (une, ou trois avec Minimoa+ : `entitlements.peopleOfDay`), même forme que Ton chemin (`CheminPerson`, vignette très
+   * floue, jamais leurs réponses). Vide : `peopleEmpty` dit pourquoi. Absent : ancienne API.
+   */
+  people: z.array(Person).max(3).optional(),
+  peopleEmpty: CheminEmptyZ.nullable().optional(),
 });
 export type SeanceResult = z.infer<typeof SeanceResultZ>;
 

@@ -1,0 +1,93 @@
+/**
+ * Le cœur historique dans les builds « Plans » (fondateur, 9/12) : la fin de la séance commune porte « Ta personne du
+ * jour » en plus du plan (une, ou trois avec Minimoa+), choisie parmi les présentations du jour qui ont répondu comme
+ * moi aux mêmes questions aujourd'hui ; puis le coucou, le lien et le chat à deux, notifiés, de bout en bout.
+ */
+import { randomUUID } from 'node:crypto';
+import { type ApiClient, createApiClient } from '@blowy/api-client';
+import type { DailySeance, SeanceAnswersBody, TastesAnswers } from '@blowy/contract';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { MemoryPusher } from '../src/integrations/push/memory-pusher';
+import { PUSHER } from '../src/integrations/push/pusher';
+import type { MemoryDb } from '../src/persistence/memory-db';
+import { MEMORY_DB } from '../src/shared/tokens';
+import { type TestWorld, onboardBody, startWorld } from './helpers';
+
+const PLANS_BUILD = 70;
+const TASTES: TastesAnswers = { envie: 'verre', table: 'lance', quartier: 'par_coeur', curiosite: 'sortie', fin: 'tot' };
+const firstChoices = (s: DailySeance): SeanceAnswersBody => ({
+  day: s.day,
+  answers: s.questions.map((q) => (q.format === 'slider' ? { questionId: q.id, value: 20 } : { questionId: q.id, optionId: q.options[0]!.id })),
+});
+
+describe('Ta personne du jour (builds « Plans »)', () => {
+  let w: TestWorld;
+  let db: MemoryDb;
+  let pusher: MemoryPusher;
+  const app = (id: string): ApiClient => createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${id}`, getClientInfo: () => ({ platform: 'ios', build: PLANS_BUILD }) });
+  const person = async (name: string) => {
+    const id = randomUUID();
+    const api = app(id);
+    await api.me.onboard(onboardBody({ displayName: name, gender: 'femme', tastes: TASTES }));
+    const token = `ExponentPushToken[${name}-${id.slice(0, 6)}]`;
+    await api.notifications.registerDevice({ token, platform: 'ios', timeZone: 'Europe/Paris' });
+    return { id, api, token };
+  };
+
+  beforeAll(async () => {
+    w = await startWorld({ APP_IOS_PLANS_BUILD: String(PLANS_BUILD) });
+    db = w.app.get<MemoryDb>(MEMORY_DB);
+    pusher = w.app.get<MemoryPusher>(PUSHER);
+  });
+  afterAll(() => w.close());
+
+  it('fin de séance : la personne du jour (qui a répondu comme moi aujourd’hui), sans ses réponses ; vide honnête sinon', async () => {
+    const seul = await person('Solène');
+    const alone = await seul.api.seance.answer(firstChoices(await seul.api.seance.get()));
+    expect(alone.people).toEqual([]);
+    expect(alone.peopleEmpty?.reason).toBeTruthy();
+
+    const b = await person('Bérénice');
+    await b.api.seance.answer(firstChoices(await b.api.seance.get()));
+    const a = await person('Alma');
+    const r = await a.api.seance.answer(firstChoices(await a.api.seance.get()));
+    expect(r.people).toHaveLength(1);
+    const p = r.people![0]!;
+    expect([b.id, seul.id]).toContain(p.suggestion.user.id);
+    expect(p.title).toBe('Ta personne du jour');
+    expect(p.together.points.length).toBeGreaterThan(0);
+    expect(p.opener.text).toBeTruthy();
+    expect(r.peopleEmpty).toBeNull();
+    // Rejouée : la même personne (aucun coucou compté).
+    expect((await a.api.seance.answer(firstChoices(await a.api.seance.get()))).people?.[0]?.suggestion.user.id).toBe(p.suggestion.user.id);
+  });
+
+  it('Minimoa+ : jusqu’à trois personnes du jour, toutes différentes', async () => {
+    const others = [await person('Clara'), await person('Dina'), await person('Eva')];
+    for (const o of others) await o.api.seance.answer(firstChoices(await o.api.seance.get()));
+    const plus = await person('Fanny');
+    db.profiles.set(plus.id, { ...db.profiles.get(plus.id)!, plusUntil: '2030-01-01T00:00:00.000Z' });
+    const r = await plus.api.seance.answer(firstChoices(await plus.api.seance.get()));
+    expect(r.people).toHaveLength(3);
+    expect(new Set(r.people!.map((x) => x.suggestion.user.id)).size).toBe(3);
+  });
+
+  it('le cœur : coucou à la personne du jour → notifiée ; accepté → lien → chat à deux, notifié', async () => {
+    const g = await person('Gaëlle');
+    await g.api.seance.answer(firstChoices(await g.api.seance.get()));
+    const h = await person('Hana');
+    const r = await h.api.seance.answer(firstChoices(await h.api.seance.get()));
+    const target = r.people![0]!.suggestion.user.id;
+    const them = target === g.id ? g : { id: target, api: app(target), token: [...db.pushDevices.values()].find((d) => d.userId === target)?.token ?? '' };
+    // Les présentations du jour (GET /v1/encounters) restent servies aux builds « Plans ».
+    expect((await h.api.encounters.list()).suggestions.some((s) => s.user.id === target)).toBe(true);
+    await h.api.encounters.wave(target);
+    expect(pusher.outbox.filter((m) => m.to === them.token).some((m) => m.data?.kind === 'waved')).toBe(true);
+    const incoming = (await them.api.encounters.list()).incoming.find((x) => x.from.id === h.id)!;
+    const link = await them.api.encounters.accept(incoming.id);
+    expect((await h.api.links.list()).some((l) => l.id === link.id)).toBe(true);
+    await h.api.links.send(link.id, { body: 'Salut ! Toi aussi tu aimes les cafés lents ?' });
+    expect((await them.api.links.messages(link.id)).messages.some((m) => m.body?.startsWith('Salut'))).toBe(true);
+    expect(pusher.outbox.filter((m) => m.to === them.token).some((m) => m.data?.kind === 'message')).toBe(true);
+  });
+});

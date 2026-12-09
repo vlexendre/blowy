@@ -326,6 +326,7 @@ Conformité 2.5.19 : rien n'est masqué. Ce qui est supprimé sort du binaire ; 
 - **Passer** : chaque question peut être passée (`skipped`). Une question passée ne compte pour rien. La séance est faite quand les 5 ont une réponse ou un « je passe ».
 - **Quota** : une séance par jour, pour tous, avec ou sans Minimoa+. Pas de bonus.
 - Chaque réponse alimente toujours la vision (`VisionSignals.record`, source `daily`) : « Ta personne du jour » marche sans changement.
+- **Fin de séance (fondateur, 9/12, « le cœur historique »)** : `SeanceResult.people` (ajout) porte « Ta personne du jour » en plus du plan : une, ou trois avec Minimoa+ (`entitlements.peopleOfDay`), parmi les présentations du jour (`ListEncounters`, Audience : bloqués, suspendus, discrets, déjà liés exclus) qui ont répondu comme moi à la séance commune du jour ; même règle et même forme que Ton chemin (`PersonOfDayService`, `CheminPerson`, vignette très floue, jamais leurs réponses) ; `peopleEmpty` dit honnêtement pourquoi personne. Le coucou (`POST /v1/encounters/wave`), l'acceptation, le lien et le chat à deux restent servis et notifiés aux builds « Plans » (test `personne-du-jour.e2e`).
 
 ### C3. Les signaux de soin (`packages/domain/src/plans/care-style.ts`, pur)
 
