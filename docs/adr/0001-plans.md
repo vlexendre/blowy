@@ -146,7 +146,7 @@ Tout passe par `Audience` ; nouveaux usages `plan`, `table`, `present`.
 | « Entre filles » | vu et rejoint seulement par `femme` et `non_binaire` ; posé seulement par elles |
 | Suspension d'une personne assise | sa place passe à `removed`, la tablée est recalculée ; aucune notification vers elle (`canNotify`) |
 | Mode discret | n'empêche ni de poser ni de s'asseoir (acte volontaire) ; **retire la personne de « Ta personne du jour »** (usage `present`), comme l'écrit la maquette. Plus protecteur que l'ancienne règle, y compris pour les anciennes builds. |
-| Visage et prénom (`Audience.tableFace`) | `clear` seulement entre deux places confirmées du même plan, jusqu'à `chatErasesAt`, ou après un lien ; sinon vignette floue (`AvatarBlurs`) ou minimoa. Jamais avec Minimoa+. |
+| Visage et prénom (`Audience.tableFace`) | `clear` seulement entre deux places confirmées du même plan, jusqu'à `chatErasesAt`, ou après un lien ; sinon vignette floue (`AvatarBlurs`) ou minimoa. **Amendé le 9/12 (C10)** : un membre Minimoa+ voit les visages nets de tout plan qu'il voit, avant la confirmation, sans les prénoms. |
 | Blocage dans une tablée confirmée (décidé) | qui bloque quitte la table, sauf s'il a posé le plan (alors la place de l'autre est retirée, avec un message neutre) ; l'écran le dit avant de valider ; un signalement reste la voie pour faire retirer quelqu'un |
 
 Changer « Tu es » : une fois tous les 90 jours, jamais avec une place en cours (limite l'abus d'« Entre filles »).
@@ -205,7 +205,7 @@ Une ligne dans `modules/tick/jobs.ts` : `{ name: 'plans', job: PlanJobs }`. `Pla
 
 ### 13. Minimoa+
 
-**Produits StoreKit inchangés** (`app.blowy.plus.yearly`, `.monthly`, `.weekly`, même groupe) : aucun nouvel achat intégré à faire valider, les abonnés actuels continuent. À l'écran (décidé) : deux prix, l'annuel avec son essai et le mensuel ; l'hebdomadaire n'est plus proposé aux nouveaux et reste servi à ses abonnés. **« Autres villes »** : ta ville est gratuite (voir, poser, rejoindre) ; Minimoa+ ouvre les quatre autres, pour y voir la carte, y poser et y rejoindre un plan. Rejoindre reste gratuit dans sa ville ; aucun visage ne s'achète nulle part. Ce qui change est ce que l'abonnement ouvre : `entitlements` gagne `plansPosed` (`week`/`day`) et `peopleOfDay` (1/3), garde `changeCity` et `premiumItems` (la garde-robe reste). Les avantages liés aux fonctions supprimées sortent de la feuille des builds « Plans » (liste d'avantages servie par build). La feuille ne s'ouvre jamais depuis `vide`, `complet`, `efface`, `pas-venu`, `annule`, `pas-assez`, `sans-position`. Les abonnés actuels sont prévenus par e-mail avant la sortie (ce que l'abonnement ouvre change) ; la page « Conditions de Minimoa+ » est mise à jour le même jour.
+**Produits StoreKit inchangés** (`app.blowy.plus.yearly`, `.monthly`, `.weekly`, même groupe) : aucun nouvel achat intégré à faire valider, les abonnés actuels continuent. À l'écran (décidé) : deux prix, l'annuel avec son essai et le mensuel ; l'hebdomadaire n'est plus proposé aux nouveaux et reste servi à ses abonnés. **« Autres villes »** : ta ville est gratuite (voir, poser, rejoindre) ; Minimoa+ ouvre les quatre autres, pour y voir la carte, y poser et y rejoindre un plan. Rejoindre reste gratuit dans sa ville. **Amendé le 9/12 (C10)** : Minimoa+ montre les visages des plans avant la confirmation. Ce qui change est ce que l'abonnement ouvre : `entitlements` gagne `plansPosed` (`week`/`day`) et `peopleOfDay` (1/3), garde `changeCity` et `premiumItems` (la garde-robe reste). Les avantages liés aux fonctions supprimées sortent de la feuille des builds « Plans » (liste d'avantages servie par build). La feuille ne s'ouvre jamais depuis `vide`, `complet`, `efface`, `pas-venu`, `annule`, `pas-assez`, `sans-position`. Les abonnés actuels sont prévenus par e-mail avant la sortie (ce que l'abonnement ouvre change) ; la page « Conditions de Minimoa+ » est mise à jour le même jour.
 
 ### 14. Livraison en lots
 
@@ -432,3 +432,13 @@ Le minimoa est un moment filmable en soi : **la séance du jour, de la gamelle a
 ### C9. Questions ouvertes ajoutées
 
 Aucune : promesse, choix du minimoa et série sont tranchés (C1 bis). Restent les questions 1 et 2 (ambassadeurs, relecture du soir).
+
+### C10. Visages et Minimoa+ (fondateur, 9/12/2026, 12 h et 14 h — prévaut sur §6, §13 et la règle de §1.4 du cahier)
+
+Décision : **Minimoa+ montre les visages avant la confirmation** (PLANS-MAQUETTE §9.14), en sachant qu'elle remplace la règle « visages nets seulement à la confirmation » et la promesse « Les visages ne s'achètent pas ». **Pas de garde-fou** : aucun réglage « rester floue ».
+
+- **Portée** : les plans seulement. Un membre Minimoa+ reçoit la photo nette (URL signée de l'original, temporaire) de chaque place d'un plan qu'il voit (Quartier, cartes, fiche), **sans prénom ni identifiant** : le prénom reste réservé aux places confirmées du même plan. La carte des personnes, les présentations et les coucous ne changent pas (vignette très floue pour tous, décision 7 d'ADA 2027).
+- **Ce qui ne change pas** : `Audience` décide toujours qui voit le plan (blocages, suspensions, « Entre filles », monde de revue) ; un plan invisible ne montre rien. Rejoindre reste gratuit dans sa ville ; aucune autre donnée ne s'achète (ni lieu avant confirmation, ni prénom, ni genre, ni raison d'une attente).
+- **Code** : `Audience.tableFace` reçoit `viewerPlus` (`hasPlus` du profil qui regarde) et rend `clear` pour un membre Minimoa+. Compte gratuit : flou, et l'app propose « Voir les visages » vers Minimoa+.
+- **Honnêteté** : politique de confidentialité mise à jour dans les cinq langues le 10/12 (« Floue pour tous, sauf les membres Minimoa+ », photo de profil et « Ce que voient les autres »), avant le code ; l'écran de vérification de la photo (V7-Verif) le dit avant la prise de vue ; la feuille Minimoa+ ne dit plus « Les visages ne s'achètent pas ».
+
