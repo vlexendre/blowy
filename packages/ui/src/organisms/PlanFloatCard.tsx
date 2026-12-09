@@ -1,11 +1,13 @@
 import { type ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { PetBadge } from '../atoms/PetBadge';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { SeatFaces, type SeatFace } from '../molecules/SeatFaces';
 import { balanceTitle } from '../lib/balance';
-import { color, radius, shadow, themed } from '../theme';
+import { color, petTint, radius, shadow, themed } from '../theme';
+import type { PetLook } from '../types';
 
 export interface PlanFloatCardProps {
   title: string;
@@ -17,10 +19,15 @@ export interface PlanFloatCardProps {
   /** Toucher la carte (hors bouton) ouvre la fiche. */
   onOpen: () => void;
   openA11y: string;
+  /**
+   * Plan mis en avant : la phrase du minimoa (« Celui-là, il est pour toi. »), dans la carte, avec son médaillon. Elle
+   * remplace la bulle qui flottait au-dessus : sur la carte du Quartier, un seul bloc flotte en plus de la carte du plan.
+   */
+  says?: { pet: PetLook; line: string };
 }
 
 /** Carte d'un plan choisi sur la carte du Quartier : titre, une ligne d'info, la tablée, un bouton. */
-export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, openA11y }: PlanFloatCardProps) {
+export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, openA11y, says }: PlanFloatCardProps) {
   return (
     <View style={styles.card}>
       <Pressable onPress={onOpen} accessibilityLabel={openA11y} scaleTo={1} style={styles.top}>
@@ -30,6 +37,14 @@ export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, o
         <Text size={15} muted numberOfLines={1}>
           {info}
         </Text>
+        {says ? (
+          <View style={styles.says}>
+            <PetBadge species={says.pet.species} outfit={says.pet.outfit} size={28} background={petTint[says.pet.species]} />
+            <Text size={15} style={styles.saysLine}>
+              {says.line}
+            </Text>
+          </View>
+        ) : null}
         <SeatFaces seats={seats} size={40} accessibilityLabel={seatsA11y} style={styles.seats} />
       </Pressable>
       {action}
@@ -40,5 +55,7 @@ export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, o
 const styles = themed(() => ({
   card: { backgroundColor: color.panel, borderRadius: radius.card, padding: 14, gap: 12, ...shadow.card },
   top: { gap: 4 },
+  says: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  saysLine: { flexShrink: 1 },
   seats: { marginTop: 8 },
 }));

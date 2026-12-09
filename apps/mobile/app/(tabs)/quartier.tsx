@@ -15,7 +15,6 @@ import {
   Button,
   ListRow,
   MapPill,
-  MinimoaSays,
   NoticePanel,
   StatusLine,
   PlanFloatCard,
@@ -226,12 +225,11 @@ export default function QuartierScreen() {
           );
         return (
           <Stack gap={8}>
-            {/* Le plan mis en avant : la phrase du minimoa au-dessus de sa carte (lot 2), jamais une deuxième carte. */}
-            {h?.featured && h.featured.plan.id === current.id && pet ? <MinimoaSays pet={pet} line={h.featured.line} /> : null}
-            {/* Compte d'avant les plans, sans photo prise sur le moment : la proposer, une ligne. */}
-            {m.plans && !m.plans.photoVerifiedAt ? (
-              <Banner tone="info" text={t.verif.needed} actionLabel={t.verif.take} onAction={() => router.push({ pathname: '/verif', params: { next: '/quartier' } })} />
-            ) : null}
+            {/*
+              Un seul bloc flotte en plus de la carte du plan (« Poser un plan », maquette V7-Quartier) : la phrase du
+              minimoa vit dans la carte ; la photo manquante se demande à « J’en suis » (photo_required → /verif).
+              Seule une erreur d'action, passagère, s'ajoute.
+            */}
             {join.isError ? <Banner tone="error" text={errorText(join.error, t.quartier.joinError, t.plan.errors)} onClose={() => join.reset()} /> : null}
             <PlanFloatCard
               title={current.title}
@@ -241,6 +239,7 @@ export default function QuartierScreen() {
               action={action}
               onOpen={() => openPlan(current.id)}
               openA11y={t.quartier.openPlan(current.title)}
+              says={h?.featured && h.featured.plan.id === current.id && pet ? { pet, line: h.featured.line } : undefined}
             />
           </Stack>
         );

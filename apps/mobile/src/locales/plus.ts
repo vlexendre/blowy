@@ -13,6 +13,14 @@ export const plus = messages({
     /** Grand titre bénéfice (le composant le met en capitales) : ce que la personne vient d'essayer de faire. */
     /** Feuille des builds « Plans » (V7-Plus). */
     plansHeadline: 'Ce soir, tu choisis ta table.',
+    /**
+     * Avantage « visages » écrit par l'app, au plus près de ce que rend le serveur (`Audience.tableFace`) : nets pour
+     * Minimoa+ seulement aux places confirmées ; places en attente et place de qui pose restent floues.
+     */
+    planFaces: {
+      title: 'Les visages des personnes confirmées',
+      text: 'Avant de t’asseoir. Qui pose et les places en attente restent floues.',
+    },
     headline: {
       generic: (pet: string) => `${pet} te présente\nplus de monde.`,
       onboarding: (pet: string) => `${pet} te présente\nplus de monde.`,
@@ -122,6 +130,7 @@ export const plus = messages({
   } as const,
   en: {
     plansHeadline: TODO,
+    planFaces: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} introduces you\nto more people.`,
@@ -219,6 +228,7 @@ export const plus = messages({
   },
   es: {
     plansHeadline: TODO,
+    planFaces: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} te presenta\na más gente.`,
@@ -316,6 +326,7 @@ export const plus = messages({
   },
   pt: {
     plansHeadline: TODO,
+    planFaces: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} te apresenta\nmais gente.`,
@@ -413,6 +424,7 @@ export const plus = messages({
   },
   nl: {
     plansHeadline: TODO,
+    planFaces: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} stelt je aan\nmeer mensen voor.`,

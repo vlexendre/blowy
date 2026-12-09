@@ -362,7 +362,12 @@ export function PlusOffer({ pet, reason = 'generic', item, member = false, onClo
     .sort((a, b) => Number(!!b.highlight) - Number(!!a.highlight) || PERK_ORDER.indexOf(a.key as PlusPerk) - PERK_ORDER.indexOf(b.key as PlusPerk));
   // Builds « Plans » : les avantages d'aujourd'hui viennent de l'API (`plansPerks`), chacun avec son objet réel.
   const plansPerks: PlusPerkView[] | null = data?.plansPerks?.length
-    ? data.plansPerks.map((p) => ({ key: p.key, icon: 'etoiles' as const, objet: PLANS_PERK_OBJET[p.key], title: p.label, text: '', label: p.label }))
+    ? data.plansPerks.map((p) =>
+        // Les visages : le texte de l'app, jamais plus large que ce que fait le serveur (places confirmées seulement).
+        p.key === 'plan_faces'
+          ? { key: p.key, icon: 'etoiles' as const, objet: PLANS_PERK_OBJET[p.key], title: t.planFaces.title, text: t.planFaces.text, label: t.planFaces.title }
+          : { key: p.key, icon: 'etoiles' as const, objet: PLANS_PERK_OBJET[p.key], title: p.label, text: '', label: p.label },
+      )
     : null;
   const short = t.perks(pet.name) as Partial<Record<PlusPerk, readonly string[]>>;
   const poses: PlusHeroPose[] = HERO.map((h) => ({
