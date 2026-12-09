@@ -31,6 +31,11 @@ export const DailySeanceZ = z.object({
    * à la séance suivante ; l'app ne montre la puce qu'à partir de 2) et la semaine, lundi → dimanche.
    */
   streak: z.object({ current: z.number().int().min(0), week: z.array(z.boolean()).length(7) }).optional(),
+  /**
+   * D11 · Séance faite (`state: 'done'`) : la fin de séance relisible toute la journée, comme `POST` l'a rendue (mêmes
+   * personnes du jour, figées ; le plan de ce soir et « Aujourd’hui à … » à jour). Absent tant qu'elle n'est pas faite.
+   */
+  result: z.lazy(() => SeanceResultZ).optional(),
 });
 export type DailySeance = z.infer<typeof DailySeanceZ>;
 

@@ -252,6 +252,30 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect(JSON.stringify(r)).not.toMatch(/Dalia|Elsa|Comptoir du Port|quai du Port/);
   });
 
+  it('D10 : retrouver un plan par son code de partage (connecté), seulement s’il est visible pour moi ; limité', async () => {
+    const host = await person('Ophélie', 'femme');
+    const p = await pose(host.api, '21:20', 'Quiz au comptoir');
+    const code = db.plans.get(p.id)!.shareCode!;
+    const reader = await person('Pierre', 'homme');
+    expect(await reader.api.plans.byCode(code)).toEqual({ planId: p.id });
+    // Bloqué par qui pose : introuvable, comme un code inconnu.
+    const blocked = await person('Quentin', 'homme');
+    await host.api.safety.block(blocked.id);
+    expect(await errorCode(blocked.api.plans.byCode(code))).toBe('not_found');
+    expect(await errorCode(reader.api.plans.byCode('ZZZZZZZZ'))).toBe('not_found');
+    // « Entre filles » : introuvable pour un homme.
+    const f = await person('Romane', 'femme');
+    const entre = await f.api.plans.pose({ title: 'Entre nous', day: 'tonight', time: '21:25', placeId: BAR, capacity: 6, womenOnly: true });
+    expect(await errorCode(reader.api.plans.byCode(db.plans.get(entre.id)!.shareCode!))).toBe('not_found');
+    // Sans compte : refusé.
+    const anon = createApiClient({ baseUrl: w.baseUrl, getClientInfo: () => ({ platform: 'ios', build: PLANS_BUILD }) });
+    expect(await errorCode(anon.plans.byCode(code))).toBe('unauthorized');
+    // Limite de débit par personne (on n'essaie pas les codes en masse).
+    const spam = await person('Sacha', 'homme');
+    for (let i = 0; i < 30; i++) await spam.api.plans.byCode(code).catch(() => null);
+    expect(await errorCode(spam.api.plans.byCode(code))).toBe('rate_limited');
+  });
+
   it('revue C1 : aucune réponse des plans ne porte l’identifiant d’une place non nommée, adresses des visages comprises', async () => {
     const host = await person('Rose', 'femme');
     const guest = await person('Mila', 'femme');

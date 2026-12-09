@@ -43,8 +43,8 @@ import type { ProfilesRepository } from '../../me/ports';
 import type { PetsRepository } from '../../pets/ports';
 import { PlansUseCases } from '../../plans/application/plans.usecases';
 import { VisionRecorder } from '../../vision/application/vision-recorder';
-import type { DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeanceStreaksRepository } from '../ports';
-import { DAILY_SEANCES, SEANCE_ANSWERS, SEANCE_STREAKS } from '../tokens';
+import type { DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeancePeopleRepository, SeanceStreaksRepository } from '../ports';
+import { DAILY_SEANCES, SEANCE_ANSWERS, SEANCE_PEOPLE, SEANCE_STREAKS } from '../tokens';
 
 @Injectable()
 export class SeanceService {
@@ -60,6 +60,7 @@ export class SeanceService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ENV) private readonly env: Env,
     @Inject(PersonOfDayService) private readonly personOfDay: PersonOfDayService,
+    @Inject(SEANCE_PEOPLE) private readonly people$: SeancePeopleRepository,
   ) {}
 
   today(): Day {
@@ -97,14 +98,17 @@ export class SeanceService {
       const q = live.questions.get(id);
       return q ? [renderCheminQuestion(q, toDomainQuestion(q).format, false, locale, caps)] : [];
     });
+    const done = seanceComplete(seance.questionIds, mine);
     return {
       day,
-      state: seanceComplete(seance.questionIds, mine) ? 'done' : 'todo',
+      state: done ? 'done' : 'todo',
       title: step ? inLocale(step.texts, locale).title : '',
       intro,
       questions: questions.slice(0, 5),
       mascot,
       streak,
+      // D11 : la fin de séance relisible (personnes du jour figées, aucun coucou compté).
+      ...(done ? { result: await this.result(userId, day, mine, true, locale) } : {}),
     };
   }
 
@@ -194,12 +198,19 @@ export class SeanceService {
    * répondu comme moi à la séance commune, aujourd'hui (une, ou trois avec Minimoa+). Même règle que Ton chemin.
    */
   private async people(userId: string, day: Day, rows: readonly SeanceAnswerRecord[], locale: Locale): Promise<Awaited<ReturnType<PersonOfDayService['pick']>>> {
-    const [profile, pet, live, snapshot] = await Promise.all([this.profiles.findById(userId), this.pets.findByOwner(userId), this.content.live(), this.vision.current(userId)]);
+    const [profile, pet, live, snapshot, frozen] = await Promise.all([
+      this.profiles.findById(userId),
+      this.pets.findByOwner(userId),
+      this.content.live(),
+      this.vision.current(userId),
+      this.people$.find(userId, day),
+    ]);
     const session = rows.flatMap((r) => {
       const content = r.skipped ? undefined : live.questions.get(r.questionId);
       return content ? [{ question: toDomainQuestion(content), answer: { optionId: r.optionId, value: r.value } }] : [];
     });
-    return this.personOfDay.pick({
+    const picked = await this.personOfDay.pick({
+      ...(frozen ? { only: frozen } : {}),
       userId,
       locale,
       minimoa: pet?.name ?? 'Nino',
@@ -213,6 +224,11 @@ export class SeanceService {
           .filter((a) => !a.skipped && questionIds.includes(a.questionId))
           .map((a) => ({ userId: a.userId, questionId: a.questionId, optionId: a.optionId, value: a.value })),
     });
+    if (frozen) return picked;
+    // Figé pour la journée (D11) : le premier choix écrit gagne ; relu tel quel ensuite.
+    const kept = await this.people$.saveOnce(userId, day, picked.people.map((p) => p.suggestion.user.id), this.clock.now().toISOString());
+    const same = kept.length === picked.people.length && kept.every((id, k) => picked.people[k]?.suggestion.user.id === id);
+    return same ? picked : this.people(userId, day, rows, locale);
   }
 
   /**

@@ -75,6 +75,7 @@ Les autres index portent sur des tables neuves (vides au moment de la migration)
 | 25 | `20261211100900_plans_purge_orphans.sql` | conservation : supprime par lots les plans sans qui pose ni aucune place (fonction `plans_purge_orphans`, réservée à `service_role`) ; aucune table touchée |
 | 26 | `20261211101000_profiles_languages.sql` | « Tu parles » : `profiles.languages` (text[], défaut constant `{}`), six au plus (contrainte `not valid`) |
 | 27 | `20261211101050_profiles_languages_validate.sql` | validation |
+| 28 | `20261211101100_seance_people.sql` | « Ta personne du jour » figée pour la journée (`seance_people`, table neuve, RLS sans politique, effacée après 2 jours) |
 
 Chaque migration pose `lock_timeout = '5s'` : si un verrou n'arrive pas, elle échoue sans rien appliquer ; la relancer.
 Après la dernière : `PGHOST=… PGPORT=… PGUSER=postgres pnpm --filter @blowy/api check:schema` n'est **pas** prévu pour

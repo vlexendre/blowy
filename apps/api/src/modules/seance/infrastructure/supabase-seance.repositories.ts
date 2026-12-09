@@ -2,7 +2,7 @@
 import type { CareDayCounts, Day, SeanceStreak } from '@blowy/domain';
 import type { Database, Db } from '../../../persistence/database.types';
 import { check, iso, readAll } from '../../../persistence/supabase';
-import type { CareDaysRepository, DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeanceStreaksRepository } from '../ports';
+import type { CareDaysRepository, DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeancePeopleRepository, SeanceStreaksRepository } from '../ports';
 
 type Tables = Database['public']['Tables'];
 /** Taille des lots d'un `in (…)` (longueur de l'adresse de PostgREST). */
@@ -179,6 +179,31 @@ export class SupabaseCareDaysRepository implements CareDaysRepository {
     for (const d of [...new Set((data ?? []).map((r) => r.day))]) {
       const del = await this.client.from('care_days').delete().eq('day', d).select('user_id');
       check(del.error, 'care_days.purgeBefore');
+      n += del.data?.length ?? 0;
+    }
+    return n;
+  }
+}
+
+export class SupabaseSeancePeopleRepository implements SeancePeopleRepository {
+  constructor(private readonly client: Db) {}
+  async find(userId: string, day: Day): Promise<string[] | null> {
+    const { data, error } = await this.client.from('seance_people').select('people').eq('user_id', userId).eq('day', day).maybeSingle();
+    check(error, 'seance_people.find');
+    return data ? [...data.people] : null;
+  }
+  async saveOnce(userId: string, day: Day, people: readonly string[], at: string): Promise<string[]> {
+    const { error } = await this.client.from('seance_people').upsert({ user_id: userId, day, people: [...people], created_at: at }, { onConflict: 'user_id,day', ignoreDuplicates: true });
+    check(error, 'seance_people.saveOnce');
+    return (await this.find(userId, day)) ?? [...people];
+  }
+  async purgeBefore(day: Day, limit: number): Promise<number> {
+    const { data, error } = await this.client.from('seance_people').select('user_id, day').lt('day', day).order('day').limit(limit);
+    check(error, 'seance_people.purgeBefore (lecture)');
+    let n = 0;
+    for (const r of data ?? []) {
+      const del = await this.client.from('seance_people').delete().eq('user_id', r.user_id).eq('day', r.day).select('user_id');
+      check(del.error, 'seance_people.purgeBefore');
       n += del.data?.length ?? 0;
     }
     return n;

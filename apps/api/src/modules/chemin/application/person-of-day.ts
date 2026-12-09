@@ -38,6 +38,11 @@ export interface PersonOfDayInput {
   count: number;
   /** Réponses des candidats aux questions de la séance (Ton chemin : les plus récentes ; séance commune : du jour). */
   answersOf: (userIds: readonly string[], questionIds: readonly string[]) => Promise<readonly TheirAnswer[]>;
+  /**
+   * Choix déjà figé pour la journée (D11) : ces personnes, dans cet ordre, sans en choisir d'autres ; une personne qui
+   * n'est plus présentable (bloquée, suspendue, lien noué entre-temps) sort de la liste. `[]` : personne, la raison redite.
+   */
+  only?: readonly string[];
 }
 
 @Injectable()
@@ -52,7 +57,9 @@ export class PersonOfDayService {
     const t = cheminText.in(i.locale);
     const r = await this.listEncounters.execute(i.userId, { record: false });
     const fresh = r.suggestions.filter((s) => !s.waved);
-    const pool = (fresh.length > 0 ? fresh : r.suggestions).slice(0, 20);
+    const pool = i.only
+      ? i.only.flatMap((id) => r.suggestions.filter((s) => s.profile.id === id))
+      : (fresh.length > 0 ? fresh : r.suggestions).slice(0, 20);
     if (pool.length === 0) {
       const reason = !isMatchable(i.vision) ? 'not_ready' : (await this.places.find(i.userId)) ? 'first_here' : 'no_location';
       return { people: [], empty: { reason, title: t.empty[reason].title, text: t.empty[reason].text(i.minimoa) } };
@@ -65,7 +72,9 @@ export class PersonOfDayService {
     for (const a of theirs) byUser.set(a.userId, (byUser.get(a.userId) ?? new Map()).set(a.questionId, { optionId: a.optionId, value: a.value }));
     const candidates = pool.map((s) => ({ id: s.profile.id, compatibility: s.compatibility, answers: byUser.get(s.profile.id) ?? new Map() }));
     const picks: { id: string; tags: string[]; openerQuestionId: string | null }[] = [];
-    for (let n = 0; n < Math.max(1, i.count); n++) {
+    // Figé : chaque personne gardée, dans l'ordre ; ses traits partagés recalculés (mêmes réponses du jour).
+    if (i.only) for (const c of candidates) picks.push(pickPersonOfDay(i.session, [c]) ?? { id: c.id, tags: [], openerQuestionId: null });
+    for (let n = 0; !i.only && n < Math.max(1, i.count); n++) {
       const rest = candidates.filter((c) => !picks.some((p) => p.id === c.id));
       if (rest.length === 0) break;
       const pick = pickPersonOfDay(i.session, rest);

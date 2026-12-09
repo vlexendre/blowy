@@ -62,6 +62,30 @@ describe('Ta personne du jour (builds « Plans »)', () => {
     expect((await a.api.seance.answer(firstChoices(await a.api.seance.get()))).people?.[0]?.suggestion.user.id).toBe(p.suggestion.user.id);
   });
 
+  it('D11 : la fin de séance se relit par GET /v1/seance, personnes figées pour la journée, sans coucou compté', async () => {
+    const x = await person('Xénia');
+    await x.api.seance.answer(firstChoices(await x.api.seance.get()));
+    const y = await person('Yaëlle');
+    expect((await y.api.seance.get()).result).toBeUndefined();
+    const posted = await y.api.seance.answer(firstChoices(await y.api.seance.get()));
+    const ids = posted.people!.map((p) => p.suggestion.user.id);
+    const sentBefore = pusher.outbox.length;
+    const encountersBefore = db.encounters.size;
+    // Plus tard dans la journée, d'autres répondent pareil : la personne du jour ne change pas.
+    for (const n of ['Zoé', 'Zélie']) {
+      const z = await person(n);
+      await z.api.seance.answer(firstChoices(await z.api.seance.get()));
+    }
+    const read = await y.api.seance.get();
+    expect(read.state).toBe('done');
+    expect(read.result?.people?.map((p) => p.suggestion.user.id)).toEqual(ids);
+    expect(read.result?.alreadyRecorded).toBe(true);
+    expect((await y.api.seance.get()).result?.people?.map((p) => p.suggestion.user.id)).toEqual(ids);
+    // Aucun coucou ni aucune présentation comptée par la relecture.
+    expect(db.encounters.size).toBe(encountersBefore);
+    expect(pusher.outbox.slice(sentBefore).some((m) => m.data?.kind === 'waved')).toBe(false);
+  });
+
   it('Minimoa+ : jusqu’à trois personnes du jour, toutes différentes', async () => {
     const others = [await person('Clara'), await person('Dina'), await person('Eva')];
     for (const o of others) await o.api.seance.answer(firstChoices(await o.api.seance.get()));

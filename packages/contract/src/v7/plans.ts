@@ -388,6 +388,10 @@ export const PlansPreviewZ = z.object({
 });
 export type PlansPreview = z.infer<typeof PlansPreviewZ>;
 
+/** D10 · Un plan retrouvé par son code de partage (connecté) : son identifiant, seulement s'il est visible pour moi. */
+export const PlanByCodeZ = z.object({ planId: Id });
+export type PlanByCode = z.infer<typeof PlanByCodeZ>;
+
 // ── Ajouts à l'existant ──────────────────────────────────────────────────────
 /** `MeZ.plans` : ce qu'il faut pour entrer dans Plans (photo, « Tu es », questions) et les limites du moment. */
 export const MePlansZ = z.object({
@@ -571,6 +575,8 @@ export const plansRoutes = {
   plansMine: () => '/v1/plans/mine',
   /** GET : fiche. Poser : POST sur `plans` (`PosePlanBody`). */
   plan: (id: string) => `/v1/plans/${id}`,
+  /** GET (connecté, D10) : l'identifiant d'un plan à partir de son code de partage (`/p/<code>`). */
+  planByCode: (code: string) => `/v1/plans/by-code/${encodeURIComponent(code)}`,
   /** POST : « J’en suis » (idempotent). */
   planJoin: (id: string) => `/v1/plans/${id}/join`,
   /** POST : « Me retirer » (idempotent). */

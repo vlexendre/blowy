@@ -1,7 +1,7 @@
 /** Séance du jour commune en mémoire, sur `MemoryDb` : mêmes garanties que la base (clés primaires, première écriture gagne). */
 import type { CareDayCounts, Day, SeanceStreak } from '@blowy/domain';
 import type { MemoryDb } from '../../../persistence/memory-db';
-import type { CareDaysRepository, DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeanceStreaksRepository } from '../ports';
+import type { CareDaysRepository, DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeancePeopleRepository, SeanceStreaksRepository } from '../ports';
 
 export class MemoryDailySeancesRepository implements DailySeancesRepository {
   constructor(private readonly db: MemoryDb) {}
@@ -104,5 +104,23 @@ export class MemoryCareDaysRepository implements CareDaysRepository {
       }
     }
     return n;
+  }
+}
+
+export class MemorySeancePeopleRepository implements SeancePeopleRepository {
+  constructor(private readonly db: MemoryDb) {}
+  async find(userId: string, day: Day): Promise<string[] | null> {
+    const v = this.db.seancePeople.get(`${userId}:${day}`);
+    return v ? [...v.people] : null;
+  }
+  async saveOnce(userId: string, day: Day, people: readonly string[]): Promise<string[]> {
+    const k = `${userId}:${day}`;
+    if (!this.db.seancePeople.has(k)) this.db.seancePeople.set(k, { userId, day, people: [...people] });
+    return [...this.db.seancePeople.get(k)!.people];
+  }
+  async purgeBefore(day: Day, limit: number): Promise<number> {
+    const old = [...this.db.seancePeople.entries()].filter(([, v]) => v.day < day).slice(0, limit);
+    for (const [k] of old) this.db.seancePeople.delete(k);
+    return old.length;
   }
 }

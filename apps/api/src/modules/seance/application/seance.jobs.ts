@@ -5,14 +5,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { addDays, dayOf, seanceAnswersKeptFrom } from '@blowy/domain';
 import type { TickJob } from '../../tick/tick-job';
-import type { CareDaysRepository, SeanceAnswersRepository } from '../ports';
-import { CARE_DAYS, SEANCE_ANSWERS } from '../tokens';
+import type { CareDaysRepository, SeanceAnswersRepository, SeancePeopleRepository } from '../ports';
+import { CARE_DAYS, SEANCE_ANSWERS, SEANCE_PEOPLE } from '../tokens';
 import { SeanceService } from './seance.service';
 
 /** Réponses effacées par passage (le reste au passage suivant). */
 const PURGE_BATCH = 2000;
 /** `care_days` : effacés après 35 jours. */
 const CARE_DAYS_KEEP = 35;
+/** `seance_people` : la personne du jour figée, effacée après 2 jours. */
+const SEANCE_PEOPLE_KEEP = 2;
 
 @Injectable()
 export class SeanceJobs implements TickJob {
@@ -20,6 +22,7 @@ export class SeanceJobs implements TickJob {
     @Inject(SeanceService) private readonly seance: SeanceService,
     @Inject(SEANCE_ANSWERS) private readonly answers: SeanceAnswersRepository,
     @Inject(CARE_DAYS) private readonly careDays: CareDaysRepository,
+    @Inject(SEANCE_PEOPLE) private readonly people: SeancePeopleRepository,
   ) {}
 
   async runDue(now: Date): Promise<number> {
@@ -30,6 +33,8 @@ export class SeanceJobs implements TickJob {
     done += await this.answers.purgeBefore(seanceAnswersKeptFrom(today), PURGE_BATCH);
     // Signaux de soin gardés 35 jours (C5).
     done += await this.careDays.purgeBefore(addDays(today, -CARE_DAYS_KEEP), PURGE_BATCH);
+    // Personnes du jour figées (D11) : gardées 2 jours.
+    done += await this.people.purgeBefore(addDays(today, -SEANCE_PEOPLE_KEEP), PURGE_BATCH);
     return done;
   }
 }

@@ -124,6 +124,7 @@ import {
   PublicPlanZ,
   type PlansPreviewQuery,
   PlansPreviewZ,
+  PlanByCodeZ,
   type SeanceAnswersBody,
   SeanceResultZ,
   PlanSouvenirsZ,
@@ -440,6 +441,8 @@ export function createApiClient(opts: ApiClientOptions) {
       home: (query: PlansQuery = {}) => call('GET', plansRoutes.plans() + queryString(query), PlansHomeZ),
       mine: () => call('GET', plansRoutes.plansMine(), MyPlansZ),
       get: (id: string) => call('GET', plansRoutes.plan(id), PlanDetailZ),
+      /** D10 · Ouvrir un lien partagé (`/p/<code>`) : l'identifiant du plan s'il est visible pour moi (sinon introuvable). */
+      byCode: (code: string) => call('GET', plansRoutes.planByCode(code), PlanByCodeZ),
       pose: (body: PosePlanBody) => call('POST', plansRoutes.plans(), PlanDetailZ, body),
       join: (id: string) => call('POST', plansRoutes.planJoin(id), PlanDetailZ),
       leave: (id: string) => call('POST', plansRoutes.planLeave(id), PlanDetailZ),

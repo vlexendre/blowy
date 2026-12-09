@@ -1058,6 +1058,8 @@ export type Database = {
       /** Séance du jour commune (20261209100000) : la séance gelée de chaque jour. */
       daily_seances: Table<{ day: string; step_id: string; question_ids: string[]; created_at: string }, 'created_at'>;
       /** Série sobre (20261210100200) : jours de séance faite, sans perte affichée. */
+      /** « Ta personne du jour » figée (20261211101100) : effacée après 2 jours. */
+      seance_people: Table<{ user_id: string; day: string; people: string[]; created_at: string }, 'people' | 'created_at'>;
       seance_streaks: Table<{ user_id: string; current: number; last_day: string | null; updated_at: string }, 'current' | 'last_day' | 'updated_at'>;
       /** Signaux de soin (20261210100200) : un compte par personne et par jour, effacé après 35 jours. */
       care_days: Table<

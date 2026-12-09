@@ -206,6 +206,8 @@ export class MemoryDb {
   readonly seanceAnswers = new Map<string, SeanceAnswerRecord>();
   /** Série sobre (clé personne) et signaux de soin (clé `${userId}:${day}`). */
   readonly seanceStreaks = new Map<string, SeanceStreak & { updatedAt: string }>();
+  /** `user:day` → personnes du jour figées. */
+  readonly seancePeople = new Map<string, { userId: string; day: string; people: string[] }>();
   readonly careDays = new Map<string, CareDayCounts & { userId: string; day: string }>();
 
   private sequence = 0;
@@ -330,6 +332,7 @@ export class MemoryDb {
     for (const [k, a] of this.tasteAnswers) if (a.userId === userId) this.tasteAnswers.delete(k);
     for (const [k, a] of this.seanceAnswers) if (a.userId === userId) this.seanceAnswers.delete(k);
     this.seanceStreaks.delete(userId);
+    for (const [k, v] of this.seancePeople) if (v.userId === userId) this.seancePeople.delete(k);
     for (const [k, c] of this.careDays) if (c.userId === userId) this.careDays.delete(k);
     for (const s of this.subscriptions.values()) if (s.userId === userId) s.userId = null;
     this.suspensions.delete(userId);

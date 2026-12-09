@@ -22,6 +22,7 @@ import type {
   PlansHome,
   PlansQuery,
   PlansPreview,
+  PlanByCode,
   PlansPreviewQuery,
   PosePlanBody,
   PublicPlan,
@@ -224,6 +225,19 @@ export class PlansUseCases {
     this.core.assertPlansBuild();
     const viewer = await this.core.viewer(userId);
     return { plans: await this.presenter.mine(viewer, await this.myLoaded(viewer), locale) };
+  }
+
+  /**
+   * D10 · Le plan d'un code de partage, pour qui est connecté : son identifiant s'il est visible pour moi (Audience :
+   * blocages, suspension, « Entre filles », monde de revue, plan masqué ou retiré) ; sinon introuvable, sans dire pourquoi.
+   */
+  async byCode(userId: string, code: string): Promise<PlanByCode> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const plan = await this.core.plans.findByShareCode(code);
+    if (!plan) throw new DomainError('not_found');
+    const loaded = await this.core.visibleOne(viewer.profile, plan.id);
+    return { planId: loaded.plan.id };
   }
 
   async detail(userId: string, planId: string, locale: Locale): Promise<PlanDetail> {

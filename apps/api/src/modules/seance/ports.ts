@@ -60,6 +60,15 @@ export interface SeanceStreaksRepository {
   save(userId: string, streak: SeanceStreak, at: string): Promise<void>;
 }
 
+/** « Ta personne du jour » figée pour la journée (D11) : qui a été choisi à la fin de la séance. */
+export interface SeancePeopleRepository {
+  find(userId: string, day: Day): Promise<string[] | null>;
+  /** Écrit le choix s'il n'existe pas encore ; rend le choix retenu (le premier écrit gagne). */
+  saveOnce(userId: string, day: Day, people: readonly string[], at: string): Promise<string[]>;
+  /** Ménage. Rend le nombre supprimé. */
+  purgeBefore(day: Day, limit: number): Promise<number>;
+}
+
 /** Signaux de soin (C3) : un compte par personne et par jour. */
 export interface CareDaysRepository {
   /** Ajoute un geste au compte du jour (sans course entre deux soins). */

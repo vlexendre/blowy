@@ -21,6 +21,7 @@ import {
   type PlaceProposal,
   PosePlanBody,
   type PublicPlan,
+  type PlanByCode,
   PlansPreviewQuery,
   type PlansPreview,
   SendPlanMessageBody,
@@ -78,6 +79,13 @@ export class PlansController {
   @Get('recap')
   async recap(@CurrentUser() user: AuthUser, @Query(new ZodPipe(PlanRecapQuery)) q: PlanRecapQuery, @ReqLocale() locale: Locale): Promise<PlanRecapResult> {
     return { recap: await this.memories.recap(user.userId, q.month, locale) };
+  }
+
+  /** D10 · Ouvrir un lien partagé dans l'app : déclaré avant `:id`. Limité (on n'essaie pas les codes en masse). */
+  @Get('by-code/:code')
+  @RateLimit('lookup')
+  byCode(@CurrentUser() user: AuthUser, @Param('code', ShareCode) code: string): Promise<PlanByCode> {
+    return this.plans.byCode(user.userId, code);
   }
 
   @Get(':id')
