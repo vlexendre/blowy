@@ -20,7 +20,8 @@ export interface LinkRowProps {
   /** Heure ou jour du dernier message, déjà formaté (« 21:04 », « hier »). */
   timeLabel?: string;
   /** Texte de la pastille de niveau (« niv. 3 »). */
-  levelLabel: string;
+  /** Puce de niveau (V6) ; absente en V7-Chats. */
+  levelLabel?: string;
   /** Préfixe coloré de l'aperçu (« nino : »). */
   previewAuthor?: string;
   previewAuthorColor?: string;
@@ -126,7 +127,7 @@ export const LinkRow = memo(function LinkRow({
           </View>
         ) : null}
         <View style={[layout.row, layout.gapSm, styles.meta]}>
-          <LevelPill label={levelLabel} tone={(highlight ?? unread > 0) ? 'accent' : 'glass'} size="sm" />
+          {levelLabel ? <LevelPill label={levelLabel} tone={(highlight ?? unread > 0) ? 'accent' : 'glass'} size="sm" /> : null}
           {streak > 0 && streakUnit ? <StreakPill count={streak} label={streakUnit} style={styles.streak} /> : null}
           {turnLabel ? <Chip label={turnLabel} tone="orange" size="sm" /> : null}
           {noteLabel ? <Chip label={noteLabel} size="sm" /> : null}

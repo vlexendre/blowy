@@ -15,6 +15,7 @@ export default function Welcome() {
       brand={t.brand}
       tagline={t.sticker}
       title={t.title}
+      subtitle={t.subtitle}
       chat={t.chat}
       pet={nino}
       primaryLabel={t.create}

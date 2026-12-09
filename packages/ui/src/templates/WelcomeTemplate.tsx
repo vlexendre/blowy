@@ -28,6 +28,8 @@ export interface WelcomeTemplateProps {
   /** Puce à droite de la marque (« pas de swipe · pas de pub ») ; vide : pas de puce (V7-Welcome). */
   tagline: string;
   title: TitleContent;
+  /** Sous-ligne sous le titre, en corps de texte (V7-Welcome : « Ce soir, il te met à la bonne table. »). */
+  subtitle?: string;
   /** Aperçu de conversation : le pet parle, la personne répond. */
   chat: readonly { from: 'pet' | 'me'; text: string }[];
   pet: PetLook;
@@ -86,7 +88,7 @@ function TypingBubble({ pet }: { pet: PetLook }) {
  * message (« … » avant ceux du pet) ; à la fin, le bouton respire une fois. Le pet se touche (étincelles) et s'attrape.
  * Rien n'attend : les boutons répondent tout de suite. Animations réduites : tout est là, en fondu.
  */
-export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel, onPrimary, secondaryLabel, onSecondary }: WelcomeTemplateProps) {
+export function WelcomeTemplate({ brand, tagline, title, subtitle, chat, pet, primaryLabel, onPrimary, secondaryLabel, onSecondary }: WelcomeTemplateProps) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const reduced = useReducedMotion();
@@ -168,7 +170,12 @@ export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel
           ) : null}
         </Appear>
         <Appear delay={160} distance={16} style={styles.title}>
-          <Title text={title} size={58} />
+          <Title text={title} size={subtitle ? 44 : 58} />
+          {subtitle ? (
+            <Text variant="bodyBold" size={18} style={styles.subtitle}>
+              {subtitle}
+            </Text>
+          ) : null}
         </Appear>
       </InkProvider>
 
@@ -232,6 +239,7 @@ const styles = themed(() => ({
   tagline: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: alpha(color.scene, 0.1) },
   taglineText: { lineHeight: 16 },
   title: { marginTop: 22, marginHorizontal: space.xl, zIndex: 2 },
+  subtitle: { marginTop: 10 },
   petClip: { position: 'absolute', left: CLIP_TOP, right: CLIP_TOP, top: CLIP_TOP, borderRadius: radius.scene, overflow: 'hidden', zIndex: 2 },
   pet: { position: 'absolute', right: -92 + CLIP_TOP, transform: [{ rotate: '-6deg' }] },
   petPivot: { transformOrigin: BUST_BOTTOM },

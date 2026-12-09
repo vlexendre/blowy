@@ -161,7 +161,6 @@ export default function ChatsScreen() {
                 <LinkRow
                   link={l}
                   timeLabel={l.lastMessage ? timeLabel(l.lastMessage.at, now) : undefined}
-                  levelLabel={t.level(l.level)}
                   emptyPreview={t.emptyPreview}
                   mood={l.warmth === 'moment' || l.warmth === 'endormi' ? { warmth: l.warmth, label: t.mood[l.warmth] } : undefined}
                   newLabel={isNewLink(l, now) ? t.isNew : undefined}
