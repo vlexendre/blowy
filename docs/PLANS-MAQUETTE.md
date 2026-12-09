@@ -727,3 +727,25 @@ Version de référence pour le code : **`1796775179-0e83`** (45 planches ; rempl
 - **Nino sans tenue pendant l'inscription.** Bouton final : « Retrouver Nino ».
 - **Questions** : avance automatique après 1,3 s, sauf VoiceOver, Contrôle de sélection ou Réduire les animations (bouton « Continuer ») ; un toucher avance tout de suite ; le retour rend la réponse modifiable.
 Réserves pour le code : régénérer dans la famille café, éclair, casque, chrono et carte ; utiliser les vraies alertes d'iOS (ne pas recopier les libellés dessinés) ; cibles de 44 px (liens légaux, champs de nom) ; bouton épinglé en bas et contenu qui défile (MonCompte, Debloque, Histoire, PlanWeb) ; quartier ou ville de l'aperçu et de la connexion toujours issus de l'étape Localisation.
+
+### 9.13 Couleurs : « Crème lumineux » (fondateur, 9/12/2026, 11 h 45 — remplace le thème sombre et le violet)
+L'app devient claire, chaude et premium (référence : Tolan), avec un mode sombre qui suit le réglage de l'iPhone. Elle reste une app pour rencontrer des gens : un brin de sérieux, jamais enfantine ni « jeu ».
+**Clair (par défaut)**
+| Rôle | Valeur | Contraste |
+|---|---|---|
+| Fond de page | `#F6F1E9` (crème) | — |
+| Carte | `#FFFFFF`, ombre très douce `0 1px 2px rgba(26,22,38,.06), 0 8px 24px rgba(26,22,38,.06)` | — |
+| Surface secondaire (puces, champs) | `#EFE8DD` | — |
+| Encre (texte, bouton principal) | `#1A1626` | 15,7:1 sur crème |
+| Texte secondaire | `#5F5869` | 6,0:1 sur crème, 6,8:1 sur blanc |
+| Filet | `rgba(26,22,38,.08)` | — |
+| Accent (liens, focus, sélection) | `#B93C17` (corail profond) | 5,6:1 sur blanc, 4,6:1 sur crème (`#C2410C`) |
+| Bouton principal | fond encre `#1A1626`, texte blanc (17,7:1), pilule, 50 px | — |
+**Sombre (suit l'iPhone)** : fond `#0E0E12`, carte `#1C1C22`, encre `#F5F3F7`, secondaire `#A3A3AD` (6,8:1 sur carte), bouton principal blanc texte `#0E0E12`, accent `#FF8A65`.
+**Règles**
+- **Plus de violet** (`#7A45F0`, `#17142A`, `#221E3C`, `#14101F` comme fonds) ni de jaune `#FFB800` comme couleur d'interface. Le bouton principal est **encre** (blanc en sombre) : un seul par écran.
+- **La couleur du minimoa** (Nino corail `#FF5A3C → #FF8F6B`, Suzie rose, Gaston orange, Pia violet de son espèce) ne vit que dans sa scène et sa carte choisie. Encre `#1A1626` sur ces aplats (5,7:1 sur corail).
+- **Vie et contraste** : grands aplats de la scène du minimoa sur fond crème, objets 3D brillants, photos ; pas de dégradés décoratifs ailleurs.
+- **Graisse plus fine** : titres d'écran en Allo **une graisse en dessous** (Bold au lieu d'ExtraBold) ou Bricolage 600 ; corps 400, emphase 500–600 ; plus de 800 hors nom du minimoa.
+- Flou des visages : disque `#EFE8DD` derrière la photo floue (clair) / `#2A2A32` (sombre).
+- Barre d'onglets : pilule flottante blanche à ombre douce ; onglet actif = pilule `#EFE8DD` + libellé encre ; sombre : barre `#1C1C22`, actif `#2A2A32`.
