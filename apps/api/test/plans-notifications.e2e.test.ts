@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { MemoryPusher } from '../src/integrations/push/memory-pusher';
 import { PUSHER } from '../src/integrations/push/pusher';
 import { PlanJobs } from '../src/modules/plans/application/plan.jobs';
+import { PlanFeaturedJobs } from '../src/modules/plans/application/plan-featured.jobs';
 import type { PlacesRepository } from '../src/modules/plans/ports';
 import { PLACES } from '../src/modules/plans/tokens';
 import type { MemoryDb } from '../src/persistence/memory-db';
@@ -160,5 +161,50 @@ describe('Plans : notifications', () => {
     const view = await host.api.notifications.settings();
     expect(view).toMatchObject({ plans: true, plansLabel: 'Tes plans', planChat: true, planChatLabel: 'Le chat de tes plans' });
     expect(Object.keys(view.kinds)).not.toContain('plan_confirmed');
+  });
+
+  it('relance de 17 h : un plan mis en avant si la séance n’est pas faite ; une fois par jour ; réglable ; builds « Plans »', async () => {
+    const w2 = await startWorld({ APP_IOS_PLANS_BUILD: String(PLANS_BUILD) });
+    try {
+      const prev = { w, db, pusher };
+      w = w2;
+      db = w.app.get<MemoryDb>(MEMORY_DB);
+      pusher = w.app.get<MemoryPusher>(PUSHER);
+      await w.app.get<PlacesRepository>(PLACES).add({
+        id: BAR, zoneId: 'paris-3', city: 'paris', name: BAR_NAME, kind: 'bar', street: 'rue de Bretagne', lat: 48.8632, lng: 2.3622,
+        cell: cellOf({ lat: 48.8632, lng: 2.3622 }), timezone: 'Europe/Paris', source: 'team', sourceRef: null, status: 'listed', reviewedAt: null, reviewedBy: null,
+        createdAt: w.clock.now().toISOString(),
+      });
+      const host = await person('Rose', 'femme');
+      const p = await pose(host.api, '21:00', 'Pétanque sous les lampions');
+      const lou = await person('Lou', 'femme');
+      const done = await person('Paul', 'homme');
+      const muted = await person('Iris', 'femme');
+      await muted.api.notifications.updateSettings({ planFeatured: false });
+      expect((await muted.api.notifications.settings()).planFeatured).toBe(false);
+      const old = createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${lou.id}`, getClientInfo: () => ({ platform: 'ios', build: OLD_BUILD }) });
+      const oldToken = `ExponentPushToken[old-${lou.id.slice(0, 6)}]`;
+      await old.notifications.registerDevice({ token: oldToken, platform: 'ios', timeZone: 'Europe/Paris' });
+      const s = await done.api.seance.get();
+      await done.api.seance.answer({ day: s.day, answers: s.questions.map((q) => ({ questionId: q.id, skipped: true })) });
+      const jobs = w.app.get(PlanFeaturedJobs);
+      // 11 h : trop tôt.
+      expect(await jobs.runDue(w.clock.now())).toBe(0);
+      w.clock.advanceMinutes(6 * 60 + 5);
+      expect(await jobs.runDue(w.clock.now())).toBeGreaterThanOrEqual(1);
+      const toLou = planPushes(lou.token).filter((m) => (m.data as { planTopic?: string }).planTopic === 'plan_featured');
+      expect(toLou).toHaveLength(1);
+      expect(toLou[0]).toMatchObject({ title: 'Nino t’a trouvé un plan pour ce soir', data: { kind: 'minimoa_news', planId: p.id, url: 'blowy://chemin/seance' } });
+      expect(sentTo(oldToken)).toHaveLength(0);
+      for (const who of [done, muted, host]) expect(planPushes(who.token).some((m) => (m.data as { planTopic?: string }).planTopic === 'plan_featured')).toBe(false);
+      expect([...db.planShowings.values()].some((x) => x.userId === lou.id && x.planId === p.id && x.featured && x.pushedAt)).toBe(true);
+      // Une fois par jour.
+      w.clock.advanceMinutes(30);
+      await jobs.runDue(w.clock.now());
+      expect(planPushes(lou.token).filter((m) => (m.data as { planTopic?: string }).planTopic === 'plan_featured')).toHaveLength(1);
+      ({ w, db, pusher } = prev);
+    } finally {
+      await w2.close();
+    }
   });
 });

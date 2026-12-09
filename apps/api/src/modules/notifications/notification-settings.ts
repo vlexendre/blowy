@@ -46,10 +46,12 @@ export interface SettingsView {
   plansLabel?: string;
   planChat?: boolean;
   planChatLabel?: string;
+  planFeatured?: boolean;
+  planFeaturedLabel?: string;
 }
 
 /** Les deux interrupteurs des plans : chacun coupe ou rétablit tous les types de sa catégorie. */
-const PLAN_SWITCHES = { plans: NOTIFICATION_CATEGORIES.plan, planChat: NOTIFICATION_CATEGORIES.plan_chat } as const;
+const PLAN_SWITCHES = { plans: NOTIFICATION_CATEGORIES.plan, planChat: NOTIFICATION_CATEGORIES.plan_chat, planFeatured: NOTIFICATION_CATEGORIES.plan_featured } as const;
 
 @Injectable()
 export class NotificationSettings {
@@ -97,12 +99,14 @@ export class NotificationSettings {
             plansLabel: plansText.in(lang).notify.plans,
             planChat: PLAN_SWITCHES.planChat.some((k) => !s.disabledKinds.includes(k)),
             planChatLabel: plansText.in(lang).notify.planChat,
+            planFeatured: PLAN_SWITCHES.planFeatured.some((k) => !s.disabledKinds.includes(k)),
+            planFeaturedLabel: notificationKindLabel(lang, 'plan_featured'),
           }
         : {}),
     };
   }
 
-  async update(userId: string, patch: { kinds?: Partial<Record<NotificationKindKey, boolean>>; morningHour?: number; timeZone?: string; marketing?: boolean; league?: boolean; plans?: boolean; planChat?: boolean }): Promise<SettingsView> {
+  async update(userId: string, patch: { kinds?: Partial<Record<NotificationKindKey, boolean>>; morningHour?: number; timeZone?: string; marketing?: boolean; league?: boolean; plans?: boolean; planChat?: boolean; planFeatured?: boolean }): Promise<SettingsView> {
     if (patch.timeZone !== undefined && !isValidTimeZone(patch.timeZone)) throw new DomainError('invalid', errorText('unknownTimeZone'));
     const current = await this.resolve(userId);
     const disabled = new Set(current.disabledKinds);
@@ -112,7 +116,7 @@ export class NotificationSettings {
     }
     if (patch.league === true) disabled.delete('league');
     else if (patch.league === false) disabled.add('league');
-    for (const sw of ['plans', 'planChat'] as const) {
+    for (const sw of ['plans', 'planChat', 'planFeatured'] as const) {
       const on = patch[sw];
       if (on === undefined) continue;
       for (const k of PLAN_SWITCHES[sw]) {

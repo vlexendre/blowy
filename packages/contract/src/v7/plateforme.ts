@@ -176,6 +176,9 @@ export const NotificationSettingsZ = z.object({
   plansLabel: z.string().optional(),
   planChat: z.boolean().optional(),
   planChatLabel: z.string().optional(),
+  /** « Les plans du quartier » : la relance de 17 h (un plan mis en avant, si la séance du jour n'est pas faite). */
+  planFeatured: z.boolean().optional(),
+  planFeaturedLabel: z.string().optional(),
 });
 export type NotificationSettings = z.infer<typeof NotificationSettingsZ>;
 
@@ -190,6 +193,7 @@ export const NotificationSettingsBody = z.object({
   /** Notifications des plans (« Tes plans ») et du chat du plan. */
   plans: z.boolean().optional(),
   planChat: z.boolean().optional(),
+  planFeatured: z.boolean().optional(),
 });
 export type NotificationSettingsBody = z.infer<typeof NotificationSettingsBody>;
 

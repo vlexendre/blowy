@@ -50,10 +50,12 @@ export const NOTIFICATION_KINDS = [
   'plan_ended_early',
   'plan_message',
   'plan_after',
+  /** Le minimoa met un plan en avant, à 17 h, si la séance du jour n'est pas faite : un par jour au plus (lot 2). */
+  'plan_featured',
 ] as const;
 export type NotificationKindKey = (typeof NOTIFICATION_KINDS)[number];
 /** Types des plans : jamais montrés aux builds déjà servis (ni réglages, ni `kind` d'un push). */
-export const PLAN_NOTIFICATION_KINDS = ['plan_confirmed', 'plan_joined', 'plan_ended_early', 'plan_message', 'plan_after'] as const;
+export const PLAN_NOTIFICATION_KINDS = ['plan_confirmed', 'plan_joined', 'plan_ended_early', 'plan_message', 'plan_after', 'plan_featured'] as const;
 export type PlanNotificationKind = (typeof PLAN_NOTIFICATION_KINDS)[number];
 export const isPlanNotification = (k: NotificationKindKey): k is PlanNotificationKind => (PLAN_NOTIFICATION_KINDS as readonly string[]).includes(k);
 /**
@@ -92,6 +94,8 @@ export function notificationTierOf(kind: NotificationKindKey, step?: string | nu
     case 'plan_joined':
     case 'plan_after':
       return 'social';
+    case 'plan_featured':
+      return 'ritual';
     case 'trial_reminder':
       return 'urgent';
     case 'plus_account':
@@ -157,6 +161,8 @@ export const NOTIFICATION_CATEGORIES = {
   /** Plans : « Ton plan » et « Le chat du plan ». */
   plan: ['plan_confirmed', 'plan_joined', 'plan_ended_early', 'plan_after'],
   plan_chat: ['plan_message'],
+  /** « Les plans du quartier » : la relance de 17 h. */
+  plan_featured: ['plan_featured'],
 } as const satisfies Record<string, readonly NotificationKindKey[]>;
 export type NotificationCategory = keyof typeof NOTIFICATION_CATEGORIES;
 
@@ -250,6 +256,7 @@ export const ONCE_A_DAY_KINDS: readonly NotificationKindKey[] = [
   'minimoa_news',
   'league',
   'plan_after',
+  'plan_featured',
 ];
 export const isOnceADay = (kind: NotificationKindKey): boolean => ONCE_A_DAY_KINDS.includes(kind);
 
@@ -276,6 +283,7 @@ export const NIGHT_BUCKET = 'night';
  */
 export const LOCAL_WINDOWS: Readonly<Partial<Record<NotificationKindKey, readonly [number, number]>>> = {
   your_turn: [17, 22],
+  plan_featured: [17, 20],
   streak_in_danger: [17, 22],
   needs_out: [10, 21],
 };

@@ -33,7 +33,8 @@ export type NotificationKind =
   | 'plan_joined'
   | 'plan_ended_early'
   | 'plan_message'
-  | 'plan_after';
+  | 'plan_after'
+  | 'plan_featured';
 
 export interface Notifier {
   /** Applique réglages, heures calmes et plafond ; ne lève jamais. */

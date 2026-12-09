@@ -27,6 +27,13 @@ export class MemoryDevicesRepository implements DevicesRepository {
     });
   }
 
+  async pageUsersWithBuild(minBuild: { ios: number; android: number }, after: string | null, limit: number): Promise<string[]> {
+    const ids = [...this.db.pushDevices.values()]
+      .filter((d) => d.kind === 'expo' && d.disabledAt === null && d.appBuild != null && d.appBuild >= minBuild[d.platform] && (after === null || d.userId > after))
+      .map((d) => d.userId);
+    return [...new Set(ids)].sort().slice(0, limit);
+  }
+
   async forUser(userId: string): Promise<PushDeviceRecord[]> {
     return [...this.db.pushDevices.values()].filter((d) => d.userId === userId && d.disabledAt === null).map((d) => ({ ...d }));
   }

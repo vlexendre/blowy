@@ -631,6 +631,24 @@ export class PlansUseCases {
     };
   }
 
+  /**
+   * La relance de 17 h (`plan_featured`) : le premier plan de ce soir de la mise en avant, dans ma ville, si je n'ai pas
+   * déjà une place ce soir ; compté dans la tournée comme mis en avant et poussé. Null s'il n'y a rien à tendre.
+   */
+  async featuredTonight(userId: string): Promise<{ planId: string } | null> {
+    const viewer = await this.core.viewer(userId);
+    if (!viewer.cityOpen) return null;
+    const now = this.core.now();
+    const today = this.core.today();
+    if ((await this.myLoaded(viewer)).some((l) => l.plan.localDay === today && LIVE_PLAN_STATUSES.includes(l.plan.status))) return null;
+    const { others } = await this.cityPlans(viewer, viewer.city);
+    const [first] = await this.presenter.rank(viewer, others.filter((l) => planMoment(l.plan, now) === 'tonight'));
+    if (!first) return null;
+    const at = this.core.stamp();
+    await this.core.showings.record({ planId: first.plan.id, userId, featured: true, shownAt: at, pushedAt: at });
+    return { planId: first.plan.id };
+  }
+
   /** Ville ouverte de la personne (l'une des cinq) et son nom, ou null hors des cinq villes. */
   async cityOf(userId: string, locale: Locale): Promise<{ id: PlanCity; name: string } | null> {
     const viewer = await this.core.viewer(userId);

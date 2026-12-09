@@ -277,6 +277,7 @@ const fr = {
     },
     plan_message: { title: () => 'Le chat du plan', body: (v) => (Number(v.n) > 1 ? `${v.n} nouveaux messages à ta table.` : 'Un nouveau message à ta table.') },
     plan_after: { title: () => 'C’était comment ?', body: () => 'Dis-le en un geste, et dis bonjour à qui tu veux.' },
+    plan_featured: { title: (v) => `${v.minimoa ?? 'Ton minimoa'} t’a trouvé un plan pour ce soir`, body: () => 'Fais ta séance du jour : il te le montre à la fin.' },
     league: {
       title: (v) =>
         v.step === 'passed'
@@ -361,6 +362,7 @@ const fr = {
     plan_ended_early: 'Ton plan n’aura pas lieu',
     plan_message: 'Le chat du plan',
     plan_after: 'Le lendemain d’un plan',
+    plan_featured: 'Les plans du quartier',
     league: 'Ta ligue de la semaine',
   } as Record<NotificationKindKey, string>,
 };
@@ -561,6 +563,7 @@ export const notificationTexts = defineMessages({
       },
       plan_message: { title: () => 'The plan chat', body: (v) => (Number(v.n) > 1 ? `${v.n} new messages at your table.` : 'A new message at your table.') },
       plan_after: { title: () => 'How was it?', body: () => 'Say it in one tap, and say hi to whoever you like.' },
+      plan_featured: { title: (v) => `${v.minimoa ?? 'Your minimoa'} found you a plan for tonight`, body: () => 'Do today’s session: it’ll show you at the end.' },
       league: {
         title: (v) =>
           v.step === 'passed'
@@ -644,6 +647,7 @@ export const notificationTexts = defineMessages({
       plan_ended_early: 'Your plan won’t happen',
       plan_message: 'The plan chat',
       plan_after: 'The day after a plan',
+      plan_featured: 'Plans in your neighbourhood',
       league: 'Your weekly league',
     },
   },
@@ -843,6 +847,7 @@ export const notificationTexts = defineMessages({
       },
       plan_message: { title: () => 'El chat del plan', body: (v) => (Number(v.n) > 1 ? `${v.n} mensajes nuevos en tu mesa.` : 'Un mensaje nuevo en tu mesa.') },
       plan_after: { title: () => '¿Qué tal fue?', body: () => 'Dilo con un gesto y saluda a quien quieras.' },
+      plan_featured: { title: (v) => `${v.minimoa ?? 'Tu minimoa'} te ha encontrado un plan para esta noche`, body: () => 'Haz tu sesión del día: te lo enseña al final.' },
       league: {
         title: (v) =>
           v.step === 'passed'
@@ -926,6 +931,7 @@ export const notificationTexts = defineMessages({
       plan_ended_early: 'Tu plan no se hará',
       plan_message: 'El chat del plan',
       plan_after: 'El día después de un plan',
+      plan_featured: 'Los planes del barrio',
       league: 'Tu liga de la semana',
     },
   },
@@ -1122,6 +1128,7 @@ export const notificationTexts = defineMessages({
       },
       plan_message: { title: () => 'O chat do plano', body: (v) => (Number(v.n) > 1 ? `${v.n} novas mensagens na sua mesa.` : 'Uma nova mensagem na sua mesa.') },
       plan_after: { title: () => 'Como foi?', body: () => 'Diga com um toque, e dê oi para quem você quiser.' },
+      plan_featured: { title: (v) => `${v.minimoa ?? 'Seu minimoa'} achou um plano para hoje à noite`, body: () => 'Faça a sessão do dia: ele mostra no final.' },
       league: {
         title: (v) =>
           v.step === 'passed'
@@ -1205,6 +1212,7 @@ export const notificationTexts = defineMessages({
       plan_ended_early: 'Seu plano não vai acontecer',
       plan_message: 'O chat do plano',
       plan_after: 'O dia seguinte a um plano',
+      plan_featured: 'Os planos do bairro',
       league: 'Sua liga da semana',
     },
   },
@@ -1404,6 +1412,7 @@ export const notificationTexts = defineMessages({
       },
       plan_message: { title: () => 'De chat van het plan', body: (v) => (Number(v.n) > 1 ? `${v.n} nieuwe berichten aan je tafel.` : 'Een nieuw bericht aan je tafel.') },
       plan_after: { title: () => 'Hoe was het?', body: () => 'Zeg het met één tik, en zeg gedag tegen wie je wilt.' },
+      plan_featured: { title: (v) => `${v.minimoa ?? 'Je minimoa'} heeft een plan voor vanavond gevonden`, body: () => 'Doe de sessie van vandaag: hij laat het je aan het eind zien.' },
       league: {
         title: (v) =>
           v.step === 'passed'
@@ -1487,6 +1496,7 @@ export const notificationTexts = defineMessages({
       plan_ended_early: 'Je plan gaat niet door',
       plan_message: 'De chat van het plan',
       plan_after: 'De dag na een plan',
+      plan_featured: 'De plannen in de buurt',
       league: 'Je weekcompetitie',
     },
   },

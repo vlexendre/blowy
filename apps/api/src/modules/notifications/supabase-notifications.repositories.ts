@@ -35,6 +35,21 @@ export class SupabaseDevicesRepository implements DevicesRepository {
     check(error, "enregistrement de l'appareil");
   }
 
+  async pageUsersWithBuild(minBuild: { ios: number; android: number }, after: string | null, limit: number): Promise<string[]> {
+    let q = this.client
+      .from('push_devices')
+      .select('user_id')
+      .eq('kind', 'expo')
+      .is('disabled_at', null)
+      .or(`and(platform.eq.ios,app_build.gte.${Math.floor(minBuild.ios)}),and(platform.eq.android,app_build.gte.${Math.floor(minBuild.android)})`)
+      .order('user_id')
+      .limit(limit);
+    if (after) q = q.gt('user_id', after);
+    const { data, error } = await q;
+    check(error, 'appareils des builds « Plans »');
+    return [...new Set((data ?? []).map((r) => r.user_id))];
+  }
+
   async forUser(userId: string): Promise<PushDeviceRecord[]> {
     const { data, error } = await this.client.from('push_devices').select('*').eq('user_id', userId).is('disabled_at', null).limit(20);
     check(error, 'appareils');

@@ -174,6 +174,9 @@ export function deepLink(kind: NotificationKind, vars: Readonly<Record<string, s
       return vars.planId ? `blowy://plan/${vars.planId}/chat` : 'blowy://quartier';
     case 'plan_after':
       return vars.planId ? `blowy://plan/${vars.planId}/lendemain` : 'blowy://quartier';
+    // La relance de 17 h mène à la séance du jour : le plan est tendu à la fin.
+    case 'plan_featured':
+      return 'blowy://chemin/seance';
   }
 }
 

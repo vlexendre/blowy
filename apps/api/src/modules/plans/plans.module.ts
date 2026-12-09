@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { CheminModule } from '../chemin/chemin.module';
 import { LinksModule } from '../links/links.module';
 import { PlanAffinities } from './application/plan-affinities';
+import { PlanFeaturedJobs } from './application/plan-featured.jobs';
 import { PlanMemories } from './application/plan-memories';
 import { PlanModeration } from './application/plan-moderation';
 import { AI_GATEWAY, type AiGateway } from '../../integrations/ai/ai-gateway';
@@ -40,6 +41,7 @@ import { PlacesTastesController, PlanFacesController, PlansController, PublicPla
     PlanAffinities,
     PlanModeration,
     PlanMemories,
+    PlanFeaturedJobs,
     {
       // Relecture des titres : l'IA (passerelle) avec les adaptateurs réels ; un relecteur réglable en mémoire.
       provide: PLAN_TITLE_REVIEWER,
@@ -47,6 +49,6 @@ import { PlacesTastesController, PlanFacesController, PlansController, PublicPla
       inject: [ENV, AI_GATEWAY],
     },
   ],
-  exports: [PlansUseCases, PlanJobs, PlanExits, PlanTable, PlanModeration, PLAN_TITLE_REVIEWER],
+  exports: [PlansUseCases, PlanJobs, PlanFeaturedJobs, PlanExits, PlanTable, PlanModeration, PLAN_TITLE_REVIEWER],
 })
 export class PlansModule {}
