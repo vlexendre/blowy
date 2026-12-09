@@ -658,6 +658,8 @@ export const ERROR_CODES = [
   'plan_chat_closed',
   /** Plans : profil incomplet (« Tu es » ou les 5 questions pas encore faits) : ni poser, ni s'asseoir. */
   'profile_incomplete',
+  /** Plans (ADR §9, `V7-Verif` état `refus`) : photo prise sur le moment inutilisable (pas un visage entier, illisible). */
+  'selfie_retry',
   'internal',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];

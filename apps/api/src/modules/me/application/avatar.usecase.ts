@@ -49,8 +49,11 @@ export class Avatar {
     if (!avatarPattern(userId).test(path)) throw new DomainError('forbidden', errorText('photoNotYours'));
     if (!(await this.storage.exists(path))) throw new DomainError('invalid', errorText('photoNotArrived'));
     if (profile.avatarPath === path) return;
-    const outcome = await this.moderation.review(profile, path);
+    const plans = hasPlans(this.env.appVersions);
+    const outcome = await this.moderation.review(profile, path, plans);
     if (outcome === 'rejected') throw new DomainError('content_refused', (l) => refusedText(l, 'photo', null));
+    // `V7-Verif`, état `refus` : « Réessaie avec plus de lumière, visage entier. » La photo d'avant reste.
+    if (outcome === 'retry') throw new DomainError('selfie_retry');
     // Le profil d'abord : la vignette se relit contre lui (`AvatarBlurs.make`). D'ici qu'elle existe, les personnes sans
     // lien voient le minimoa (`hidden`), jamais l'original.
     // Plans (ADR 0001 §9) : seule une photo envoyée par une build « Plans » (prise sur le moment) et au verdict `ok`
@@ -58,7 +61,6 @@ export class Avatar {
     // la rattrape (`selfiePendingPath`). Toute autre nouvelle photo retire la vérification.
     const now = this.clock.now().toISOString();
     const checked = outcome === 'ok' || outcome === 'unreadable';
-    const plans = hasPlans(this.env.appVersions);
     await this.profiles.update(userId, {
       avatarPath: path,
       avatarCheckedAt: checked ? now : null,

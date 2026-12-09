@@ -15,7 +15,8 @@ import { PhotoCheck } from './photo-check';
 import { ReportDesk } from './report-desk';
 
 /** `unreadable` : l'IA n'a pas pu lire l'image ; la photo reste, mais elle n'est pas « contrôlée » (plans). */
-export type AvatarOutcome = 'ok' | 'unreadable' | 'rejected' | 'unchecked';
+/** `retry` : photo prise sur le moment (builds « Plans ») sans visage entier ou illisible : effacée, à refaire. */
+export type AvatarOutcome = 'ok' | 'unreadable' | 'rejected' | 'unchecked' | 'retry';
 
 @Injectable()
 export class AvatarModeration {
@@ -29,10 +30,20 @@ export class AvatarModeration {
   ) {}
 
   /** Vérifie `path` pour `profile`. Une photo rejetée est effacée (et retirée du profil si c'était la sienne). */
-  async review(profile: Profile, path: string): Promise<AvatarOutcome> {
-    const verdict = await this.check.check(profile.id, path, profile.locale);
+  async review(profile: Profile, path: string, selfie = false): Promise<AvatarOutcome> {
+    const verdict = await this.check.check(profile.id, path, profile.locale, selfie || profile.selfiePendingPath === path);
     const now = this.clock.now().toISOString();
     if (verdict.kind === 'unchecked') return 'unchecked';
+    // Photo prise sur le moment inutilisable : rien d'abusif, aucun signalement. À l'envoi, elle est effacée et la
+    // personne la refait ; rattrapée par le minuteur (déjà photo de profil), elle reste, mais n'est pas « contrôlée ».
+    if (verdict.kind === 'noface' || (selfie && verdict.kind === 'unreadable')) {
+      if (profile.avatarPath === path) {
+        await this.profiles.update(profile.id, { avatarCheckedAt: now, selfiePendingPath: null });
+        return 'retry';
+      }
+      await this.storage.remove([path]);
+      return 'retry';
+    }
     if (verdict.kind === 'ok' || verdict.kind === 'unreadable') {
       if (profile.avatarPath === path) {
         // Rattrapage (ADR §9) : une photo de build « Plans » en attente, toujours la photo de profil, au verdict `ok`.

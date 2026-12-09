@@ -445,6 +445,13 @@ HATE pour un symbole ou un geste haineux ;
 SPAM pour un texte publicitaire, un numéro, un pseudo, un code QR ou une capture d'écran de contact.
 Dans le doute, réponds OK.`;
 
+/**
+ * Photo prise sur le moment (builds « Plans », ADR 0001 §9, `V7-Verif`) : les mêmes refus que la photo de profil, plus
+ * « pas un visage entier ». Aucune reconnaissance ni comparaison : on regarde seulement s'il y a un visage entier.
+ */
+export const selfieModerationSystem = `${photoModerationSystem.replace('Dans le doute, réponds OK.', '')}NOFACE si on ne voit pas le visage entier d'une seule personne (visage coupé, caché, trop sombre, flou, plusieurs personnes, pas une photo d'une personne).
+Dans le doute, réponds OK.`;
+
 /** Titre d'un plan (ADR 0001 §5) : un contenu public, relu après coup ; un mot. */
 export const planTitleModerationSystem = `Tu relis les titres de plans d'une app française pour se faire des amis entre adultes (18+) : sorties à plusieurs dans un lieu public (bar, café, parc, musée…). Un titre est public, en plusieurs langues.
 Réponds par UN SEUL mot, sans rien d'autre :

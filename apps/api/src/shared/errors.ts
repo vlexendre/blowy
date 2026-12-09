@@ -68,6 +68,7 @@ export const HTTP_STATUS: Record<ErrorCode, number> = {
   join_limit: 429,
   plan_chat_closed: 409,
   profile_incomplete: 403,
+  selfie_retry: 422,
   internal: 500,
 };
 

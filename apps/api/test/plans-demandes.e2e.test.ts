@@ -327,6 +327,43 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect(db.profiles.get(p.id)?.selfiePendingPath ?? null).toBeNull();
     check.check = real;
   });
+  it('V7-Verif : photo sans visage entier ou illisible → « Réessaie », effacée, la photo d’avant reste ; ancienne build : rien ne change', async () => {
+    const check = w.app.get(PhotoCheck);
+    const real = check.check.bind(check);
+    const p = await person('Agnès', 'femme');
+    const before = db.profiles.get(p.id)!.avatarPath;
+    for (const verdict of [{ kind: 'noface' as const }, { kind: 'unreadable' as const }]) {
+      let selfieAsked = false;
+      check.check = async (_u, _p, _l, selfie) => ((selfieAsked = !!selfie), verdict);
+      const ticket = await p.api.me.avatarTicket('image/jpeg');
+      await upload(ticket.uploadUrl);
+      expect(await errorCode(p.api.me.setAvatar(ticket.path))).toBe('selfie_retry');
+      expect(selfieAsked).toBe(true);
+      expect(db.profiles.get(p.id)!.avatarPath).toBe(before);
+      expect(db.profiles.get(p.id)!.selfieVerifiedAt).toBeTruthy();
+    }
+    // Ancienne build : pas de contrôle du visage, une photo illisible reste acceptée comme avant.
+    const old = await person('Basile', 'homme', 60);
+    check.check = async (_u, _p, _l, selfie) => (selfie ? { kind: 'noface' } : { kind: 'unreadable' });
+    const t2 = await old.api.me.avatarTicket('image/jpeg');
+    await upload(t2.uploadUrl);
+    await old.api.me.setAvatar(t2.path);
+    expect(db.profiles.get(old.id)!.avatarPath).toBe(t2.path);
+    check.check = real;
+  });
+
+  it('V7-Verif : la consigne de l’IA demande un visage entier (réponse NOFACE) pour une photo prise sur le moment', async () => {
+    const asked: string[] = [];
+    const ai = { complete: async (req: { system: string }) => (asked.push(req.system), { ok: true as const, text: 'NOFACE' }) };
+    const images = { read512: async () => ({ base64: 'AA==', mediaType: 'image/jpeg' as const }) };
+    const pc = new PhotoCheck(ai as never, images as never);
+    expect(await pc.check('u', 'avatars/u/x.jpg', 'fr', true)).toEqual({ kind: 'noface' });
+    expect(asked[0]).toContain('NOFACE');
+    // Photo de profil d'une ancienne build : NOFACE n'est pas une réponse attendue, la photo passe (comme une réponse illisible).
+    expect(await pc.check('u', 'avatars/u/x.jpg', 'fr', false)).toEqual({ kind: 'ok' });
+    expect(asked[1]).not.toContain('NOFACE');
+  });
+
   it('revue I3 : au lendemain, prénoms des places confirmées tant que l’écran est proposé (jusqu’au 7e jour, 10 h), puis plus rien', async () => {
     const host = await person('Maya', 'femme');
     const guest = await person('Lina', 'femme');
