@@ -127,6 +127,24 @@ export const plansText = defineMessages({
         }
       },
     },
+    /** Histoire pour la carte partagée : les mêmes faits, sans aucun prénom (`n` : personnes de la tablée concernées). */
+    storyShared: {
+      complement: 'À cette table, quelqu’un connaît toutes les adresses et quelqu’un vient d’arriver.',
+      answer: (n: number, tag: string, today: boolean): string => (today ? `${n} personnes de cette table ont répondu pareil aujourd’hui : ${tag}.` : `${n} personnes de cette table ont répondu pareil ces derniers jours : ${tag}.`),
+      care: (n: number, value: string): string => {
+        switch (value) {
+          case 'quotidien': return `${n} personnes de cette table passent voir leur minimoa tous les jours. Du monde fiable, a priori.`;
+          case 'devance': return `${n} personnes de cette table s’occupent de leur minimoa avant qu’il ait faim. Des gens prévoyants.`;
+          case 'matin': return `${n} personnes de cette table s’occupent du leur le matin. Personne ne sera pressé ce soir.`;
+          case 'journee': return `${n} personnes de cette table s’occupent du leur en journée. Des gens organisés.`;
+          case 'soir': return `${n} personnes de cette table s’occupent du leur le soir. Personne ne sera pressé.`;
+          case 'nourrir': return `${n} personnes de cette table préfèrent nourrir le leur. Il y aura de quoi grignoter.`;
+          case 'jouer': return `${n} personnes de cette table préfèrent jouer avec le leur. Ça promet.`;
+          case 'sieste': return `${n} personnes de cette table préfèrent la sieste. Une soirée tranquille, alors.`;
+          default: return `${n} personnes de cette table préfèrent les câlins. Une tablée douce.`;
+        }
+      },
+    },
     /** Moi › « Ce que Nino sait de toi » (`GET /v1/me/known`) : à toi seul, tout ce qui sert. */
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Aujourd’hui à ${city}, ${pct} % ont répondu comme toi à « ${question} »`,
@@ -284,6 +302,23 @@ export const plansText = defineMessages({
       far: 'This place is too far from your city.',
       limit: 'You’ve already suggested three places today. Thank you! Come back tomorrow.',
     },
+    storyShared: {
+      complement: 'At this table, someone knows every spot and someone just moved here.',
+      answer: (n: number, tag: string, today: boolean): string => (today ? `${n} people at this table answered the same today: ${tag}.` : `${n} people at this table answered the same these past days: ${tag}.`),
+      care: (n: number, value: string): string => {
+        switch (value) {
+          case 'quotidien': return `${n} people at this table check on their minimoa every day. Reliable people, it seems.`;
+          case 'devance': return `${n} people at this table look after their minimoa before it gets hungry. Thoughtful people.`;
+          case 'matin': return `${n} people at this table look after theirs in the morning. Nobody will be in a rush tonight.`;
+          case 'journee': return `${n} people at this table look after theirs during the day. Organised people.`;
+          case 'soir': return `${n} people at this table look after theirs in the evening. Nobody will be in a rush.`;
+          case 'nourrir': return `${n} people at this table mostly feed theirs. There will be snacks.`;
+          case 'jouer': return `${n} people at this table mostly play with theirs. Promising.`;
+          case 'sieste': return `${n} people at this table mostly put theirs down for naps. A quiet evening, then.`;
+          default: return `${n} people at this table mostly give theirs cuddles. A gentle table.`;
+        }
+      },
+    },
     known: {
       intro: 'Nino uses this to put your tables together. He never repeats your answers: he only says what you have in common.',
       seances: (n: number): string => (n === 0 ? 'No session in the last 30 days yet.' : n === 1 ? '1 session in the last 30 days.' : `${n} sessions in the last 30 days.`),
@@ -430,6 +465,23 @@ export const plansText = defineMessages({
       far: 'Este lugar está demasiado lejos de tu ciudad.',
       limit: 'Ya has propuesto tres lugares hoy. ¡Gracias! Vuelve mañana.',
     },
+    storyShared: {
+      complement: 'En esta mesa, alguien conoce todos los sitios y alguien acaba de llegar.',
+      answer: (n: number, tag: string, today: boolean): string => (today ? `${n} personas de esta mesa respondieron lo mismo hoy: ${tag}.` : `${n} personas de esta mesa respondieron lo mismo estos días: ${tag}.`),
+      care: (n: number, value: string): string => {
+        switch (value) {
+          case 'quotidien': return `${n} personas de esta mesa pasan a ver a su minimoa todos los días. Gente fiable, en principio.`;
+          case 'devance': return `${n} personas de esta mesa cuidan de su minimoa antes de que tenga hambre. Gente previsora.`;
+          case 'matin': return `${n} personas de esta mesa cuidan de su minimoa por la mañana. Nadie irá con prisa esta noche.`;
+          case 'journee': return `${n} personas de esta mesa cuidan de su minimoa durante el día. Gente organizada.`;
+          case 'soir': return `${n} personas de esta mesa cuidan de su minimoa por la noche. Nadie irá con prisa.`;
+          case 'nourrir': return `${n} personas de esta mesa prefieren darle de comer. Habrá algo para picar.`;
+          case 'jouer': return `${n} personas de esta mesa prefieren jugar con él. Promete.`;
+          case 'sieste': return `${n} personas de esta mesa prefieren la siesta. Una noche tranquila, entonces.`;
+          default: return `${n} personas de esta mesa prefieren los mimos. Una mesa tierna.`;
+        }
+      },
+    },
     known: {
       intro: 'Nino lo usa para formar tus mesas. Nunca repite tus respuestas: solo dice lo que tenéis en común.',
       seances: (n: number): string => (n === 0 ? 'Aún ninguna sesión en los últimos 30 días.' : n === 1 ? '1 sesión en los últimos 30 días.' : `${n} sesiones en los últimos 30 días.`),
@@ -572,6 +624,23 @@ export const plansText = defineMessages({
       content: 'Esse lugar não passa. Informe só o nome e a rua.',
       far: 'Esse lugar está longe demais da sua cidade.',
       limit: 'Você já sugeriu três lugares hoje. Obrigado! Volte amanhã.',
+    },
+    storyShared: {
+      complement: 'Nesta mesa, alguém conhece todos os lugares e alguém acabou de chegar.',
+      answer: (n: number, tag: string, today: boolean): string => (today ? `${n} pessoas desta mesa responderam igual hoje: ${tag}.` : `${n} pessoas desta mesa responderam igual nos últimos dias: ${tag}.`),
+      care: (n: number, value: string): string => {
+        switch (value) {
+          case 'quotidien': return `${n} pessoas desta mesa visitam o próprio minimoa todos os dias. Gente confiável, ao que parece.`;
+          case 'devance': return `${n} pessoas desta mesa cuidam do próprio minimoa antes de ele ter fome. Gente prevenida.`;
+          case 'matin': return `${n} pessoas desta mesa cuidam do próprio minimoa de manhã. Ninguém vai estar com pressa hoje à noite.`;
+          case 'journee': return `${n} pessoas desta mesa cuidam do próprio minimoa durante o dia. Gente organizada.`;
+          case 'soir': return `${n} pessoas desta mesa cuidam do próprio minimoa à noite. Ninguém vai estar com pressa.`;
+          case 'nourrir': return `${n} pessoas desta mesa preferem dar comida para ele. Vai ter o que beliscar.`;
+          case 'jouer': return `${n} pessoas desta mesa preferem brincar com ele. Promete.`;
+          case 'sieste': return `${n} pessoas desta mesa preferem a soneca. Uma noite tranquila, então.`;
+          default: return `${n} pessoas desta mesa preferem os carinhos. Uma mesa fofa.`;
+        }
+      },
     },
     known: {
       intro: 'Nino usa isso para montar suas mesas. Ele nunca repete suas respostas: só diz o que vocês têm em comum.',
@@ -716,6 +785,23 @@ export const plansText = defineMessages({
       content: 'Deze plek kan niet. Geef alleen de naam en de straat.',
       far: 'Deze plek ligt te ver van je stad.',
       limit: 'Je hebt vandaag al drie plekken voorgesteld. Bedankt! Kom morgen terug.',
+    },
+    storyShared: {
+      complement: 'Aan deze tafel kent iemand alle adresjes en woont iemand hier net.',
+      answer: (n: number, tag: string, today: boolean): string => (today ? `${n} mensen aan deze tafel antwoordden vandaag hetzelfde: ${tag}.` : `${n} mensen aan deze tafel antwoordden de afgelopen dagen hetzelfde: ${tag}.`),
+      care: (n: number, value: string): string => {
+        switch (value) {
+          case 'quotidien': return `${n} mensen aan deze tafel kijken elke dag naar hun minimoa om. Betrouwbare mensen, zo te zien.`;
+          case 'devance': return `${n} mensen aan deze tafel zorgen voor hun minimoa voordat hij honger krijgt. Vooruitziende mensen.`;
+          case 'matin': return `${n} mensen aan deze tafel zorgen ’s ochtends voor hun minimoa. Niemand heeft vanavond haast.`;
+          case 'journee': return `${n} mensen aan deze tafel zorgen overdag voor hun minimoa. Georganiseerde mensen.`;
+          case 'soir': return `${n} mensen aan deze tafel zorgen ’s avonds voor hun minimoa. Niemand heeft haast.`;
+          case 'nourrir': return `${n} mensen aan deze tafel geven hun minimoa vooral eten. Er komt wat te knabbelen.`;
+          case 'jouer': return `${n} mensen aan deze tafel spelen vooral met hun minimoa. Dat belooft wat.`;
+          case 'sieste': return `${n} mensen aan deze tafel laten hun minimoa vooral een dutje doen. Een rustige avond dus.`;
+          default: return `${n} mensen aan deze tafel geven hun minimoa vooral knuffels. Een lieve tafel.`;
+        }
+      },
     },
     known: {
       intro: 'Nino gebruikt dit om je tafels samen te stellen. Hij herhaalt nooit je antwoorden: hij zegt alleen wat jullie gemeen hebben.',

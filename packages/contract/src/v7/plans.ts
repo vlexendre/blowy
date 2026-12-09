@@ -119,6 +119,11 @@ export const PlanDetailZ = PlanCardZ.extend({
   why: z.string().nullable(),
   /** L'histoire de la tablée : au plus trois phrases (lot 2 ; vide avant). */
   story: z.array(z.string()).max(3),
+  /**
+   * Les mêmes faits que `story`, écrits sans aucun prénom (« 2 personnes de cette table… »), pour la carte partagée
+   * (`V7-Histoire`). Place confirmée d'un plan confirmé seulement ; absent ou vide sinon.
+   */
+  storyShared: z.array(z.string()).max(3).optional(),
   /** La tournée (qui pose seulement) : nombres réels de personnes à qui le plan a été montré, et parties. */
   tour: z.object({ shown: count, joined: count }).nullable(),
   /** Chat du plan, pour une place confirmée : quand il s'efface, combien de non lus. */

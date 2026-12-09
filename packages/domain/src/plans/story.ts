@@ -21,9 +21,9 @@ export type StoryFact =
   /** « Camille connaît toutes les adresses. Toi, tu viens d’arriver. » (`trait` : ce qu'est l'autre). */
   | { kind: 'complement'; others: string[]; trait: 'par_coeur' | 'arrive' }
   /** « Sasha et toi, ce matin : <trait>. » */
-  | { kind: 'answer'; others: string[]; tag: string; today: boolean }
+  | { kind: 'answer'; others: string[]; tag: string; today: boolean; total: number }
   /** « Léa et Tom nourrissent leur minimoa avant qu’il ait faim. » (`withViewer` : « … et toi »). */
-  | { kind: 'care'; others: string[]; withViewer: boolean; trait: keyof CareStyle; value: string };
+  | { kind: 'care'; others: string[]; withViewer: boolean; trait: keyof CareStyle; value: string; total: number };
 
 export const STORY_MAX = 3;
 
@@ -52,7 +52,8 @@ export function tableStoryFacts(viewerId: string, members: readonly StoryMember[
     const cand = { tag, today: sameDay, others: withMe.map((o) => o.userId) };
     if (!best || (cand.today && !best.today) || (cand.today === best.today && (cand.others.length > best.others.length || (cand.others.length === best.others.length && cand.tag < best.tag)))) best = cand;
   }
-  if (best) facts.push({ kind: 'answer', others: best.others.slice(0, 2), tag: best.tag, today: best.today });
+  // `total` : toutes les personnes qui partagent le fait, moi compris (les prénoms, eux, sont limités à deux).
+  if (best) facts.push({ kind: 'answer', others: best.others.slice(0, 2), tag: best.tag, today: best.today, total: best.others.length + 1 });
 
   // 3. Soin commun : un trait dicible partagé par deux personnes au moins (moi compris ou non).
   for (const trait of CARE_ORDER) {
@@ -64,7 +65,7 @@ export function tableStoryFacts(viewerId: string, members: readonly StoryMember[
     const shared = [...values.entries()].filter(([, ids]) => ids.length >= 2).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))[0];
     if (!shared) continue;
     const [value, ids] = shared;
-    facts.push({ kind: 'care', others: ids.filter((id) => id !== viewerId).slice(0, 3), withViewer: ids.includes(viewerId), trait, value });
+    facts.push({ kind: 'care', others: ids.filter((id) => id !== viewerId).slice(0, 3), withViewer: ids.includes(viewerId), trait, value, total: ids.length });
     break;
   }
   return facts.slice(0, STORY_MAX);

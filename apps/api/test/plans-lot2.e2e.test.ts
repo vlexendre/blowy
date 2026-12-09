@@ -81,6 +81,14 @@ describe('Plans, lot 2 : le minimoa travaille', () => {
     expect(story.at(-1)).toBe('Maya et toi, vous vous occupez de votre minimoa avant qu’il ait faim. Des gens prévoyants.');
     expect(story.length).toBeLessThanOrEqual(3);
     expect(story.join(' ')).not.toMatch(/Paul/);
+    // Carte partagée : les mêmes faits, sans aucun prénom.
+    const shared = (await guest.api.plans.get(p.id)).storyShared ?? [];
+    expect(shared).toHaveLength(story.length);
+    expect(shared.join(' ')).not.toMatch(/Maya|Lina|Paul/);
+    expect(shared[0]).toBe('À cette table, quelqu’un connaît toutes les adresses et quelqu’un vient d’arriver.');
+    expect(shared.at(-1)).toBe('2 personnes de cette table s’occupent de leur minimoa avant qu’il ait faim. Des gens prévoyants.');
+    // Qui n'a pas de place confirmée : rien.
+    expect((await viewer.api.plans.get(p.id)).storyShared ?? []).toEqual([]);
   });
 
   it('« Aujourd’hui à Paris » : part réelle arrondie vers le bas, rien sous 50 réponses ou 10 pareilles', async () => {

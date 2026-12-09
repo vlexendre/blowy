@@ -251,13 +251,14 @@ export class PlanPresenter {
    * L'histoire de la tablée (C4) : pour une place confirmée d'un plan confirmé, trois phrases au plus, nées de faits
    * partagés par deux personnes au moins de la tablée confirmée. Prénoms des places confirmées seulement.
    */
-  async story(viewer: PlanViewer, loaded: LoadedPlan, locale: Locale): Promise<string[]> {
+  async story(viewer: PlanViewer, loaded: LoadedPlan, locale: Locale): Promise<{ named: string[]; shared: string[] }> {
+    const none = { named: [], shared: [] };
     const me = viewer.profile.id;
-    if (loaded.plan.status !== 'confirmed' || this.core.mySeat(loaded, me)?.status !== 'confirmed') return [];
+    if (loaded.plan.status !== 'confirmed' || this.core.mySeat(loaded, me)?.status !== 'confirmed') return none;
     const confirmed = loaded.seats.filter((s) => s.status === 'confirmed');
     const visible = await this.core.audience.visibleIds(me, confirmed.map((s) => s.userId).filter((id) => id !== me), 'table');
     const members = confirmed.filter((s) => s.userId === me || visible.has(s.userId));
-    if (members.length < 2) return [];
+    if (members.length < 2) return none;
     const today = this.core.today();
     const [known, profiles] = await Promise.all([this.affinities.load(members.map((s) => s.userId), today), this.core.profiles.findByIds(members.map((s) => s.userId))]);
     const storyMembers = await Promise.all(
@@ -273,11 +274,15 @@ export class PlanPresenter {
       const list = ids.map((id) => nameOf.get(id) ?? '').filter(Boolean);
       return list.length <= 1 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} ${t.and} ${list[list.length - 1]}`;
     };
-    return tableStoryFacts(me, storyMembers, today).flatMap((f) => {
-      if (f.kind === 'complement') return [t.complement(names(f.others), f.trait)];
-      if (f.kind === 'answer') return tags[f.tag] ? [t.answer(names(f.others), tags[f.tag]!, f.today)] : [];
-      return [t.care(names(f.others), f.withViewer, f.value)];
-    });
+    const facts = tableStoryFacts(me, storyMembers, today).filter((f) => f.kind !== 'answer' || tags[f.tag]);
+    const s = plansText.in(locale).storyShared;
+    return {
+      named: facts.map((f) => (f.kind === 'complement' ? t.complement(names(f.others), f.trait) : f.kind === 'answer' ? t.answer(names(f.others), tags[f.tag]!, f.today) : t.care(names(f.others), f.withViewer, f.value))),
+      // Carte partagée : les mêmes faits, des nombres à la place des prénoms (moi compris quand j'en suis).
+      shared: facts.map((f) =>
+        f.kind === 'complement' ? s.complement : f.kind === 'answer' ? s.answer(f.total, tags[f.tag]!, f.today) : s.care(f.total, f.value),
+      ),
+    };
   }
 
   card(viewer: Pick<PlanViewer, 'home'>, loaded: LoadedPlan, ctx: CardContext): PlanCard | null {
@@ -404,7 +409,7 @@ export class PlanPresenter {
           }
         : null,
       why: my === 'none' ? await this.why(viewer, loaded, locale) : null,
-      story: await this.story(viewer, loaded, locale),
+      ...(await this.story(viewer, loaded, locale).then((st) => ({ story: st.named, ...(st.named.length > 0 ? { storyShared: st.shared } : {}) }))),
       tour,
       chat: confirmedSeat ? { erasesAt: chatErasesAt(plan.localDay, plan.timezone), unread } : null,
       shareUrl: plan.shareCode ? `${this.core.env.webUrl.replace(/\/$/, '')}/p/${plan.shareCode}` : null,
