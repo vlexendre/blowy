@@ -1,0 +1,63 @@
+import { View } from 'react-native';
+
+import { Glyph } from '../atoms/Glyph';
+import { Objet } from '../atoms/Objet';
+import type { ObjetName } from '../assets/objets';
+import { Pressable } from '../atoms/Pressable';
+import { Text } from '../atoms/Text';
+import { color, themed } from '../theme';
+import { SeatFaces, type SeatFace } from './SeatFaces';
+
+export interface PlanRowProps {
+  title: string;
+  /** Une ligne d'info, deux faits au plus (« 20 h · Un bar ») ; jamais coupée avant l'heure. */
+  info: string;
+  /** Vignette : l'objet du type de lieu. */
+  objet: ObjetName;
+  seats: readonly SeatFace[];
+  seatsA11y: string;
+  /** Mis en avant par le minimoa : étoile sur la vignette. */
+  featured?: boolean;
+  /** Filet sous la ligne (pas sous la dernière). */
+  divider?: boolean;
+  onPress: () => void;
+  accessibilityLabel: string;
+}
+
+/**
+ * Ligne de plan (§9.1) : vignette + titre (deux lignes au plus) + une ligne d'info (icône + heure · lieu) + pile de
+ * visages + chevron. Rien d'autre.
+ */
+export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false, divider = true, onPress, accessibilityLabel }: PlanRowProps) {
+  return (
+    <Pressable onPress={onPress} accessibilityLabel={accessibilityLabel} style={[styles.row, divider && styles.divider]}>
+      <View style={styles.thumb}>
+        <Objet name={objet} size={52} />
+        {featured ? <Objet name="etoile" size={22} style={styles.star} /> : null}
+      </View>
+      <View style={styles.body}>
+        <Text variant="bodyBold" size={17} numberOfLines={2}>
+          {title}
+        </Text>
+        <View style={styles.infoRow}>
+          <Glyph name="clock" size={15} color={color.mute} />
+          <Text size={15} muted numberOfLines={1} style={styles.info}>
+            {info}
+          </Text>
+          <SeatFaces seats={seats} size={22} accessibilityLabel={seatsA11y} />
+        </View>
+      </View>
+      <Glyph name="chevron" size={16} color={color.mute} />
+    </Pressable>
+  );
+}
+
+const styles = themed(() => ({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, minHeight: 88 },
+  divider: { borderBottomWidth: 1, borderBottomColor: color.line },
+  thumb: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
+  star: { position: 'absolute', right: -4, top: -2 },
+  body: { flex: 1, gap: 6 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  info: { flex: 1, minWidth: 96 },
+}));

@@ -80,6 +80,8 @@ export default function RootLayout() {
                 <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.night }, animation: 'slide_from_right' }}>
                   {/* Minimoa+ : feuille qui monte du bas par-dessus l'écran d'où on vient (Moi, garde-robe, carte). */}
                   <Stack.Screen name="moi/blowy-plus" options={SHEET} />
+                  {/* Poser un plan : une feuille qui monte du bas (V7-Poser). */}
+                  <Stack.Screen name="plan/poser" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
                   {/* Avant la demande de notifications : plein écran, on n'en sort que par « Continuer » (HIG Privacy). */}
                   <Stack.Screen name="pet/notifications" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
                   {/* Build plus servi par l'API : on n'en sort qu'après la mise à jour (docs/VERSIONING.md). */}

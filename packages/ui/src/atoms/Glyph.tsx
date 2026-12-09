@@ -37,6 +37,11 @@ export const GLYPHS = [
   'clock',
   'people2',
   'sofa',
+  'list',
+  'shield',
+  'eye',
+  'route',
+  'minus',
 ] as const;
 export type GlyphName = (typeof GLYPHS)[number];
 
@@ -316,6 +321,36 @@ function draw(name: GlyphName, s: number, c: string, sw: number, filled: boolean
       return (
         <Svg width={s} height={s} viewBox="0 0 24 24">
           <Path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11M3.5 11a1.5 1.5 0 0 1 1.5 1.5V14h14v-1.5a1.5 1.5 0 1 1 3 0V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 3.5 11zM5 18v1.5M19 18v1.5" stroke={c} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case 'list':
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke={c} strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case 'shield':
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Path d="M12 3l7 3v5.5c0 4.3-3 8-7 9.5-4-1.5-7-5.2-7-9.5V6z" stroke={c} strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case 'eye':
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" stroke={c} strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case 'route':
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Path d="M20.5 3.5L3.5 10.5l7 2.5 2.5 7z" stroke={c} strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case 'minus':
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Path d="M5 12h14" stroke={c} strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'more':

@@ -8,5 +8,5 @@ export { TabTemplate, type TabTemplateProps } from './TabTemplate';
 export { WelcomeTemplate, type WelcomeTemplateProps } from './WelcomeTemplate';
 export { PlusTemplate, type PlusTemplateProps, type PlusOfferView, type PlusPerkView } from './PlusTemplate';
 export { StageTemplate, type StageTemplateProps } from './StageTemplate';
-export { type MapFrame, MapTemplate, type MapTemplateProps } from './MapTemplate';
 export { UpdateTemplate, type UpdateTemplateProps } from './UpdateTemplate';
+export { QuartierTemplate, type QuartierFrame, type QuartierTemplateProps } from './QuartierTemplate';

@@ -80,13 +80,22 @@ function RealtimeBridge({ ports, session }: { ports: Ports; session: Session | n
   useEffect(() => {
     if (!userId) return;
     const links = new Set<string>();
+    const plans = new Set<string>();
     let all = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const flush = () => {
       timer = null;
       if (all) {
         void qc.invalidateQueries({ queryKey: keys.links });
+        // Fiches et chats de plans ouverts (le Quartier se relit de lui-même).
+        void qc.invalidateQueries({ queryKey: ['plans', 'detail'] });
+        void qc.invalidateQueries({ queryKey: ['plans', 'messages'] });
       } else {
+        for (const id of plans) {
+          void qc.invalidateQueries({ queryKey: ['plans', 'detail', id] });
+          void qc.invalidateQueries({ queryKey: ['plans', 'messages', id] });
+        }
+        if (plans.size > 0) void qc.invalidateQueries({ queryKey: ['plans', 'mine'] });
         for (const id of links) {
           void qc.invalidateQueries({ queryKey: keys.messages(id) });
           void qc.invalidateQueries({ queryKey: keys.link(id), exact: true });
@@ -95,10 +104,12 @@ function RealtimeBridge({ ports, session }: { ports: Ports; session: Session | n
         if (links.size > 0) void qc.invalidateQueries({ queryKey: keys.links, exact: true });
       }
       links.clear();
+      plans.clear();
       all = false;
     };
-    const off = ports.realtime.subscribe(({ linkId, resync }) => {
-      if (resync || !linkId) all = true;
+    const off = ports.realtime.subscribe(({ linkId, planId, resync }) => {
+      if (planId && !resync) plans.add(planId);
+      else if (resync || !linkId) all = true;
       else links.add(linkId);
       timer ??= setTimeout(flush, REALTIME_COALESCE_MS);
     });
