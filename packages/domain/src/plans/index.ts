@@ -3,3 +3,5 @@ export * from './model';
 export * from './rules';
 export * from './safety';
 export * from './title';
+export * from './city';
+export * from './compose';

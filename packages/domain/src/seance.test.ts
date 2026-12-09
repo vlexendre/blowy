@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+
+import type { CheminCatalogue, CheminQuestion, CheminUnit } from './chemin/model';
+import { SEANCE_EPOCH, addDays, seanceComplete, seanceDayNumber, seanceOfDay, seanceSteps } from './index';
+
+const q = (id: string, format: CheminQuestion['format'] = 'choice'): CheminQuestion => ({
+  id,
+  format,
+  axis: 'social',
+  direction: 1,
+  minBuild: 0,
+  status: 'live',
+  legacyTestId: null,
+  options: [
+    { id: `${id}-a`, icon: '', weight: -1, tag: null, reaction: { animation: null, minBuild: 0 } },
+    { id: `${id}-b`, icon: '', weight: 1, tag: null, reaction: { animation: null, minBuild: 0 } },
+  ],
+});
+const unit = (id: string, steps: number, format: CheminQuestion['format'] = 'choice'): { unit: CheminUnit; questions: CheminQuestion[] } => {
+  const questions: CheminQuestion[] = [];
+  const u: CheminUnit = {
+    id,
+    position: 0,
+    icon: '',
+    minBuild: 0,
+    status: 'live',
+    steps: Array.from({ length: steps }, (_, s) => {
+      const ids = Array.from({ length: 5 }, (_, k) => `${id}-${s}-${k}`);
+      questions.push(...ids.map((x, k) => q(x, k === 0 ? format : 'choice')));
+      return { id: `${id}-s${s}`, unitId: id, position: s, status: 'live' as const, questionIds: ids };
+    }),
+  };
+  return { unit: u, questions };
+};
+const catalogue = (...units: ReturnType<typeof unit>[]): CheminCatalogue => ({
+  units: units.map((u) => u.unit),
+  questions: new Map(units.flatMap((u) => u.questions).map((x) => [x.id, x])),
+});
+
+describe('seance : la séance du jour commune (C2)', () => {
+  const cat = catalogue(unit('a', 2), unit('b', 10), unit('c', 10));
+  const steps = seanceSteps(cat);
+
+  it('ordre : 1re étape de chaque univers, puis la 2e de chacun, puis la suite', () => {
+    expect(steps.slice(0, 6).map((s) => s.stepId)).toEqual(['a-s0', 'b-s0', 'c-s0', 'a-s1', 'b-s1', 'c-s1']);
+    expect(steps).toHaveLength(22);
+  });
+
+  it('même jour, même étape et mêmes questions dans le même ordre pour tout le monde', () => {
+    const day = addDays(SEANCE_EPOCH, 40);
+    expect(seanceOfDay(steps, day)).toEqual(seanceOfDay([...steps], day));
+    expect(seanceOfDay(steps, day)?.questionIds).toHaveLength(5);
+  });
+
+  it('jamais deux jours de suite le même univers sur le catalogue de départ', () => {
+    for (let n = 0; n < 5; n++) expect(seanceOfDay(steps, addDays(SEANCE_EPOCH, n))?.unitId).not.toBe(seanceOfDay(steps, addDays(SEANCE_EPOCH, n + 1))?.unitId);
+  });
+
+  it('couvre toutes les étapes avant de reprendre à la première', () => {
+    const seen = new Set(Array.from({ length: steps.length }, (_, n) => seanceOfDay(steps, addDays(SEANCE_EPOCH, n))?.stepId));
+    expect(seen.size).toBe(steps.length);
+    expect(seanceOfDay(steps, addDays(SEANCE_EPOCH, steps.length))).toEqual(steps[0]);
+    expect(seanceDayNumber(SEANCE_EPOCH)).toBe(0);
+  });
+
+  it('une étape avec une question d’un format non servable n’entre pas ; catalogue vide : rien', () => {
+    expect(seanceSteps(catalogue(unit('x', 1, 'ranking')))).toEqual([]);
+    expect(seanceOfDay([], SEANCE_EPOCH)).toBeNull();
+  });
+
+  it('faite quand chaque question a une réponse ou un « je passe »', () => {
+    const ids = ['q1', 'q2'];
+    expect(seanceComplete(ids, [{ questionId: 'q1', optionId: 'o' }])).toBe(false);
+    expect(seanceComplete(ids, [{ questionId: 'q1', optionId: 'o' }, { questionId: 'q2', skipped: true }])).toBe(true);
+    expect(seanceComplete(ids, [{ questionId: 'q1', value: 0 }, { questionId: 'q2', skipped: false }])).toBe(false);
+  });
+});
