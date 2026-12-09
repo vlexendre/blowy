@@ -133,6 +133,24 @@ describe('Séance du jour commune', () => {
     expect(frozen?.stepId).not.toBe(db.dailySeances.get(dayOf(w.clock.now()))?.stepId);
   });
 
+  it('D12 : les trois dernières semaines (faite, manquée, à venir), « je passe » compris ; aujourd’hui pas faite : à venir', async () => {
+    const p = await person('Inès');
+    const before = (await p.api.seance.get()).streak!;
+    expect(before.weeks).toHaveLength(3);
+    const today = dayOf(w.clock.now());
+    const idx = (before.weeks![2]!.monday <= today ? Math.round((Date.parse(today) - Date.parse(before.weeks![2]!.monday)) / 86_400_000) : -1);
+    expect(before.weeks![2]!.days[idx]).toBe('future');
+    expect(before.weeks![0]!.days.every((d) => d === 'missed')).toBe(true);
+    // Tout passer compte comme une séance faite.
+    const s = await p.api.seance.get();
+    await p.api.seance.answer({ day: s.day, answers: s.questions.map((q) => ({ questionId: q.id, skipped: true })) });
+    const after = (await p.api.seance.get()).streak!;
+    expect(after.weeks![2]!.days[idx]).toBe('done');
+    expect(after.weeks![2]!.days.slice(idx + 1).every((d) => d === 'future')).toBe(true);
+    expect(after.weeks![2]!.days.slice(0, idx).every((d) => d === 'missed')).toBe(true);
+    expect(after.week[idx]).toBe(true);
+  });
+
   it('anciennes builds : la séance commune n’existe pas pour elles', async () => {
     const p = await person('Hugo', 'homme');
     expect(await errorCode(app(p.id, PLANS_BUILD - 1).seance.get())).toBe('not_found');

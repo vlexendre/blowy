@@ -26,6 +26,8 @@ import {
   seanceStreakToday,
   seanceSteps,
   seanceWeek,
+  seanceWeeks,
+  type SeanceDayState,
   entitlements,
 } from '@blowy/domain';
 import type { Env } from '../../../config/env';
@@ -165,15 +167,16 @@ export class SeanceService {
    * La série et sa semaine (lundi → dimanche). Un jour de la semaine est fait quand toutes ses questions ont une
    * réponse ou un « je passe » (5, ou moins si la séance de ce jour en avait moins).
    */
-  private async streakView(userId: string, today: Day): Promise<{ current: number; week: boolean[] }> {
+  private async streakView(userId: string, today: Day): Promise<{ current: number; week: boolean[]; weeks: { monday: Day; days: SeanceDayState[] }[] }> {
     const monday = mondayOf(today);
-    const [s, counts] = await Promise.all([this.streaks.find(userId), this.answers.countByDay(userId, monday, addDays(monday, 6))]);
+    // Trois semaines (D12) : du lundi d'il y a deux semaines au dimanche de celle-ci.
+    const [s, counts] = await Promise.all([this.streaks.find(userId), this.answers.countByDay(userId, addDays(monday, -14), addDays(monday, 6))]);
     const done = new Set<Day>();
     for (const [day, n] of counts) {
       const frozen = await this.seances.find(day);
       if (n >= Math.min(SEANCE_SIZE, frozen?.questionIds.length ?? SEANCE_SIZE)) done.add(day);
     }
-    return { current: seanceStreakToday(s ?? NO_SEANCE_STREAK, today), week: seanceWeek(done, today) };
+    return { current: seanceStreakToday(s ?? NO_SEANCE_STREAK, today), week: seanceWeek(done, today), weeks: seanceWeeks(done, today, 3) };
   }
 
   /** Ce que le minimoa a retenu (rien si tout a été passé), le plan de ce soir, mon plan confirmé de ce soir. */

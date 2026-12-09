@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CheminCatalogue, CheminQuestion, CheminUnit } from './chemin/model';
-import { NO_SEANCE_STREAK, SEANCE_EPOCH, addDays, seanceComplete, seanceDayNumber, seanceOfDay, seanceStreak, seanceStreakToday, seanceSteps, seanceWeek } from './index';
+import { NO_SEANCE_STREAK, SEANCE_EPOCH, addDays, seanceComplete, seanceDayNumber, seanceOfDay, seanceStreak, seanceStreakToday, seanceSteps, seanceWeek, seanceWeeks } from './index';
 
 const q = (id: string, format: CheminQuestion['format'] = 'choice'): CheminQuestion => ({
   id,
@@ -92,5 +92,15 @@ describe('série sobre', () => {
     expect(seanceStreakToday(s, '2026-12-10')).toBe(4);
     expect(seanceStreakToday(s, '2026-12-11')).toBe(0);
     expect(seanceWeek(new Set(['2026-12-07', '2026-12-09']), '2026-12-09')).toEqual([true, false, true, false, false, false, false]);
+  });
+});
+
+describe('seanceWeeks (D12)', () => {
+  it('trois semaines, lundi → dimanche, la plus ancienne d’abord : faite, manquée, à venir (aujourd’hui pas faite : à venir)', () => {
+    const w = seanceWeeks(new Set(['2026-11-24', '2026-12-08']), '2026-12-09');
+    expect(w.map((x) => x.monday)).toEqual(['2026-11-23', '2026-11-30', '2026-12-07']);
+    expect(w[0]!.days).toEqual(['missed', 'done', 'missed', 'missed', 'missed', 'missed', 'missed']);
+    expect(w[1]!.days.every((d) => d === 'missed')).toBe(true);
+    expect(w[2]!.days).toEqual(['missed', 'done', 'future', 'future', 'future', 'future', 'future']);
   });
 });

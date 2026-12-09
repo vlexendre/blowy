@@ -30,7 +30,18 @@ export const DailySeanceZ = z.object({
    * La série sobre (ADR C1 bis) : jours de séance faite d'affilée (un jour manqué ne casse rien, deux la font repartir
    * à la séance suivante ; l'app ne montre la puce qu'à partir de 2) et la semaine, lundi → dimanche.
    */
-  streak: z.object({ current: z.number().int().min(0), week: z.array(z.boolean()).length(7) }).optional(),
+  streak: z
+    .object({
+      current: z.number().int().min(0),
+      week: z.array(z.boolean()).length(7),
+      /**
+       * D12 · Les trois dernières semaines (la plus ancienne d'abord), lundi → dimanche : `done` (toutes ses réponses,
+       * « je passe » compris), `missed` (jour passé sans séance complète), `future` (aujourd'hui pas encore faite, ou
+       * plus tard). Absent : ancienne API.
+       */
+      weeks: z.array(z.object({ monday: z.string(), days: z.array(z.enum(['done', 'missed', 'future'])).length(7) })).max(3).optional(),
+    })
+    .optional(),
   /**
    * D11 · Séance faite (`state: 'done'`) : la fin de séance relisible toute la journée, comme `POST` l'a rendue (mêmes
    * personnes du jour, figées ; le plan de ce soir et « Aujourd’hui à … » à jour). Absent tant qu'elle n'est pas faite.

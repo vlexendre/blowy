@@ -32,3 +32,23 @@ export function seanceWeek(doneDays: ReadonlySet<Day>, today: Day): boolean[] {
   const monday = mondayOf(today);
   return Array.from({ length: 7 }, (_, i) => doneDays.has(addDays(monday, i)));
 }
+
+/** État d'un jour de séance : faite, manquée (jour passé sans séance complète), à venir (aujourd'hui pas encore faite, ou plus tard). */
+export type SeanceDayState = 'done' | 'missed' | 'future';
+
+/**
+ * Les `count` dernières semaines, lundi → dimanche, la plus ancienne d'abord (D12). Un jour est fait s'il a toutes ses
+ * réponses (« je passe » compris : `doneDays`) ; aujourd'hui, pas encore faite, reste « à venir », jamais « manquée ».
+ */
+export function seanceWeeks(doneDays: ReadonlySet<Day>, today: Day, count = 3): { monday: Day; days: SeanceDayState[] }[] {
+  const thisMonday = mondayOf(today);
+  return Array.from({ length: count }, (_, w) => {
+    const monday = addDays(thisMonday, -7 * (count - 1 - w));
+    const days = Array.from({ length: 7 }, (_, i): SeanceDayState => {
+      const day = addDays(monday, i);
+      if (doneDays.has(day)) return 'done';
+      return day < today ? 'missed' : 'future';
+    });
+    return { monday, days };
+  });
+}
