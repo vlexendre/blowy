@@ -110,6 +110,7 @@ export const confidentialite: LegalPage = {
       ],
     },
     { p: 'On ne te demande ni ta religion, ni tes opinions politiques, ni ta santé.' },
+    { p: 'La **séance du jour** (les 5 questions, les mêmes pour tout le monde) : tes réponses sont gardées 90 jours, puis effacées. Avec chaque réponse, on note seulement ta ville parmi les cinq (Paris, Lyon, Marseille, Bordeaux, Lille), rien de plus précis, pour calculer des comptes agrégés (« Aujourd’hui à Paris, 52 % ont répondu comme toi ») ; ces comptes ne sont jamais montrés sous 50 réponses dans la ville ou sous 10 réponses pareilles, et ne désignent jamais personne.' },
 
     { h3: 'Ton minimoa, tes habitudes et ta série' },
     {

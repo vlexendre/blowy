@@ -102,6 +102,7 @@ export const confidentialite: LegalPage = {
       ],
     },
     { p: 'We never ask for your religion, political opinions or health.' },
+    { p: 'The **daily session** (5 questions, the same for everyone): your answers are kept for 90 days, then deleted. With each answer we only record your city among the five (Paris, Lyon, Marseille, Bordeaux, Lille), nothing more precise, to compute aggregate counts (“Today in Paris, 52% answered like you”); these counts are never shown below 50 answers in the city or below 10 identical answers, and never point to anyone.' },
 
     { h3: 'Your minimoa, habits and streak' },
     {

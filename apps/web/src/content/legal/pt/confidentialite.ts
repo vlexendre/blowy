@@ -110,6 +110,7 @@ export const confidentialite: LegalPage = {
       ],
     },
     { p: 'Não perguntamos sua religião, suas opiniões políticas nem sua saúde.' },
+    { p: 'A **sessão do dia** (5 perguntas, as mesmas para todo mundo): suas respostas ficam guardadas por 90 dias e depois são apagadas. Com cada resposta, anotamos só a sua cidade entre as cinco (Paris, Lyon, Marselha, Bordeaux, Lille), nada mais preciso, para calcular contagens agregadas (“Hoje em Paris, 52% responderam como você”); essas contagens nunca aparecem abaixo de 50 respostas na cidade ou de 10 respostas iguais, e nunca apontam ninguém.' },
 
     { h3: 'Seu minimoa, seus hábitos e sua sequência' },
     {

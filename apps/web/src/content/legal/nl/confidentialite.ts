@@ -102,6 +102,7 @@ export const confidentialite: LegalPage = {
       ],
     },
     { p: 'We vragen nooit naar je religie, je politieke opvattingen of je gezondheid.' },
+    { p: 'De **sessie van de dag** (5 vragen, voor iedereen dezelfde): je antwoorden worden 90 dagen bewaard en daarna verwijderd. Bij elk antwoord noteren we alleen je stad uit de vijf (Parijs, Lyon, Marseille, Bordeaux, Lille), niets preciezers, om totalen te berekenen (‘Vandaag in Parijs antwoordde 52% zoals jij’); die totalen worden nooit getoond onder 50 antwoorden in de stad of onder 10 gelijke antwoorden, en wijzen nooit iemand aan.' },
 
     { h3: 'Je minimoa, je gewoontes en je reeks' },
     {

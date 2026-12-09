@@ -102,6 +102,7 @@ export const confidentialite: LegalPage = {
       ],
     },
     { p: 'No te preguntamos tu religión, tus opiniones políticas ni tu salud.' },
+    { p: 'La **sesión del día** (5 preguntas, las mismas para todos): tus respuestas se guardan 90 días y luego se borran. Con cada respuesta solo anotamos tu ciudad entre las cinco (París, Lyon, Marsella, Burdeos, Lille), nada más preciso, para calcular recuentos agregados («Hoy en París, el 52 % respondió como tú»); esos recuentos nunca se muestran por debajo de 50 respuestas en la ciudad o de 10 respuestas iguales, y nunca señalan a nadie.' },
 
     { h3: 'Tu minimoa, tus hábitos y tu racha' },
     {
