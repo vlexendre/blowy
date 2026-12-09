@@ -1,4 +1,5 @@
-import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import {
   Iso,
   type MyPlans,
@@ -32,6 +33,7 @@ import { PlansUseCases } from '../application/plans.usecases';
 
 const PlanId = new ZodPipe(Uuid);
 const ShareCode = new ZodPipe(z.string().trim().regex(/^[A-Za-z0-9]{6,16}$/));
+const SeatKey = new ZodPipe(z.string().regex(/^[A-Za-z0-9_-]{8,40}$/));
 type Ok = z.infer<typeof OkZ>;
 
 /** Plans (docs/adr/0001-plans.md §2) : `/v1/plans`. Builds « Plans » seulement (`hasPlans`, vérifié dans les cas d'usage). */
@@ -146,6 +148,30 @@ export class PlacesTastesController {
   @RateLimit('write')
   answerTastes(@CurrentUser() user: AuthUser, @Body(new ZodPipe(TastesBody)) body: TastesBody, @ReqLocale() locale: Locale): Promise<Tastes> {
     return this.plans.answerTastes(user.userId, body, locale);
+  }
+}
+
+/**
+ * Image d'un visage d'une tablée (`PlanSeat.avatarUrl`, `PlanCard.faces`) : adresse signée pour une personne et brève,
+ * droit recalculé à chaque lecture. Jamais d'adresse du stockage (elle contient l'identifiant de la personne).
+ */
+@Controller('v1/plans')
+export class PlanFacesController {
+  constructor(@Inject(PlansUseCases) private readonly plans: PlansUseCases) {}
+
+  @Public()
+  @Get(':id/faces/:key')
+  async face(
+    @Param('id', PlanId) id: string,
+    @Param('key', SeatKey) key: string,
+    @Query() q: { u?: string; e?: string; s?: string },
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.plans.faceImage(id, key, q);
+    res.setHeader('Content-Type', file.contentType);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.status(200).send(file.bytes);
   }
 }
 

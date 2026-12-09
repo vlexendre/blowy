@@ -442,3 +442,8 @@ Décision : **Minimoa+ montre les visages avant la confirmation** (PLANS-MAQUETT
 - **Code** : `Audience.tableFace` reçoit `viewerPlus` (`hasPlus` du profil qui regarde) et rend `clear` pour un membre Minimoa+. Compte gratuit : flou, et l'app propose « Voir les visages » vers Minimoa+.
 - **Honnêteté** : politique de confidentialité mise à jour dans les cinq langues le 10/12 (« Floue pour tous, sauf les membres Minimoa+ », photo de profil et « Ce que voient les autres »), avant le code ; l'écran de vérification de la photo (V7-Verif) le dit avant la prise de vue ; la feuille Minimoa+ ne dit plus « Les visages ne s'achètent pas ».
 
+**Ajouts du 10/12 (revue de sécurité)** :
+- Bloquer depuis une tablée (par la clé opaque d'une place) archive aussi un lien existant avec cette personne : c'est inhérent au blocage (accepté). La personne bloquée n'est jamais nommée ; « Personnes bloquées » montre « Une personne du plan … » et permet de débloquer.
+- Visages des plans : aucune réponse ne contient une adresse du stockage (elle porte l'identifiant de la personne). Les images passent par `GET /v1/plans/:id/faces/:seatKey`, adresse signée pour celui qui regarde et brève (5 à 10 min), droit recalculé à chaque lecture (Audience, `tableFace`) ; net seulement pour une photo contrôlée (`avatar_checked_at` posé, aucune photo en attente).
+- Au lendemain, Minimoa+ ne change rien : nets entre places confirmées jusqu'à l'effacement du chat, puis flous.
+

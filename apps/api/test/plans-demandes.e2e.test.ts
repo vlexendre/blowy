@@ -13,7 +13,7 @@ import type { PlacesRepository } from '../src/modules/plans/ports';
 import { PLACES } from '../src/modules/plans/tokens';
 import type { MemoryDb } from '../src/persistence/memory-db';
 import { MEMORY_DB } from '../src/shared/tokens';
-import { type TestWorld, errorCode, onboardBody, startWorld, upload } from './helpers';
+import { type TestWorld, apiError, errorCode, onboardBody, startWorld, upload } from './helpers';
 
 const PLANS_BUILD = 70;
 const TASTES: TastesAnswers = { envie: 'verre', table: 'ecoute', quartier: 'arrive', curiosite: 'tout_savoir', fin: 'on_verra' };
@@ -112,6 +112,57 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect(seen.venue).toBeNull();
     const card = (await plus.api.plans.home()).plans.find((c) => c.id === p.id);
     expect(card?.faces?.[0]?.face).toBe('clear');
+  });
+
+  it('revue C1 : aucune réponse des plans ne porte l’identifiant d’une place non nommée, adresses des visages comprises', async () => {
+    const host = await person('Rose', 'femme');
+    const guest = await person('Hugo', 'homme');
+    const p = await pose(host.api, '20:30', 'Pétanque sous les lampions');
+    await guest.api.plans.join(p.id);
+    const viewer = await person('Lou', 'femme');
+    const plus = await person('Anna', 'femme');
+    db.profiles.set(plus.id, { ...db.profiles.get(plus.id)!, plusUntil: '2030-01-01T00:00:00.000Z' });
+    for (const who of [viewer, plus]) {
+      const bodies = JSON.stringify([await who.api.plans.get(p.id), await who.api.plans.home()]);
+      for (const id of [host.id, guest.id]) expect(bodies).not.toContain(id);
+      expect(bodies).not.toMatch(/avatars\/|blurred\//);
+    }
+    // L'image passe par la route signée : nette pour Minimoa+ (photo contrôlée), lisible seulement avec sa signature.
+    const seen = await plus.api.plans.get(p.id);
+    const seat = seen.seats.find((x) => x.host)!;
+    expect(seat.face).toBe('clear');
+    const url = new URL(seat.avatarUrl!);
+    const ok = await fetch(`${w.baseUrl}${url.pathname}${url.search}`);
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get('cache-control')).toBe('private, max-age=300');
+    const forged = new URL(url.toString());
+    forged.searchParams.set('u', viewer.id);
+    expect((await fetch(`${w.baseUrl}${forged.pathname}${forged.search}`)).status).toBe(404);
+    w.clock.advanceMinutes(11);
+    expect((await fetch(`${w.baseUrl}${url.pathname}${url.search}`)).status).toBe(404);
+  });
+
+  it('revue I1 : signaler une personne par son identifiant seulement si elle est nommée pour moi (sinon la clé), sans oracle', async () => {
+    const host = await person('Iris', 'femme');
+    const guest = await person('Noé', 'homme');
+    const p = await pose(host.api, '21:30', 'Jeux de société au bar');
+    await guest.api.plans.join(p.id);
+    const curieux = await person('Paul', 'homme');
+    const assis = await apiError(curieux.api.safety.report({ planId: p.id, userId: guest.id, reason: 'autre' }));
+    const absent = await apiError(curieux.api.safety.report({ planId: p.id, userId: randomUUID(), reason: 'autre' }));
+    expect(assis).toEqual(absent);
+    expect(assis.code).toBe('invalid');
+    // Qui pose : par son identifiant, toujours possible.
+    await curieux.api.safety.report({ planId: p.id, userId: host.id, reason: 'titre' });
+  });
+
+  it('revue I2 : une photo pas encore contrôlée n’est jamais nette, même pour Minimoa+', async () => {
+    const host = await person('Jade', 'femme');
+    db.profiles.set(host.id, { ...db.profiles.get(host.id)!, avatarCheckedAt: null });
+    const p = await pose(host.api, '22:00', 'Dernier verre au comptoir');
+    const plus = await person('Agathe', 'femme');
+    db.profiles.set(plus.id, { ...db.profiles.get(plus.id)!, plusUntil: '2030-01-01T00:00:00.000Z' });
+    expect((await plus.api.plans.get(p.id)).seats.find((x) => x.host)?.face).not.toBe('clear');
   });
 
   it('D3. voisins inscrits : nombre réel, rien sous 5', async () => {

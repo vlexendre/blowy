@@ -5,7 +5,7 @@ import { PlanTable } from './application/plan-table';
 import { PlansCore } from './application/plans-core';
 import { PlansUseCases } from './application/plans.usecases';
 import { PlanPresenter } from './interface/plan.presenter';
-import { PlacesTastesController, PlansController, PublicPlansController } from './interface/plans.controller';
+import { PlacesTastesController, PlanFacesController, PlansController, PublicPlansController } from './interface/plans.controller';
 
 /**
  * Plans (docs/adr/0001-plans.md §4) : le Quartier, poser, « J’en suis », la tablée, le chat du plan, le lendemain, les
@@ -15,7 +15,7 @@ import { PlacesTastesController, PlansController, PublicPlansController } from '
  */
 @Global()
 @Module({
-  controllers: [PlansController, PlacesTastesController, PublicPlansController],
+  controllers: [PlansController, PlanFacesController, PlacesTastesController, PublicPlansController],
   providers: [PlansCore, PlanTable, PlanPresenter, PlansUseCases, PlanJobs, PlanExits],
   exports: [PlansUseCases, PlanJobs, PlanExits, PlanTable],
 })

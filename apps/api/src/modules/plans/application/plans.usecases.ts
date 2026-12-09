@@ -74,7 +74,9 @@ import {
 import { DomainError } from '../../../shared/errors';
 import { ReportDesk } from '../../moderation/report-desk';
 import type { Profile } from '../../me/ports';
-import { PlanPresenter, seatKeyOf } from '../interface/plan.presenter';
+import { PlanPresenter, faceSignature, seatKeyOf } from '../interface/plan.presenter';
+import { blurPathOf } from '../../me/application/avatar-blurs';
+import { timingSafeEqual } from 'node:crypto';
 import type { PlanMessageRecord, PlanRecord } from '../ports';
 import { PlanTable } from './plan-table';
 import { type LoadedPlan, type PlanViewer, PlansCore } from './plans-core';
@@ -179,9 +181,10 @@ export class PlansUseCases {
     if (!zone.center) return null;
     const near = await this.core.userPlacesIn(cellsAround(zone.center, zone.radiusKm), NEIGHBORS_SCAN, viewer.profile.id);
     const inZone = near.filter((p) => zoneOfPoint(p.home)?.id === zone.id).map((p) => p.userId);
-    const shown = await this.core.audience.visibleIds(viewer.profile.id, inZone, 'suggest');
+    // Usage `map` : ni mode discret, ni position non consentie. Arrondi au multiple de 5 inférieur (rien de précis).
+    const shown = await this.core.audience.visibleIds(viewer.profile.id, inZone, 'map');
     const n = shown.size + (viewer.zone?.id === zone.id ? 1 : 0);
-    return n >= NEIGHBORS_MIN ? n : null;
+    return n >= NEIGHBORS_MIN ? Math.floor(n / NEIGHBORS_MIN) * NEIGHBORS_MIN : null;
   }
 
   /** La tournée : chaque plan montré à quelqu'un est compté une fois (nombre réel). */
@@ -445,15 +448,23 @@ export class PlansUseCases {
     const viewer = await this.core.viewer(userId);
     const { loaded, open, people } = await this.afterSeat(viewer, planId);
     const [sent, ctx] = await Promise.all([this.core.hellos.listFrom(planId, userId), this.presenter.context(people.map((p) => p.id))]);
-    // Le lendemain, les visages redeviennent flous (nets jusqu'à l'effacement du chat seulement), sauf Minimoa+ (C10).
-    const blurs = await this.presenter.afterFaces(viewer, people);
+    // Le lendemain : nets jusqu'à l'effacement du chat entre places confirmées, puis flous ; Minimoa+ n'y change rien.
+    const seated = people.flatMap((p) => {
+      const seat = loaded.seats.find((s) => s.userId === p.id);
+      return seat ? [{ seat, profile: p }] : [];
+    });
+    const faces = await this.presenter.faces(viewer, loaded, seated, false);
+    const urlOf = (id: string): string | null => {
+      const seat = seated.find((x) => x.profile.id === id)?.seat;
+      return seat ? (faces.get(seat.id)?.url ?? null) : null;
+    };
     const mine = loaded.seats.find((s) => s.userId === userId);
     return {
       plan: { id: loaded.plan.id, title: loaded.plan.title, localDay: loaded.plan.localDay, kind: loaded.place.kind },
       feeling: mine?.feeling ?? null,
       people: people.flatMap((p) => {
         const pet = ctx.pets.get(p.id);
-        return pet ? [{ userId: p.id, displayName: p.displayName, avatarUrl: blurs.get(p.id) ?? null, pet, helloSent: sent.some((h) => h.toUser === p.id) }] : [];
+        return pet ? [{ userId: p.id, displayName: p.displayName, avatarUrl: urlOf(p.id), pet, helloSent: sent.some((h) => h.toUser === p.id) }] : [];
       }),
       open,
     };
@@ -640,7 +651,6 @@ export class PlansUseCases {
    */
   async reportTarget(viewerId: string, i: { planId: string; userId?: string; seatKey?: string; planMessageId?: string }): Promise<{ targetUser: string; planId: string }> {
     const loaded = await this.reachablePlan(viewerId, i.planId);
-    const members = new Set([...(loaded.plan.hostId ? [loaded.plan.hostId] : []), ...loaded.seats.map((s) => s.userId)]);
     let target: string | null = null;
     if (i.planMessageId) {
       const m = await this.core.messages.find(i.planMessageId);
@@ -648,11 +658,45 @@ export class PlansUseCases {
       target = m.authorId;
     } else if (i.seatKey) target = this.seatUser(loaded, i.seatKey);
     else if (i.userId) {
-      if (!members.has(i.userId)) throw new DomainError('not_found');
+      // `userId` seulement pour qui pose ou une personne nommée pour le signaleur (places confirmées toutes deux) ;
+      // sinon la clé de la place est obligatoire. Même réponse que la personne soit à ce plan ou non (pas d'oracle).
+      const mine = loaded.seats.find((x) => x.userId === viewerId);
+      const theirs = loaded.seats.find((x) => x.userId === i.userId);
+      const named = mine?.status === 'confirmed' && theirs?.status === 'confirmed';
+      if (i.userId !== loaded.plan.hostId && !named) throw new DomainError('invalid');
       target = i.userId;
     } else target = loaded.plan.hostId;
     if (!target || target === viewerId) throw new DomainError('invalid');
     return { targetUser: target, planId: loaded.plan.id };
+  }
+
+  /**
+   * L'image d'un visage (route signée par `faceUrl`) : la signature et son échéance, puis le droit recalculé à la lecture
+   * (Audience, `tableFace`, photo contrôlée). Introuvable dans tous les autres cas, sans dire pourquoi.
+   */
+  async faceImage(planId: string, seatKey: string, q: { u?: string; e?: string; s?: string }): Promise<{ bytes: Buffer; contentType: string }> {
+    const exp = Number(q.e);
+    const none = new DomainError('not_found');
+    if (!q.u || !q.s || !Number.isInteger(exp) || exp * 1000 < this.core.now().getTime()) throw none;
+    const expected = faceSignature(this.core.env.planSeatKeySecret, q.u, planId, seatKey, exp);
+    if (expected.length !== q.s.length || !timingSafeEqual(Buffer.from(expected), Buffer.from(q.s))) throw none;
+    const viewer = await this.core.viewer(q.u).catch(() => null);
+    const loaded = await this.core.load(planId);
+    if (!viewer || !loaded) throw none;
+    const seat = loaded.seats.find((x) => x.status !== 'removed' && seatKeyOf(this.core.env.planSeatKeySecret, x) === seatKey);
+    if (!seat) throw none;
+    const me = viewer.profile.id;
+    const mine = loaded.seats.find((x) => x.userId === me);
+    // Plan visible pour lui, ou tablée partagée au lendemain (deux places qui ont été confirmées).
+    const shared = !!mine && mine.confirmedAt !== null && seat.confirmedAt !== null && mine.status !== 'removed';
+    if (!shared && !(await this.core.visible(viewer.profile, [loaded]))[0]) throw none;
+    const profile = seat.userId === me ? viewer.profile : (await this.core.audience.visible(me, [seat.userId], 'table'))[0];
+    if (!profile?.avatarPath) throw none;
+    const lendemain = !isActiveSeat(seat.status) || isPlanTerminal(loaded.plan.status);
+    const face = this.presenter.faceOf(viewer, loaded, seat, profile, !lendemain);
+    const file = await this.presenter.readFace(face === 'clear' ? profile.avatarPath : blurPathOf(profile.avatarPath));
+    if (!file) throw none;
+    return file;
   }
 
   /** Bloquer depuis une tablée : la personne de la place `seatKey` (le blocage lui-même est fait par `Blocks`). */

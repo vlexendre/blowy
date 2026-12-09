@@ -173,8 +173,8 @@ export const PlansHomeZ = z.object({
   plans: z.array(PlanCardZ),
   mine: z.array(MyPlanZ),
   /**
-   * Inscrits de ma zone (nombre réel, « Nino préviendra les 12 voisins inscrits. ») ; null sous 5, pour ne désigner
-   * personne. Absent : pas de zone.
+   * Inscrits de ma zone visibles sur la carte (réel, arrondi au multiple de 5 inférieur : « Nino préviendra les
+   * 10 voisins inscrits. ») ; null sous 5, pour ne désigner personne. Absent : pas de zone.
    */
   neighbors: count.nullable().optional(),
 });

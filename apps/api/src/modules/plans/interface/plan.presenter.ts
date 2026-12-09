@@ -28,7 +28,7 @@ import {
   shownPosition,
   tableOf,
 } from '@blowy/domain';
-import { MEDIA_URL_SECONDS, type Storage } from '../../../integrations/storage/ports';
+import type { Storage } from '../../../integrations/storage/ports';
 import { STORAGE } from '../../../shared/tokens';
 import { AvatarBlurs } from '../../me/application/avatar-blurs';
 import type { Profile } from '../../me/ports';
@@ -45,6 +45,13 @@ export interface CardContext {
 }
 
 const SATURDAY = 5;
+/** Adresse d'un visage : valable 5 à 10 minutes (arrondie par pas de 5 min, pour que le cache de l'app serve). */
+const FACE_URL_MS = 5 * 60_000;
+const FACE_URL_STEP_MS = 5 * 60_000;
+
+/** Signature d'une adresse de visage (HMAC-SHA256, secret serveur) : qui regarde, quel plan, quelle place, jusqu'à quand. */
+export const faceSignature = (secret: string, viewerId: string, planId: string, seatKey: string, exp: number): string =>
+  createHmac('sha256', secret).update(`plan-face:${viewerId}:${planId}:${seatKey}:${exp}`).digest('base64url').slice(0, 32);
 /** Messages relus pour trouver le dernier visible de l'aperçu. */
 const PREVIEW_SCAN = 30;
 
@@ -75,13 +82,53 @@ export class PlanPresenter {
   }
 
   /**
-   * Visages du lendemain (identifiant → URL) : vignettes floues, ou photos nettes pour un membre Minimoa+ (C10).
+   * Visage d'une place pour `viewer` (ADR §6, C10) : `tableFace` décide ; net seulement si la photo est contrôlée
+   * (`avatarCheckedAt` posé, aucune photo en attente) — sinon la vignette floue. `plusFaces` : faux au lendemain
+   * (Minimoa+ n'y change rien).
    */
-  async afterFaces(viewer: PlanViewer, profiles: readonly Profile[]): Promise<ReadonlyMap<string, string>> {
-    if (!entitlements(viewer.plus).planFaces) return this.blurs.urls(profiles);
-    const withPhoto = profiles.filter((p) => p.avatarPath);
-    const urls = withPhoto.length > 0 ? await this.storage.signedUrls(withPhoto.map((p) => p.avatarPath as string), MEDIA_URL_SECONDS).catch(() => withPhoto.map(() => null)) : [];
-    return new Map(withPhoto.flatMap((p, i) => (urls[i] ? [[p.id, urls[i] as string] as const] : [])));
+  faceOf(viewer: PlanViewer, loaded: LoadedPlan, seat: PlanSeatRecord, profile: Profile, plusFaces = true): 'clear' | 'blurred' {
+    const me = viewer.profile.id;
+    const face = this.core.audience.tableFace({
+      self: seat.userId === me,
+      viewerConfirmed: this.core.mySeat(loaded, me)?.status === 'confirmed',
+      seatConfirmed: seat.status === 'confirmed',
+      chatOpen: chatOpen(loaded.plan.localDay, loaded.plan.timezone, this.core.now()),
+      viewerPlus: plusFaces && entitlements(viewer.plus).planFaces,
+    });
+    const checked = !!profile.avatarPath && !!profile.avatarCheckedAt && !profile.selfiePendingPath;
+    return face === 'clear' && checked ? 'clear' : 'blurred';
+  }
+
+  /** Contenu d'une image du stockage (servi par la route des visages, jamais par une adresse du stockage). */
+  readFace(path: string) {
+    return this.storage.read(path);
+  }
+
+  /**
+   * Adresse d'un visage : jamais une adresse du stockage (elle contient l'identifiant de la personne) ; une route de
+   * l'API, signée pour `viewer` et brève (5 à 10 min), qui recalcule le droit à chaque lecture (`faceImage`).
+   */
+  faceUrl(viewerId: string, planId: string, seatKey: string): string {
+    const exp = Math.ceil((this.core.now().getTime() + FACE_URL_MS) / FACE_URL_STEP_MS) * (FACE_URL_STEP_MS / 1000);
+    const sig = faceSignature(this.core.env.planSeatKeySecret, viewerId, planId, seatKey, exp);
+    return `${this.core.env.apiUrl}/v1/plans/${planId}/faces/${seatKey}?u=${viewerId}&e=${exp}&s=${sig}`;
+  }
+
+  /**
+   * Visages pour `viewer` des places données : net ou flou, et une adresse (route signée) si l'image existe ; sinon
+   * `hidden` (le minimoa).
+   */
+  async faces(viewer: PlanViewer, loaded: LoadedPlan, seats: readonly { seat: PlanSeatRecord; profile: Profile }[], plusFaces = true): Promise<Map<string, { face: 'clear' | 'blurred' | 'hidden'; url: string | null }>> {
+    const decided = seats.map((x) => ({ ...x, face: this.faceOf(viewer, loaded, x.seat, x.profile, plusFaces) }));
+    // Vignettes existantes (rien n'est rendu de ces adresses : on sait seulement si l'image est là).
+    const blurs = await this.blurs.urls(decided.filter((d) => d.face === 'blurred').map((d) => d.profile));
+    return new Map(
+      decided.map((d) => {
+        const available = d.face === 'clear' ? !!d.profile.avatarPath : blurs.has(d.profile.id);
+        const key = seatKeyOf(this.core.env.planSeatKeySecret, d.seat);
+        return [d.seat.id, available ? { face: d.face, url: this.faceUrl(viewer.profile.id, loaded.plan.id, key) } : { face: 'hidden' as const, url: null }];
+      }),
+    );
   }
 
   band(viewer: Pick<PlanViewer, 'home'>, loaded: LoadedPlan): DistanceBand {
@@ -157,44 +204,24 @@ export class PlanPresenter {
     return seat.status === 'confirmed' ? 'confirmed' : 'pending';
   }
 
-  /**
-   * Visages des places actives vues par `viewer` (Audience `table`), par ordre d'arrivée : `tableFace` décide net ou
-   * flou ; l'adresse est celle de la photo nette ou de la vignette floue (sans elle : `hidden`).
-   */
+  /** Visages des places actives vues par `viewer` (Audience `table`), par ordre d'arrivée. */
   async faceViews(viewer: PlanViewer, loaded: readonly LoadedPlan[]): Promise<Map<string, { seat: PlanSeatRecord; profile: Profile; face: 'clear' | 'blurred' | 'hidden'; url: string | null }[]>> {
     const me = viewer.profile.id;
     const ids = [...new Set(loaded.flatMap((l) => tableOf(l.seats).map((s) => s.userId)))];
     const visible = await this.core.audience.visible(me, ids, 'table');
     const profileOf = new Map<string, Profile>([[me, viewer.profile], ...visible.map((p) => [p.id, p] as const)]);
-    const now = this.core.now();
-    const rows = loaded.map((l) => {
-      const viewerConfirmed = this.core.mySeat(l, me)?.status === 'confirmed';
-      const open = chatOpen(l.plan.localDay, l.plan.timezone, now);
-      return {
-        planId: l.plan.id,
-        list: tableOf(l.seats)
-          .filter((s) => profileOf.has(s.userId))
-          .map((s) => ({
-            seat: s,
-            profile: profileOf.get(s.userId) as Profile,
-            face: this.core.audience.tableFace({ self: s.userId === me, viewerConfirmed, seatConfirmed: s.status === 'confirmed', chatOpen: open, viewerPlus: entitlements(viewer.plus).planFaces }),
-          })),
-      };
-    });
-    const all = rows.flatMap((r) => r.list);
-    const blurred = await this.blurs.urls([...new Map(all.filter((f) => f.face === 'blurred').map((f) => [f.profile.id, f.profile])).values()]);
-    const clearPaths = [...new Set(all.filter((f) => f.face === 'clear' && f.profile.avatarPath).map((f) => f.profile.avatarPath as string))];
-    const signed = clearPaths.length > 0 ? await this.storage.signedUrls(clearPaths, MEDIA_URL_SECONDS).catch(() => clearPaths.map(() => null)) : [];
-    const clearUrl = new Map(clearPaths.map((p, i) => [p, signed[i] ?? null]));
-    return new Map(
-      rows.map((r) => [
-        r.planId,
-        r.list.map((f) => {
-          const url = f.face === 'clear' ? (f.profile.avatarPath ? (clearUrl.get(f.profile.avatarPath) ?? null) : null) : (blurred.get(f.profile.id) ?? null);
-          return { ...f, face: url ? f.face : ('hidden' as const), url };
-        }),
-      ]),
-    );
+    const out = new Map<string, { seat: PlanSeatRecord; profile: Profile; face: 'clear' | 'blurred' | 'hidden'; url: string | null }[]>();
+    for (const l of loaded) {
+      const list = tableOf(l.seats)
+        .filter((s) => profileOf.has(s.userId))
+        .map((seat) => ({ seat, profile: profileOf.get(seat.userId) as Profile }));
+      const faces = await this.faces(viewer, l, list);
+      out.set(
+        l.plan.id,
+        list.map((x) => ({ ...x, ...(faces.get(x.seat.id) ?? { face: 'hidden' as const, url: null }) })),
+      );
+    }
+    return out;
   }
 
   /** La pile de visages des cartes (D1) : visage, adresse, minimoa ; jamais de prénom ni d'identifiant. */
@@ -223,8 +250,10 @@ export class PlanPresenter {
       const pet = ctx.pets.get(seat.userId);
       if (!pet) return [];
       const host = seat.role === 'host';
-      // Prénom et identifiant seulement entre places confirmées (visage net par la confirmation), et pour soi.
-      const named = seat.userId === me || (face === 'clear' && this.core.mySeat(loaded, me)?.status === 'confirmed' && seat.status === 'confirmed');
+      // Prénom et identifiant seulement entre places confirmées, jusqu'à l'effacement du chat, et pour soi.
+      const named =
+        seat.userId === me ||
+        (this.core.mySeat(loaded, me)?.status === 'confirmed' && seat.status === 'confirmed' && chatOpen(loaded.plan.localDay, loaded.plan.timezone, this.core.now()));
       return [
         {
           key: seatKeyOf(this.core.env.planSeatKeySecret, seat),
