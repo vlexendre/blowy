@@ -79,7 +79,7 @@ describe('Minimoa+', () => {
     const yearly = p.offers[0];
     // Espaces insécables (fines ou non) normalisées : seule la formulation compte ici.
     const plain = (o: Record<string, string | null> | undefined) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k, v?.replace(/[\u00a0\u202f]/g, ' ') ?? v]));
-    expect(plain(yearly?.labels)).toEqual({ price: '59,99 € par an', perMonth: 'soit 5,00 € par mois', trial: null, name: 'Abonnement annuel Minimoa+' });
+    expect(plain(yearly?.labels)).toEqual({ price: '59,99 € par an', perMonth: 'soit 5 € par mois', trial: null, name: 'Abonnement annuel Minimoa+' });
     expect(yearly?.discountPercent).toBe(67);
     expect(p.trial).toMatchObject({ days: 7, reminderDay: 5, eligible: false });
     expect(p.trial.timeline.map((s) => s.day)).toEqual([0, 5, 7]);
