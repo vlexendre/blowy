@@ -6,7 +6,7 @@
 import type { Day, PlanCity } from '@blowy/domain';
 import { type PlaceStatus, type SeatRole, type SeatStatus, foldText } from '@blowy/domain';
 import type { Database, Db, Json } from '../../../persistence/database.types';
-import { check, iso, isoOrNull, isUniqueViolation } from '../../../persistence/supabase';
+import { check, iso, isoOrNull, isUniqueViolation, readAll } from '../../../persistence/supabase';
 import {
   type PlacePatch,
   type PlacesRepository,
@@ -141,10 +141,13 @@ export class SupabasePlacesRepository implements PlacesRepository {
     return (data ?? []).map(placeFromRow);
   }
   async review(ids: readonly string[], status: PlaceStatus, by: string, at: string): Promise<number> {
-    if (ids.length === 0) return 0;
-    const { data, error } = await this.table.update({ status, reviewed_by: by, reviewed_at: at }).in('id', [...ids]).select('id');
-    check(error, 'places.review');
-    return data?.length ?? 0;
+    let n = 0;
+    for (const part of chunks([...new Set(ids)])) {
+      const { data, error } = await this.table.update({ status, reviewed_by: by, reviewed_at: at }).in('id', part).select('id');
+      check(error, 'places.review');
+      n += data?.length ?? 0;
+    }
+    return n;
   }
   async listByCity(city: PlanCity, status: PlaceStatus, q: string | null, limit: number): Promise<PlanPlaceRecord[]> {
     // Index places_city_status_idx (city, status, created_at).
@@ -174,6 +177,15 @@ export class SupabasePlacesRepository implements PlacesRepository {
     const { data, error } = await this.table.update(row).eq('id', id).select('*').maybeSingle();
     check(error, 'places.update');
     return data ? placeFromRow(data) : null;
+  }
+  async proposeChecked(p: PlanPlaceRecord, since: string, max: number): Promise<'created' | 'limit'> {
+    const { data, error } = await this.client.rpc('place_propose_checked', {
+      p_place: { id: p.id, zone_id: p.zoneId, city: p.city, name: p.name, kind: p.kind, street: p.street, lat: p.lat, lng: p.lng, cell: p.cell, timezone: p.timezone, proposed_by: p.proposedBy ?? null, note: p.note ?? null, created_at: p.createdAt },
+      p_since: since,
+      p_max: max,
+    });
+    check(error, 'place_propose_checked');
+    return data === 'created' ? 'created' : 'limit';
   }
   async countProposedSince(userId: string, since: string): Promise<number> {
     const { count, error } = await this.table.select('id', { count: 'exact', head: true }).eq('proposed_by', userId).gte('created_at', since);
@@ -309,24 +321,44 @@ export class SupabasePlansRepository implements PlansRepository {
     }
     return out.sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id)).slice(0, limit);
   }
+  async markAfterNotified(id: string, at: string): Promise<boolean> {
+    const { data, error } = await this.table.update({ after_notified_at: at }).eq('id', id).is('after_notified_at', null).select('id');
+    check(error, 'plans.markAfterNotified');
+    return (data?.length ?? 0) > 0;
+  }
+  async purgeBefore(day: Day, limit: number): Promise<number> {
+    const { data, error } = await this.table.select('id').lt('local_day', day).order('local_day').limit(limit);
+    check(error, 'plans.purgeBefore (lecture)');
+    let n = 0;
+    for (const part of chunks((data ?? []).map((r) => r.id))) {
+      const del = await this.table.delete().in('id', part).select('id');
+      check(del.error, 'plans.purgeBefore');
+      n += del.data?.length ?? 0;
+    }
+    return n;
+  }
+  /** Lecture par pages de 1 000 (plafond de PostgREST), jusqu'à `limit`. */
+  private async pages(build: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>, limit: number, what: string): Promise<PlanRecord[]> {
+    const out: PlanRecord[] = [];
+    for (let from = 0; from < limit; from += 1000) {
+      const { data, error } = await build(from, Math.min(from + 999, limit - 1));
+      check(error as Parameters<typeof check>[0], what);
+      const rows = (data ?? []) as PlanRow[];
+      out.push(...rows.map(planFromRow));
+      if (rows.length < 1000) break;
+    }
+    return out;
+  }
   async listByDays(fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]> {
-    const { data, error } = await this.table.select('*').gte('local_day', fromDay).lte('local_day', toDay).is('review_world', null).order('local_day').limit(limit);
-    check(error, 'plans.listByDays');
-    return (data ?? []).map(planFromRow);
+    return this.pages((a, b) => this.table.select('*').gte('local_day', fromDay).lte('local_day', toDay).is('review_world', null).order('local_day').order('id').range(a, b), limit, 'plans.listByDays');
   }
   async listByZoneDays(zoneId: string, fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]> {
     // Index plans_zone_day_idx (zone_id, local_day, status).
-    const { data, error } = await this.table
-      .select('*')
-      .eq('zone_id', zoneId)
-      .gte('local_day', fromDay)
-      .lte('local_day', toDay)
-      .neq('status', 'removed')
-      .is('review_world', null)
-      .order('created_at')
-      .limit(limit);
-    check(error, 'plans.listByZoneDays');
-    return (data ?? []).map(planFromRow);
+    return this.pages(
+      (a, b) => this.table.select('*').eq('zone_id', zoneId).gte('local_day', fromDay).lte('local_day', toDay).neq('status', 'removed').is('review_world', null).order('created_at').order('id').range(a, b),
+      limit,
+      'plans.listByZoneDays',
+    );
   }
   async listByHost(hostId: string, since: string): Promise<PlanRecord[]> {
     const { data, error } = await this.table.select('*').eq('host_id', hostId).gte('created_at', since).order('created_at', { ascending: false });
@@ -383,6 +415,7 @@ export class SupabasePlansRepository implements PlansRepository {
       .select('*')
       .eq('title_review', 'pending')
       .in('status', ['open', 'confirmed'])
+      .is('review_world', null)
       .order('hidden_at', { ascending: false, nullsFirst: false })
       .order('title_risk', { ascending: false })
       .order('created_at')
@@ -458,9 +491,8 @@ export class SupabasePlanSeatsRepository implements PlanSeatsRepository {
   async listForPlans(planIds: readonly string[]): Promise<PlanSeatRecord[]> {
     const out: PlanSeatRecord[] = [];
     for (const part of chunks([...new Set(planIds)])) {
-      const { data, error } = await this.table.select('*').in('plan_id', part);
-      check(error, 'plan_seats.listForPlans');
-      out.push(...(data ?? []).map(seatFromRow));
+      const rows = await readAll((a, b) => this.table.select('*').in('plan_id', part).order('id').range(a, b), 'plan_seats.listForPlans');
+      out.push(...rows.map(seatFromRow));
     }
     return out.sort(byArrival);
   }
@@ -704,9 +736,11 @@ export class SupabaseTasteAnswersRepository implements TasteAnswersRepository {
     return (data ?? []).map(tasteFromRow);
   }
   async listForUsers(userIds: readonly string[]): Promise<TasteAnswerRecord[]> {
-    if (userIds.length === 0) return [];
-    const { data, error } = await this.table.select('*').in('user_id', [...userIds]);
-    check(error, 'taste_answers.listForUsers');
-    return (data ?? []).map(tasteFromRow);
+    const out: TasteAnswerRecord[] = [];
+    for (const part of chunks([...new Set(userIds)])) {
+      const rows = await readAll((a, b) => this.table.select('*').in('user_id', part).order('user_id').order('question_id').range(a, b), 'taste_answers.listForUsers');
+      out.push(...rows.map(tasteFromRow));
+    }
+    return out;
   }
 }

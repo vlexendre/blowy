@@ -71,6 +71,7 @@ Les autres index portent sur des tables neuves (vides au moment de la migration)
 | 21 | `20261211100650_places_proposals_validate.sql` | validation |
 | 22 | `20261211100700_audit_place_actions.sql` | journal : `place_list`, `place_retire`, `place_edit` (contrainte élargie `not valid`) |
 | 23 | `20261211100750_audit_place_actions_validate.sql` | validation |
+| 24 | `20261211100800_place_propose_checked.sql` | « Proposer un lieu » : la limite de trois par jour revérifiée sous verrou par personne (fonction `place_propose_checked`, réservée à `service_role`) ; aucune table touchée |
 
 Chaque migration pose `lock_timeout = '5s'` : si un verrou n'arrive pas, elle échoue sans rien appliquer ; la relancer.
 Après la dernière : `PGHOST=… PGPORT=… PGUSER=postgres pnpm --filter @blowy/api check:schema` n'est **pas** prévu pour
@@ -129,8 +130,12 @@ Sans lieu validé, personne ne peut poser de plan. L'import ne valide jamais rie
 - Administration : un titre apparaît dans « Titres à relire » ; deux signalements masquent le plan ; « C'est bon »
   le rend visible et clôt ses signalements ; l'alerte part au-delà de 20 titres ou de 2 h.
 - Une ancienne build : aucune route ni notification des plans (introuvable).
+- Revue globale : un membre Minimoa+ voit floue une place en attente et la place de qui pose ; « Titres à relire »
+  laisse ouverts les signalements d'une autre nature (harcèlement, mineur…) ; la conservation de 24 mois tourne avec
+  le minuteur (étape « conservation (24 mois) » de `PlanJobs`, sans effet tant qu'aucun plan n'a 24 mois).
 
 ## 7. Ce qui attend une décision
 
-- Visages nets de Minimoa+ limités aux plans : choix du fondateur.
+- Visages nets de Minimoa+ limités aux plans : choix du fondateur. Tranché lors de la revue globale (9/12) : nets
+  seulement pour les places déjà confirmées, jamais pour la place de qui pose (ADR C10).
 - « Question du jour » : hors lot (ADR C6) ; « Le mot le plus écrit » : non fait (décidé).

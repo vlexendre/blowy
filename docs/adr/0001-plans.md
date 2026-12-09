@@ -148,7 +148,7 @@ Tout passe par `Audience` ; nouveaux usages `plan`, `table`, `present`.
 | « Entre filles » | vu et rejoint seulement par `femme` et `non_binaire` ; posé seulement par elles |
 | Suspension d'une personne assise | sa place passe à `removed`, la tablée est recalculée ; aucune notification vers elle (`canNotify`) |
 | Mode discret | n'empêche ni de poser ni de s'asseoir (acte volontaire) ; **retire la personne de « Ta personne du jour »** (usage `present`), comme l'écrit la maquette. Plus protecteur que l'ancienne règle, y compris pour les anciennes builds. |
-| Visage et prénom (`Audience.tableFace`) | `clear` seulement entre deux places confirmées du même plan, jusqu'à `chatErasesAt`, ou après un lien ; sinon vignette floue (`AvatarBlurs`) ou minimoa. **Amendé le 9/12 (C10)** : un membre Minimoa+ voit les visages nets de tout plan qu'il voit, avant la confirmation, sans les prénoms. |
+| Visage et prénom (`Audience.tableFace`) | `clear` seulement entre deux places confirmées du même plan, jusqu'à `chatErasesAt`, ou après un lien ; sinon vignette floue (`AvatarBlurs`) ou minimoa. **Amendé le 9/12 (C10)** : un membre Minimoa+ voit les visages nets de tout plan qu'il voit, avant la confirmation, sans les prénoms. **Restreint par la revue globale (C10, I3 et C1)** : seulement les places déjà `confirmed`, jamais la place de qui pose. |
 | Blocage dans une tablée confirmée (décidé) | qui bloque quitte la table, sauf s'il a posé le plan (alors la place de l'autre est retirée, avec un message neutre) ; l'écran le dit avant de valider ; un signalement reste la voie pour faire retirer quelqu'un |
 
 Changer « Tu es » : une fois tous les 90 jours, jamais avec une place en cours (limite l'abus d'« Entre filles »).
@@ -201,7 +201,9 @@ Une ligne dans `modules/tick/jobs.ts` : `{ name: 'plans', job: PlanJobs }`. `Pla
 2. plans `confirmed` passés de 3 h → `ended` ;
 3. lendemain 10 h → `plan_after`, `after_notified_at` ;
 4. lendemain 12 h → suppression des `plan_messages`, `chat_erased_at`, calcul de `took_place` (vrai si au moins 2 personnes ont répondu autre chose que « Je n’ai pas pu venir ») ;
-5. ménage : `plan_hellos` sans réponse après 7 jours, `plan_showings` après 30 jours ; plan dont qui pose a disparu → `cancelled`.
+5. ménage : `plan_hellos` sans réponse après 7 jours, `plan_showings` après 30 jours ; plan dont qui pose a disparu → `cancelled` ;
+6. alerte de l'équipe sur la file des titres (`PlanTitleAlerts`) ;
+7. conservation (revue globale I2) : plans supprimés 24 mois (`PLAN_KEEP_DAYS`, 730 jours) après leur jour, par lots, avec places, chat, bonjours et tournée en cascade ; liens, signalements et blocages gardent leur ligne (`origin_plan_id`, `plan_id`, `via_plan_id` à null).
 
 **Mesure minimale, côté serveur, sans traceur ni accord** : tout se lit dans `plans` et `plan_seats` (aucune instrumentation en plus). `AdminStatsJobs` agrège par jour et par zone : plans posés, places prises, plans confirmés, plans ayant eu lieu, délai médian de confirmation, plans expirés et annulés, bonjours et bonjours rendus, titres refusés et retirés. Vue `Plans` de l'administration.
 
@@ -450,6 +452,7 @@ Décision : **Minimoa+ montre les visages avant la confirmation** (PLANS-MAQUETT
 - **Portée** : les plans seulement. Un membre Minimoa+ reçoit la photo nette (URL signée de l'original, temporaire) de chaque place d'un plan qu'il voit (Quartier, cartes, fiche), **sans prénom ni identifiant** : le prénom reste réservé aux places confirmées du même plan. La carte des personnes, les présentations et les coucous ne changent pas (vignette très floue pour tous, décision 7 d'ADA 2027).
 - **Ce qui ne change pas** : `Audience` décide toujours qui voit le plan (blocages, suspensions, « Entre filles », monde de revue) ; un plan invisible ne montre rien. Rejoindre reste gratuit dans sa ville ; aucune autre donnée ne s'achète (ni lieu avant confirmation, ni prénom, ni genre, ni raison d'une attente).
 - **Code** : `Audience.tableFace` reçoit `viewerPlus` (`hasPlus` du profil qui regarde) et rend `clear` pour un membre Minimoa+. Compte gratuit : flou, et l'app propose « Voir les visages » vers Minimoa+.
+- **Restriction (revue de sécurité globale, 9/12, décision du fondateur)** : Minimoa+ ne rend nette **qu'une place déjà `confirmed`** ; une place en attente (par exemple une femme seule face à des hommes, règle de §1) reste floue pour tout le monde, membres Minimoa+ compris : sinon Minimoa+ verrait le visage d'une personne protégée avant même qu'elle soit confirmée. Et **jamais la place de qui pose** : son prénom est public sur le plan, Minimoa+ y ajouterait le visage net, soit prénom et visage ensemble avant toute confirmation. Code : `tableFace({ …, viewerPlus, seatIsHost })` rend `clear` pour Minimoa+ seulement si `seatConfirmed && !seatIsHost` (`seatIsHost` : rôle `host` ou `hostId` du plan) ; la route des visages relit la même règle. Tests : « jamais prénom et visage net ensemble avant confirmation », « une invitée seule en attente reste floue pour un membre Minimoa+ ». Politique de confidentialité alignée dans les cinq langues.
 - **Honnêteté** : politique de confidentialité mise à jour dans les cinq langues le 10/12 (« Floue pour tous, sauf les membres Minimoa+ », photo de profil et « Ce que voient les autres »), avant le code ; l'écran de vérification de la photo (V7-Verif) le dit avant la prise de vue ; la feuille Minimoa+ ne dit plus « Les visages ne s'achètent pas ».
 
 **Ajouts du 10/12 (revue de sécurité)** :

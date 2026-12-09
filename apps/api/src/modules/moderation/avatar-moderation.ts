@@ -34,14 +34,14 @@ export class AvatarModeration {
     const verdict = await this.check.check(profile.id, path, profile.locale, selfie || profile.selfiePendingPath === path);
     const now = this.clock.now().toISOString();
     if (verdict.kind === 'unchecked') return 'unchecked';
-    // Photo prise sur le moment inutilisable : rien d'abusif, aucun signalement. À l'envoi, elle est effacée et la
-    // personne la refait ; rattrapée par le minuteur (déjà photo de profil), elle reste, mais n'est pas « contrôlée ».
+    // Photo prise sur le moment inutilisable (pas un visage entier) : rien d'abusif, aucun signalement. Effacée dans tous
+    // les cas, comme à l'envoi ; rattrapée par le minuteur (déjà photo de profil), elle est aussi retirée du profil, sans
+    // jamais être marquée « contrôlée » : la personne repasse par `V7-Verif` (photo à refaire).
     if (verdict.kind === 'noface' || (selfie && verdict.kind === 'unreadable')) {
-      if (profile.avatarPath === path) {
-        await this.profiles.update(profile.id, { avatarCheckedAt: now, selfiePendingPath: null });
-        return 'retry';
-      }
+      if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarPath: null, avatarCheckedAt: null, selfieVerifiedAt: null, selfiePendingPath: null });
+      else if (profile.selfiePendingPath === path) await this.profiles.update(profile.id, { selfiePendingPath: null });
       await this.storage.remove([path]);
+      await this.blurs.remove(path);
       return 'retry';
     }
     if (verdict.kind === 'ok' || verdict.kind === 'unreadable') {

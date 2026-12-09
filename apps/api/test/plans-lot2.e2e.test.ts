@@ -75,6 +75,13 @@ describe('Plans, lot 2 : le minimoa travaille', () => {
     expect(home.featured?.line).toBe(seen.why);
     expect(JSON.stringify(home.featured)).not.toMatch(/Maya|Lina/);
 
+    // Revue globale M3 : face à une seule autre personne (qui pose seule), jamais ses réponses, même en comptes.
+    const solo = await person('Rémi', 'homme');
+    await solo.api.seance.answer(firstChoices(await solo.api.seance.get()));
+    const alone = await solo.api.plans.pose({ title: 'Échecs au comptoir', day: 'tonight', time: '20:15', placeId: BAR, capacity: 6 });
+    const lone = await viewer.api.plans.get(alone.id);
+    expect(lone.why ?? '').not.toMatch(/répondu comme toi/);
+
     // L'histoire, pour une place confirmée : complément, puis soin commun (trait dicible partagé par deux).
     const story = (await guest.api.plans.get(p.id)).story;
     expect(story[0]).toBe('Maya connaît toutes les adresses. Toi, tu viens d’arriver.');
@@ -168,9 +175,18 @@ describe('Plans, lot 2 : le minimoa travaille', () => {
     w.clock.advanceDays(30);
     expect((await guest.api.plans.recap()).recap).toBeNull();
     const base = db.plans.get(p.id)!;
+    // Titre du mois (revue globale I4) : relu, d'un plan que je peux voir, ni « Entre filles », ni sans qui pose. Les
+    // trois premiers (plus anciens) sont écartés : qui pose est bloquée, « Entre filles », plus de qui pose.
+    const other = await person('Jade', 'femme');
+    const special: Record<number, Partial<typeof base>> = {
+      0: { title: 'Titre de Maya, bloquée', titleReview: 'ok' },
+      1: { title: 'Entre nous', titleReview: 'ok', womenOnly: true, hostId: other.id },
+      2: { title: 'Sans personne', titleReview: 'ok', hostId: null },
+      3: { title: 'Soupe à l’oignon à 23 h', titleReview: 'ok', hostId: other.id },
+    };
     for (let i = 0; i < 19; i++) {
       const id = randomUUID();
-      db.plans.set(id, { ...base, id, title: i === 0 ? 'Soupe à l’oignon à 23 h' : `Plan ${i}`, titleReview: i === 0 ? 'ok' : 'pending', shareCode: null, createdAt: new Date(Date.parse(base.createdAt) + (i + 1) * 1000).toISOString() });
+      db.plans.set(id, { ...base, id, title: `Plan ${i}`, titleReview: 'pending', shareCode: null, createdAt: new Date(Date.parse(base.createdAt) + (i + 1) * 1000).toISOString(), ...special[i] });
     }
     const inZone = [...db.plans.values()].filter((x) => x.zoneId === base.zoneId && x.localDay.slice(0, 7) === base.localDay.slice(0, 7) && x.status !== 'removed').length;
     expect(inZone).toBeGreaterThanOrEqual(20);

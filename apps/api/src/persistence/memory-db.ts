@@ -233,6 +233,7 @@ export class MemoryDb {
     removeWhere(this.planMessages, (m) => m.planId === planId);
     for (const [k, h] of this.planHellos) if (h.planId === planId) this.planHellos.delete(k);
     for (const [k, v] of this.planShowings) if (v.planId === planId) this.planShowings.delete(k);
+    for (const [k, b] of this.blocks) if (b.viaPlanId === planId) this.blocks.set(k, { ...b, viaPlanId: null });
   }
 
   /** Équivalent de `delete from public.profiles` (le compte d'authentification reste) et de ses cascades. */

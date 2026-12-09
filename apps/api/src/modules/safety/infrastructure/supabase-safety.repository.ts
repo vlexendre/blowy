@@ -1,5 +1,5 @@
 import type { Db } from '../../../persistence/database.types';
-import { check, iso } from '../../../persistence/supabase';
+import { check, inChunks, iso, readAll } from '../../../persistence/supabase';
 import type { BlockRecord, BlocksRepository, ReportAlertRow, ReportRecord, ReportsRepository } from '../ports';
 
 interface BlockRow {
@@ -103,12 +103,15 @@ export class SupabaseReportsRepository implements ReportsRepository {
     return new Set((data ?? []).map((r) => r.reporter)).size;
   }
 
-  async openCountsForPlans(planIds: readonly string[]): Promise<Map<string, number>> {
+  async openCountsForPlans(planIds: readonly string[], reasons: readonly string[]): Promise<Map<string, number>> {
     const out = new Map<string, number>();
-    if (planIds.length === 0) return out;
-    const { data, error } = await this.client.from('reports').select('plan_id').in('plan_id', [...planIds]).is('handled_at', null).limit(2000);
-    check(error, 'signalements des plans');
-    for (const r of data ?? []) if (r.plan_id) out.set(r.plan_id, (out.get(r.plan_id) ?? 0) + 1);
+    for (const part of inChunks(planIds)) {
+      const rows = await readAll(
+        (a, b) => this.client.from('reports').select('id, plan_id').in('plan_id', part).in('reason', [...reasons]).is('handled_at', null).order('id').range(a, b),
+        'signalements des plans',
+      );
+      for (const r of rows) if (r.plan_id) out.set(r.plan_id, (out.get(r.plan_id) ?? 0) + 1);
+    }
     return out;
   }
 

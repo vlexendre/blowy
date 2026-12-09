@@ -108,6 +108,8 @@ describe('Plans : modération après coup', () => {
     expect((await guest.api.plans.get(p.id)).id).toBe(p.id);
     const code = db.plans.get(p.id)!.shareCode!;
     expect((await fetch(`${w.baseUrl}/v1/public/plans/${code}`)).status).toBe(404);
+    // Un signalement d'une autre nature (harcèlement) : il ne compte pas dans la file des titres et reste ouvert.
+    await guest.api.safety.report({ planId: p.id, reason: 'harcelement' });
     // La file : le masqué en tête, avec ses signalements.
     const [first] = (await admin().planTitles()).items;
     expect(first).toMatchObject({ id: p.id, hidden: true, reports: 3 });
@@ -117,8 +119,10 @@ describe('Plans : modération après coup', () => {
     expect(db.auditLog.at(-1)).toMatchObject({ adminEmail: ADMIN, action: 'plan_title_ok', targetUserId: host.id });
     // Les signalements du plan sont clos, avec la résolution et le motif au journal.
     expect(db.auditLog.at(-1)?.reason).toMatch(/3 signalements clos$/);
-    const ofPlan = db.reports.map((r, i) => ({ r, id: String(i + 1) })).filter((x) => x.r.planId === p.id);
+    const ofPlan = db.reports.map((r, i) => ({ r, id: String(i + 1) })).filter((x) => x.r.planId === p.id && x.r.reason !== 'harcelement');
     expect(ofPlan.length).toBe(3);
+    const other = db.reports.map((r, i) => ({ r, id: String(i + 1) })).find((x) => x.r.planId === p.id && x.r.reason === 'harcelement')!;
+    expect(db.reportReviews.has(other.id)).toBe(false);
     for (const x of ofPlan) expect(db.reportReviews.get(x.id)).toMatchObject({ resolution: 'plan_title_ok', handledBy: ADMIN });
     const listed = (await admin().reports({ status: 'handled' })).items.find((i) => i.id === ofPlan[0]!.id);
     expect(listed?.resolution).toMatchObject({ action: 'dismiss', kind: 'plan_title_ok' });

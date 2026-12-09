@@ -1,5 +1,5 @@
 import type { Db } from '../../../persistence/database.types';
-import { check, iso, isoOrNull } from '../../../persistence/supabase';
+import { check, inChunks, iso, isoOrNull } from '../../../persistence/supabase';
 import type { Gender, Locale } from '@blowy/domain';
 import type { Profile, ProfilePatch, ProfilesRepository } from '../ports';
 
@@ -60,10 +60,13 @@ export class SupabaseProfilesRepository implements ProfilesRepository {
   }
 
   async findByIds(ids: readonly string[]): Promise<Profile[]> {
-    if (ids.length === 0) return [];
-    const { data, error } = await this.table.select('*').in('id', [...ids]);
-    check(error, 'lecture des profils');
-    return (data as ProfileRow[]).map(fromRow);
+    const out: Profile[] = [];
+    for (const part of inChunks(ids)) {
+      const { data, error } = await this.table.select('*').in('id', part);
+      check(error, 'lecture des profils');
+      out.push(...(data as ProfileRow[]).map(fromRow));
+    }
+    return out;
   }
 
   async findByInviteCode(code: string): Promise<Profile | null> {

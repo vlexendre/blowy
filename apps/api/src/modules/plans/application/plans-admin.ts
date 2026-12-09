@@ -3,7 +3,7 @@
  * confirmé, refuser, corriger), et les chiffres des plans par ville et par semaine (agrégés).
  * Qui a proposé un lieu n'est jamais montré ; un lieu n'est jamais validé automatiquement.
  */
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AuditLogRepository } from '../../admin/ports';
 import { AUDIT_LOG } from '../../admin/tokens';
 import type { AdminPlace, AdminPlaceEditBody, AdminPlaceReviewBody, AdminPlaces, AdminPlacesQuery, AdminPlanStats } from '@blowy/contract';
@@ -34,6 +34,7 @@ const toAdminPlace = (p: PlanPlaceRecord): AdminPlace => ({
 
 @Injectable()
 export class PlansAdmin {
+  private readonly logger = new Logger(PlansAdmin.name);
   constructor(
     @Inject(PlansCore) private readonly core: PlansCore,
     @Inject(AUDIT_LOG) private readonly audit: AuditLogRepository,
@@ -75,11 +76,15 @@ export class PlansAdmin {
   async stats(weeks: number): Promise<AdminPlanStats> {
     const today = this.core.today();
     const plans = await this.core.plans.listByDays(statsFrom(today, weeks), today, STATS_SCAN);
-    return planStats(
+    // Plafond de lecture atteint : les chiffres sont partiels, et l'administration le dit (`partial`).
+    const partial = plans.length >= STATS_SCAN;
+    if (partial) this.logger.warn(`Chiffres des plans : plafond de lecture atteint (${STATS_SCAN} plans), chiffres partiels.`);
+    const stats = planStats(
       plans.map((p) => {
         const zone = zoneById(p.zoneId);
         return { localDay: p.localDay, city: (zone ? planCityOfZone(zone) : null) ?? 'autre', status: p.status, endReason: p.endReason, confirmedAt: p.confirmedAt, tookPlace: p.tookPlace };
       }),
     );
+    return partial ? { ...stats, partial } : stats;
   }
 }

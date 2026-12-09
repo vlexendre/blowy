@@ -117,7 +117,10 @@ export class PlanModeration {
     if (!plan) throw new DomainError('not_found');
     if (decision === 'ok') await this.approve(planId, by);
     else await this.remove(planId, by);
-    const closed = await this.reportsAdmin.resolvePlan({ planId, at: this.core.stamp(), by, resolution: decision === 'ok' ? 'plan_title_ok' : 'plan_title_remove' });
+    // Seuls les signalements du titre ou du lieu visant qui pose : le reste (harcèlement, mineur…) reste à traiter.
+    const closed = plan.hostId
+      ? await this.reportsAdmin.resolvePlan({ planId, hostId: plan.hostId, reasons: PLAN_HIDE_REASONS, at: this.core.stamp(), by, resolution: decision === 'ok' ? 'plan_title_ok' : 'plan_title_remove' })
+      : 0;
     return { plan, closed };
   }
 
@@ -133,7 +136,7 @@ export class PlanModeration {
     const places = await this.core.places.findMany([...new Set(plans.map((p) => p.placeId))]);
     const cityOf = new Map(places.map((p) => [p.id, p.city]));
     const kept = (city ? plans.filter((p) => cityOf.get(p.placeId) === city) : plans).slice(0, limit);
-    const counts = await this.reports.openCountsForPlans(kept.map((p) => p.id));
+    const counts = await this.reports.openCountsForPlans(kept.map((p) => p.id), PLAN_HIDE_REASONS);
     return kept.map((plan) => ({ plan, reports: counts.get(plan.id) ?? 0 }));
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type RankPlan, planCityOfZone, planScore, rankPlans } from './index';
+import { ACTIVITY_KINDS, DRINK_KINDS, type RankPlan, planCityOfZone, planScore, planTerms, rankPlans } from './index';
 
 const plan = (id: string, over: Partial<RankPlan> = {}): RankPlan => ({
   id,
@@ -35,5 +35,26 @@ describe('rankPlans : la mise en avant du lot 1', () => {
     expect(planCityOfZone({ city: 'Paris' })).toBe('paris');
     expect(planCityOfZone({ city: 'Grenoble' })).toBeNull();
     expect(planCityOfZone(null)).toBeNull();
+  });
+});
+
+describe('planTerms : le goût « envie » suit le type de lieu (revue globale, phrase du « pourquoi »)', () => {
+  const v = (envie: string) => ({ userId: 'u', gender: 'homme' as const, tastes: { envie } });
+  it('un verre : bar, bistrot, café ; un truc à faire : jeux, cinéma, musée, marché, parc, place, balade', () => {
+    for (const kind of ['bar', 'bistrot', 'cafe'] as const) {
+      expect(planTerms(v('verre'), plan('p', { kind })).tastes).toContain('envie');
+      expect(planTerms(v('activite'), plan('p', { kind })).tastes).not.toContain('envie');
+    }
+    for (const kind of ['cafe_jeux', 'cinema', 'musee', 'marche', 'parc', 'place', 'balade'] as const) {
+      expect(planTerms(v('activite'), plan('p', { kind })).tastes).toContain('envie');
+      expect(planTerms(v('verre'), plan('p', { kind })).tastes).not.toContain('envie');
+    }
+  });
+  it('un restaurant ne va ni avec « un verre » ni avec « un truc à faire » (jamais « Un verre qui s’éternise » au restaurant)', () => {
+    expect(planTerms(v('verre'), plan('r', { kind: 'restaurant' })).tastes).not.toContain('envie');
+    expect(planTerms(v('activite'), plan('r', { kind: 'restaurant' })).tastes).not.toContain('envie');
+  });
+  it('chaque type de lieu est dans au plus une famille', () => {
+    expect(DRINK_KINDS.filter((k) => ACTIVITY_KINDS.includes(k))).toEqual([]);
   });
 });

@@ -1,10 +1,12 @@
 /** Séance du jour commune sur Supabase (migration 20261209100000_seance_commune). */
 import type { CareDayCounts, Day, SeanceStreak } from '@blowy/domain';
 import type { Database, Db } from '../../../persistence/database.types';
-import { check, iso } from '../../../persistence/supabase';
+import { check, iso, readAll } from '../../../persistence/supabase';
 import type { CareDaysRepository, DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeanceStreaksRepository } from '../ports';
 
 type Tables = Database['public']['Tables'];
+/** Taille des lots d'un `in (…)` (longueur de l'adresse de PostgREST). */
+const IN_CHUNK = 200;
 type SeanceRow = Tables['daily_seances']['Row'];
 type AnswerRow = Tables['seance_answers']['Row'];
 
@@ -81,10 +83,17 @@ export class SupabaseSeanceAnswersRepository implements SeanceAnswersRepository 
     return out;
   }
   async listForUsers(userIds: readonly string[], from: Day, to: Day): Promise<SeanceAnswerRecord[]> {
-    if (userIds.length === 0) return [];
-    const { data, error } = await this.table.select('*').in('user_id', [...userIds]).gte('day', from).lte('day', to);
-    check(error, 'seance_answers.listForUsers');
-    return (data ?? []).map(answerFromRow);
+    const out: SeanceAnswerRecord[] = [];
+    const ids = [...new Set(userIds)];
+    for (let i = 0; i < ids.length; i += IN_CHUNK) {
+      const part = ids.slice(i, i + IN_CHUNK);
+      const rows = await readAll(
+        (a, b) => this.table.select('*').in('user_id', part).gte('day', from).lte('day', to).order('user_id').order('day').order('question_id').range(a, b),
+        'seance_answers.listForUsers',
+      );
+      out.push(...rows.map(answerFromRow));
+    }
+    return out;
   }
   async deleteForUser(userId: string): Promise<void> {
     const { error } = await this.table.delete().eq('user_id', userId);
@@ -150,10 +159,14 @@ export class SupabaseCareDaysRepository implements CareDaysRepository {
     return (data ?? []).map(({ user_id: _u, ...c }) => c);
   }
   async listForUsers(userIds: readonly string[], from: Day, to: Day): Promise<(CareDayCounts & { day: Day; userId: string })[]> {
-    if (userIds.length === 0) return [];
-    const { data, error } = await this.client.from('care_days').select('*').in('user_id', [...userIds]).gte('day', from).lte('day', to);
-    check(error, 'care_days.listForUsers');
-    return (data ?? []).map(({ user_id, ...c }) => ({ ...c, userId: user_id }));
+    const out: (CareDayCounts & { day: Day; userId: string })[] = [];
+    const ids = [...new Set(userIds)];
+    for (let i = 0; i < ids.length; i += IN_CHUNK) {
+      const part = ids.slice(i, i + IN_CHUNK);
+      const rows = await readAll((a, b) => this.client.from('care_days').select('*').in('user_id', part).gte('day', from).lte('day', to).order('user_id').order('day').range(a, b), 'care_days.listForUsers');
+      out.push(...rows.map(({ user_id, ...c }) => ({ ...c, userId: user_id })));
+    }
+    return out;
   }
   async deleteForUser(userId: string): Promise<void> {
     const { error } = await this.client.from('care_days').delete().eq('user_id', userId);

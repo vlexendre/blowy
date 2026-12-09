@@ -8,10 +8,11 @@
  * 4. lendemain 12 h → messages supprimés, `chat_erased_at`, `took_place` ;
  * 5. ménage : bonjours sans réponse après 7 jours, tournée après 30 jours ; plan dont qui pose a disparu → `cancelled` ;
  *    place d'une personne suspendue → retirée (la tablée est recalculée).
- * 6. alerte de l'équipe : plus de 20 titres à relire, ou un titre qui attend depuis plus de 2 h (`PlanTitleAlerts`).
+ * 6. alerte de l'équipe : plus de 20 titres à relire, ou un titre qui attend depuis plus de 2 h (`PlanTitleAlerts`) ;
+ * 7. conservation : plans supprimés 24 mois après leur jour (`purgeOld`).
  */
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { PLAN_WINDOWS, afterDueAt, chatErasesAt, nextPlanStatus, planEndsAt, planExpiresAt } from '@blowy/domain';
+import { PLAN_KEEP_DAYS, PLAN_WINDOWS, addDays, afterDueAt, chatErasesAt, dayOf, nextPlanStatus, planEndsAt, planExpiresAt } from '@blowy/domain';
 import type { TickJob } from '../../tick/tick-job';
 import type { PlanRecord } from '../ports';
 import type { SuspensionsRepository } from '../../admin/ports';
@@ -54,6 +55,7 @@ export class PlanJobs implements TickJob {
       ['places suspendues', () => this.suspendedSeats(now, deadline)],
       ['ménage', () => this.cleanup(now)],
       ['alerte des titres à relire', () => this.titleAlerts.runDue(now)],
+      ['conservation (24 mois)', () => this.purgeOld(now)],
     ];
     for (const [name, run] of steps) {
       if (over()) return done;
@@ -101,7 +103,8 @@ export class PlanJobs implements TickJob {
     let n = 0;
     for (const p of await this.core.plans.listAfterPending(now.toISOString(), PAGE)) {
       if (Date.parse(afterDueAt(p.localDay, p.timezone)) > now.getTime()) continue;
-      await this.core.plans.update(p.id, { afterNotifiedAt: now.toISOString() });
+      // Posé seulement s'il est encore nul : deux minuteurs n'envoient pas deux fois « C’était comment ? ».
+      if (!(await this.core.plans.markAfterNotified(p.id, now.toISOString()))) continue;
       await this.notices.after(p.id, await this.core.seats.listForPlan(p.id));
       n += 1;
     }
@@ -158,6 +161,14 @@ export class PlanJobs implements TickJob {
       if (page.length < PAGE || !last) return n;
       cursor = `${last.since}|${last.userId}`;
     }
+  }
+
+  /**
+   * 7. Conservation (ADR §11, politique de confidentialité) : un plan, son titre, ses places, ses bonjours et sa tournée
+   * sont supprimés 24 mois après son jour (les liens nés du plan restent, sans leur origine).
+   */
+  async purgeOld(now: Date): Promise<number> {
+    return this.core.plans.purgeBefore(addDays(dayOf(now), -PLAN_KEEP_DAYS), PAGE);
   }
 
   /** 5c. Ménage : bonjours sans réponse (7 jours), tournée (30 jours). */

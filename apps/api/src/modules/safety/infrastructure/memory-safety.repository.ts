@@ -71,9 +71,9 @@ export class MemoryReportsRepository implements ReportsRepository {
     return new Set(open.map((x) => x.r.reporter)).size;
   }
 
-  async openCountsForPlans(planIds: readonly string[]): Promise<Map<string, number>> {
+  async openCountsForPlans(planIds: readonly string[], reasons: readonly string[]): Promise<Map<string, number>> {
     const out = new Map<string, number>();
-    for (const x of this.live()) if (x.open && x.r.planId && planIds.includes(x.r.planId)) out.set(x.r.planId, (out.get(x.r.planId) ?? 0) + 1);
+    for (const x of this.live()) if (x.open && x.r.planId && planIds.includes(x.r.planId) && reasons.includes(x.r.reason)) out.set(x.r.planId, (out.get(x.r.planId) ?? 0) + 1);
     return out;
   }
 

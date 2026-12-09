@@ -133,13 +133,17 @@ export class Audience {
 
   /**
    * Visage d'une place vue par une autre (ADR §6 et C10, `tableFace`) : net entre deux places confirmées du même plan,
-   * jusqu'à l'effacement du chat ; net aussi pour un membre Minimoa+ (`viewerPlus` : `entitlements(plus).planFaces`),
-   * avant toute confirmation ; sinon vignette floue (ou le minimoa). Sa propre place : nette. Le prénom, lui, ne suit
-   * pas le visage : il reste réservé aux places confirmées (présentateur).
+   * jusqu'à l'effacement du chat. Minimoa+ (`viewerPlus` : `entitlements(plus).planFaces`, revue globale I3, décision du
+   * fondateur) : net aussi avant sa propre confirmation, **seulement pour une place déjà confirmée** (une place en attente
+   * reste floue pour tout le monde) et **jamais pour la place de qui pose** (`seatIsHost`, revue globale C1) : son prénom
+   * est public sur le plan, un visage net s'y ajouterait ; elle n'est nette qu'entre places confirmées. Sinon vignette
+   * floue (ou le minimoa). Sa propre place : nette. Le prénom ne suit pas le visage : il reste réservé aux places
+   * confirmées (et à qui pose).
    */
-  tableFace(i: { self: boolean; viewerConfirmed: boolean; seatConfirmed: boolean; chatOpen: boolean; viewerPlus?: boolean }): 'clear' | 'blurred' {
+  tableFace(i: { self: boolean; viewerConfirmed: boolean; seatConfirmed: boolean; chatOpen: boolean; viewerPlus: boolean; seatIsHost: boolean }): 'clear' | 'blurred' {
     if (i.self) return 'clear';
-    if (i.viewerPlus) return 'clear';
+    // Jamais prénom et visage net ensemble avant confirmation (qui pose), jamais une place en attente.
+    if (i.viewerPlus && i.seatConfirmed && !i.seatIsHost) return 'clear';
     return i.viewerConfirmed && i.seatConfirmed && i.chatOpen ? 'clear' : 'blurred';
   }
 

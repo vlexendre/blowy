@@ -67,12 +67,15 @@ const clean = (s: string | undefined, max: number): string | null => {
 export function placesFromOverpass(elements: readonly OverpassElement[], city: PlanCity): ImportedPlace[] {
   const out = new Map<string, ImportedPlace>();
   for (const e of elements) {
-    const tags = e.tags ?? {};
+    // Entrée lue d'un fichier : rien n'est supposé (type, identifiant entier, coordonnées finies).
+    if (e.type !== 'node' && e.type !== 'way' && e.type !== 'relation') continue;
+    if (!Number.isSafeInteger(e.id) || e.id <= 0) continue;
+    const tags = e.tags && typeof e.tags === 'object' ? e.tags : {};
     const kind = osmPlaceKind(tags);
     const lat = e.lat ?? e.center?.lat;
     const lng = e.lon ?? e.center?.lon;
     const name = clean(tags.name, 120);
-    if (!kind || lat === undefined || lng === undefined || !name) continue;
+    if (!kind || typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || !name) continue;
     const zone = zoneOfPoint({ lat, lng });
     if (!zone || planCityOfZone(zone) !== city) continue;
     const sourceRef = `${e.type}/${e.id}`;

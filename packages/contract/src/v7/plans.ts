@@ -488,7 +488,12 @@ export const AdminPlanStatsRowZ = z.object({
   notEnough: count,
   removed: count,
 });
-export const AdminPlanStatsZ = z.object({ rows: z.array(AdminPlanStatsRowZ), totals: AdminPlanStatsRowZ.omit({ week: true, city: true }) });
+export const AdminPlanStatsZ = z.object({
+  rows: z.array(AdminPlanStatsRowZ),
+  totals: AdminPlanStatsRowZ.omit({ week: true, city: true }),
+  /** Vrai quand la lecture a atteint son plafond : chiffres partiels (ajout, revue globale M6). */
+  partial: z.boolean().optional(),
+});
 export type AdminPlanStats = z.infer<typeof AdminPlanStatsZ>;
 
 // ── Administration : « Titres à relire » (ADR §5, 4) ─────────────────────────

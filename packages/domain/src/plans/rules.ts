@@ -272,3 +272,6 @@ export function canSit(i: { plan: { id: string; localDay: Day; startsAt: string 
   if (others.filter((s) => s.localDay === i.plan.localDay).length >= PLAN_LIMITS.seatsPerPlanDay) return { allowed: false, reason: 'day_limit' };
   return { allowed: true };
 }
+
+/** Conservation (ADR §11) : un plan, son titre et ses places sont supprimés 24 mois (730 jours) après son jour. */
+export const PLAN_KEEP_DAYS = 730;

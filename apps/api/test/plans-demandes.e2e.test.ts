@@ -16,7 +16,8 @@ import { ModerationJobs } from '../src/modules/moderation/moderation.jobs';
 import type { PlacesRepository } from '../src/modules/plans/ports';
 import { PLACES } from '../src/modules/plans/tokens';
 import type { MemoryDb } from '../src/persistence/memory-db';
-import { MEMORY_DB } from '../src/shared/tokens';
+import { MEMORY_DB, STORAGE } from '../src/shared/tokens';
+import type { Storage } from '../src/integrations/storage/ports';
 import { type TestWorld, apiError, errorCode, onboardBody, startWorld, upload } from './helpers';
 
 const PLANS_BUILD = 70;
@@ -101,26 +102,63 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect((await viewer.api.plans.get(p.id)).minTable).toBe(2);
   });
 
-  it('C10. un membre Minimoa+ voit les visages nets avant la confirmation, sans les prénoms ; un compte gratuit, flous', async () => {
+  it('C10, revue globale C1 : Minimoa+ voit nets les visages des places confirmées, sans prénom ; jamais prénom et visage net ensemble avant confirmation (qui pose reste flou)', async () => {
     const host = await person('Rose', 'femme');
     const p = await pose(host.api, '19:00', 'Quiz musical au comptoir');
+    const guest = await person('Léonie', 'femme');
+    expect(await guest.api.plans.join(p.id)).toMatchObject({ my: 'confirmed' });
     const libre = await person('Paul', 'homme');
     const plus = await person('Agathe', 'femme');
     db.profiles.set(plus.id, { ...db.profiles.get(plus.id)!, plusUntil: '2030-01-01T00:00:00.000Z' });
     const free = await libre.api.plans.get(p.id);
-    expect(free.seats.find((s) => s.host)?.face).not.toBe('clear');
+    expect(free.seats.every((s) => s.face !== 'clear')).toBe(true);
     const seen = await plus.api.plans.get(p.id);
-    const hostSeat = seen.seats.find((s) => s.host);
-    expect(hostSeat?.face).toBe('clear');
-    expect(hostSeat?.userId).toBeNull();
+    // Qui pose : prénom public, donc jamais net par Minimoa+.
+    const hostSeat = seen.seats.find((s) => s.host)!;
+    expect(hostSeat.displayName).toBe('Rose');
+    expect(hostSeat.face).not.toBe('clear');
+    // Une autre place : nette, sans prénom ni identifiant.
+    const guestSeat = seen.seats.find((s) => !s.host)!;
+    expect(guestSeat).toMatchObject({ face: 'clear', displayName: null, userId: null });
+    // Aucune place ne porte à la fois un prénom et un visage net.
+    for (const x of seen.seats) expect(x.displayName !== null && x.face === 'clear').toBe(false);
     expect(seen.venue).toBeNull();
     const card = (await plus.api.plans.home()).plans.find((c) => c.id === p.id);
-    expect(card?.faces?.[0]?.face).toBe('clear');
+    expect(card?.faces?.find((f) => f.face === 'clear')).toBeTruthy();
+    // La route des visages suit la même règle : la place de qui pose est servie floue.
+    const url = new URL(hostSeat.avatarUrl!);
+    const bytes = Buffer.from(await (await fetch(`${w.baseUrl}${url.pathname}${url.search}`)).arrayBuffer()).toString('latin1');
+    expect(bytes).toContain('plan-blur:');
+  });
+
+  it('revue globale I3 : une invitée seule en attente reste floue pour un membre Minimoa+, carte et route des visages comprises', async () => {
+    const host = await person('Marc', 'homme');
+    const p = await pose(host.api, '19:30', 'Billard et limonade');
+    const guest = await person('Inès', 'femme');
+    expect(await guest.api.plans.join(p.id)).toMatchObject({ my: 'pending' });
+    const plus = await person('Jeanne', 'femme');
+    db.profiles.set(plus.id, { ...db.profiles.get(plus.id)!, plusUntil: '2030-01-01T00:00:00.000Z' });
+    const seen = await plus.api.plans.get(p.id);
+    expect(seen.seats.length).toBe(2);
+    expect(seen.seats.every((s) => s.face !== 'clear')).toBe(true);
+    const card = (await plus.api.plans.home()).plans.find((c) => c.id === p.id);
+    expect(card?.faces?.every((f) => f.face !== 'clear')).toBe(true);
+    const waiting = seen.seats.find((s) => !s.host)!;
+    expect(waiting).toMatchObject({ displayName: null, userId: null });
+    const url = new URL(waiting.avatarUrl!);
+    const bytes = Buffer.from(await (await fetch(`${w.baseUrl}${url.pathname}${url.search}`)).arrayBuffer()).toString('latin1');
+    expect(bytes).toContain('plan-blur:');
+    // Une fois la place confirmée (une autre femme s'assoit), elle devient nette pour Minimoa+, toujours sans prénom.
+    const other = await person('Salomé', 'femme');
+    await other.api.plans.join(p.id);
+    const after = await plus.api.plans.get(p.id);
+    expect(after.seats.filter((s) => !s.host).every((s) => s.face === 'clear' && s.displayName === null)).toBe(true);
+    expect(after.seats.find((s) => s.host)?.face).not.toBe('clear');
   });
 
   it('revue C1 : aucune réponse des plans ne porte l’identifiant d’une place non nommée, adresses des visages comprises', async () => {
     const host = await person('Rose', 'femme');
-    const guest = await person('Hugo', 'homme');
+    const guest = await person('Mila', 'femme');
     const p = await pose(host.api, '20:30', 'Pétanque sous les lampions');
     await guest.api.plans.join(p.id);
     const viewer = await person('Lou', 'femme');
@@ -131,9 +169,10 @@ describe('Plans : demandes de l’app et contre-revue', () => {
       for (const id of [host.id, guest.id]) expect(bodies).not.toContain(id);
       expect(bodies).not.toMatch(/avatars\/|blurred\//);
     }
-    // L'image passe par la route signée : nette pour Minimoa+ (photo contrôlée), lisible seulement avec sa signature.
+    // L'image passe par la route signée : nette pour Minimoa+ (photo contrôlée, place autre que qui pose), lisible
+    // seulement avec sa signature.
     const seen = await plus.api.plans.get(p.id);
-    const seat = seen.seats.find((x) => x.host)!;
+    const seat = seen.seats.find((x) => !x.host)!;
     expect(seat.face).toBe('clear');
     const url = new URL(seat.avatarUrl!);
     const ok = await fetch(`${w.baseUrl}${url.pathname}${url.search}`);
@@ -200,7 +239,9 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     const b = await bytesOf(p2.id);
     expect(a.equals(b)).toBe(false);
     expect(a.toString('latin1')).toContain('plan-blur:');
-    // Image nette (Minimoa+) : ré-encodée aussi, jamais les octets envoyés.
+    // Image nette (Minimoa+, place confirmée : une seconde femme s'assoit) : ré-encodée aussi, jamais les octets envoyés.
+    const third = await person('Maëlle', 'femme');
+    expect(await third.api.plans.join(p1.id)).toMatchObject({ my: 'confirmed' });
     const plus = await person('Agathe', 'femme');
     db.profiles.set(plus.id, { ...db.profiles.get(plus.id)!, plusUntil: '2030-01-01T00:00:00.000Z' });
     const clear = (await plus.api.plans.get(p1.id)).seats.find((x) => !x.host)!;
@@ -349,6 +390,23 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     await upload(t2.uploadUrl);
     await old.api.me.setAvatar(t2.path);
     expect(db.profiles.get(old.id)!.avatarPath).toBe(t2.path);
+    check.check = real;
+  });
+
+  it('revue globale I1 : photo en attente rattrapée par le minuteur sans visage entier → retirée, jamais marquée contrôlée', async () => {
+    const check = w.app.get(PhotoCheck);
+    const real = check.check.bind(check);
+    check.check = async () => ({ kind: 'unchecked' });
+    const p = await person('Clémence', 'femme');
+    const path = db.profiles.get(p.id)!.selfiePendingPath!;
+    expect(path).toBeTruthy();
+    check.check = async () => ({ kind: 'noface' });
+    const hour = new Date(w.clock.now());
+    hour.setUTCMinutes(1);
+    await w.app.get(ModerationJobs).runDue(hour);
+    expect(db.profiles.get(p.id)).toMatchObject({ avatarPath: null, avatarCheckedAt: null, selfieVerifiedAt: null, selfiePendingPath: null });
+    expect(await w.app.get<Storage>(STORAGE).exists(path)).toBe(false);
+    expect(db.reports.some((r) => r.targetUser === p.id)).toBe(false);
     check.check = real;
   });
 

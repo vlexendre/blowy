@@ -79,6 +79,8 @@ export interface PlacesRepository {
   update(id: string, patch: PlacePatch): Promise<PlanPlaceRecord | null>;
   /** Propositions d'une personne depuis `since` (limite par jour). */
   countProposedSince(userId: string, since: string): Promise<number>;
+  /** « Proposer un lieu » sous verrou par personne : écrit le lieu seulement s'il reste de la place sous `max` depuis `since`. */
+  proposeChecked(place: PlanPlaceRecord, since: string, max: number): Promise<'created' | 'limit'>;
 }
 
 // ── Plans ──────────────────────────────────────────────────────────────────
@@ -136,6 +138,10 @@ export interface PlansRepository {
   findMany(ids: readonly string[]): Promise<PlanRecord[]>;
   /** Plans `open` ou `confirmed` des cellules données, du jour `fromDay` au jour `toDay` compris, par heure. */
   listLive(cells: readonly string[], fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]>;
+  /** « C’était comment ? » : pose `after_notified_at` seulement s'il est encore nul ; vrai si cet appel l'a posé. */
+  markAfterNotified(id: string, at: string): Promise<boolean>;
+  /** Conservation (ADR §11) : supprime les plans dont le jour est avant `day` (places, chat, bonjours, tournée en cascade). Rend leur nombre. */
+  purgeBefore(day: Day, limit: number): Promise<number>;
   /** Plans de toutes les villes dont le jour est entre `fromDay` et `toDay` (compris), hors monde de revue (chiffres agrégés). */
   listByDays(fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]>;
   /** Plans d'une zone dont le jour est entre `fromDay` et `toDay` (compris), hors retirés et hors monde de revue (« Le mois du quartier »). */

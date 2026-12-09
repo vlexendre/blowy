@@ -23,8 +23,10 @@ export const RANK_POINTS = {
   tableShare: 0.4,
 } as const;
 
-/** Lieux « pour un verre » (goût `envie: verre`) ; les autres vont avec `activite`. */
-const DRINK_KINDS: readonly PlaceKind[] = ['bar', 'bistrot', 'cafe', 'restaurant'];
+/** Lieux « pour un verre » (goût `envie: verre`). */
+export const DRINK_KINDS: readonly PlaceKind[] = ['bar', 'bistrot', 'cafe'];
+/** Lieux « pour faire un truc » (goût `envie: activite`). Un restaurant n'est ni l'un ni l'autre : aucun goût ne s'y accorde. */
+export const ACTIVITY_KINDS: readonly PlaceKind[] = ['cafe_jeux', 'cinema', 'musee', 'marche', 'parc', 'place', 'balade'];
 /** « Un bon plan, ça finit tôt » : début avant 20 h. */
 const EARLY_START_MINUTES = 20 * 60;
 
@@ -64,8 +66,7 @@ export function planTerms(viewer: RankViewer, plan: RankPlan): PlanTerms {
   const active = plan.seats.filter((s) => isActiveSeat(s.status));
   const t = viewer.tastes;
   const tastes: TasteMatch[] = [];
-  const drink = DRINK_KINDS.includes(plan.kind);
-  if ((t.envie === 'verre' && drink) || (t.envie === 'activite' && !drink)) tastes.push('envie');
+  if ((t.envie === 'verre' && DRINK_KINDS.includes(plan.kind)) || (t.envie === 'activite' && ACTIVITY_KINDS.includes(plan.kind))) tastes.push('envie');
   const early = plan.localStartMinutes < EARLY_START_MINUTES;
   if ((t.fin === 'tot' && early) || (t.fin === 'on_verra' && !early)) tastes.push('fin');
   // Ce qui manque à la tablée : qui lance les sujets là où tout le monde écoute, et l'inverse.

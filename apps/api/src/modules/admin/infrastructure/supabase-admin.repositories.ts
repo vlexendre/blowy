@@ -202,10 +202,12 @@ export class SupabaseModerationRepository implements ModerationRepository {
     check(error, 'traitement du signalement');
   }
 
-  async resolvePlan(input: { planId: string; at: string; by: string; resolution: 'plan_title_ok' | 'plan_title_remove' }): Promise<number> {
+  async resolvePlan(input: { planId: string; hostId: string; reasons: readonly string[]; at: string; by: string; resolution: 'plan_title_ok' | 'plan_title_remove' }): Promise<number> {
     const { data, error } = await this.reports
       .update({ handled_at: input.at, handled_by: input.by, resolution: input.resolution })
       .eq('plan_id', input.planId)
+      .eq('target_user', input.hostId)
+      .in('reason', [...input.reasons])
       .is('handled_at', null)
       .select('id');
     check(error, 'clôture des signalements d’un plan');

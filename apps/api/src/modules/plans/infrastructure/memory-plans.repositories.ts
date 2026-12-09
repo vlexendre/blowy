@@ -100,6 +100,13 @@ export class MemoryPlacesRepository implements PlacesRepository {
   async countProposedSince(userId: string, since: string): Promise<number> {
     return [...this.db.planPlaces.values()].filter((p) => p.proposedBy === userId && p.createdAt >= since).length;
   }
+  async proposeChecked(place: PlanPlaceRecord, since: string, max: number): Promise<'created' | 'limit'> {
+    // Mémoire : le compte et l'écriture se font sans `await` entre eux (un seul fil d'exécution : ils ne se croisent pas).
+    const by = place.proposedBy;
+    if (!by || [...this.db.planPlaces.values()].filter((p) => p.proposedBy === by && p.createdAt >= since).length >= max) return 'limit';
+    this.db.planPlaces.set(place.id, copy(place));
+    return 'created';
+  }
 }
 
 // ── Plans ──────────────────────────────────────────────────────────────────
@@ -139,6 +146,22 @@ export class MemoryPlansRepository implements PlansRepository {
       .sort(byStart)
       .slice(0, limit)
       .map(copy);
+  }
+  async markAfterNotified(id: string, at: string): Promise<boolean> {
+    const p = this.db.plans.get(id);
+    if (!p || p.afterNotifiedAt) return false;
+    this.db.plans.set(id, { ...p, afterNotifiedAt: at });
+    return true;
+  }
+  async purgeBefore(day: Day, limit: number): Promise<number> {
+    const old = this.all().filter((p) => p.localDay < day).slice(0, limit);
+    for (const p of old) {
+      this.db.deletePlan(p.id);
+      // `on delete set null` des liens et des signalements.
+      for (const [k, l] of this.db.links) if (l.originPlanId === p.id) this.db.links.set(k, { ...l, originPlanId: null });
+      for (const r of this.db.reports) if (r.planId === p.id) r.planId = null;
+    }
+    return old.length;
   }
   async listByDays(fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]> {
     return this.all()
@@ -184,7 +207,7 @@ export class MemoryPlansRepository implements PlansRepository {
   }
   async titleQueue(limit: number): Promise<PlanRecord[]> {
     return this.all()
-      .filter((p) => p.titleReview === 'pending' && (p.status === 'open' || p.status === 'confirmed'))
+      .filter((p) => p.titleReview === 'pending' && (p.status === 'open' || p.status === 'confirmed') && !p.reviewWorld)
       .sort((a, b) => Number(!!b.hiddenAt) - Number(!!a.hiddenAt) || b.titleRisk - a.titleRisk || a.createdAt.localeCompare(b.createdAt))
       .slice(0, limit)
       .map(copy);

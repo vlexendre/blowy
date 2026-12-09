@@ -1088,6 +1088,8 @@ export type Database = {
       plan_seat_set: { Args: { p_plan: string; p_user: string; p_status: 'left' | 'removed'; p_at: string }; Returns: boolean };
       /** Plans (20261210100000) : prendre une place sous verrou de la personne, si ses places actives n'ont pas bougé. */
       /** Signaux de soin (20261210100200) : ajoute un geste au compte du jour. */
+      /** Lieux (20261211100800) : « Proposer un lieu » sous verrou par personne ; `created` ou `limit`. */
+      place_propose_checked: { Args: { p_place: Json; p_since: string; p_max: number }; Returns: string };
       /** Séance (20261211100200) : réponses du jour à une question, par option, dans une ville. */
       seance_answer_counts: { Args: { p_day: string; p_question: string; p_city: string }; Returns: Json };
       care_day_add: {

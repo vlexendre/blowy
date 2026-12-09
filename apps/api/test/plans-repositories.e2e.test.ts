@@ -243,6 +243,25 @@ describe('plans · dépôts en mémoire', () => {
     it('file « Titres à relire » : les plus risqués d’abord', async () => {
       expect((await plans.titleQueue(10)).map((p) => p.id)).toEqual(['b', 'a']);
     });
+    it('revue globale M5 : la file des titres ignore le monde de revue d’Apple', async () => {
+      await plans.create(plan({ id: 'r', titleRisk: 90, reviewWorld: 'apple' }));
+      expect((await plans.titleQueue(10)).map((p) => p.id)).toEqual(['b', 'a']);
+    });
+    it('revue globale M1 : « C’était comment ? » posé une seule fois (deux minuteurs n’envoient pas deux fois)', async () => {
+      expect(await plans.markAfterNotified('a', at(10))).toBe(true);
+      expect(await plans.markAfterNotified('a', at(11))).toBe(false);
+      expect((await plans.find('a'))?.afterNotifiedAt).toBe(at(10));
+    });
+    it('revue globale I2 : conservation, plans supprimés avant le jour donné (places, chat, bonjours, tournée), par lots', async () => {
+      await seats.take('a', 'camille', 'host', at(0));
+      await messages.add([{ id: 'm1', planId: 'a', authorKind: 'user', authorId: 'camille', kind: 'text', body: 'Salut', event: null, eventVars: {}, createdAt: at(1) }]);
+      expect(await plans.purgeBefore('2026-12-08', 1)).toBe(1);
+      expect(await plans.purgeBefore('2026-12-08', 10)).toBe(1);
+      expect(await plans.purgeBefore('2026-12-08', 10)).toBe(0);
+      expect([...db.plans.keys()]).toEqual(['c']);
+      expect([...db.planSeats.values()].some((x) => x.planId === 'a')).toBe(false);
+      expect(db.planMessages.some((x) => x.planId === 'a')).toBe(false);
+    });
     it('code de partage unique', async () => {
       expect(await plans.setShareCode('a', 'ABC123')).toBe(true);
       expect(await plans.setShareCode('b', 'ABC123')).toBe(false);

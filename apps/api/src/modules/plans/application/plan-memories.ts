@@ -7,7 +7,7 @@
  *   jamais une personne ; rien sous 20 plans. Ma ligne : mes plans vécus, les personnes croisées (distinctes), les
  *   liens restés.
  */
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { plansText, zoneLabel } from '@blowy/content';
 import type { PlanRecap, PlanSouvenir, PlanSouvenirs } from '@blowy/contract';
 import { type Day, type Locale, monthDays, previousMonth, recapMonthAllowed, zoneRecap } from '@blowy/domain';
@@ -20,9 +20,13 @@ import { PlansCore } from './plans-core';
 
 const SOUVENIRS_MAX = 30;
 const RECAP_SCAN = 5000;
+/** Titre du mois : candidats relus par lots (visibilité), au plus `TITLE_SCAN`. */
+const TITLE_BATCH = 25;
+const TITLE_SCAN = 200;
 
 @Injectable()
 export class PlanMemories {
+  private readonly logger = new Logger(PlanMemories.name);
   constructor(
     @Inject(PlansCore) private readonly core: PlansCore,
     @Inject(PlanPresenter) private readonly presenter: PlanPresenter,
@@ -89,10 +93,24 @@ export class PlanMemories {
     const plans = await this.core.plans.listByZoneDays(viewer.zone.id, from, to, RECAP_SCAN);
     const [seats, places] = await Promise.all([this.core.seats.listForPlans(plans.map((p) => p.id)), this.core.places.findMany([...new Set(plans.map((p) => p.placeId))])]);
     const kindOf = new Map(places.map((p) => [p.id, p.kind]));
+    if (plans.length >= RECAP_SCAN) this.logger.warn(`Mois du quartier ${viewer.zone.id} ${m} : plafond de lecture atteint (${RECAP_SCAN} plans), chiffres partiels.`);
+    const tableOf = new Map<string, number>();
+    for (const s of seats) if (s.confirmedAt !== null) tableOf.set(s.planId, (tableOf.get(s.planId) ?? 0) + 1);
+    // Titre du mois (revue globale I4) : seulement un titre relu par l'équipe, d'un plan que je peux voir (Audience :
+    // blocages, qui pose suspendu ou supprimé…), ni « Entre filles » (il dirait le sexe des personnes) ni sans qui pose.
+    // Les candidats sont lus dans l'ordre du domaine, par lots : le premier visible l'emporte.
+    const candidates = plans
+      .filter((p) => kindOf.has(p.placeId) && p.titleReview === 'ok' && !p.womenOnly && p.hostId !== null && !p.hiddenAt)
+      .sort((a, b) => (tableOf.get(b.id) ?? 0) - (tableOf.get(a.id) ?? 0) || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+    let chosen: string | null = null;
+    for (let i = 0; i < candidates.length && chosen === null && i < TITLE_SCAN; i += TITLE_BATCH) {
+      const visible = new Set((await this.core.visible(viewer.profile, await this.core.loadMany(candidates.slice(i, i + TITLE_BATCH)))).map((l) => l.plan.id));
+      chosen = candidates.slice(i, i + TITLE_BATCH).find((p) => visible.has(p.id))?.id ?? null;
+    }
     const recap = zoneRecap(
       plans.flatMap((p) => {
         const kind = kindOf.get(p.placeId);
-        return kind ? [{ id: p.id, kind, title: p.title, titleOk: p.titleReview === 'ok', table: seats.filter((s) => s.planId === p.id && s.confirmedAt !== null).length, createdAt: p.createdAt }] : [];
+        return kind ? [{ id: p.id, kind, title: p.title, titleOk: p.id === chosen, table: tableOf.get(p.id) ?? 0, createdAt: p.createdAt }] : [];
       }),
     );
     if (!recap) return null;

@@ -167,10 +167,10 @@ export class MemoryModerationRepository implements ModerationRepository {
     }
   }
 
-  async resolvePlan(input: { planId: string; at: string; by: string; resolution: 'plan_title_ok' | 'plan_title_remove' }): Promise<number> {
+  async resolvePlan(input: { planId: string; hostId: string; reasons: readonly string[]; at: string; by: string; resolution: 'plan_title_ok' | 'plan_title_remove' }): Promise<number> {
     let n = 0;
     for (const r of this.rows()) {
-      if (r.handledAt !== null || r.planId !== input.planId) continue;
+      if (r.handledAt !== null || r.planId !== input.planId || r.targetUser !== input.hostId || !input.reasons.includes(r.reason)) continue;
       this.db.reportReviews.set(r.id, { handledAt: input.at, handledBy: input.by, resolution: input.resolution });
       n += 1;
     }

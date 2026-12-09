@@ -562,8 +562,10 @@ export class PlansUseCases {
     const viewer = await this.core.viewer(userId);
     const t = plansText.in(locale).placeRefused;
     const now = this.core.now();
-    if ((await this.core.places.countProposedSince(userId, new Date(now.getTime() - 86_400_000).toISOString())) >= PLACE_PROPOSALS_PER_DAY)
-      throw new DomainError('rate_limited', () => t.limit);
+    const since = new Date(now.getTime() - 86_400_000).toISOString();
+    if ((await this.core.places.countProposedSince(userId, since)) >= PLACE_PROPOSALS_PER_DAY) throw new DomainError('rate_limited', () => t.limit);
+    // Sans zone de domicile connue, le contrôle anti-domicile ne peut pas se faire : la proposition est refusée.
+    if (!viewer.home) throw new DomainError('content_refused', () => t.noHome);
     const point = { lat: body.point.latitude, lng: body.point.longitude };
     const zone = zoneOfPoint(point);
     const city = zone ? planCityOfZone(zone) : null;
@@ -573,7 +575,7 @@ export class PlansUseCases {
         : placeProposalProblem({ name: body.name, street: body.street ?? null, note: body.note ?? null, point, home: viewer.home, cityCenter: PLAN_CITY_AREAS[viewer.city].center, locale });
     if (problem || !zone || !city) throw new DomainError('content_refused', () => t[problem ?? 'far']);
     const at = this.core.stamp();
-    const place = await this.core.places.add({
+    const place = {
       id: this.core.ids.uuid(),
       zoneId: zone.id,
       city,
@@ -592,7 +594,10 @@ export class PlansUseCases {
       createdAt: at,
       proposedBy: userId,
       note: body.note ?? null,
-    });
+    } as const;
+    // La limite du jour, revérifiée sous verrou (deux envois simultanés ne la dépassent pas).
+    if ((await this.core.places.proposeChecked({ ...place, status: 'draft', source: 'suggestion' }, since, PLACE_PROPOSALS_PER_DAY)) === 'limit')
+      throw new DomainError('rate_limited', () => t.limit);
     return { id: place.id, status: 'draft' };
   }
 

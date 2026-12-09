@@ -61,6 +61,21 @@ describe('Lieux : proposer, relire, mention OpenStreetMap, chiffres', () => {
     expect(await errorCode(me.api.plans.proposePlace({ name: 'Encore un', kind: 'cafe', point: SQUARE }))).toBe('rate_limited');
   });
 
+  it('revue globale M2 : sans zone de domicile connue, refusé ; la limite du jour tient sous des envois simultanés', async () => {
+    const lost = await person('Nour');
+    await lost.api.vision.forgetLocation();
+    const refused = await apiError(lost.api.plans.proposePlace({ name: 'Square du Temple', kind: 'parc', point: SQUARE }));
+    expect(refused.code).toBe('content_refused');
+    expect(refused.message).toMatch(/Active ta position/);
+    expect([...db.planPlaces.values()].some((p) => p.proposedBy === lost.id)).toBe(false);
+    // Cinq envois en même temps : trois passent, jamais plus.
+    const busy = await person('Iris');
+    const names = ['Café Un', 'Café Deux', 'Café Trois', 'Café Quatre', 'Café Cinq'];
+    const results = await Promise.allSettled(names.map((name) => busy.api.plans.proposePlace({ name, kind: 'cafe', point: SQUARE })));
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(3);
+    expect([...db.planPlaces.values()].filter((p) => p.proposedBy === busy.id)).toHaveLength(3);
+  });
+
   it('administration : par ville, propositions d’abord ; valider exige « lieu public » ; corriger ; refuser ; jamais qui a proposé', async () => {
     const list = await admin().places('paris');
     expect(list.counts.draft).toBeGreaterThanOrEqual(3);

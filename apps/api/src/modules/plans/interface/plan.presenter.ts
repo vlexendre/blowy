@@ -13,6 +13,7 @@ import {
   type DistanceBand,
   type Locale,
   type PlanMoment,
+  DRINK_KINDS,
   RANK_POINTS,
   type RankPlan,
   type RankViewer,
@@ -109,6 +110,7 @@ export class PlanPresenter {
       seatConfirmed: seat.status === 'confirmed',
       chatOpen: chatOpen(loaded.plan.localDay, loaded.plan.timezone, this.core.now()),
       viewerPlus: plusFaces && entitlements(viewer.plus).planFaces,
+      seatIsHost: seat.role === 'host' || seat.userId === loaded.plan.hostId,
     });
     const checked = !!profile.avatarPath && !!profile.avatarCheckedAt && !profile.selfiePendingPath;
     return face === 'clear' && checked ? 'clear' : 'blurred';
@@ -215,7 +217,8 @@ export class PlanPresenter {
       if (!mine || others.length === 0) return null;
       const today = this.core.today();
       const agree = todayAgreement(mine.answers, others.map((o) => k.get(o.userId)?.answers ?? []), today);
-      if (agree.agreed >= 3) return others.length === 1 && others[0]?.role === 'host' ? t.answersHost(agree.agreed, agree.answered) : t.answers(agree.agreed, agree.answered);
+      // Les réponses ne sont dites qu'à partir de deux autres personnes (jamais celles d'une personne seule).
+      if (agree.agreed >= 3 && others.length >= 2) return t.answers(agree.agreed, agree.answered);
       if (mine.care.rythme === 'quotidien') {
         const n = others.filter((o) => k.get(o.userId)?.care.rythme === 'quotidien').length;
         if (n > 0) return t.careDaily(n);
@@ -229,7 +232,8 @@ export class PlanPresenter {
     const tastePhrase = (): string | null => {
       if (terms.tastes.includes('quartier')) return viewer.tastes.quartier === 'arrive' ? t.hostKnows : t.hostNew;
       if (terms.tastes.includes('table')) return viewer.tastes.table === 'lance' ? t.tableListens : t.tableTalks;
-      if (terms.tastes.includes('envie')) return viewer.tastes.envie === 'verre' ? t.drink : t.activity;
+      // La phrase suit le type de lieu du plan (un verre : bar, bistrot, café ; un truc à faire : le reste sauf restaurant).
+      if (terms.tastes.includes('envie')) return DRINK_KINDS.includes(loaded.place.kind) ? t.drink : t.activity;
       if (terms.tastes.includes('fin') && viewer.tastes.fin === 'tot') return t.early;
       return null;
     };
