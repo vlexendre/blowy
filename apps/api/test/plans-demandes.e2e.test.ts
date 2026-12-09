@@ -148,9 +148,16 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     const url = new URL(waiting.avatarUrl!);
     const bytes = Buffer.from(await (await fetch(`${w.baseUrl}${url.pathname}${url.search}`)).arrayBuffer()).toString('latin1');
     expect(bytes).toContain('plan-blur:');
+    // D9 : rien à gagner avec Minimoa+ tant que la seule autre place attend (aucun indice sur elle).
+    const free = await person('Louis', 'homme');
+    expect((await free.api.plans.get(p.id)).plusFaces).toBe(0);
     // Une fois la place confirmée (une autre femme s'assoit), elle devient nette pour Minimoa+, toujours sans prénom.
     const other = await person('Salomé', 'femme');
     await other.api.plans.join(p.id);
+    expect((await free.api.plans.get(p.id)).plusFaces).toBe(1);
+    expect((await plus.api.plans.get(p.id)).plusFaces).toBe(0);
+    // Une place confirmée de la tablée : elle voit déjà les visages, Minimoa+ n'y changerait rien.
+    expect((await other.api.plans.get(p.id)).plusFaces).toBe(0);
     const after = await plus.api.plans.get(p.id);
     expect(after.seats.filter((s) => !s.host).every((s) => s.face === 'clear' && s.displayName === null)).toBe(true);
     expect(after.seats.find((s) => s.host)?.face).not.toBe('clear');

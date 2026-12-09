@@ -26,6 +26,7 @@ import {
   distanceKm,
   entitlements,
   isActiveSeat,
+  isPlanTerminal,
   localClock,
   planMoment,
   rankPlans,
@@ -394,10 +395,11 @@ export class PlanPresenter {
     const my = this.my(loaded, me);
     const confirmedSeat = my === 'confirmed' || (my === 'host' && this.core.mySeat(loaded, me)?.status === 'confirmed');
     const knowsVenue = my === 'host' || my === 'confirmed';
-    const [seats, tour, unread] = await Promise.all([
+    const [seats, tour, unread, plusFaces] = await Promise.all([
       this.seats(viewer, loaded, ctx),
       my === 'host' ? this.tour(loaded) : Promise.resolve(null),
       confirmedSeat ? this.unread(loaded, me) : Promise.resolve(0),
+      this.plusFaces(viewer, loaded),
     ]);
     return {
       ...card,
@@ -420,7 +422,29 @@ export class PlanPresenter {
       shareUrl: plan.shareCode ? `${this.core.env.webUrl.replace(/\/$/, '')}/p/${plan.shareCode}` : null,
       ...(my === 'none' && place.city !== viewer.city && !viewer.plus ? { plusRequired: true } : {}),
       minTable: plan.minTable,
+      plusFaces,
     };
+  }
+
+  /**
+   * D9 · Ce que Minimoa+ montrerait sur cette fiche : 1 si au moins une place deviendrait nette pour moi avec Minimoa+
+   * (`tableFace` avec `viewerPlus`, photo contrôlée, ni la mienne ni celle de qui pose), sinon 0. Jamais un compte exact :
+   * la différence avec les places prises dirait combien attendent. 0 pour un membre Minimoa+, au lendemain, ou quand
+   * rien ne changerait.
+   */
+  async plusFaces(viewer: PlanViewer, loaded: LoadedPlan): Promise<number> {
+    if (entitlements(viewer.plus).planFaces || isPlanTerminal(loaded.plan.status)) return 0;
+    const me = viewer.profile.id;
+    const others = tableOf(loaded.seats).filter((s) => s.userId !== me && s.status === 'confirmed' && s.role !== 'host' && s.userId !== loaded.plan.hostId);
+    if (others.length === 0) return 0;
+    const shown = await this.core.audience.visible(me, others.map((s) => s.userId), 'table');
+    const profileOf = new Map(shown.map((p) => [p.id, p]));
+    const plusViewer: PlanViewer = { ...viewer, plus: true };
+    const gained = others.some((seat) => {
+      const profile = profileOf.get(seat.userId);
+      return !!profile && this.faceOf(viewer, loaded, seat, profile) !== 'clear' && this.faceOf(plusViewer, loaded, seat, profile) === 'clear';
+    });
+    return gained ? 1 : 0;
   }
 
   /** La tournée (qui pose) : personnes à qui le plan a été montré, et celles qui y ont une place (« ont dit oui »). */

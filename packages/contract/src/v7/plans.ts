@@ -137,6 +137,12 @@ export const PlanDetailZ = PlanCardZ.extend({
   plusRequired: z.boolean().optional(),
   /** Seuil de confirmation figé à la pose : 2 (« dès qu’une personne dit oui ») ou 3 (« dès deux personnes »). */
   minTable: z.union([z.literal(2), z.literal(3)]).optional(),
+  /**
+   * D9 · Minimoa+ montrerait-il un visage de plus ici ? 1 si au moins une place confirmée (hors qui pose, hors moi)
+   * deviendrait nette, sinon 0 (déjà Minimoa+, lendemain, rien à gagner). Jamais un compte exact : aucun indice sur une
+   * place en attente. L'app n'affiche « Voir les visages » que si > 0.
+   */
+  plusFaces: count.optional(),
 });
 export type PlanDetail = z.infer<typeof PlanDetailZ>;
 
