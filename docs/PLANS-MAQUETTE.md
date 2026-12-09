@@ -755,3 +755,16 @@ L'app devient claire, chaude et premium (référence : Tolan), avec un mode somb
 - **Honnêteté obligatoire** : aucun texte ne promet plus le flou à tous ; formule « Floue pour tous, sauf les membres Minimoa+ ». Avant le code : mettre à jour la politique de confidentialité, l'écran de vérification photo et l'ADR (§1.4, flou côté serveur : l'adresse de la photo nette est envoyée aux comptes Minimoa+).
 - **Garde-fou proposé, à valider** : réglage « Rester floue jusqu'à la confirmation ».
 - **Drapeaux** : emoji d'Apple pour pays, ville et langues parlées, un par élément ; jamais dans les titres de plans.
+
+### 9.15 Arrondis (fondateur, 9/12/2026, 12 h 30)
+Un poil moins d'arrondi, et des arrondis **concentriques** : rayon intérieur = rayon extérieur − marge intérieure (jamais en dessous de 6 px).
+| Élément | Rayon |
+|---|---|
+| Scène du minimoa, feuille | 28 px |
+| Carte | 22 px (marge 14 px → contenu, bouton ou vignette dedans : 8 px) |
+| Carte compacte (ligne de liste dans une carte, marge 10 px) | 18 px → vignette 8 px |
+| Bouton principal hors carte | 14 px (fin de la pilule pleine) ; dans une carte : rayon carte − marge |
+| Champ, puce de choix | 12 px |
+| Puce / pastille de texte, onglet actif | 10 px ; barre d'onglets 24 px, actif 24 − marge 6 = 18 px |
+| Avatars, disques de soins, boutons ronds flottants | cercle (inchangé) |
+Toute imbrication respecte la règle : la marge entre deux bords est constante tout autour du coin.
