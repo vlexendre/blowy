@@ -19,7 +19,8 @@ import { errorText } from '@/features/links';
 import { usePushIntroOnce, usePushPermission } from '@/features/notifications';
 import { useLivePet, usePetSleep, useUnlocks } from '@/features/pet';
 import { cardFaces, livePlans, mapPlans, PLACE_OBJET, planInfo, usePlansHome } from '@/features/plans';
-import { useDailySeance } from '@/features/seance';
+import { useDailySeance, useSeanceResults } from '@/features/seance';
+import { PeopleOfDay } from '@/features/encounters/blocks';
 import { plans as plansText } from '@/locales/plans';
 import { UnlockCelebration } from '@/features/pet/UnlockCelebration';
 import { accueil as t } from '@/locales/accueil';
@@ -42,6 +43,9 @@ export default function PetHome() {
   const [refreshing, setRefreshing] = useState(false);
 
   const cm = chemin.data;
+  // « Ta personne du jour » (cœur 1:1) : celle de la séance de ce jour, si elle vient d'être faite sur cet appareil.
+  // Emplacement en attendant la carte de la maquette (composants existants, aucun style nouveau).
+  const todayPeople = useSeanceResults((r) => (cm?.day ? r.results[cm.day]?.people : undefined));
   const state = homeState({ today: cm?.state ?? null, asleep, shape: p?.shape ?? '' });
   const openSeance = useCallback(() => router.push('/chemin/seance'), [router]);
 
@@ -132,6 +136,7 @@ export default function PetHome() {
                 }
               />
             )}
+            {todayPeople?.length ? <PeopleOfDay people={todayPeople} /> : null}
             {h ? (
               <TonightCard
                 title={tonightCount > 0 ? plansText.tonightBlock.title(tonightCount) : plansText.tonightBlock.empty}

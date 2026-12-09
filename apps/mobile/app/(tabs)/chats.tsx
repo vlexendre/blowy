@@ -1,5 +1,6 @@
 /**
- * Onglet Chats (V7-Chats) : « Plans en cours » (les miens, posés ou rejoints, encore vivants), puis « Tes liens », et
+ * Onglet Chats : les coucous reçus et les présentations du jour en tête, puis « Tes liens » (les conversations à
+ * deux), puis « Plans en cours » (les miens, posés ou rejoints, encore vivants), et
  * « Déjà croisés » replié tout en bas (rencontres passées, ADA 2027). Les bonjours reçus vivent dans Quartier (un
  * évènement, un seul endroit). Ni bandeau de série ni « + » (§3.13) : on rencontre par les plans.
  */
@@ -27,6 +28,7 @@ import { RefreshControl } from 'react-native';
 
 import { ScreenMotion } from '@/core';
 import { historyEntry, useEncounterHistory, useEncounters } from '@/features/encounters';
+import { EncountersBlock } from '@/features/encounters/blocks';
 import { isMyTurn, isNewLink, sortLinks, timeLabel, useLinks, usePrefetchLink } from '@/features/links';
 import { usePet } from '@/features/pet';
 import { cardFaces, livePlans, PLACE_OBJET, planInfo, useMyPlans, whenLabel } from '@/features/plans';
@@ -89,39 +91,9 @@ export default function ChatsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.mute} />}
       >
         {/* Plans en cours (V7-Chats) : les miens, posés ou rejoints, encore vivants ; une ligne chacun → la fiche. */}
-        {plansNow.length > 0 ? (
-          <Stack gap={6}>
-            <Text variant="bodyBold" size={18} accessibilityRole="header">
-              {plansText.chats.title}
-            </Text>
-            <Card padding="sm">
-              {plansNow.map((p, i) => {
-                const confirmed = p.status === 'confirmed' && p.my === 'confirmed';
-                return (
-                  <PlanRow
-                    key={p.id}
-                    title={p.title}
-                    info={whenLabel(p)}
-                    objet={PLACE_OBJET[p.place.kind]}
-                    seats={cardFaces(p)}
-                    seatsA11y={plansText.seatsA11y(p.seatsTaken, p.capacity)}
-                    confirmed={confirmed}
-                    divider={i < plansNow.length - 1}
-                    onPress={() =>
-                      router.push(confirmed ? { pathname: '/plan/[id]/chat', params: { id: p.id } } : { pathname: '/plan/[id]', params: { id: p.id } })
-                    }
-                    accessibilityLabel={plansText.chats.rowA11y(
-                      p.title,
-                      planInfo(p),
-                      confirmed ? plansText.chats.confirmed : plansText.chats.waiting,
-                      p.unread,
-                    )}
-                  />
-                );
-              })}
-            </Card>
-          </Stack>
-        ) : null}
+
+        {/* Cœur 1:1 : les coucous reçus et les présentations du jour, en tête (GET /v1/encounters). */}
+        <EncountersBlock petName={pet.data?.pet.name ?? ''} />
 
         {/* « Tes liens », même sans plan en cours (V7-Chats). */}
         {list.length > 0 ? (
@@ -191,6 +163,41 @@ export default function ChatsScreen() {
             ))}
           </LinkList>
         )}
+        {/* Les chats de plans après les conversations à deux. */}
+        {plansNow.length > 0 ? (
+          <Stack gap={6}>
+            <Text variant="bodyBold" size={18} accessibilityRole="header">
+              {plansText.chats.title}
+            </Text>
+            <Card padding="sm">
+              {plansNow.map((p, i) => {
+                const confirmed = p.status === 'confirmed' && p.my === 'confirmed';
+                return (
+                  <PlanRow
+                    key={p.id}
+                    title={p.title}
+                    info={whenLabel(p)}
+                    objet={PLACE_OBJET[p.place.kind]}
+                    seats={cardFaces(p)}
+                    seatsA11y={plansText.seatsA11y(p.seatsTaken, p.capacity)}
+                    confirmed={confirmed}
+                    divider={i < plansNow.length - 1}
+                    onPress={() =>
+                      router.push(confirmed ? { pathname: '/plan/[id]/chat', params: { id: p.id } } : { pathname: '/plan/[id]', params: { id: p.id } })
+                    }
+                    accessibilityLabel={plansText.chats.rowA11y(
+                      p.title,
+                      planInfo(p),
+                      confirmed ? plansText.chats.confirmed : plansText.chats.waiting,
+                      p.unread,
+                    )}
+                  />
+                );
+              })}
+            </Card>
+          </Stack>
+        ) : null}
+
         {/* Rencontres passées (liés, rangés, pas cette fois, en attente), repliées en bas : jamais une personne bloquée. */}
         <EncounterHistory
           title={voisins.history}

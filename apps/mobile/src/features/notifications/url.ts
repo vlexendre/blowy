@@ -40,10 +40,11 @@ const SHORT: readonly [RegExp, (id: string) => string][] = [
   [/^plus\/?$/, () => '/moi/blowy-plus'],
   // Carte et Rencontres réunies dans l'onglet Quartier (ADA 2027) : les anciens liens (notifications, widgets) y mènent.
   [/^carte\/?$/, () => '/quartier'],
-  [/^rencontres\/?$/, () => '/quartier'],
+  // Coucous reçus et présentations du jour : en tête de l'onglet Chats (cœur 1:1).
+  [/^rencontres\/?$/, () => '/chats'],
   [/^quartier\/?$/, () => '/quartier'],
   // Rappel du matin de Ton chemin (docs/CHEMIN.md) : l'accueil, ouvert sur la séance du jour.
-  [/^chemin\/?$/, () => '/pet?chemin=1'],
+  [/^chemin\/?$/, () => '/chemin/seance'],
 ];
 
 /**

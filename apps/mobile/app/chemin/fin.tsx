@@ -1,5 +1,6 @@
 /**
- * Fin de séance, un seul écran (V7-FinSeance) : « Séance faite » et la série en haut ; puis ce que le minimoa a trouvé
+ * Fin de séance, un seul écran (V7-FinSeance) : « Séance faite » et la série en haut ; « Ta personne du jour »
+ * (`SeanceResult.people`, « Faire signe ») en premier ; puis ce que le minimoa a trouvé
  * pour ce soir (`SeanceResult`) : mon plan confirmé (« Ce soir, tu sors » → le chat), le plan qu'il tend (« Ce soir, pour
  * toi », sa phrase, « J’en suis » en une touche), ou rien (« Rien ce soir, pour l’instant », « Poser le premier plan »).
  * Ce qu'il a retenu de tes réponses parle dans sa bulle. Aucune vente, aucun palier fêté.
@@ -8,6 +9,7 @@ import { Banner, Button, NoticePanel, PlanFloatCard, ScreenTemplate, SeanceBar, 
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { ScreenMotion } from '@/core';
+import { PeopleOfDay } from '@/features/encounters/blocks';
 import { errorText } from '@/features/links';
 import { usePet } from '@/features/pet';
 import { cardFaces, planInfo, useJoinPlan } from '@/features/plans';
@@ -46,6 +48,8 @@ export default function Fin() {
 
   const open = (id: string) => router.replace({ pathname: '/plan/[id]', params: { id } });
   const mine = result.mine;
+  // « Ta personne du jour » en premier, avant le plan de ce soir (cœur 1:1) ; vide : la raison de l'API.
+  const people = result.people ? <PeopleOfDay people={result.people} empty={result.peopleEmpty} /> : null;
   const tonight = result.tonight;
   const head = (title: string, objet: 'etoile' | 'nuage' | 'cotillon', line: string | null, bubble: string | null) => (
     <SeanceEndHead title={title.toUpperCase()} objet={objet} line={line} species={species} outfit={pet?.outfit ?? null} bubble={bubble} name={pet?.name} focusTitle />
@@ -66,6 +70,7 @@ export default function Fin() {
         >
           <Stack gap={12}>
             {head(t.fin.youGo, 'cotillon', null, result.learned)}
+            {people}
             <PlanFloatCard title={mine.title} info={planInfo(mine)} seats={cardFaces(mine)} seatsA11y={t.seatsA11y(mine.seatsTaken, mine.capacity)} onOpen={() => open(mine.id)} openA11y={t.quartier.openPlan(mine.title)} />
           </Stack>
         </ScreenTemplate>
@@ -101,6 +106,7 @@ export default function Fin() {
         >
           <Stack gap={12}>
             {head(t.fin.forYou, 'etoile', result.todayIn?.line ?? null, tonight.why ?? result.learned)}
+            {people}
             <PlanFloatCard title={p.title} info={planInfo(p)} seats={cardFaces(p)} seatsA11y={t.seatsA11y(p.seatsTaken, p.capacity)} onOpen={() => open(p.id)} openA11y={t.quartier.openPlan(p.title)} />
           </Stack>
         </ScreenTemplate>
@@ -111,7 +117,10 @@ export default function Fin() {
   return (
     <ScreenMotion>
       <ScreenTemplate header={header} footer={<Button label={t.fin.poseFirst} block onPress={() => router.replace('/plan/poser')} />}>
-        {head(t.fin.nothing, 'nuage', result.todayIn?.line ?? t.fin.nothingLine(pet?.name ?? ''), result.learned)}
+        <Stack gap={12}>
+          {head(t.fin.nothing, 'nuage', result.todayIn?.line ?? t.fin.nothingLine(pet?.name ?? ''), result.learned)}
+          {people}
+        </Stack>
       </ScreenTemplate>
     </ScreenMotion>
   );
