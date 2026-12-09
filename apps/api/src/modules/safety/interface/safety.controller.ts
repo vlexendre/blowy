@@ -4,6 +4,8 @@ import type { z } from 'zod';
 import type { AuthUser } from '../../../integrations/auth/ports';
 import { CurrentUser } from '../../../shared/auth.guard';
 import { RateLimit } from '../../../shared/user-rate-limit';
+import { ReqLocale } from '../../../shared/locale';
+import type { Locale } from '@blowy/content';
 import { ZodPipe } from '../../../shared/zod.pipe';
 import { Blocks } from '../application/blocks.usecase';
 import { Report } from '../application/report.usecase';
@@ -29,13 +31,13 @@ export class SafetyController {
   @Post('plans/:id/block')
   async blockSeat(@CurrentUser() user: AuthUser, @Param('id', new ZodPipe(Uuid)) planId: string, @Body(new ZodPipe(PlanBlockBody)) body: PlanBlockBody): Promise<{ ok: true }> {
     const target = await this.plans.blockTarget(user.userId, planId, body.seatKey);
-    await this.blocks.block(user.userId, target, true);
+    await this.blocks.block(user.userId, target, { planId });
     return { ok: true };
   }
 
   @Get('blocks')
-  async list(@CurrentUser() user: AuthUser): Promise<Blocked[]> {
-    return this.blocks.list(user.userId);
+  async list(@CurrentUser() user: AuthUser, @ReqLocale() locale: Locale): Promise<Blocked[]> {
+    return this.blocks.list(user.userId, locale);
   }
 
   @Delete('blocks/:userId')

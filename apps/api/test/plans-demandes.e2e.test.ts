@@ -63,11 +63,23 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect(db.reports.at(-1)).toMatchObject({ targetUser: tom.id, planId: p.id, reason: 'pas_la_photo' });
     expect(await errorCode(curieux.api.safety.report({ planId: p.id, seatKey: 'inconnue-123', reason: 'autre' }))).toBe('not_found');
     expect(await errorCode(curieux.api.safety.report({ reason: 'autre' }))).toBe('invalid');
-    // Bloquer par la clé : fait, mais absent de « Personnes bloquées » (le prénom serait révélé).
+    // Bloquer par la clé : fait ; « Personnes bloquées » le montre sans prénom ni visage, sous une référence opaque.
     await curieux.api.plans.block(p.id, tomSeat!.key);
     expect(db.blocks.get(`${curieux.id}:${tom.id}`)?.viaPlan).toBe(true);
-    expect(await curieux.api.safety.blocks()).toEqual([]);
+    const [entry] = await curieux.api.safety.blocks();
+    expect(entry?.kind).toBe('plan');
+    expect(entry?.displayName).toMatch(/^Une personne du plan « Qui pour refaire le monde » · /);
+    expect(entry?.userId).not.toBe(tom.id);
+    expect(JSON.stringify(entry)).not.toContain('Tom');
     expect(await errorCode(curieux.api.plans.get(p.id))).toBe('not_found');
+    // Titre retiré : la ligne ne le cite plus.
+    db.plans.set(p.id, { ...db.plans.get(p.id)!, titleReview: 'removed' });
+    expect((await curieux.api.safety.blocks())[0]?.displayName).toMatch(/^Une personne d’un plan du /);
+    db.plans.set(p.id, { ...db.plans.get(p.id)!, titleReview: 'pending' });
+    // Levable, par la référence.
+    await curieux.api.safety.unblock(entry!.userId);
+    expect(db.blocks.has(`${curieux.id}:${tom.id}`)).toBe(false);
+    expect((await curieux.api.plans.get(p.id)).id).toBe(p.id);
     // La clé est propre au plan : la même personne a une autre clé ailleurs.
     const p2 = await pose(tom.api, '22:30', 'Dernier verre au comptoir');
     const keyElsewhere = (await host.api.plans.get(p2.id)).seats.find((s) => s.host)?.key;

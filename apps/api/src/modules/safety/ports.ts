@@ -2,8 +2,12 @@ export interface BlockRecord {
   blocker: string;
   blocked: string;
   createdAt: string;
-  /** Fait depuis une tablée par la clé d'une place : identité jamais révélée, absent de la liste des bloqués. */
+  /** Fait depuis une tablée par la clé d'une place : identité jamais révélée (montré sans prénom ni visage). */
   viaPlan?: boolean;
+  /** Le plan d'où vient ce blocage (null s'il a été supprimé). */
+  viaPlanId?: string | null;
+  /** Référence opaque pour lever un blocage fait depuis une tablée (jamais l'identifiant de la personne). */
+  ref?: string | null;
 }
 
 export interface BlocksRepository {

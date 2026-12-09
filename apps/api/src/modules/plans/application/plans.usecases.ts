@@ -629,7 +629,7 @@ export class PlansUseCases {
 
   /** La personne d'une place, par sa clé opaque (propre au plan) ; introuvable sinon. Jamais renvoyée à l'app. */
   private seatUser(loaded: LoadedPlan, seatKey: string): string {
-    const seat = loaded.seats.find((s) => seatKeyOf(s) === seatKey);
+    const seat = loaded.seats.find((s) => seatKeyOf(this.core.env.planSeatKeySecret, s) === seatKey);
     if (!seat) throw new DomainError('not_found');
     return seat.userId;
   }

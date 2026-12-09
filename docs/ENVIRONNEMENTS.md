@@ -35,6 +35,7 @@ Les valeurs secrètes ne vont que dans les tableaux de bord (Railway, Cloudflare
 | `MAIL_ALLOWLIST` | (ignorée) | adresses et `@domaines` de l'équipe |
 | `ADMIN_EMAILS` | | l'équipe |
 | `INTERNAL_TICK_SECRET` | | **un autre secret** |
+| `PLAN_SEAT_KEY_SECRET` | facultatif (défaut : dérivé de la clé de service) ; une fois posé, ne plus le changer (les clés des places changeraient) | idem, **un autre secret** |
 | `APPLE_BUNDLE_ID` | (défaut `app.blowy`) | `app.blowy.dev` |
 | `APPLE_APP_APPLE_ID` | requis | facultatif (Apple ID de « Minimoa Dev ») |
 | `APPLE_ACCEPT_SANDBOX` | | (défaut `1` ; `0` refusé en staging) |

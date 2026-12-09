@@ -8,12 +8,16 @@ import type { GroupMembersRepository, GroupMessagesRepository } from '../../grou
 import { GROUP_MEMBERS, GROUP_MESSAGES } from '../../groups/tokens';
 import type { LinksRepository } from '../../links/ports';
 import type { Profile, ProfilesRepository } from '../../me/ports';
+import { type Locale, formatDate, plansText } from '@blowy/content';
 import { PlanExits } from '../../plans/application/plan-exits';
+import type { PlansRepository } from '../../plans/ports';
+import { PLANS } from '../../plans/tokens';
 import type { BlocksRepository } from '../ports';
 
 export interface BlockedPerson {
   userId: string;
   displayName: string;
+  kind?: 'person' | 'plan';
 }
 
 /** Bloquer coupe tout : le lien est archivé, la personne disparaît des rencontres (dans les deux sens), on quitte les groupes et les tablées partagés. */
@@ -28,14 +32,20 @@ export class Blocks {
     @Inject(GROUP_MESSAGES) private readonly groupMessages: GroupMessagesRepository,
     @Inject(IDS) private readonly ids: Ids,
     @Inject(PlanExits) private readonly planExits: PlanExits,
+    @Inject(PLANS) private readonly plans: PlansRepository,
   ) {}
 
-  /** `viaPlan` : bloqué depuis une tablée par la clé d'une place (identité jamais révélée, absent de `list`). */
-  async block(userId: string, targetId: string, viaPlan = false): Promise<void> {
+  /** `viaPlan` : bloqué depuis une tablée par la clé d'une place (identité jamais révélée : `list` le montre sans prénom). */
+  async block(userId: string, targetId: string, viaPlan: { planId: string } | null = null): Promise<void> {
     if (userId === targetId) throw new DomainError('invalid', errorText('blockSelf'));
     if (!(await this.profiles.findById(targetId))) throw new DomainError('not_found', errorText('personNotFound'));
     const me = await this.profiles.findById(userId);
-    await this.blocks.add({ blocker: userId, blocked: targetId, createdAt: this.clock.now().toISOString(), viaPlan });
+    await this.blocks.add({
+      blocker: userId,
+      blocked: targetId,
+      createdAt: this.clock.now().toISOString(),
+      ...(viaPlan ? { viaPlan: true, viaPlanId: viaPlan.planId, ref: this.ids.uuid() } : {}),
+    });
     const [a, b] = userId < targetId ? [userId, targetId] : [targetId, userId];
     const link = await this.links.findBetween(a, b);
     if (link && link.status !== 'archived') await this.links.save({ ...link, status: 'archived' });
@@ -45,15 +55,27 @@ export class Blocks {
     await this.planExits.onBlock(userId, targetId);
   }
 
+  /** `targetId` : la personne, ou la référence opaque d'un blocage fait depuis une tablée. */
   async unblock(userId: string, targetId: string): Promise<void> {
-    await this.blocks.remove(userId, targetId);
+    const viaPlan = (await this.blocks.listBy(userId)).find((b) => b.viaPlan && b.ref === targetId);
+    await this.blocks.remove(userId, viaPlan ? viaPlan.blocked : targetId);
   }
 
-  async list(userId: string): Promise<BlockedPerson[]> {
-    // Un blocage fait depuis une tablée floue ne s'affiche pas : la liste donnerait son prénom.
-    const rows = (await this.blocks.listBy(userId)).filter((r) => !r.viaPlan);
-    const profiles = new Map((await this.profiles.findByIds(rows.map((r) => r.blocked))).map((p): [string, Profile] => [p.id, p]));
-    return rows.flatMap((r) => {
+  async list(userId: string, locale: Locale = 'fr'): Promise<BlockedPerson[]> {
+    const rows = await this.blocks.listBy(userId);
+    const known = rows.filter((r) => !r.viaPlan);
+    const profiles = new Map((await this.profiles.findByIds(known.map((r) => r.blocked))).map((p): [string, Profile] => [p.id, p]));
+    const plans = new Map((await this.plans.findMany(rows.flatMap((r) => (r.viaPlan && r.viaPlanId ? [r.viaPlanId] : [])))).map((p) => [p.id, p]));
+    const t = plansText.in(locale).blocked;
+    return rows.flatMap((r): BlockedPerson[] => {
+      if (r.viaPlan) {
+        // Depuis une tablée : ni prénom ni visage ; le titre du plan seulement s'il n'a pas été retiré.
+        if (!r.ref) return [];
+        const plan = r.viaPlanId ? plans.get(r.viaPlanId) : undefined;
+        const date = formatDate(locale, new Date(r.createdAt), { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
+        const titled = plan && plan.status !== 'removed' && plan.titleReview !== 'removed';
+        return [{ userId: r.ref, displayName: titled ? t.ofPlan(plan.title, date) : t.ofPlanOn(date), kind: 'plan' }];
+      }
       const p = profiles.get(r.blocked);
       return p ? [{ userId: p.id, displayName: p.displayName }] : [];
     });

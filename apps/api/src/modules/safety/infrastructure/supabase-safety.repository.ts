@@ -7,6 +7,8 @@ interface BlockRow {
   blocked: string;
   created_at: string;
   via_plan?: boolean;
+  via_plan_id?: string | null;
+  ref?: string | null;
 }
 
 export class SupabaseBlocksRepository implements BlocksRepository {
@@ -18,7 +20,7 @@ export class SupabaseBlocksRepository implements BlocksRepository {
 
   async add(b: BlockRecord): Promise<void> {
     const { error } = await this.table.upsert(
-      { blocker: b.blocker, blocked: b.blocked, created_at: b.createdAt, via_plan: b.viaPlan ?? false },
+      { blocker: b.blocker, blocked: b.blocked, created_at: b.createdAt, via_plan: b.viaPlan ?? false, via_plan_id: b.viaPlanId ?? null, ref: b.ref ?? null },
       { onConflict: 'blocker,blocked', ignoreDuplicates: true },
     );
     check(error, 'blocage');
@@ -32,7 +34,7 @@ export class SupabaseBlocksRepository implements BlocksRepository {
   async listBy(blocker: string): Promise<BlockRecord[]> {
     const { data, error } = await this.table.select('*').eq('blocker', blocker).order('created_at', { ascending: false });
     check(error, 'lecture des blocages');
-    return (data as BlockRow[]).map((r) => ({ blocker: r.blocker, blocked: r.blocked, createdAt: iso(r.created_at), viaPlan: r.via_plan ?? false }));
+    return (data as BlockRow[]).map((r) => ({ blocker: r.blocker, blocked: r.blocked, createdAt: iso(r.created_at), viaPlan: r.via_plan ?? false, viaPlanId: r.via_plan_id ?? null, ref: r.ref ?? null }));
   }
 
   async blockedEitherWay(userId: string): Promise<Set<string>> {

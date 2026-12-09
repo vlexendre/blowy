@@ -208,7 +208,10 @@ export type Database = {
         { id: number; target_user: string; words: string[]; voter_hash: string; created_at: string },
         'id' | 'created_at'
       >;
-      blocks: Table<{ blocker: string; blocked: string; created_at: string; via_plan: boolean }, 'created_at' | 'via_plan'>;
+      blocks: Table<
+        { blocker: string; blocked: string; created_at: string; via_plan: boolean; via_plan_id: string | null; ref: string | null },
+        'created_at' | 'via_plan' | 'via_plan_id' | 'ref'
+      >;
       reports: Table<
         {
           id: number;

@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 /** Variables d'environnement validées au démarrage : l'API refuse de démarrer si elles sont incohérentes. */
 import { z } from 'zod';
 import { type PlateformeEnv, loadPlateformeEnv } from './plateforme.env';
@@ -50,6 +51,11 @@ const EnvSchema = z
      * sans rien effacer, `on` efface, `off` ne fait rien.
      */
     MEDIA_SWEEP: z.preprocess(emptyToUndefined, z.enum(['dry', 'on', 'off']).default('dry')),
+    /**
+     * Plans : secret de la clé opaque d'une place (`PlanSeat.key`, HMAC-SHA256). Absent : dérivé de la clé de service
+     * Supabase (jamais commitée), ou valeur locale en mode mémoire.
+     */
+    PLAN_SEAT_KEY_SECRET: optionalString,
   })
   .superRefine((env, ctx) => {
     if (env.BLOWY_ENV === 'production' && env.BLOWY_ADAPTERS === 'memory') {
@@ -118,6 +124,8 @@ export interface Env {
   appVersions: AppVersionsEnv;
   /** Minimoas animés (Masko) par espèce : docs/MOTION.md. */
   mascots: MascotsEnv;
+  /** Secret HMAC de la clé opaque d'une place de plan (`PLAN_SEAT_KEY_SECRET`). */
+  planSeatKeySecret: string;
   /** Semis au démarrage (démo locale en mémoire seulement) ; null sinon. */
   seed: SeedBootEnv | null;
   /** Ménage des photos de profil orphelines : `dry` (compte seulement), `on` (efface), `off`. */
@@ -172,5 +180,8 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
         ? { cities: e.BLOWY_SEED_CITIES.split(','), perCity: e.BLOWY_SEED_PER_CITY ?? null, seed: e.BLOWY_SEED ?? 1, adoptNewcomers: e.BLOWY_SEED_ADOPT === '1', source }
         : null,
     mediaSweep: e.MEDIA_SWEEP,
+    planSeatKeySecret:
+      e.PLAN_SEAT_KEY_SECRET ??
+      (e.SUPABASE_SERVICE_ROLE_KEY ? createHmac('sha256', e.SUPABASE_SERVICE_ROLE_KEY).update('minimoa/plan-seat-key').digest('hex') : 'local-plan-seat-key'),
   };
 }

@@ -5,7 +5,7 @@
  *   de qui pose), visages flous (`Audience.tableFace`) ;
  * - les nombres (`tour`, `seatsTaken`, compteurs) sont réels.
  */
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { plansText } from '@blowy/content';
 import type { MyPlan, PlanCard, PlanDetail, PlanMessage, PlanSeat, PublicPet } from '@blowy/contract';
@@ -47,8 +47,11 @@ const SATURDAY = 5;
 /** Messages relus pour trouver le dernier visible de l'aperçu. */
 const PREVIEW_SCAN = 30;
 
-/** Clé opaque et stable d'une place pour ce plan : ni identifiant, ni rang (empreinte de la clé de la ligne). */
-export const seatKeyOf = (seat: Pick<PlanSeatRecord, 'id'>): string => createHash('sha256').update(`plan-seat:${seat.id}`).digest('base64url').slice(0, 16);
+/**
+ * Clé opaque et stable d'une place pour ce plan : ni identifiant, ni rang. HMAC-SHA256 de la clé de la ligne avec un
+ * secret serveur : impossible à recalculer depuis un identifiant, et propre au plan (une ligne par plan et personne).
+ */
+export const seatKeyOf = (secret: string, seat: Pick<PlanSeatRecord, 'id'>): string => createHmac('sha256', secret).update(`plan-seat:${seat.id}`).digest('base64url').slice(0, 22);
 
 @Injectable()
 export class PlanPresenter {
@@ -218,7 +221,7 @@ export class PlanPresenter {
       const named = seat.userId === me || (face === 'clear' && this.core.mySeat(loaded, me)?.status === 'confirmed' && seat.status === 'confirmed');
       return [
         {
-          key: seatKeyOf(seat),
+          key: seatKeyOf(this.core.env.planSeatKeySecret, seat),
           host,
           me: seat.userId === me,
           face,
@@ -354,7 +357,7 @@ export class PlanPresenter {
           author,
           authorName:
             author === 'pet' ? (m.eventVars.minimoa ?? hostPet?.name ?? null) : author === 'me' ? viewer.profile.displayName : author === 'other' ? (m.authorId ? (names.get(m.authorId) ?? null) : null) : null,
-          seatKey: seat && author !== 'pet' && author !== 'system' ? seatKeyOf(seat) : null,
+          seatKey: seat && author !== 'pet' && author !== 'system' ? seatKeyOf(this.core.env.planSeatKeySecret, seat) : null,
           kind: m.kind,
           body: this.text(m, locale),
           createdAt: m.createdAt,

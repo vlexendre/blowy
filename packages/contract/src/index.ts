@@ -572,7 +572,14 @@ export type WordsBody = z.infer<typeof WordsBody>;
 
 // ── Sécurité ───────────────────────────────────────────────────────────────
 export const BlockBody = z.object({ userId: Uuid });
-export const BlockedZ = z.object({ userId: Uuid, displayName: z.string() });
+export const BlockedZ = z.object({
+  /** La personne ; pour un blocage fait depuis une tablée (`kind: 'plan'`) : une référence opaque, à passer pour débloquer. */
+  userId: Uuid,
+  /** Prénom ; depuis une tablée : « Une personne du plan « … » · 9 déc. » (ni prénom ni visage). */
+  displayName: z.string(),
+  /** `plan` : bloqué depuis une tablée, sans que son identité ait été révélée. Absent : une personne connue. */
+  kind: z.enum(['person', 'plan']).optional(),
+});
 export type Blocked = z.infer<typeof BlockedZ>;
 export const REPORT_REASONS = [
   'harcelement',

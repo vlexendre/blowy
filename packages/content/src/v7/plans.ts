@@ -15,6 +15,11 @@ export const plansText = defineMessages({
     },
     /** Prénom remplacé quand il ne peut pas être dit (place encore floue). */
     someone: 'Quelqu’un',
+    /** « Personnes bloquées » : un blocage fait depuis une tablée, sans prénom ni visage. */
+    blocked: {
+      ofPlan: (title: string, date: string): string => `Une personne du plan « ${title} » · ${date}`,
+      ofPlanOn: (date: string): string => `Une personne d’un plan du ${date}`,
+    },
     /** Les cinq questions de l'inscription (maquette §3.12) : la question, et pour chaque choix son libellé et sa ligne. */
     tastes: {
       envie: {
