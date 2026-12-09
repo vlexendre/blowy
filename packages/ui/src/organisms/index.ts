@@ -96,6 +96,7 @@ export { VisionHero, type VisionHeroProps } from './VisionHero';
 export { ShareCard, type ShareCardProps } from './ShareCard';
 export { PlusHero, type PlusHeroPose, type PlusHeroProps } from './PlusHero';
 export { type PlusPlanCard, PlusPlanCards, type PlusPlanCardsProps } from './PlusPlanCards';
+export { type PlusOfferTile, PlusOfferPair, type PlusOfferPairProps } from './PlusOfferPair';
 export { TrialTimeline, type TrialStepView, type TrialTimelineProps } from './TrialTimeline';
 export {
   CollectionBanner,

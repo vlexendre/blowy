@@ -21,6 +21,29 @@ export const plus = messages({
       title: 'Les visages des personnes confirmées',
       text: 'Avant de t’asseoir. Qui pose et les places en attente restent floues.',
     },
+    /** Feuille V7-Plus : avantages (titre, ligne grise), offres, renouvellement (App Store 3.1.2). */
+    plans: {
+      title: 'MINIMOA+',
+      perks: {
+        plan_faces: ['Les visages des places confirmées', 'Qui pose et les places en attente restent floues.'],
+        plans_daily: ['Pose un plan chaque jour', 'Au lieu d’un par semaine.'],
+        other_cities: ['Des plans dans quatre autres villes', 'Ta ville reste gratuite.'],
+      },
+      yearly: 'Par an',
+      monthly: 'Par mois',
+      perMonth: (p: string) => `soit ${p} par mois`,
+      billedMonthly: 'Facturé chaque mois',
+      badge: (percent: number) => `-${percent} % sur l’année`,
+      renewal: {
+        year: (p: string) => `${p} par an`,
+        month: (p: string) => `${p} par mois`,
+      },
+      renewalRest: ', payé aujourd’hui. Renouvellement automatique, annulable à tout moment.',
+      subscribe: 'S’abonner',
+      free: 'Rejoindre un plan reste gratuit.',
+      restore: 'Restaurer',
+      offerA11y: (name: string, price: string, line: string, badge: string | null) => [name, price, line, badge].filter(Boolean).join(', '),
+    },
     headline: {
       generic: (pet: string) => `${pet} te présente\nplus de monde.`,
       onboarding: (pet: string) => `${pet} te présente\nplus de monde.`,
@@ -131,6 +154,7 @@ export const plus = messages({
   en: {
     plansHeadline: TODO,
     planFaces: TODO,
+    plans: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} introduces you\nto more people.`,
@@ -229,6 +253,7 @@ export const plus = messages({
   es: {
     plansHeadline: TODO,
     planFaces: TODO,
+    plans: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} te presenta\na más gente.`,
@@ -327,6 +352,7 @@ export const plus = messages({
   pt: {
     plansHeadline: TODO,
     planFaces: TODO,
+    plans: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} te apresenta\nmais gente.`,
@@ -425,6 +451,7 @@ export const plus = messages({
   nl: {
     plansHeadline: TODO,
     planFaces: TODO,
+    plans: TODO,
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} stelt je aan\nmeer mensen voor.`,

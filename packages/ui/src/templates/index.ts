@@ -7,6 +7,7 @@ export { HomeTemplate, type HomeTemplateProps } from './HomeTemplate';
 export { TabTemplate, type TabTemplateProps } from './TabTemplate';
 export { WelcomeTemplate, type WelcomeTemplateProps } from './WelcomeTemplate';
 export { PlusTemplate, type PlusTemplateProps, type PlusOfferView, type PlusPerkView } from './PlusTemplate';
+export { PlusPlansTemplate, type PlusPlansTemplateProps, type PlusPlansPerk } from './PlusPlansTemplate';
 export { StageTemplate, type StageTemplateProps } from './StageTemplate';
 export { UpdateTemplate, type UpdateTemplateProps } from './UpdateTemplate';
 export { QuartierTemplate, type QuartierFrame, type QuartierTemplateProps } from './QuartierTemplate';
