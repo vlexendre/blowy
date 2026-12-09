@@ -153,14 +153,24 @@ export class MemoryPlansRepository implements PlansRepository {
     this.db.plans.set(id, { ...p, afterNotifiedAt: at });
     return true;
   }
+  async purgeOrphans(limit: number): Promise<number> {
+    const seated = new Set([...this.db.planSeats.values()].map((s) => s.planId));
+    const orphans = this.all()
+      .filter((p) => p.hostId === null && !seated.has(p.id))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .slice(0, limit);
+    for (const p of orphans) this.forget(p.id);
+    return orphans.length;
+  }
+  /** `delete from plans` : cascades, et `on delete set null` des liens et des signalements. */
+  private forget(id: string): void {
+    this.db.deletePlan(id);
+    for (const [k, l] of this.db.links) if (l.originPlanId === id) this.db.links.set(k, { ...l, originPlanId: null });
+    for (const r of this.db.reports) if (r.planId === id) r.planId = null;
+  }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     const old = this.all().filter((p) => p.localDay < day).slice(0, limit);
-    for (const p of old) {
-      this.db.deletePlan(p.id);
-      // `on delete set null` des liens et des signalements.
-      for (const [k, l] of this.db.links) if (l.originPlanId === p.id) this.db.links.set(k, { ...l, originPlanId: null });
-      for (const r of this.db.reports) if (r.planId === p.id) r.planId = null;
-    }
+    for (const p of old) this.forget(p.id);
     return old.length;
   }
   async listByDays(fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]> {

@@ -156,6 +156,21 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect(after.seats.find((s) => s.host)?.face).not.toBe('clear');
   });
 
+  it('ADR §11 : plus de qui pose ni de place (comptes supprimés) → le plan est supprimé par le minuteur', async () => {
+    const host = await person('Solène', 'femme');
+    const p = await pose(host.api, '22:15', 'Tarot au comptoir');
+    const guest = await person('Yasmine', 'femme');
+    await guest.api.plans.join(p.id);
+    await host.api.me.remove();
+    await w.app.get(PlanJobs).runDue(w.clock.now());
+    // Une place reste (Yasmine) : le plan est gardé.
+    expect(db.plans.has(p.id)).toBe(true);
+    await guest.api.me.remove();
+    await w.app.get(PlanJobs).runDue(w.clock.now());
+    expect(db.plans.has(p.id)).toBe(false);
+    expect([...db.planSeats.values()].some((x) => x.planId === p.id)).toBe(false);
+  });
+
   it('revue C1 : aucune réponse des plans ne porte l’identifiant d’une place non nommée, adresses des visages comprises', async () => {
     const host = await person('Rose', 'femme');
     const guest = await person('Mila', 'femme');

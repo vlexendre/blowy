@@ -203,7 +203,7 @@ Une ligne dans `modules/tick/jobs.ts` : `{ name: 'plans', job: PlanJobs }`. `Pla
 4. lendemain 12 h → suppression des `plan_messages`, `chat_erased_at`, calcul de `took_place` (vrai si au moins 2 personnes ont répondu autre chose que « Je n’ai pas pu venir ») ;
 5. ménage : `plan_hellos` sans réponse après 7 jours, `plan_showings` après 30 jours ; plan dont qui pose a disparu → `cancelled` ;
 6. alerte de l'équipe sur la file des titres (`PlanTitleAlerts`) ;
-7. conservation (revue globale I2) : plans supprimés 24 mois (`PLAN_KEEP_DAYS`, 730 jours) après leur jour, par lots, avec places, chat, bonjours et tournée en cascade ; liens, signalements et blocages gardent leur ligne (`origin_plan_id`, `plan_id`, `via_plan_id` à null).
+7. conservation (revue globale I2) : plans supprimés 24 mois (`PLAN_KEEP_DAYS`, 730 jours) après leur jour, par lots, avec places, chat, bonjours et tournée en cascade ; liens, signalements et blocages gardent leur ligne (`origin_plan_id`, `plan_id`, `via_plan_id` à null) ; et, « jamais au-delà du dernier compte de la tablée », un plan qui n'a plus ni qui pose ni aucune place (comptes supprimés) est supprimé au tick suivant (`plans_purge_orphans`, migration `20261211100900`, par lots).
 
 **Mesure minimale, côté serveur, sans traceur ni accord** : tout se lit dans `plans` et `plan_seats` (aucune instrumentation en plus). `AdminStatsJobs` agrège par jour et par zone : plans posés, places prises, plans confirmés, plans ayant eu lieu, délai médian de confirmation, plans expirés et annulés, bonjours et bonjours rendus, titres refusés et retirés. Vue `Plans` de l'administration.
 

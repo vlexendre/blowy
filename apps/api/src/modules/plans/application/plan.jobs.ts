@@ -9,7 +9,8 @@
  * 5. ménage : bonjours sans réponse après 7 jours, tournée après 30 jours ; plan dont qui pose a disparu → `cancelled` ;
  *    place d'une personne suspendue → retirée (la tablée est recalculée).
  * 6. alerte de l'équipe : plus de 20 titres à relire, ou un titre qui attend depuis plus de 2 h (`PlanTitleAlerts`) ;
- * 7. conservation : plans supprimés 24 mois après leur jour (`purgeOld`).
+ * 7. conservation : plans supprimés 24 mois après leur jour (`purgeOld`), et dès qu'ils n'ont plus ni qui pose ni aucune
+ *    place (`purgeOrphans` : jamais au-delà du dernier compte de la tablée).
  */
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PLAN_KEEP_DAYS, PLAN_WINDOWS, addDays, afterDueAt, chatErasesAt, dayOf, nextPlanStatus, planEndsAt, planExpiresAt } from '@blowy/domain';
@@ -56,6 +57,7 @@ export class PlanJobs implements TickJob {
       ['ménage', () => this.cleanup(now)],
       ['alerte des titres à relire', () => this.titleAlerts.runDue(now)],
       ['conservation (24 mois)', () => this.purgeOld(now)],
+      ['conservation (tablée disparue)', () => this.core.plans.purgeOrphans(PAGE)],
     ];
     for (const [name, run] of steps) {
       if (over()) return done;

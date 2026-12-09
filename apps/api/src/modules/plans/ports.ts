@@ -142,6 +142,8 @@ export interface PlansRepository {
   markAfterNotified(id: string, at: string): Promise<boolean>;
   /** Conservation (ADR §11) : supprime les plans dont le jour est avant `day` (places, chat, bonjours, tournée en cascade). Rend leur nombre. */
   purgeBefore(day: Day, limit: number): Promise<number>;
+  /** Conservation (ADR §11, « jamais au-delà du dernier compte de la tablée ») : supprime, par lots, les plans sans qui pose ni aucune place. */
+  purgeOrphans(limit: number): Promise<number>;
   /** Plans de toutes les villes dont le jour est entre `fromDay` et `toDay` (compris), hors monde de revue (chiffres agrégés). */
   listByDays(fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]>;
   /** Plans d'une zone dont le jour est entre `fromDay` et `toDay` (compris), hors retirés et hors monde de revue (« Le mois du quartier »). */

@@ -72,6 +72,7 @@ Les autres index portent sur des tables neuves (vides au moment de la migration)
 | 22 | `20261211100700_audit_place_actions.sql` | journal : `place_list`, `place_retire`, `place_edit` (contrainte élargie `not valid`) |
 | 23 | `20261211100750_audit_place_actions_validate.sql` | validation |
 | 24 | `20261211100800_place_propose_checked.sql` | « Proposer un lieu » : la limite de trois par jour revérifiée sous verrou par personne (fonction `place_propose_checked`, réservée à `service_role`) ; aucune table touchée |
+| 25 | `20261211100900_plans_purge_orphans.sql` | conservation : supprime par lots les plans sans qui pose ni aucune place (fonction `plans_purge_orphans`, réservée à `service_role`) ; aucune table touchée |
 
 Chaque migration pose `lock_timeout = '5s'` : si un verrou n'arrive pas, elle échoue sans rien appliquer ; la relancer.
 Après la dernière : `PGHOST=… PGPORT=… PGUSER=postgres pnpm --filter @blowy/api check:schema` n'est **pas** prévu pour

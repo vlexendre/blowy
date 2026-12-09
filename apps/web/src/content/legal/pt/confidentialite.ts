@@ -424,7 +424,7 @@ export const confidentialite: LegalPage = {
           ['Fotos de prova e de desafio', 'Em até 24 h, a não ser que você as guarde nas suas lembranças privadas (até você deixar de guardá-las ou excluir sua conta).'],
           ['O que é enviado à IA', 'Nada fica guardado no Minimoa, exceto a resposta (reação do minimoa, veredito de uma prova, decisão de segurança, texto do resumo). No fornecedor: {{ai.retention}}.'],
           ['Mensagens, sequência, etapas e antigas fotos do dia de um vínculo', 'Enquanto o vínculo existir, ou seja, até a exclusão da conta de um de vocês dois.'],
-          ['Planos (título, lugar, lugares na mesa, opiniões do dia seguinte)', '24 meses depois do dia do plano, e então excluídos. Um vínculo nascido de um plano continua, sem essa origem.'],
+          ['Planos (título, lugar, lugares na mesa, opiniões do dia seguinte)', '24 meses depois do dia do plano, e então excluídos; antes, se todas as contas da mesa (a de quem publicou inclusive) forem excluídas. Um vínculo nascido de um plano continua, sem essa origem.'],
           ['Chat de um plano', 'Apagado ao meio-dia do dia seguinte ao plano.'],
           ['Cumprimentos de um plano sem resposta', '7 dias.'],
           ['Planos mostrados a você', '30 dias.'],

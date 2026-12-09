@@ -424,7 +424,7 @@ export const confidentialite: LegalPage = {
           ['Photos de preuve et de défi', 'Sous 24 h, sauf si tu les gardes dans tes souvenirs privés (jusqu’à ce que tu ne les gardes plus ou supprimes ton compte).'],
           ['Ce qui est envoyé à l’IA', 'Rien n’est gardé chez Minimoa, sauf la réponse (réaction du minimoa, verdict d’une preuve, décision de sécurité, texte du bilan). Chez le prestataire : {{ai.retention}}.'],
           ['Messages, série, étapes et anciennes photos du jour d’un lien', 'Tant que le lien existe, c’est-à-dire jusqu’à la suppression du compte de l’un de vous deux.'],
-          ['Plans (titre, lieu, places, avis du lendemain)', '24 mois après le jour du plan, puis supprimés. Un lien né d’un plan reste, sans cette origine.'],
+          ['Plans (titre, lieu, places, avis du lendemain)', '24 mois après le jour du plan, puis supprimés ; plus tôt si tous les comptes de la tablée (qui pose compris) sont supprimés. Un lien né d’un plan reste, sans cette origine.'],
           ['Chat d’un plan', 'Effacé le lendemain du plan à midi.'],
           ['Bonjours d’un plan restés sans réponse', '7 jours.'],
           ['Plans qui t’ont été montrés', '30 jours.'],

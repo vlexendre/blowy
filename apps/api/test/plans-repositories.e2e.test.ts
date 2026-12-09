@@ -262,6 +262,16 @@ describe('plans · dépôts en mémoire', () => {
       expect([...db.planSeats.values()].some((x) => x.planId === 'a')).toBe(false);
       expect(db.planMessages.some((x) => x.planId === 'a')).toBe(false);
     });
+    it('ADR §11 : un plan sans qui pose ni aucune place est supprimé (jamais au-delà du dernier compte de la tablée)', async () => {
+      await seats.take('b', 'sasha', 'guest', at(0));
+      for (const id of ['a', 'b', 'c']) db.plans.set(id, { ...db.plans.get(id)!, hostId: null }); // comptes de qui pose supprimés
+      await plans.create(plan({ id: 'd' }));
+      // `a` et `c` : ni qui pose ni place ; `b` garde une place ; `d` garde qui pose.
+      expect(await plans.purgeOrphans(1)).toBe(1);
+      expect(await plans.purgeOrphans(10)).toBe(1);
+      expect(await plans.purgeOrphans(10)).toBe(0);
+      expect([...db.plans.keys()].sort()).toEqual(['b', 'd']);
+    });
     it('code de partage unique', async () => {
       expect(await plans.setShareCode('a', 'ABC123')).toBe(true);
       expect(await plans.setShareCode('b', 'ABC123')).toBe(false);

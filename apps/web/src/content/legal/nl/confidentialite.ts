@@ -410,7 +410,7 @@ export const confidentialite: LegalPage = {
           ['Bewijs- en uitdagingsfoto’s', 'Binnen 24 uur, tenzij je ze in je privéherinneringen bewaart (tot je ze niet meer bewaart of je account verwijdert).'],
           ['Wat naar de AI wordt gestuurd', 'Minimoa bewaart niets, behalve het antwoord (reactie van de minimoa, oordeel over een bewijs, veiligheidsbeslissing, tekst van het overzicht). Bij de dienstverlener: {{ai.retention}}.'],
           ['Berichten, reeks, mijlpalen en oude foto’s van de dag van een band', 'Zolang de band bestaat, dus tot een van jullie zijn account verwijdert.'],
-          ['Plannen (titel, plek, plekken aan tafel, meningen van de dag erna)', '24 maanden na de dag van het plan, daarna verwijderd. Een band die uit een plan is ontstaan blijft, zonder die herkomst.'],
+          ['Plannen (titel, plek, plekken aan tafel, meningen van de dag erna)', '24 maanden na de dag van het plan, daarna verwijderd; eerder als alle accounts aan tafel (dat van wie het plaatste inbegrepen) verwijderd zijn. Een band die uit een plan is ontstaan blijft, zonder die herkomst.'],
           ['De chat van een plan', 'Gewist om 12 uur op de dag na het plan.'],
           ['Onbeantwoorde gedagjes van een plan', '7 dagen.'],
           ['Plannen die je zijn getoond', '30 dagen.'],

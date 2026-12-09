@@ -337,6 +337,11 @@ export class SupabasePlansRepository implements PlansRepository {
     }
     return n;
   }
+  async purgeOrphans(limit: number): Promise<number> {
+    const { data, error } = await this.client.rpc('plans_purge_orphans', { p_limit: limit });
+    check(error, 'plans_purge_orphans');
+    return data ?? 0;
+  }
   /** Lecture par pages de 1 000 (plafond de PostgREST), jusqu'à `limit`. */
   private async pages(build: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>, limit: number, what: string): Promise<PlanRecord[]> {
     const out: PlanRecord[] = [];

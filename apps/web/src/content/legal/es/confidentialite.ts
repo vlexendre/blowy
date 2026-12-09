@@ -410,7 +410,7 @@ export const confidentialite: LegalPage = {
           ['Fotos de prueba y de reto', 'En 24 h, salvo que las guardes en tus recuerdos privados (hasta que dejes de guardarlas o elimines tu cuenta).'],
           ['Lo que se envía a la IA', 'Minimoa no guarda nada, salvo la respuesta (reacción del minimoa, veredicto de una prueba, decisión de seguridad, texto del resumen). En el proveedor: {{ai.retention}}.'],
           ['Mensajes, racha, etapas y antiguas fotos del día de un vínculo', 'Mientras exista el vínculo, es decir, hasta que uno de los dos elimine su cuenta.'],
-          ['Planes (título, lugar, sitios, opiniones del día siguiente)', '24 meses después del día del plan, y luego se suprimen. Un vínculo nacido de un plan se queda, sin ese origen.'],
+          ['Planes (título, lugar, sitios, opiniones del día siguiente)', '24 meses después del día del plan, y luego se suprimen; antes si se borran todas las cuentas de la mesa (la de quien lo publica incluida). Un vínculo nacido de un plan se queda, sin ese origen.'],
           ['Chat de un plan', 'Se borra a mediodía del día siguiente al plan.'],
           ['Saludos de un plan sin respuesta', '7 días.'],
           ['Planes que se te han mostrado', '30 días.'],

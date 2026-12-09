@@ -410,7 +410,7 @@ export const confidentialite: LegalPage = {
           ['Proof and challenge photos', 'Within 24 hours, unless you keep them in your private memories (until you stop keeping them or delete your account).'],
           ['What is sent to the AI', 'Nothing is kept at Minimoa, except the answer (minimoa’s reaction, proof verdict, safety decision, review text). At the provider: {{ai.retention}}.'],
           ['A connection’s messages, streak, milestones and old daily photos', 'As long as the connection exists, that is, until either of you deletes their account.'],
-          ['Plans (title, venue, seats, day-after feedback)', '24 months after the day of the plan, then deleted. A connection born from a plan stays, without that origin.'],
+          ['Plans (title, venue, seats, day-after feedback)', '24 months after the day of the plan, then deleted; sooner if every account at the table (the host’s included) is deleted. A connection born from a plan stays, without that origin.'],
           ['A plan’s chat', 'Erased at noon the day after the plan.'],
           ['Unanswered hellos from a plan', '7 days.'],
           ['Plans you were shown', '30 days.'],
