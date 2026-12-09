@@ -717,3 +717,13 @@ Remplace les mesures du panneau de §8.2 : dégradé de l'espèce (`speciesGradi
 - **Soins** : pomme, balle, oreiller, câlin sur disques blancs translucides, rebond au toucher ; pavé 2 × 2 en bas à gauche de la scène, jamais devant le visage.
 - **Inscription vivante** : minimoa animé (respiration, regard, petit saut), objets qui flottent, entrée en cascade, rebond et étincelles au choix ; tout coupé par « Réduire les animations ».
 - **Titres plus fins** (remplace les tailles de §9.1 et §9.5) : titres d'écran 22–24 px, une ligne si possible, deux au plus ; sous-titre 15 px ; boutons 50 px, libellé 16 px. Questions de séance : zone de 2 lignes à 22 px, repli à prévoir dans le code.
+
+### 9.12 Maquette validée, marque vivante (Fable, 9/12/2026)
+Version de référence pour le code : **`1796775179-0e83`** (45 planches ; remplace `1796681941-0e11`).
+- **Titre (remplace la ligne « Titre » de §9.1)** : titre d'écran 22–24 px (Allo capitales), une ligne si possible, deux au plus, jamais un mot seul sur la dernière ligne. Exceptions « affiche » : nom du minimoa (40 px, 34 en 375) et chiffre héros (40 px), un seul par écran. Sous-titre 15 px, une ligne. Titre de plan dans une carte : 18 px, deux lignes au plus. Dynamic Type : titre `title2`, sous-titre `subheadline`, bouton `body` gras ; aux tailles d'accessibilité le titre passe à 3 lignes, l'écran défile, le bouton principal reste épinglé en bas ; rien n'est tronqué sauf le nom du lieu.
+- **Ajout à §9.5** : le jaune réservé vise les aplats. Un objet 3D jaune est permis, un seul par écran, jamais à moins de 24 px du bouton principal.
+- **Objets** : une famille unique (16 objets, même lumière, même matière vernie). Étoile = « choisi pour toi » seulement ; lune = sieste et nuit seulement ; un objet héros par écran.
+- **Amorces de permission** : un seul bouton « Continuer » qui ouvre l'alerte système ; l'alternative (choisir sa ville) n'apparaît qu'après un refus.
+- **Nino sans tenue pendant l'inscription.** Bouton final : « Retrouver Nino ».
+- **Questions** : avance automatique après 1,3 s, sauf VoiceOver, Contrôle de sélection ou Réduire les animations (bouton « Continuer ») ; un toucher avance tout de suite ; le retour rend la réponse modifiable.
+Réserves pour le code : régénérer dans la famille café, éclair, casque, chrono et carte ; utiliser les vraies alertes d'iOS (ne pas recopier les libellés dessinés) ; cibles de 44 px (liens légaux, champs de nom) ; bouton épinglé en bas et contenu qui défile (MonCompte, Debloque, Histoire, PlanWeb) ; quartier ou ville de l'aperçu et de la connexion toujours issus de l'étape Localisation.
