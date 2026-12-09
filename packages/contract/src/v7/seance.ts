@@ -54,6 +54,11 @@ export const SeanceResultZ = z.object({
   tonight: z.object({ plan: PlanCardZ, why: z.string().nullable(), others: z.number().int().min(0) }).nullable(),
   /** Mon plan confirmé de ce soir (« Ce soir, tu sors »), sinon null. */
   mine: MyPlanZ.nullable(),
+  /**
+   * « Aujourd’hui à Paris, 62 % ont répondu comme toi à … » : part réelle (arrondie vers le bas) dans ma ville, à partir
+   * de 50 réponses et de 10 réponses pareilles ; null sinon. Absent : ancienne API.
+   */
+  todayIn: z.object({ city: z.string(), line: z.string() }).nullable().optional(),
 });
 export type SeanceResult = z.infer<typeof SeanceResultZ>;
 

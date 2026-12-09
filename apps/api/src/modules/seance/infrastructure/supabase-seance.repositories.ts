@@ -19,6 +19,7 @@ const answerFromRow = (r: AnswerRow): SeanceAnswerRecord => ({
   axis: r.axis,
   signal: r.signal,
   answeredAt: iso(r.answered_at),
+  city: r.city ?? null,
 });
 
 export class SupabaseDailySeancesRepository implements DailySeancesRepository {
@@ -64,6 +65,7 @@ export class SupabaseSeanceAnswersRepository implements SeanceAnswersRepository 
         axis: a.axis,
         signal: a.signal,
         answered_at: a.answeredAt,
+        city: a.city ?? null,
       })),
       { onConflict: 'user_id,day,question_id', ignoreDuplicates: true },
     ).select('*');
@@ -87,6 +89,13 @@ export class SupabaseSeanceAnswersRepository implements SeanceAnswersRepository 
   async deleteForUser(userId: string): Promise<void> {
     const { error } = await this.table.delete().eq('user_id', userId);
     check(error, 'seance_answers.deleteForUser');
+  }
+  async countsForQuestion(day: Day, questionId: string, city: string): Promise<Map<string, number>> {
+    const { data, error } = await this.client.rpc('seance_answer_counts', { p_day: day, p_question: questionId, p_city: city });
+    check(error, 'seance_answer_counts');
+    const out = new Map<string, number>();
+    if (data && typeof data === 'object' && !Array.isArray(data)) for (const [k, v] of Object.entries(data)) if (typeof v === 'number') out.set(k, v);
+    return out;
   }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     // Par paquets : on lit des clés anciennes, puis on les supprime (pas de `delete … limit` côté PostgREST).

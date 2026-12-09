@@ -45,6 +45,12 @@ export class MemorySeanceAnswersRepository implements SeanceAnswersRepository {
   async deleteForUser(userId: string): Promise<void> {
     for (const [k, a] of [...this.db.seanceAnswers]) if (a.userId === userId) this.db.seanceAnswers.delete(k);
   }
+  async countsForQuestion(day: Day, questionId: string, city: string): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    for (const a of this.db.seanceAnswers.values())
+      if (a.day === day && a.questionId === questionId && a.city === city && !a.skipped && a.optionId) out.set(a.optionId, (out.get(a.optionId) ?? 0) + 1);
+    return out;
+  }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     let n = 0;
     for (const [k, a] of [...this.db.seanceAnswers]) {

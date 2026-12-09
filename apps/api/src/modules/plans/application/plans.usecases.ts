@@ -631,6 +631,12 @@ export class PlansUseCases {
     };
   }
 
+  /** Ville ouverte de la personne (l'une des cinq) et son nom, ou null hors des cinq villes. */
+  async cityOf(userId: string, locale: Locale): Promise<{ id: PlanCity; name: string } | null> {
+    const viewer = await this.core.viewer(userId);
+    return viewer.cityOpen ? { id: viewer.city, name: cityName(CITY_LABEL[viewer.city], locale) } : null;
+  }
+
   /**
    * Fin de la séance du jour : le plan que le minimoa tend ce soir dans ma ville (le premier de la mise en avant), sa
    * phrase et combien d'autres il y a ; et mon plan confirmé de ce soir, s'il existe.

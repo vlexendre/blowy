@@ -5,7 +5,7 @@
  * fin de séance tend un plan de ce soir (`PlansUseCases.tonight`).
  */
 import { Inject, Injectable } from '@nestjs/common';
-import { cheminText } from '@blowy/content';
+import { plansText, cheminText } from '@blowy/content';
 import type { DailySeance, SeanceAnswersBody, SeanceResult } from '@blowy/contract';
 import {
   type Day,
@@ -18,6 +18,7 @@ import {
   seanceComplete,
   NO_SEANCE_STREAK,
   SEANCE_SIZE,
+  seanceCityShare,
   addDays,
   mondayOf,
   seanceOfDay,
@@ -119,6 +120,8 @@ export class SeanceService {
       throw new DomainError('invalid');
     const live = await this.content.live();
     const at = this.clock.now().toISOString();
+    // La ville seulement (« Aujourd’hui à Paris ») : ni zone, ni position.
+    const city = (await this.plans.cityOf(userId, locale))?.id ?? null;
     const rows: SeanceAnswerRecord[] = [];
     for (const id of seance.questionIds) {
       const a = given.get(id)!;
@@ -126,13 +129,13 @@ export class SeanceService {
       if (!content) throw new DomainError('invalid');
       if (a.skipped) {
         if (a.optionId !== undefined || a.value !== undefined) throw new DomainError('invalid');
-        rows.push({ userId, day, questionId: id, optionId: null, value: null, skipped: true, axis: null, signal: null, answeredAt: at });
+        rows.push({ userId, day, questionId: id, optionId: null, value: null, skipped: true, axis: null, signal: null, answeredAt: at, city });
         continue;
       }
       const question = toDomainQuestion(content);
       const signal = answerValue(question, { optionId: a.optionId ?? null, value: a.value ?? null });
       if (signal === null) throw new DomainError('invalid');
-      rows.push({ userId, day, questionId: id, optionId: a.optionId ?? null, value: a.value ?? null, skipped: false, axis: question.axis, signal, answeredAt: at });
+      rows.push({ userId, day, questionId: id, optionId: a.optionId ?? null, value: a.value ?? null, skipped: false, axis: question.axis, signal, answeredAt: at, city });
     }
     // Une réponse déjà écrite (envoi précédent interrompu) ne change pas : on n'ajoute que les manquantes.
     const known = new Set(existing.map((r) => r.questionId));
@@ -169,13 +172,34 @@ export class SeanceService {
   private async result(userId: string, day: Day, rows: readonly SeanceAnswerRecord[], alreadyRecorded: boolean, locale: Locale): Promise<SeanceResult> {
     const counted = rows.flatMap((r) => (!r.skipped && r.axis && r.signal !== null ? [{ axis: r.axis as VisionAxis, value: r.signal }] : []));
     const rev = revelationOf(counted);
-    const { tonight, mine } = await this.plans.tonight(userId, locale);
+    const [{ tonight, mine }, todayIn] = await Promise.all([this.plans.tonight(userId, locale), this.todayIn(userId, day, rows, locale)]);
     return {
       day,
       alreadyRecorded,
       learned: rev ? cheminText.in(locale).revelation.axes[rev.axis][rev.side] : null,
       tonight,
       mine,
+      todayIn,
     };
+  }
+
+  /**
+   * « Aujourd’hui à Paris » : pour la première de mes réponses à choix (dans l'ordre de la séance) qui passe les seuils,
+   * la part réelle de ma ville qui a répondu pareil (arrondie vers le bas). Rien sous 50 réponses ou 10 pareilles.
+   */
+  private async todayIn(userId: string, day: Day, rows: readonly SeanceAnswerRecord[], locale: Locale): Promise<{ city: string; line: string } | null> {
+    const city = await this.plans.cityOf(userId, locale);
+    if (!city) return null;
+    const live = await this.content.live();
+    for (const r of rows) {
+      if (r.skipped || !r.optionId) continue;
+      const counts = await this.answers.countsForQuestion(day, r.questionId, city.id);
+      const total = [...counts.values()].reduce((n, x) => n + x, 0);
+      const pct = seanceCityShare(total, counts.get(r.optionId) ?? 0);
+      const q = live.questions.get(r.questionId);
+      if (pct === null || !q) continue;
+      return { city: city.name, line: plansText.in(locale).todayIn(city.name, pct, inLocale(q.texts, locale).text) };
+    }
+    return null;
   }
 }

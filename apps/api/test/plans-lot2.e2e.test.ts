@@ -82,6 +82,38 @@ describe('Plans, lot 2 : le minimoa travaille', () => {
     expect(story.join(' ')).not.toMatch(/Paul/);
   });
 
+  it('« Aujourd’hui à Paris » : part réelle arrondie vers le bas, rien sous 50 réponses ou 10 pareilles', async () => {
+    const seed = (s: DailySeance, n: number, same: number, questionIndex = 0) => {
+      const q = s.questions[questionIndex]!;
+      for (let i = 0; i < n; i++) {
+        const userId = randomUUID();
+        const optionId = i < same ? q.options[0]!.id : q.options[1]!.id;
+        db.seanceAnswers.set(`${userId}:${s.day}:${q.id}`, { userId, day: s.day, questionId: q.id, optionId, value: null, skipped: false, axis: null, signal: null, answeredAt: w.clock.now().toISOString(), city: 'paris' });
+      }
+    };
+    const first = await person('Hugo', 'homme');
+    const s = await first.api.seance.get();
+    const q0 = s.questions.findIndex((q) => q.format !== 'slider');
+    expect(q0).toBeGreaterThanOrEqual(0);
+    const q = s.questions[q0]!;
+    const existing = () => [...db.seanceAnswers.values()].filter((a) => a.day === s.day && a.questionId === q.id && a.city === 'paris' && !a.skipped);
+    const before = existing();
+    const sameBefore = before.filter((a) => a.optionId === q.options[0]!.id).length;
+    // Avec la mienne, 49 réponses : rien.
+    seed(s, 48 - before.length, 40 - sameBefore, q0);
+    const r1 = await first.api.seance.answer(firstChoices(s));
+    expect(existing()).toHaveLength(49);
+    expect(r1.todayIn ?? null).toBeNull();
+    expect([...db.seanceAnswers.values()].find((a) => a.userId === first.id)?.city).toBe('paris');
+    // 30 autres réponses (aucune pareille), puis la mienne : 80 réponses, 42 pareilles → 52 % (52,5 arrondi vers le bas).
+    seed(s, 30, 0, q0);
+    const second = await person('Lou', 'femme');
+    const r2 = await second.api.seance.answer(firstChoices(s));
+    expect(existing()).toHaveLength(80);
+    expect(r2.todayIn?.city).toBe('Paris');
+    expect(r2.todayIn?.line).toMatch(/^Aujourd’hui à Paris, 52 % ont répondu comme toi à « .+ »$/);
+  });
+
   it('« Ce que Nino sait de toi », puis « Repartir de zéro » (les goûts restent)', async () => {
     const me = await person('Iris', 'femme');
     await me.api.seance.answer(firstChoices(await me.api.seance.get()));

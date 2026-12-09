@@ -30,6 +30,8 @@ export interface SeanceAnswerRecord {
   axis: string | null;
   signal: number | null;
   answeredAt: string;
+  /** Ville du plan de la personne au moment de la réponse (« Aujourd’hui à Paris ») ; null ou absent : aucune. */
+  city?: string | null;
 }
 
 export interface SeanceAnswersRepository {
@@ -46,6 +48,8 @@ export interface SeanceAnswersRepository {
   countByDay(userId: string, from: Day, to: Day): Promise<Map<Day, number>>;
   /** Réponses de plusieurs personnes, du jour `from` au jour `to` compris (composition des tablées). */
   listForUsers(userIds: readonly string[], from: Day, to: Day): Promise<SeanceAnswerRecord[]>;
+  /** Réponses du jour à une question, par option, dans une ville (hors « je passe ») : des comptes, jamais des personnes. */
+  countsForQuestion(day: Day, questionId: string, city: string): Promise<Map<string, number>>;
   /** « Repartir de zéro » : toutes les réponses d'une personne. */
   deleteForUser(userId: string): Promise<void>;
 }

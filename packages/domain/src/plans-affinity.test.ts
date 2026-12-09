@@ -92,3 +92,13 @@ describe('tableStoryFacts', () => {
     expect(facts).toEqual([]);
   });
 });
+
+describe('seanceCityShare', () => {
+  it('rien sous 50 réponses ou 10 pareilles ; arrondi vers le bas', async () => {
+    const { seanceCityShare } = await import('./seance');
+    expect(seanceCityShare(49, 40)).toBeNull();
+    expect(seanceCityShare(200, 9)).toBeNull();
+    expect(seanceCityShare(80, 42)).toBe(52);
+    expect(seanceCityShare(3, 5)).toBeNull();
+  });
+});

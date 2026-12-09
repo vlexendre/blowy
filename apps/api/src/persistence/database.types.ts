@@ -1069,8 +1069,9 @@ export type Database = {
           axis: string | null;
           signal: number | null;
           answered_at: string;
+          city: string | null;
         },
-        'option_id' | 'value' | 'skipped' | 'axis' | 'signal' | 'answered_at'
+        'option_id' | 'value' | 'skipped' | 'axis' | 'signal' | 'answered_at' | 'city'
       >;
     };
     Views: { [_ in never]: never };
@@ -1083,6 +1084,8 @@ export type Database = {
       plan_seat_set: { Args: { p_plan: string; p_user: string; p_status: 'left' | 'removed'; p_at: string }; Returns: boolean };
       /** Plans (20261210100000) : prendre une place sous verrou de la personne, si ses places actives n'ont pas bougé. */
       /** Signaux de soin (20261210100200) : ajoute un geste au compte du jour. */
+      /** Séance (20261211100200) : réponses du jour à une question, par option, dans une ville. */
+      seance_answer_counts: { Args: { p_day: string; p_question: string; p_city: string }; Returns: Json };
       care_day_add: {
         Args: { p_user: string; p_day: string; p_feed: number; p_play: number; p_nap: number; p_cuddle: number; p_morning: number; p_daytime: number; p_evening: number; p_ahead: number };
         Returns: undefined;

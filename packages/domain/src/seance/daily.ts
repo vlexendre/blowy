@@ -71,3 +71,15 @@ export const seanceComplete = (questionIds: readonly string[], answers: readonly
 
 /** Jour le plus ancien dont on garde les réponses, vu `today`. */
 export const seanceAnswersKeptFrom = (today: Day): Day => addDays(today, -SEANCE_ANSWERS_KEEP_DAYS);
+
+// ── « Aujourd’hui à Paris » (ADR C6, lot 2) ──────────────────────────────────
+/** Réponses (hors « je passe ») d'une question dans une ville sous lesquelles rien n'est dit. */
+export const SEANCE_CITY_MIN_ANSWERS = 50;
+/** Personnes ayant répondu pareil sous lesquelles rien n'est dit (jamais un petit nombre). */
+export const SEANCE_CITY_MIN_SAME = 10;
+
+/** Part réelle (en %, arrondie vers le bas : jamais gonflée) de `same` sur `total`, ou null sous les seuils. */
+export function seanceCityShare(total: number, same: number): number | null {
+  if (total < SEANCE_CITY_MIN_ANSWERS || same < SEANCE_CITY_MIN_SAME || same > total) return null;
+  return Math.floor((same * 100) / total);
+}
