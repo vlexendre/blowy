@@ -5,7 +5,9 @@
  */
 import type { DailySeance, SeanceAnswersBody, SeanceResult } from '@blowy/contract';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { optimistic, patch, rollback, useApi } from '@/core';
 
@@ -19,10 +21,35 @@ export function useDailySeance(enabled = true) {
 }
 
 /** Résultats des séances de cette session de l'app, par jour (la fin de séance les lit ; rien n'est gardé sur le téléphone). */
-export const useSeanceResults = create<{ results: Record<string, SeanceResult>; put: (r: SeanceResult) => void }>((set) => ({
+export const useSeanceResults = create<{ results: Record<string, SeanceResult>; put: (r: SeanceResult) => void; drop: (userId: string) => void }>((set) => ({
   results: {},
   put: (r) => set((s) => ({ results: { ...s.results, [r.day]: r } })),
+  // Personne bloquée : elle sort de toutes les fins de séance gardées.
+  drop: (userId) =>
+    set((s) => ({
+      results: Object.fromEntries(Object.entries(s.results).map(([d, r]) => [d, { ...r, people: r.people?.filter((p) => p.suggestion.user.id !== userId) }])),
+    })),
 }));
+
+/**
+ * « Pas cette fois » sur la personne du jour : aucune route de refus de présentation dans l'API, la carte est donc
+ * masquée sur ce téléphone pour la journée (jour de la séance) ; le lendemain, la liste repart de zéro.
+ */
+export const useSetAside = create<{ day: string | null; ids: string[]; hide: (day: string, userId: string) => void }>()(
+  persist(
+    (set) => ({
+      day: null,
+      ids: [],
+      hide: (day, userId) => set((s) => (s.day === day ? { ids: [...new Set([...s.ids, userId])] } : { day, ids: [userId] })),
+    }),
+    { name: 'blowy.seance.setAside', version: 1, storage: createJSONStorage(() => AsyncStorage), partialize: ({ day, ids }) => ({ day, ids }) },
+  ),
+);
+
+/** Les personnes du jour à montrer : sans celles mises de côté aujourd'hui, ni les personnes bloquées. */
+export function visiblePeople<T extends { suggestion: { user: { id: string } } }>(people: readonly T[] | undefined, day: string | undefined, setAside: { day: string | null; ids: readonly string[] }, blocked: ReadonlySet<string>): T[] {
+  return (people ?? []).filter((p) => !blocked.has(p.suggestion.user.id) && !(day && setAside.day === day && setAside.ids.includes(p.suggestion.user.id)));
+}
 
 /** Envoyer les réponses du jour. Optimiste : l'accueil passe tout de suite à « Séance faite ». Idempotent côté serveur. */
 export function useAnswerDaily() {

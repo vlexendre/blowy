@@ -14,7 +14,7 @@ import {
   Button,
   DayTimeline,
   Greeting,
-  Objet,
+  StreakHead,
   HomeTemplate,
   PetHomeSkeleton,
   PetRefresh,
@@ -41,7 +41,8 @@ import { errorText } from '@/features/links';
 import { usePushIntroOnce, usePushPermission } from '@/features/notifications';
 import { useLivePet, usePetSleep, useUnlocks } from '@/features/pet';
 import { cardFaces, livePlans, mapPlans, PLACE_OBJET, planInfo, usePlansHome } from '@/features/plans';
-import { useDailySeance, useSeanceResults } from '@/features/seance';
+import { useDailySeance, useSeanceResults, useSetAside, visiblePeople } from '@/features/seance';
+import { useBlocks } from '@/features/safety';
 import { plans as plansText } from '@/locales/plans';
 import { UnlockCelebration } from '@/features/pet/UnlockCelebration';
 import { accueil as t } from '@/locales/accueil';
@@ -73,7 +74,9 @@ export default function PetHome() {
   const cm = chemin.data;
   // « Ta personne du jour » : la fin de séance que l'API garde pour la journée (D11), sinon celle de cet appareil.
   const stored = useSeanceResults((r) => (cm?.day ? r.results[cm.day]?.people : undefined));
-  const todayPeople = (cm?.state === 'done' ? cm.result?.people : undefined) ?? stored;
+  const setAside = useSetAside();
+  const blocked = new Set((useBlocks().data ?? []).map((b) => b.userId));
+  const todayPeople = visiblePeople((cm?.state === 'done' ? cm.result?.people : undefined) ?? stored, cm?.day, setAside, blocked);
   const me = useMe().data;
   const [serie, setSerie] = useState(false);
   const state = homeState({ today: cm?.state ?? null, asleep, shape: p?.shape ?? '' });
@@ -165,6 +168,7 @@ export default function PetHome() {
   const h = tonight.data;
   const myTonight = h ? (livePlans(h.mine).find((m) => m.moment === 'tonight') ?? null) : null;
   const shownPlan = myTonight ?? h?.featured?.plan ?? h?.plans[0] ?? null;
+  const tonightPeek = (shownPlan?.faces ?? []).map((f) => f.pet.species).slice(0, 3);
   // Le même compte qu'au Quartier (une seule source : les plans de la carte, les miens compris).
   const tonightCount = h ? mapPlans(h).length : 0;
   const openChat = myTonight && myTonight.status === 'confirmed' && state.seance === 'done';
@@ -209,7 +213,7 @@ export default function PetHome() {
               items={[
                 {
                   key: 'seance',
-                  markTop: 20,
+                  peek: 0,
                   state: state.seance === 'done' ? 'done' : 'current',
                   node:
                     state.seance === null ? (
@@ -247,7 +251,7 @@ export default function PetHome() {
                   ? [
                       {
                         key: 'personne',
-                        markTop: 58,
+                        peek: 26,
                         state: 'current' as const,
                         node: (
                           <PresentCard
@@ -275,12 +279,13 @@ export default function PetHome() {
                   ? [
                       {
                         key: 'soir',
-                      markTop: 48,
+                      peek: tonightPeek.length ? 28 : 0,
+                      head: { offset: 6, height: 44 },
                         state: 'next' as const,
                         node: (
                           <TonightCard
                             tint={shownPlan?.place.kind ?? null}
-                            peek={(shownPlan?.faces ?? []).map((f) => f.pet.species).slice(0, 3)}
+                            peek={tonightPeek}
                             title={
                               tonightCount > 0
                                 ? plansText.tonightBlock.title(tonightCount)
@@ -336,33 +341,22 @@ export default function PetHome() {
         visible={serie}
         onClose={() => setSerie(false)}
         closeLabel={common.close}
+        header={
+          // L'allumette, le chiffre et la fermeture sur une ligne : la feuille reste sous 55 % de l'écran.
+          <StreakHead count={streakDays} label={ch.streakDays(streakDays)} closeLabel={common.close} onClose={() => setSerie(false)} />
+        }
+        footer={<Button label={ch.gotIt} block onPress={() => setSerie(false)} />}
       >
-        <Stack gap={16}>
-          <Stack direction="row" gap={12} align="center">
-            <Objet name="allumette" size={60} />
-            <Title text={String(streakDays)} size={40} />
-            <Text variant="bodyBold" size={17}>
-              {ch.streakDays(streakDays)}
-            </Text>
-          </Stack>
-          <StreakWeeks
-            weeks={serieWeeks}
-            dayLetters={ch.letters}
-            stateA11y={ch.dayState}
-            dayNames={ch.dayNames}
-          />
-          <Stack gap={4}>
-            <Text variant="bodyBold" size={17}>
+        <Stack gap={12}>
+          <StreakWeeks weeks={serieWeeks} dayLetters={ch.letters} stateA11y={ch.dayState} dayNames={ch.dayNames} />
+          <Stack gap={2}>
+            <Text variant="bodyBold" size={16}>
               {ch.streakGrow}
             </Text>
-            <Text size={15} muted>
-              {ch.streakSoft}
-            </Text>
             <Text size={14} muted>
-              {ch.streakPrivate}
+              {`${ch.streakSoft} ${ch.streakPrivate}`}
             </Text>
           </Stack>
-          <Button label={ch.gotIt} block onPress={() => setSerie(false)} />
         </Stack>
       </SheetTemplate>
       {/* Un objet gagné se fête ici, une feuille à la fois (V6-Debloque). */}

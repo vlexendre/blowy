@@ -55,8 +55,8 @@ export function StreakWeeks({ weeks, dayLetters, stateA11y, dayNames }: StreakWe
 
 const DISC = 32;
 const styles = themed(() => ({
-  root: { gap: 14 },
-  week: { gap: 8 },
+  root: { gap: 10 },
+  week: { gap: 6 },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   letter: { width: DISC },
   disc: { width: DISC, height: DISC, borderRadius: DISC / 2, alignItems: 'center', justifyContent: 'center' },

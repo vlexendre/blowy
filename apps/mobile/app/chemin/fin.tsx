@@ -12,7 +12,8 @@ import { ScreenMotion } from '@/core';
 import { errorText } from '@/features/links';
 import { usePet } from '@/features/pet';
 import { cardFaces, PLACE_OBJET, planInfo, useJoinPlan } from '@/features/plans';
-import { useDailySeance, useSeanceResults } from '@/features/seance';
+import { useDailySeance, useSeanceResults, useSetAside, visiblePeople } from '@/features/seance';
+import { useBlocks } from '@/features/safety';
 import { chemin } from '@/locales/chemin';
 import { plans as t } from '@/locales/plans';
 
@@ -24,6 +25,8 @@ export default function Fin() {
   const result = (seance?.state === 'done' && (!day || seance.day === day) ? seance.result : undefined) ?? stored;
   const pet = usePet().data?.pet;
   const join = useJoinPlan();
+  const setAside = useSetAside();
+  const blocked = new Set((useBlocks().data ?? []).map((b) => b.userId));
   const home = () => router.dismissTo('/(tabs)/pet');
   const streak = seance?.streak?.current ?? 0;
   const header = <SeanceBar step={5} total={5} onClose={home} closeLabel={t.fin.close} accessibilityLabel={chemin.fin.doneLine(streak)} done={chemin.fin.doneLine(streak)} />;
@@ -51,10 +54,11 @@ export default function Fin() {
   const mine = result.mine;
   // « Ta personne du jour » en premier, avant le plan de ce soir (cœur 1:1) ; vide : la raison de l'API.
   const ch = t.chaleur;
+  const shownPeople = visiblePeople(result.people, result.day, setAside, blocked);
   const petName = pet?.name ?? '';
-  const people = result.people?.length ? (
+  const people = shownPeople.length ? (
     <Stack gap={10}>
-      {result.people.map((p) => (
+      {shownPeople.map((p) => (
         <PresentCard
           key={p.suggestion.user.id}
           kicker={ch.presentKicker}
@@ -66,7 +70,7 @@ export default function Fin() {
         />
       ))}
     </Stack>
-  ) : result.peopleEmpty ? (
+  ) : !result.people?.length && result.peopleEmpty ? (
     <Stack gap={4}>
       <Text variant="bodyBold" size={18} accessibilityRole="header">
         {result.peopleEmpty.title}

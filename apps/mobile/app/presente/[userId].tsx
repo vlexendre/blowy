@@ -15,7 +15,7 @@ import { useBlock } from '@/features/safety';
 import { options as optionsText } from '@/locales/chats';
 import { useEncounters, useWave } from '@/features/encounters';
 import { usePet } from '@/features/pet';
-import { useSeanceResults } from '@/features/seance';
+import { useDailySeance, useSeanceResults, useSetAside } from '@/features/seance';
 import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
 import { plans } from '@/locales/plans';
@@ -30,6 +30,8 @@ export default function Presente() {
   const fromEncounters = useEncounters().data?.suggestions.find((s) => s.user.id === userId);
   const wave = useWave();
   const [sent, setSent] = useState(false);
+  const seanceDay = useDailySeance().data?.day;
+  const hide = useSetAside((st) => st.hide);
   const router = useRouter();
   const block = useBlock();
   const [sheet, setSheet] = useState<'menu' | 'report' | 'block' | null>(null);
@@ -42,7 +44,7 @@ export default function Presente() {
       backVariant="white"
       onBack={back}
       backLabel={common.back}
-      right={s ? <IconButton glyph="more" variant="white" label={t.safety} onPress={() => setSheet('menu')} /> : undefined}
+      right={s ? <IconButton glyph="more" variant="white" label={t.moreOptions} onPress={() => setSheet('menu')} /> : undefined}
     />
   );
   const petName = pet?.name ?? '';
@@ -72,7 +74,17 @@ export default function Presente() {
             <StatusLine label={t.helloSentLine} />
           ) : (
             <ButtonRow
-              left={<Button label={t.notNow} variant="glass" block={false} onPress={back} />}
+              left={<Button
+                  label={t.notNow}
+                  variant="glass"
+                  block={false}
+                  onPress={() => {
+                    // Pas de route de refus : mise de côté pour la journée sur ce téléphone, la carte disparaît.
+                    const day = seanceDay ?? Object.entries(useSeanceResults.getState().results).find(([, r]) => r.people?.some((p) => p.suggestion.user.id === s.user.id))?.[0];
+                    if (day) hide(day, s.user.id);
+                    back();
+                  }}
+                />}
               right={
                 <Button
                   label={t.hello}

@@ -21,6 +21,8 @@ export interface SeatFacesProps {
   size?: number;
   /** `pile` : chaque visage mord sur le précédent (listes, cartes) ; `row` : côte à côte, prénoms dessous (tablée confirmée). */
   layout?: 'pile' | 'row';
+  /** Au plus ce nombre de disques ; au-delà, « +n » (le libellé lu dit toujours tout). */
+  max?: number;
   /** Lu en une fois (« 4 places prises sur 6 »). */
   accessibilityLabel: string;
   style?: StyleProp<ViewStyle>;
@@ -42,13 +44,16 @@ function FreeSeat({ size }: { size: number }) {
  * La tablée en visages : les places prises puis les places libres. Les visages arrivent déjà floutés par le serveur
  * (`face` = `blurred` : la vignette, minimoa en médaillon) ; rien n'est flouté ici.
  */
-export function SeatFaces({ seats, size = 30, layout = 'pile', accessibilityLabel, style }: SeatFacesProps) {
+export function SeatFaces({ seats, size = 30, layout = 'pile', max, accessibilityLabel, style }: SeatFacesProps) {
   const pile = layout === 'pile';
+  // Au plus `max` disques, puis « +n » (ligne compacte en 375 : jamais sous le chevron).
+  const hidden = max !== undefined && seats.length > max ? seats.length - (max - 1) : 0;
+  const shown = hidden ? seats.slice(0, max! - 1) : seats;
   // Chevauchement léger (~10 %) : le médaillon d'espèce de chaque visage reste visible.
   const overlap = pile ? -Math.round(size * 0.1) : 0;
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} style={[styles.row, !pile && styles.gapRow, style]}>
-      {seats.map((s, i) => (
+      {shown.map((s, i) => (
         <View key={s.key} style={[styles.cell, i > 0 && { marginLeft: s.free ? 4 : overlap }, !pile && { width: size + 10 }]}>
           {s.free ? (
             <FreeSeat size={size} />
@@ -64,12 +69,20 @@ export function SeatFaces({ seats, size = 30, layout = 'pile', accessibilityLabe
           ) : null}
         </View>
       ))}
+      {hidden ? (
+        <View style={[styles.more, { width: size, height: size, borderRadius: size / 2, marginLeft: 4 }]}>
+          <Text variant="bodyBold" size={Math.max(11, Math.round(size * 0.42))} muted>
+            {`+${hidden}`}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = themed(() => ({
   row: { flexDirection: 'row', alignItems: 'flex-start' },
+  more: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.card },
   gapRow: { gap: 6, flexWrap: 'wrap', rowGap: 10 },
   cell: { alignItems: 'center' },
   disc: { backgroundColor: extra.trait, opacity: 0.55, borderWidth: 2, borderColor: color.night },

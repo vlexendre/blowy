@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
+import { type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native';
 
 import { Glyph } from '../atoms/Glyph';
 import { Objet } from '../atoms/Objet';
@@ -38,6 +38,8 @@ export interface PlanRowProps {
  * visages + chevron. Rien d'autre.
  */
 export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false, confirmed = false, divider = true, tint, onPress, accessibilityLabel }: PlanRowProps) {
+  // Compacte : 4 disques au plus sous 390 pt de large (« +n » ensuite), 6 au-delà ; jamais sous le chevron.
+  const compactMax = useWindowDimensions().width < 390 ? 4 : 6;
   const row = (
     <Wrap onPress={onPress} accessibilityLabel={accessibilityLabel} style={[styles.row, tint ? [styles.tinted, { backgroundColor: placePastel(tint) }] : divider && styles.divider]}>
       <View style={styles.thumb}>
@@ -60,7 +62,7 @@ export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false
             {info}
           </Text>
           {/* Variante teintée, compacte : les visages à droite de l'info (24 pt). */}
-          {tint ? <SeatFaces seats={seats} size={24} accessibilityLabel={seatsA11y} /> : null}
+          {tint ? <SeatFaces seats={seats} size={24} max={compactMax} accessibilityLabel={seatsA11y} /> : null}
         </View>
         {tint ? null : <SeatFaces seats={seats} size={30} accessibilityLabel={seatsA11y} />}
       </View>

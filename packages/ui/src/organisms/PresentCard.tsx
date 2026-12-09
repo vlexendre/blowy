@@ -31,6 +31,10 @@ export interface PresentCardProps {
 export function PresentCard({ kicker, title, line, person, onPress, accessibilityLabel }: PresentCardProps) {
   return (
     <View style={styles.wrap}>
+      {/* Convention unique : les minimoas passent la tête derrière la carte (comme les tablées). */}
+      <View style={styles.peek} pointerEvents="none">
+        <PetsPeek species={[person.pet.species as Species]} size={44} />
+      </View>
       <InkProvider value={theme.pastel.encre} mute={theme.pastel.texte2} trait={theme.pastel.trait}>
         <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} scaleTo={0.98} style={[styles.card, { backgroundColor: theme.pastel.lilas }]}>
           <Avatar size={56} uri={person.avatarUrl} face={person.face} pet={person.pet} name={person.displayName} />
@@ -50,10 +54,6 @@ export function PresentCard({ kicker, title, line, person, onPress, accessibilit
           <Glyph name="chevron" size={16} color={theme.pastel.texte2} />
         </Pressable>
       </InkProvider>
-      {/* Le minimoa entier, posé sur le bord (dessiné après la carte : jamais coupé). */}
-      <View style={styles.peek} pointerEvents="none">
-        <PetsPeek species={[person.pet.species as Species]} size={44} />
-      </View>
     </View>
   );
 }
@@ -133,7 +133,7 @@ const styles = themed(() => ({
   hero: { alignItems: 'center', gap: 4, paddingTop: 62, paddingBottom: 22, paddingHorizontal: 16, borderRadius: radius.scene },
   heroAvatar: { position: 'absolute', top: -54, borderWidth: 6, borderRadius: 60 },
   wrap: { marginTop: 26 },
-  peek: { position: 'absolute', top: 6, right: 70, width: 60, height: 0 },
+  peek: { position: 'absolute', top: 0, right: 70, width: 60, height: 0 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingRight: 16, minHeight: 80, borderRadius: radius.card, ...shadow.card },
   body: { flex: 1, gap: 2 },
   reason: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, paddingRight: 16, minHeight: 64, borderRadius: radius.card },

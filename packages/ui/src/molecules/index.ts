@@ -69,3 +69,4 @@ export { StatusLine, type StatusLineProps } from './StatusLine';
 export { MeHead, type MeHeadProps } from './MeHead';
 export { Greeting } from './Greeting';
 export { StreakDots, type StreakDotsProps } from './StreakDots';
+export { StreakHead } from './StreakHead';
