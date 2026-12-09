@@ -753,7 +753,7 @@ L'app devient claire, chaude et premium (référence : Tolan), avec un mode somb
 ### 9.14 Flou payant et drapeaux (fondateur, 9/12/2026, 12 h)
 - **Minimoa+ montre les visages avant la confirmation** (décision du fondateur, après rappel qu'elle remplace la règle « visages nets seulement à la confirmation » et la promesse « Les visages ne s'achètent pas »). Compte gratuit : visages flous, lien secondaire « Voir les visages » vers Minimoa+.
 - **Honnêteté obligatoire** : aucun texte ne promet plus le flou à tous ; formule « Floue pour tous, sauf les membres Minimoa+ ». Avant le code : mettre à jour la politique de confidentialité, l'écran de vérification photo et l'ADR (§1.4, flou côté serveur : l'adresse de la photo nette est envoyée aux comptes Minimoa+).
-- **Garde-fou proposé, à valider** : réglage « Rester floue jusqu'à la confirmation ».
+- **Pas de garde-fou** (décision du fondateur, 9/12, 14 h) : aucun réglage « rester floue » ; tous les visages sont visibles pour les membres Minimoa+. Le dire clairement à l'étape photo (V7-Verif) et dans la politique de confidentialité, avant le code.
 - **Drapeaux** : emoji d'Apple pour pays, ville et langues parlées, un par élément ; jamais dans les titres de plans.
 
 ### 9.15 Arrondis (fondateur, 9/12/2026, 12 h 30)
