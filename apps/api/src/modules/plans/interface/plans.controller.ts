@@ -164,13 +164,15 @@ export class PlanFacesController {
   async face(
     @Param('id', PlanId) id: string,
     @Param('key', SeatKey) key: string,
-    @Query() q: { u?: string; e?: string; s?: string },
+    @Query() q: Record<string, unknown>,
     @Res() res: Response,
   ): Promise<void> {
     const file = await this.plans.faceImage(id, key, q);
     res.setHeader('Content-Type', file.contentType);
     res.setHeader('Cache-Control', 'private, max-age=300');
     res.setHeader('Referrer-Policy', 'no-referrer');
+    // ETag calculé sur la place et l'échéance (jamais sur le contenu : il ne doit rien relier d'un plan à l'autre).
+    res.setHeader('ETag', file.etag);
     res.status(200).send(file.bytes);
   }
 }

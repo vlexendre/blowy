@@ -7,6 +7,13 @@ const GREY_JPEG = Buffer.from(
   'base64',
 );
 
+/** Un commentaire JPEG (FFFE) ne change pas l'image : l'empreinte y tient sans la rendre illisible. */
+function tagged(text: string): Buffer {
+  const tag = Buffer.from(text);
+  const comment = Buffer.concat([Buffer.from([0xff, 0xfe, 0, tag.length + 2]), tag]);
+  return Buffer.concat([GREY_JPEG.subarray(0, 2), comment, GREY_JPEG.subarray(2)]);
+}
+
 /**
  * Adaptateur mémoire (tests, développement local) : rend toujours la même petite image grise suivie d'une empreinte
  * de l'entrée (pour distinguer deux vignettes), sans jamais recopier un octet de la photo. Un fichier vide ne se lit pas.
@@ -28,9 +35,16 @@ export class MemoryImages implements ImageProcessor {
   async blurredThumbnail(input: Buffer): Promise<Buffer | null> {
     if (input.length === 0) return null;
     this.made += 1;
-    // Un commentaire JPEG (FFFE) ne change pas l'image : l'empreinte y tient sans la rendre illisible.
-    const tag = Buffer.from(`blur:${createHash('sha256').update(input).digest('hex').slice(0, 12)}`);
-    const comment = Buffer.concat([Buffer.from([0xff, 0xfe, 0, tag.length + 2]), tag]);
-    return Buffer.concat([GREY_JPEG.subarray(0, 2), comment, GREY_JPEG.subarray(2)]);
+    return tagged(`blur:${createHash('sha256').update(input).digest('hex').slice(0, 12)}`);
+  }
+
+  async planBlurred(input: Buffer, seed: string): Promise<Buffer | null> {
+    if (input.length === 0) return null;
+    return tagged(`plan-blur:${createHash('sha256').update(input).update(seed).digest('hex').slice(0, 12)}`);
+  }
+
+  async reencode(input: Buffer): Promise<Buffer | null> {
+    if (input.length === 0) return null;
+    return tagged(`clear:${createHash('sha256').update(input).digest('hex').slice(0, 12)}`);
   }
 }

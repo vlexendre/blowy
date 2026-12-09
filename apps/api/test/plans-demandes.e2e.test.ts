@@ -7,6 +7,7 @@ import { type ApiClient, createApiClient } from '@blowy/api-client';
 import type { TastesAnswers } from '@blowy/contract';
 import { type Gender, cellOf, dayOf } from '@blowy/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AccountGate } from '../src/modules/admin/application/account-gate';
 import { PhotoCheck } from '../src/modules/moderation/photo-check';
 import { PlanJobs } from '../src/modules/plans/application/plan.jobs';
 import { ModerationJobs } from '../src/modules/moderation/moderation.jobs';
@@ -143,18 +144,125 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect((await fetch(`${w.baseUrl}${url.pathname}${url.search}`)).status).toBe(404);
   });
 
-  it('revue I1 : signaler une personne par son identifiant seulement si elle est nommée pour moi (sinon la clé), sans oracle', async () => {
+  it('revue I1, mineur 5 : sans clé de place, `userId` ne vise qu’une personne nommée pour moi ; sinon qui pose, sans oracle', async () => {
     const host = await person('Iris', 'femme');
-    const guest = await person('Noé', 'homme');
+    const guest = await person('Noa', 'femme');
     const p = await pose(host.api, '21:30', 'Jeux de société au bar');
     await guest.api.plans.join(p.id);
     const curieux = await person('Paul', 'homme');
-    const assis = await apiError(curieux.api.safety.report({ planId: p.id, userId: guest.id, reason: 'autre' }));
-    const absent = await apiError(curieux.api.safety.report({ planId: p.id, userId: randomUUID(), reason: 'autre' }));
-    expect(assis).toEqual(absent);
-    expect(assis.code).toBe('invalid');
-    // Qui pose : par son identifiant, toujours possible.
-    await curieux.api.safety.report({ planId: p.id, userId: host.id, reason: 'titre' });
+    await curieux.api.safety.report({ planId: p.id, userId: guest.id, reason: 'autre' });
+    expect(db.reports.at(-1)).toMatchObject({ targetUser: host.id, planId: p.id, reporter: curieux.id });
+    await curieux.api.safety.report({ planId: p.id, userId: randomUUID(), reason: 'autre' });
+    expect(db.reports.at(-1)).toMatchObject({ targetUser: host.id, planId: p.id });
+    // Une personne nommée pour moi (tablée confirmée, discussion ouverte) : visée par son identifiant.
+    await host.api.safety.report({ planId: p.id, userId: guest.id, reason: 'autre' });
+    expect(db.reports.at(-1)).toMatchObject({ targetUser: guest.id, reporter: host.id });
+  });
+
+  it('places non nommées (D1) : l’espèce seule du minimoa, vignette floue propre au plan, images ré-encodées', async () => {
+    const host = await person('Léa', 'femme');
+    const guest = await person('Marc', 'homme');
+    const p1 = await pose(host.api, '18:30', 'Apéro au comptoir');
+    const other = await person('Zoé', 'femme');
+    const p2 = await pose(other.api, '22:45', 'Partie de fléchettes');
+    await guest.api.plans.join(p1.id);
+    await guest.api.plans.join(p2.id);
+    const viewer = await person('Yann', 'homme');
+    // Fiche : qui pose garde son minimoa ; la place non nommée, l'espèce seule.
+    const seen = await viewer.api.plans.get(p1.id);
+    const hostSeat = seen.seats.find((x) => x.host)!;
+    const guestSeat = seen.seats.find((x) => !x.host)!;
+    expect(hostSeat.pet.name).toBe('Nino');
+    expect(guestSeat.pet).toEqual({ name: '', species: 'nino', form: 'equilibre', mood: 'neutre', outfit: {} });
+    // Pile de la carte : même règle.
+    const card = (await viewer.api.plans.home()).plans.find((c) => c.id === p1.id)!;
+    expect(card.faces?.filter((f) => f.pet.name === '')).toHaveLength(1);
+    // Soi : son minimoa entier.
+    expect((await guest.api.plans.get(p1.id)).seats.find((x) => !x.host)?.pet.name).toBe('Nino');
+    // Page publique : personne n'est nommé.
+    const code = db.plans.get(p1.id)!.shareCode!;
+    const pub = (await fetch(`${w.baseUrl}/v1/public/plans/${code}`).then((r) => r.json())) as { pets: { name: string; outfit: object }[] };
+    expect(pub.pets).toHaveLength(2);
+    for (const pet of pub.pets) expect(pet).toMatchObject({ name: '', outfit: {} });
+    // Vignette floue : ré-encodée, différente d'un plan à l'autre pour la même personne.
+    const bytesOf = async (planId: string): Promise<Buffer> => {
+      const seat = (await viewer.api.plans.get(planId)).seats.find((x) => !x.host)!;
+      expect(seat.face).not.toBe('clear');
+      const url = new URL(seat.avatarUrl!);
+      const res = await fetch(`${w.baseUrl}${url.pathname}${url.search}`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('etag')).toMatch(/^"[A-Za-z0-9_-]{16}"$/);
+      return Buffer.from(await res.arrayBuffer());
+    };
+    const a = await bytesOf(p1.id);
+    const b = await bytesOf(p2.id);
+    expect(a.equals(b)).toBe(false);
+    expect(a.toString('latin1')).toContain('plan-blur:');
+    // Image nette (Minimoa+) : ré-encodée aussi, jamais les octets envoyés.
+    const plus = await person('Agathe', 'femme');
+    db.profiles.set(plus.id, { ...db.profiles.get(plus.id)!, plusUntil: '2030-01-01T00:00:00.000Z' });
+    const clear = (await plus.api.plans.get(p1.id)).seats.find((x) => !x.host)!;
+    expect(clear.face).toBe('clear');
+    const u = new URL(clear.avatarUrl!);
+    const bytes = Buffer.from(await (await fetch(`${w.baseUrl}${u.pathname}${u.search}`)).arrayBuffer());
+    expect(bytes.equals(Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]))).toBe(false);
+    expect(bytes.toString('latin1')).toContain('clear:');
+  });
+
+  it('route des visages : paramètres mal formés → introuvable, jamais 500 ; une personne suspendue ne voit rien', async () => {
+    const host = await person('Nora', 'femme');
+    const p = await pose(host.api, '20:15', 'Karaoké entre voisins');
+    const viewer = await person('Eliott', 'homme');
+    const url = new URL((await viewer.api.plans.get(p.id)).seats.find((x) => x.host)!.avatarUrl!);
+    const get = (u: URL) => fetch(`${w.baseUrl}${u.pathname}${u.search}`).then((r) => r.status);
+    expect(await get(url)).toBe(200);
+    const bad: [string, string | null][] = [
+      ['s', 'court'],
+      ['s', `${url.searchParams.get('s')!.slice(0, 31)}!`],
+      ['u', 'pas-un-uuid'],
+      ['e', '12.5'],
+      ['e', 'demain'],
+      ['e', null],
+      ['u', null],
+    ];
+    for (const [k, v] of bad) {
+      const forged = new URL(url.toString());
+      if (v === null) forged.searchParams.delete(k);
+      else forged.searchParams.set(k, v);
+      expect(await get(forged)).toBe(404);
+    }
+    const doubled = new URL(url.toString());
+    doubled.searchParams.append('s', url.searchParams.get('s')!);
+    expect(await get(doubled)).toBe(404);
+    // Suspendue : plus rien, même avec une adresse encore valable.
+    db.suspensions.set(viewer.id, { userId: viewer.id, since: w.clock.now().toISOString(), until: null, reason: 'test', byEmail: 'ops@minimoa.app' });
+    w.app.get(AccountGate).invalidate(viewer.id);
+    expect(await get(url)).toBe(404);
+    db.suspensions.delete(viewer.id);
+    w.app.get(AccountGate).invalidate(viewer.id);
+  });
+
+  it('route des visages, tablée partagée : seulement entre places actives, ou le plan terminé', async () => {
+    const host = await person('Elsa', 'femme');
+    const guest = await person('Jeanne', 'femme');
+    const p = await pose(host.api, '21:15', 'Concert dans la cour');
+    await guest.api.plans.join(p.id);
+    const seen = await guest.api.plans.get(p.id);
+    expect(seen.status).toBe('confirmed');
+    const hostSeat = seen.seats.find((x) => x.host)!;
+    expect(hostSeat.face).toBe('clear');
+    const url = new URL(hostSeat.avatarUrl!);
+    const fetchBytes = async () => {
+      const res = await fetch(`${w.baseUrl}${url.pathname}${url.search}`);
+      return { status: res.status, text: Buffer.from(await res.arrayBuffer()).toString('latin1') };
+    };
+    expect((await fetchBytes()).text).toContain('clear:');
+    // Partie avant le plan : l'adresse déjà reçue ne donne plus que la vignette floue (le plan reste visible).
+    await guest.api.plans.leave(p.id);
+    const after = await fetchBytes();
+    expect(after.status).toBe(200);
+    expect(after.text).toContain('plan-blur:');
+    expect(after.text).not.toContain('clear:');
   });
 
   it('revue I2 : une photo pas encore contrôlée n’est jamais nette, même pour Minimoa+', async () => {

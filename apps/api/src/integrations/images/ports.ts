@@ -7,6 +7,14 @@ export interface ImageProcessor {
   /** Vignette floue (JPEG, carrée, `BLURRED_SIDE` px) ; null si l'image ne se lit pas (format inconnu, fichier abîmé). */
   blurredThumbnail(input: Buffer): Promise<Buffer | null>;
   /**
+   * Vignette floue propre à un plan et à une place (`seed` : clé de la place) : même recette que `blurredThumbnail`,
+   * avec un recadrage et un léger bruit tirés de `seed`, pour qu'une même personne ne se reconnaisse pas, image contre
+   * image, d'un plan à l'autre. JPEG sans métadonnées ; null si l'image ne se lit pas.
+   */
+  planBlurred(input: Buffer, seed: string): Promise<Buffer | null>;
+  /** Ré-encode une image servie (photo nette) : JPEG, orientation appliquée, aucune métadonnée (EXIF, GPS). */
+  reencode(input: Buffer): Promise<Buffer | null>;
+  /**
    * Essai au démarrage : une petite image fabriquée en mémoire passe par `blurredThumbnail`. Rend l'état, aussi lisible
    * ensuite par `status()` (`GET /health`).
    */

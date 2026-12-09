@@ -29,7 +29,8 @@ import {
   tableOf,
 } from '@blowy/domain';
 import type { Storage } from '../../../integrations/storage/ports';
-import { STORAGE } from '../../../shared/tokens';
+import { IMAGES, STORAGE } from '../../../shared/tokens';
+import type { ImageProcessor } from '../../../integrations/images/ports';
 import { AvatarBlurs } from '../../me/application/avatar-blurs';
 import type { Profile } from '../../me/ports';
 import { livePet, moodForShape } from '../../pets/application/pet-catch-up';
@@ -56,6 +57,12 @@ export const faceSignature = (secret: string, viewerId: string, planId: string, 
 const PREVIEW_SCAN = 30;
 
 /**
+ * Minimoa d'une place non nommée (ADR §6, revue du 10/12) : l'espèce seule — ni nom ni tenue, qui permettraient de relier
+ * une personne d'un plan à l'autre ou à son profil.
+ */
+export const speciesOnly = (pet: PublicPet): PublicPet => ({ name: '', species: pet.species, form: 'equilibre', mood: 'neutre', outfit: {} });
+
+/**
  * Clé opaque et stable d'une place pour ce plan : ni identifiant, ni rang. HMAC-SHA256 de la clé de la ligne avec un
  * secret serveur : impossible à recalculer depuis un identifiant, et propre au plan (une ligne par plan et personne).
  */
@@ -67,6 +74,7 @@ export class PlanPresenter {
     @Inject(PlansCore) private readonly core: PlansCore,
     @Inject(AvatarBlurs) private readonly blurs: AvatarBlurs,
     @Inject(STORAGE) private readonly storage: Storage,
+    @Inject(IMAGES) private readonly images: ImageProcessor,
   ) {}
 
   /** Minimoas publics des personnes données (qui pose, places). */
@@ -99,9 +107,15 @@ export class PlanPresenter {
     return face === 'clear' && checked ? 'clear' : 'blurred';
   }
 
-  /** Contenu d'une image du stockage (servi par la route des visages, jamais par une adresse du stockage). */
-  readFace(path: string) {
-    return this.storage.read(path);
+  /**
+   * L'image servie par la route des visages : la photo, toujours ré-encodée (sans EXIF ni GPS) ; floue, une vignette
+   * propre à ce plan et à cette place (recadrage et bruit tirés de la clé), jamais la vignette commune.
+   */
+  async faceBytes(avatarPath: string, face: 'clear' | 'blurred', seatKey: string): Promise<{ bytes: Buffer; contentType: string } | null> {
+    const original = await this.storage.read(avatarPath);
+    if (!original) return null;
+    const bytes = face === 'clear' ? await this.images.reencode(original.bytes) : await this.images.planBlurred(original.bytes, seatKey);
+    return bytes ? { bytes, contentType: 'image/jpeg' } : null;
   }
 
   /**
@@ -120,11 +134,10 @@ export class PlanPresenter {
    */
   async faces(viewer: PlanViewer, loaded: LoadedPlan, seats: readonly { seat: PlanSeatRecord; profile: Profile }[], plusFaces = true): Promise<Map<string, { face: 'clear' | 'blurred' | 'hidden'; url: string | null }>> {
     const decided = seats.map((x) => ({ ...x, face: this.faceOf(viewer, loaded, x.seat, x.profile, plusFaces) }));
-    // Vignettes existantes (rien n'est rendu de ces adresses : on sait seulement si l'image est là).
-    const blurs = await this.blurs.urls(decided.filter((d) => d.face === 'blurred').map((d) => d.profile));
     return new Map(
       decided.map((d) => {
-        const available = d.face === 'clear' ? !!d.profile.avatarPath : blurs.has(d.profile.id);
+        // L'image (nette ou vignette propre au plan) naît de la photo de profil : il suffit qu'elle existe.
+        const available = !!d.profile.avatarPath;
         const key = seatKeyOf(this.core.env.planSeatKeySecret, d.seat);
         return [d.seat.id, available ? { face: d.face, url: this.faceUrl(viewer.profile.id, loaded.plan.id, key) } : { face: 'hidden' as const, url: null }];
       }),
@@ -235,7 +248,9 @@ export class PlanPresenter {
         planId,
         list.flatMap((f) => {
           const pet = ctx.pets.get(f.seat.userId);
-          return pet ? [{ face: f.face, avatarUrl: f.url, pet }] : [];
+          // Qui pose (prénom donné) et soi : le minimoa entier ; les autres places : l'espèce seule.
+          const whole = f.seat.role === 'host' || f.seat.userId === viewer.profile.id;
+          return pet ? [{ face: f.face, avatarUrl: f.url, pet: whole ? pet : speciesOnly(pet) }] : [];
         }),
       );
     }
@@ -261,7 +276,7 @@ export class PlanPresenter {
           me: seat.userId === me,
           face,
           avatarUrl: url,
-          pet,
+          pet: named || host ? pet : speciesOnly(pet),
           userId: named ? seat.userId : null,
           displayName: named || host ? profile.displayName : null,
         },
