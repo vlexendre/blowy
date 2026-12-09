@@ -1040,11 +1040,32 @@ export type Database = {
         source: 'onboarding' | 'daily';
         answered_on: string;
       }>;
+      /** Séance du jour commune (20261209100000) : la séance gelée de chaque jour. */
+      daily_seances: Table<{ day: string; step_id: string; question_ids: string[]; created_at: string }, 'created_at'>;
+      /** Réponses aux séances communes (20261209100000) ; « je passe » : `skipped`, sans signal. */
+      seance_answers: Table<
+        {
+          user_id: string;
+          day: string;
+          question_id: string;
+          option_id: string | null;
+          value: number | null;
+          skipped: boolean;
+          axis: string | null;
+          signal: number | null;
+          answered_at: string;
+        },
+        'option_id' | 'value' | 'skipped' | 'axis' | 'signal' | 'answered_at'
+      >;
     };
     Views: { [_ in never]: never };
     Functions: {
       /** Plans (20261208100000) : prendre une place, capacité et unicité seulement ; `taken`, `already`, `full`, `closed`, `missing`. */
       plan_seat_take: { Args: { p_plan: string; p_user: string; p_role: 'host' | 'guest' }; Returns: string };
+      /** Plans (20261209100100) : confirmations écrites à `seats_version` égale ; faux si la tablée a bougé. */
+      plan_seats_confirm: { Args: { p_plan: string; p_users: string[]; p_at: string; p_version: number }; Returns: boolean };
+      /** Plans (20261209100100) : départ (`left`) ou retrait (`removed`) d'une place, la version monte. */
+      plan_seat_set: { Args: { p_plan: string; p_user: string; p_status: 'left' | 'removed'; p_at: string }; Returns: boolean };
       admin_daily_metrics: { Args: { p_day: string }; Returns: Json };
       /** Socle des chiffres du jour (20261115160000), appelé par `admin_daily_metrics` (20261115190000, + liens écrits à deux). */
       admin_daily_metrics_base: { Args: { p_day: string }; Returns: Json };

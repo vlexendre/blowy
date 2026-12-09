@@ -711,3 +711,4 @@ export * from './v7/app';
 export * from './v7/chemin';
 export * from './v7/progression';
 export * from './v7/plans';
+export * from './v7/seance';
