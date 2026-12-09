@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { Button } from '../atoms/Button';
@@ -21,6 +22,8 @@ export interface SeanceTodayCardProps {
   doneLabel: string;
   /** Série (`StreakChip`), à partir de 2 jours. */
   streak?: StreakChipProps | null;
+  /** Série compacte (passe « chaleur », `StreakDots`) : remplace la puce quand elle est donnée. */
+  streakSlot?: ReactNode;
   /** Petit écran (375 × 667) : ligne de promesse cachée, marges resserrées. */
   compact?: boolean;
 }
@@ -29,8 +32,8 @@ export interface SeanceTodayCardProps {
  * Bloc « séance du jour » de l'accueil (V7-Accueil) : carte blanche ; à faire, une rangée (surtitre + puce de série),
  * le titre du jour, sa promesse et le bouton principal (rayon concentrique) ; faite, une coche et « Séance faite ».
  */
-export function SeanceTodayCard({ todo, doneLabel, streak, compact = false }: SeanceTodayCardProps) {
-  const chip = streak ? <StreakChip {...streak} /> : null;
+export function SeanceTodayCard({ todo, doneLabel, streak, streakSlot, compact = false }: SeanceTodayCardProps) {
+  const chip = streakSlot ?? (streak ? <StreakChip {...streak} /> : null);
   if (!todo) {
     return (
       <Card padding="none" style={styles.done}>

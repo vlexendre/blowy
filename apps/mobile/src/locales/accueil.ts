@@ -7,6 +7,8 @@ import { messages, plural } from './runtime';
 
 export const accueil = messages({
   fr: {
+    /** Salut sobre (5 h – 18 h, puis le soir), en tête d'Accueil, Quartier, Moi. */
+    greet: (evening: boolean, name: string): string => (name ? `${evening ? 'Bonsoir' : 'Bonjour'}, ${name}` : evening ? 'Bonsoir' : 'Bonjour'),
     /** Puce d'humeur du panneau (jamais de bouderie à l'écran). */
     mood: { great: 'En pleine forme', calm: 'Tranquille', content: 'Content', thrilled: 'Tout content', asleep: 'Fait la sieste' },
     wardrobe: 'Garde-robe',
@@ -58,6 +60,8 @@ export const accueil = messages({
     },
   },
   en: {
+    /** Salut sobre (5 h – 18 h, puis le soir), en tête d'Accueil, Quartier, Moi. */
+    greet: (evening: boolean, name: string): string => (name ? `${evening ? 'Good evening' : 'Hello'}, ${name}` : evening ? 'Good evening' : 'Hello'),
     mood: { great: 'Full of beans', calm: 'Taking it easy', content: 'Happy', thrilled: 'Delighted', asleep: 'Napping' },
     wardrobe: 'Wardrobe',
     wardrobeA11y: 'Open the wardrobe',
@@ -97,6 +101,8 @@ export const accueil = messages({
     },
   },
   es: {
+    /** Salut sobre (5 h – 18 h, puis le soir), en tête d'Accueil, Quartier, Moi. */
+    greet: (evening: boolean, name: string): string => (name ? `${evening ? 'Buenas noches' : 'Hola'}, ${name}` : evening ? 'Buenas noches' : 'Hola'),
     mood: { great: 'En plena forma', calm: 'Tranquilo', content: 'Contento', thrilled: 'Muy contento', asleep: 'Echando la siesta' },
     wardrobe: 'Armario',
     wardrobeA11y: 'Abrir el armario',
@@ -136,6 +142,8 @@ export const accueil = messages({
     },
   },
   pt: {
+    /** Salut sobre (5 h – 18 h, puis le soir), en tête d'Accueil, Quartier, Moi. */
+    greet: (evening: boolean, name: string): string => (name ? `${evening ? 'Boa noite' : 'Bom dia'}, ${name}` : evening ? 'Boa noite' : 'Bom dia'),
     mood: { great: 'Em plena forma', calm: 'Tranquilo', content: 'Contente', thrilled: 'Todo contente', asleep: 'Tirando um cochilo' },
     wardrobe: 'Guarda-roupa',
     wardrobeA11y: 'Abrir o guarda-roupa',
@@ -175,6 +183,8 @@ export const accueil = messages({
     },
   },
   nl: {
+    /** Salut sobre (5 h – 18 h, puis le soir), en tête d'Accueil, Quartier, Moi. */
+    greet: (evening: boolean, name: string): string => (name ? `${evening ? 'Goedenavond' : 'Hallo'}, ${name}` : evening ? 'Goedenavond' : 'Hallo'),
     mood: { great: 'Topfit', calm: 'Rustig', content: 'Blij', thrilled: 'Heel blij', asleep: 'Doet een dutje' },
     wardrobe: 'Garderobe',
     wardrobeA11y: 'Garderobe openen',

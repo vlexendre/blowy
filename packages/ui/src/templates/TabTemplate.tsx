@@ -1,3 +1,4 @@
+import type { Species } from '@blowy/domain';
 import type { ReactElement, ReactNode } from 'react';
 import type { ScreenTemplateProps } from './ScreenTemplate';
 import type { RefreshControlProps } from 'react-native';
@@ -12,6 +13,8 @@ import type { TitleContent } from '../types';
 import { ScreenTemplate } from './ScreenTemplate';
 
 export interface TabTemplateProps {
+  /** Lavis chaud du haut (couleur du minimoa). */
+  wash?: Species | null;
   /** Mot-marque au-dessus du titre (« minimoa »), suivi du point jaune. */
   brand?: string;
   /** Grand titre (« CHATS · 5 ») ; peut être omis si le contenu commence par un panneau. */
@@ -46,6 +49,7 @@ const plain = (t: TitleContent): string => (typeof t === 'string' ? t : t.map((s
  * grand titre sort de l'écran, un petit titre apparaît en haut. En bas, le dernier élément s'arrête au-dessus de la barre d'onglets.
  */
 export function TabTemplate({
+  wash,
   brand,
   title,
   right,
@@ -62,6 +66,7 @@ export function TabTemplate({
   const barSpace = useTabBarSpace();
   return (
     <ScreenTemplate
+      wash={wash}
       scroll={scroll}
       edges={['top']}
       bottomSpace={barSpace + bottomExtra}

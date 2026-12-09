@@ -27,3 +27,5 @@ export { PetBadge, type PetBadgeProps } from './PetBadge';
 export { Toggle, type ToggleProps } from './Toggle';
 export { Stack, type StackProps } from './Stack';
 export { CARE_ICONS, CareIcon, type CareIconName, type CareIconProps } from './CareIcon';
+export { WarmWash } from './WarmWash';
+export { PetsPeek } from './PetsPeek';

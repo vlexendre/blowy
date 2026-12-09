@@ -1,11 +1,13 @@
+import type { Species } from '@blowy/domain';
 import type { ReactElement, ReactNode } from 'react';
-import { type RefreshControlProps, View } from 'react-native';
+import { type RefreshControlProps, StyleSheet, View } from 'react-native';
 import Animated, { type useAnimatedScrollHandler } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScrollLockProvider, useScrollLock } from '../lib/scroll-lock';
 import { useTabBarSpace } from '../organisms/BottomTabBar';
-import { color, themed } from '../theme';
+import { WarmWash } from '../atoms/WarmWash';
+import { alpha, color, speciesColor, theme, themed } from '../theme';
 
 /** Marges latérales de l'accueil (V7-Accueil `.defile` : 16). */
 const GUTTER = 16;
@@ -13,6 +15,8 @@ const GUTTER = 16;
 export interface HomeTemplateProps {
   /** Les blocs de l'accueil, dans l'ordre : la scène du minimoa, la séance du jour, puis « Ce soir ». */
   children: ReactNode;
+  /** Lavis chaud du haut (couleur du minimoa). */
+  wash?: Species | null;
   /** Petit écran (375 × 667) : marge haute 4 et 8 entre les blocs (sinon 16 et 12). */
   compact?: boolean;
   /** Tirer pour rafraîchir (`PetRefresh`). */
@@ -34,7 +38,7 @@ export function HomeTemplate(props: HomeTemplateProps) {
   );
 }
 
-function HomeScroll({ children, compact = false, refreshControl, onScroll, scrollEventThrottle }: HomeTemplateProps) {
+function HomeScroll({ children, compact = false, refreshControl, onScroll, scrollEventThrottle, wash }: HomeTemplateProps) {
   const { locked } = useScrollLock();
   const insets = useSafeAreaInsets();
   const barSpace = useTabBarSpace();
@@ -48,9 +52,13 @@ function HomeScroll({ children, compact = false, refreshControl, onScroll, scrol
         scrollEventThrottle={scrollEventThrottle}
         showsVerticalScrollIndicator={false}
       >
+        {/* Lavis chaud : il défile avec le contenu (le salut et la scène sont posés dessus). */}
+        {wash ? <WarmWash species={wash} height={insets.top + 360} /> : null}
         {children}
       </Animated.ScrollView>
-      <View pointerEvents="none" style={[styles.status, { height: insets.top }]} />
+      <View pointerEvents="none" style={[styles.status, { height: insets.top }]}>
+        {wash ? <View style={[StyleSheet.absoluteFill, { backgroundColor: alpha(speciesColor[wash], theme.lavis) }]} /> : null}
+      </View>
     </View>
   );
 }

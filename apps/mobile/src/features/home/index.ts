@@ -7,3 +7,4 @@ export { usePetPlay, type PetPlay } from './play';
 export { HomePanel } from './HomePanel';
 export { useHomeVisit } from './visit';
 export { useHomeCompact } from './compact';
+export { isEvening } from './greeting';

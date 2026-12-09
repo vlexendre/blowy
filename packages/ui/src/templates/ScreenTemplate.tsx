@@ -1,3 +1,5 @@
+import type { Species } from '@blowy/domain';
+import { WarmWash } from '../atoms/WarmWash';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { cloneElement, type ComponentProps, type ComponentRef, type ReactElement, type ReactNode, type Ref, useCallback, useEffect, useState } from 'react';
@@ -69,6 +71,8 @@ export interface ScreenTemplateProps {
    */
   compactTitle?: string;
   compactAfter?: number;
+  /** Lavis chaud du haut de l'écran, à la couleur du minimoa (passe « chaleur »). */
+  wash?: Species | null;
 }
 
 /** Hauteur de la barre du petit titre (sous la zone de sécurité). */
@@ -153,6 +157,7 @@ function ScreenBody({
   footer,
   scroll = true,
   background = 'night',
+  wash,
   padded = true,
   gutter = space.lg,
   headerStyle,
@@ -250,6 +255,7 @@ function ScreenBody({
   return (
     <View style={[styles.root, scroll ? null : { paddingTop: top }]}>
       {background !== 'night' ? <LinearGradient colors={gradients[background]} style={StyleSheet.absoluteFill} /> : null}
+      {wash && background === 'night' ? <WarmWash species={wash} /> : null}
       <InkProvider value={color.white} mute={color.mute}>
         {!scroll && header ? <View style={[pad, styles.header, headerStyle]}>{header}</View> : null}
         {keyboard ? (

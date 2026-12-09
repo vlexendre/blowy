@@ -7,7 +7,9 @@ import type { ObjetName } from '../assets/objets';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { balanceTitle } from '../lib/balance';
-import { color, themed } from '../theme';
+import { color, placePastel, radius, shadow, theme, themed } from '../theme';
+import { InkProvider } from '../lib/ink';
+import type { PlaceKind } from '@blowy/domain';
 import { SeatFaces, type SeatFace } from './SeatFaces';
 
 export interface PlanRowProps {
@@ -22,6 +24,8 @@ export interface PlanRowProps {
   featured?: boolean;
   /** Tablée confirmée (Chats) : coche dans un disque sur la vignette ; l'état est aussi dit dans `accessibilityLabel`. */
   confirmed?: boolean;
+  /** Passe « chaleur » : la ligne devient une carte à la teinte pastel du type de lieu (sans filet). */
+  tint?: PlaceKind;
   /** Filet sous la ligne (pas sous la dernière). */
   divider?: boolean;
   /** Absent : la ligne se lit, ne se touche pas (aperçu avant la connexion : aucun bouton inactif). */
@@ -33,9 +37,9 @@ export interface PlanRowProps {
  * Ligne de plan (§9.1) : vignette + titre (deux lignes au plus) + une ligne d'info (icône + heure · lieu) + pile de
  * visages + chevron. Rien d'autre.
  */
-export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false, confirmed = false, divider = true, onPress, accessibilityLabel }: PlanRowProps) {
-  return (
-    <Wrap onPress={onPress} accessibilityLabel={accessibilityLabel} style={[styles.row, divider && styles.divider]}>
+export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false, confirmed = false, divider = true, tint, onPress, accessibilityLabel }: PlanRowProps) {
+  const row = (
+    <Wrap onPress={onPress} accessibilityLabel={accessibilityLabel} style={[styles.row, tint ? [styles.tinted, { backgroundColor: placePastel(tint) }] : divider && styles.divider]}>
       <View style={styles.thumb}>
         <Objet name={objet} size={52} />
         {featured ? <Objet name="etoile" size={22} style={styles.star} /> : null}
@@ -50,7 +54,7 @@ export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false
           {balanceTitle(title)}
         </Text>
         <View style={styles.infoRow}>
-          <Glyph name="clock" size={15} color={color.mute} />
+          <Glyph name="clock" size={15} color={tint ? theme.pastel.texte2 : color.mute} />
           {/* L'heure et le type de lieu ne sont jamais coupés : la ligne passe à la ligne s'il le faut. */}
           <Text size={15} muted style={styles.info}>
             {info}
@@ -58,8 +62,15 @@ export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false
         </View>
         <SeatFaces seats={seats} size={30} accessibilityLabel={seatsA11y} />
       </View>
-      {onPress ? <Glyph name="chevron" size={16} color={color.mute} /> : null}
+      {onPress ? <Glyph name="chevron" size={16} color={tint ? theme.pastel.texte2 : color.mute} /> : null}
     </Wrap>
+  );
+  return tint ? (
+    <InkProvider value={theme.pastel.encre} mute={theme.pastel.texte2}>
+      {row}
+    </InkProvider>
+  ) : (
+    row
   );
 }
 
@@ -79,6 +90,7 @@ function Wrap({ onPress, accessibilityLabel, style, children }: { onPress?: () =
 const styles = themed(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, minHeight: 88 },
   divider: { borderBottomWidth: 1, borderBottomColor: color.line },
+  tinted: { borderRadius: radius.card, paddingHorizontal: 14, ...shadow.card },
   thumb: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
   star: { position: 'absolute', right: -4, top: -2 },
   check: {

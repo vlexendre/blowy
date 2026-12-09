@@ -62,6 +62,26 @@ export interface ThemeTokens {
   readonly fonduBas: readonly [string, string];
   /** Disque teinté derrière une photo floue. */
   readonly disqueFlou: string;
+  /**
+   * Cartes pastel (passe « chaleur », tour 1 validé) : une teinte par type de lieu, le lilas de « Nino te présente »,
+   * avec leurs deux encres (titre, ligne grise). Contrastes : encre ≥ 12:1, ligne grise ≥ 5,9:1 sur chaque teinte.
+   */
+  readonly pastel: {
+    readonly bar: string;
+    readonly cafe: string;
+    readonly restaurant: string;
+    readonly bistrot: string;
+    readonly parc: string;
+    readonly cinema: string;
+    readonly musee: string;
+    readonly marche: string;
+    readonly jeux: string;
+    readonly lilas: string;
+    readonly encre: string;
+    readonly texte2: string;
+  };
+  /** Lavis chaud du haut des écrans : opacité de la couleur de l'espèce posée sur le fond, qui s'efface vers le crème. */
+  readonly lavis: number;
   /** Voile posé derrière une feuille. */
   readonly voile: string;
   readonly danger: string;
@@ -111,6 +131,21 @@ export const light: ThemeTokens = {
   },
   fonduBas: ['rgba(246,241,233,0)', 'rgba(246,241,233,0.86)'],
   disqueFlou: '#EFE8DD',
+  pastel: {
+    bar: '#FBE3BC',
+    cafe: '#F1DBC3',
+    restaurant: '#FAD5CA',
+    bistrot: '#F1D0C4',
+    parc: '#DAE7D0',
+    cinema: '#EBD6E5',
+    musee: '#D6DFEA',
+    marche: '#F5E6B3',
+    jeux: '#FCDAC6',
+    lilas: '#E9DDF8',
+    encre: '#1A1626',
+    texte2: '#4E4757',
+  },
+  lavis: 0.3,
   voile: 'rgba(26,22,38,0.38)',
   danger: '#C62828',
   ok: '#1E7F4F',
@@ -147,6 +182,21 @@ export const dark: ThemeTokens = {
   },
   fonduBas: ['rgba(14,14,18,0)', 'rgba(14,14,18,0.86)'],
   disqueFlou: '#2A2A32',
+  pastel: {
+    bar: '#3B2A12',
+    cafe: '#35261B',
+    restaurant: '#3E1E18',
+    bistrot: '#38201B',
+    parc: '#1E2B1F',
+    cinema: '#2F1E2B',
+    musee: '#1C2533',
+    marche: '#332B12',
+    jeux: '#3B2519',
+    lilas: '#2E2440',
+    encre: '#F5F3F7',
+    texte2: '#CFC9D6',
+  },
+  lavis: 0.22,
   voile: 'rgba(0,0,0,0.55)',
   danger: '#FF6B6B',
   ok: '#3DDC97',

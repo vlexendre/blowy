@@ -1,12 +1,17 @@
 import { type ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { Objet } from '../atoms/Objet';
 import { PetBadge } from '../atoms/PetBadge';
+import { PetsPeek } from '../atoms/PetsPeek';
+import type { ObjetName } from '../assets/objets';
+import { InkProvider } from '../lib/ink';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { SeatFaces, type SeatFace } from '../molecules/SeatFaces';
 import { balanceTitle } from '../lib/balance';
-import { color, petTint, radius, shadow, themed } from '../theme';
+import { color, petTint, placePastel, radius, shadow, theme, themed } from '../theme';
+import type { PlaceKind, Species } from '@blowy/domain';
 import type { PetLook } from '../types';
 
 export interface PlanFloatCardProps {
@@ -24,12 +29,22 @@ export interface PlanFloatCardProps {
    * remplace la bulle qui flottait au-dessus : sur la carte du Quartier, un seul bloc flotte en plus de la carte du plan.
    */
   says?: { pet: PetLook; line: string };
+  /** Passe « chaleur » : la carte prend la teinte pastel du type de lieu… */
+  tint?: PlaceKind;
+  /** …l'objet réel du lieu déborde de son coin haut droit (60 pt)… */
+  objet?: ObjetName;
+  /** …et les minimoas de la tablée passent la tête au-dessus de son bord. */
+  peek?: readonly Species[];
 }
 
 /** Carte d'un plan choisi sur la carte du Quartier : titre, une ligne d'info, la tablée, un bouton. */
-export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, openA11y, says }: PlanFloatCardProps) {
+export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, openA11y, says, tint, objet, peek }: PlanFloatCardProps) {
+  const tinted = tint ? { backgroundColor: placePastel(tint) } : null;
   return (
-    <View style={styles.card}>
+    <View style={peek?.length ? styles.withPeek : null}>
+      {peek?.length ? <PetsPeek species={peek} /> : null}
+      <InkProvider value={tint ? theme.pastel.encre : color.white} mute={tint ? theme.pastel.texte2 : color.mute}>
+    <View style={[styles.card, tinted]}>
       {/* Un seul élément pour VoiceOver : ouvrir, l'heure et le lieu, la phrase du minimoa, la tablée. */}
       <Pressable
         onPress={onOpen}
@@ -38,7 +53,7 @@ export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, o
         scaleTo={1}
         style={styles.top}
       >
-        <Text variant="bodyBold" size={19} numberOfLines={3}>
+        <Text variant="bodyBold" size={19} numberOfLines={3} style={objet ? styles.titleBeside : null}>
           {balanceTitle(title)}
         </Text>
         <Text size={15} muted numberOfLines={1}>
@@ -56,6 +71,9 @@ export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, o
       </Pressable>
       {action}
     </View>
+      </InkProvider>
+      {objet ? <Objet name={objet} size={60} style={styles.objet} /> : null}
+    </View>
   );
 }
 
@@ -65,4 +83,8 @@ const styles = themed(() => ({
   says: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
   saysLine: { flexShrink: 1 },
   seats: { marginTop: 8 },
+  withPeek: { marginTop: 30 },
+  // L'objet du lieu déborde du coin haut droit ; le titre lui laisse sa place.
+  objet: { position: 'absolute', top: -22, right: 14 },
+  titleBeside: { paddingRight: 52 },
 }));

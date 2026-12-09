@@ -26,6 +26,7 @@ import {
   inner,
 } from '@blowy/tokens';
 import { StyleSheet } from 'react-native';
+import type { PlaceKind } from '@blowy/domain';
 
 export { inner, radius, SCENE_INK, space, speciesColor, speciesGradient, themes, type };
 export type { Scheme, ThemeTokens };
@@ -334,3 +335,22 @@ export const plusBackdrop = live((t) => ({ colors: [t.fond, t.fond, t.fond] as c
 
 /** Couleur d'un minimoa dans les conversations (disque d'avatar, nom au-dessus des bulles) : sa couleur d'espèce. */
 export const petTint = { nino: speciesColor.nino, suzie: speciesColor.suzie, gaston: speciesColor.gaston, pia: speciesColor.pia } as const;
+
+/** Teinte pastel d'un type de lieu (passe « chaleur ») : jetons `pastel` du mode courant. */
+type PastelKey = 'bar' | 'cafe' | 'restaurant' | 'bistrot' | 'parc' | 'cinema' | 'musee' | 'marche' | 'jeux';
+const PASTEL_OF: Record<PlaceKind, PastelKey> = {
+  bar: 'bar',
+  bistrot: 'bistrot',
+  cafe: 'cafe',
+  restaurant: 'restaurant',
+  cafe_jeux: 'jeux',
+  cinema: 'cinema',
+  musee: 'musee',
+  marche: 'marche',
+  parc: 'parc',
+  place: 'parc',
+  balade: 'parc',
+};
+export function placePastel(kind: PlaceKind): string {
+  return theme.pastel[PASTEL_OF[kind]];
+}

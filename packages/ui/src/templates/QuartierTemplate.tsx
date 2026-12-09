@@ -1,4 +1,6 @@
+import type { Species } from '@blowy/domain';
 import { LinearGradient } from 'expo-linear-gradient';
+import { WarmWash } from '../atoms/WarmWash';
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { type LayoutChangeEvent, type RefreshControlProps, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,6 +31,10 @@ export interface QuartierTemplateProps {
   card?: ReactNode;
   /** Panneau posé en bas, pleine largeur, jusque sous la barre (sans position, hors zone, vide, villes). */
   panel?: ReactNode;
+  /** Salut au-dessus des pilules (« Bonjour, Alex » et sa ligne), sur le lavis chaud. */
+  greeting?: ReactNode;
+  /** Lavis chaud du haut (couleur du minimoa). */
+  wash?: Species | null;
 }
 
 /**
@@ -36,7 +42,7 @@ export interface QuartierTemplateProps {
  * plan » et la carte du plan choisi qui flotte seule au-dessus de la barre d'onglets. En vue liste : la même rangée de
  * pilules, la liste qui défile sous la barre (fondu de bord), le même bouton flottant.
  */
-export function QuartierTemplate({ map, pills, pillsEnd, list, refreshControl, fab, card, panel }: QuartierTemplateProps) {
+export function QuartierTemplate({ map, pills, pillsEnd, list, refreshControl, fab, card, panel, greeting, wash }: QuartierTemplateProps) {
   const insets = useSafeAreaInsets();
   const tabTop = useTabBarTop();
   const tabSpace = useTabBarSpace();
@@ -69,11 +75,14 @@ export function QuartierTemplate({ map, pills, pillsEnd, list, refreshControl, f
       )}
       <LinearGradient
         pointerEvents="box-none"
-        colors={list ? [color.night, alpha(color.night, 0.94), alpha(color.night, 0)] : [alpha(color.night, 0.6), alpha(color.night, 0)]}
-        locations={[0, 0.7, 1]}
+        // Avec le salut, le haut reste lisible sur la carte (fond plein qui s'efface sous les pilules).
+        colors={list || greeting ? [color.night, alpha(color.night, 0.94), alpha(color.night, 0)] : [alpha(color.night, 0.6), alpha(color.night, 0)]}
+        locations={list || greeting ? [0, 0.7, 1] : [0, 1]}
         style={[styles.head, { paddingTop: insets.top + space.sm }]}
         onLayout={onHead}
       >
+        {wash ? <WarmWash species={wash} height={400} /> : null}
+        {greeting ? <View style={styles.greeting}>{greeting}</View> : null}
         <View style={styles.pills} pointerEvents="box-none">
           {pills}
           <View style={styles.grow} />
@@ -105,6 +114,7 @@ const styles = themed(() => ({
   grow: { flex: 1 },
   head: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: 14, paddingBottom: space.lg },
   pills: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  greeting: { paddingHorizontal: 4, paddingBottom: space.md },
   foot: { position: 'absolute', left: 16, right: 16, gap: space.md },
   fab: { flexDirection: 'row', justifyContent: 'flex-end' },
   panel: {
