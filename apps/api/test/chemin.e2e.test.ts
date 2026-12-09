@@ -123,7 +123,7 @@ describe('Ton chemin', () => {
     expect(r.person?.title).toBe('Ta personne du jour');
     expect(r.person?.together.title).toBe('Vous deux :');
     expect(r.person?.together.points).toContain('le goût du calme');
-    expect(r.person?.opener).toEqual({ text: 'Demande-lui comment elle ou il recharge ses batteries.', questionId: 'energie_batterie' });
+    expect(r.person?.opener).toEqual({ text: 'Demande-lui ce qui lui recharge les batteries.', questionId: 'energie_batterie' });
     expect(r.empty).toBeNull();
 
     // Rejouer : même résultat, rien de compté deux fois.

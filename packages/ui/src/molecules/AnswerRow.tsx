@@ -31,7 +31,7 @@ export function AnswerRow({ label, icon, selected = false, onPress, accessibilit
       style={[styles.row, selected ? styles.on : null]}
     >
       {icon ? <View style={styles.icon}>{icon}</View> : null}
-      <Text variant="bodyBold" size={16} style={styles.label} numberOfLines={3}>
+      <Text variant="bodyBold" size={16} style={styles.label}>
         {label}
       </Text>
       {selected ? (

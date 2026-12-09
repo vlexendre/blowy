@@ -35,7 +35,7 @@ export function SeanceBar({ step, total, onClose, closeLabel, accessibilityLabel
           <View style={styles.check}>
             <Glyph name="check" size={11} color={color.dark} />
           </View>
-          <Text variant="bodyBold" size={15} numberOfLines={1} style={styles.grow}>
+          <Text variant="bodyBold" size={15} numberOfLines={2} maxFontSizeMultiplier={1.6} style={styles.grow}>
             {done}
           </Text>
         </View>
@@ -48,7 +48,7 @@ export function SeanceBar({ step, total, onClose, closeLabel, accessibilityLabel
       )}
       {skip && !done ? (
         <Pressable onPress={skip.onPress} accessibilityRole="button" accessibilityLabel={skip.label} accessibilityHint={skip.accessibilityHint} hitSlop={hitSlopFor(20)} scaleTo={0.96} style={styles.skip}>
-          <Text variant="bodyBold" size={15} style={styles.skipText}>
+          <Text variant="bodyBold" size={15} maxFontSizeMultiplier={1.6} style={styles.skipText}>
             {skip.label}
           </Text>
         </Pressable>
@@ -58,7 +58,7 @@ export function SeanceBar({ step, total, onClose, closeLabel, accessibilityLabel
 }
 
 const styles = themed(() => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, height: size.touch, marginTop: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: size.touch, marginTop: 6 },
   close: {
     width: size.touch,
     height: size.touch,

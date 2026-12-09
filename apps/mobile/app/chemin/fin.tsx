@@ -83,8 +83,20 @@ export default function Fin() {
         header={<SeanceBar step={5} total={5} onClose={home} closeLabel={chemin.seance.close} accessibilityLabel={t.doneLine(s.current)} done={t.doneLine(s.current)} />}
         footer={
           <Stack gap={4}>
-            {!person && emptyAction ? <Button label={emptyAction.label} onPress={emptyAction.run} /> : null}
-            <Button label={t.tomorrow} variant={!person && emptyAction ? 'link' : person ? 'link' : 'accent'} onPress={home} />
+            {/* Le bouton principal en pied : « Dire bonjour » (ou l'action utile sans personne), « À demain » dessous. */}
+            {person ? (
+              <Button
+                label={waved ? t.helloDone : t.hello}
+                variant={waved ? 'off' : 'accent'}
+                icon={waved ? 'check' : undefined}
+                loading={hello.wave.isPending}
+                disabled={waved || (!!waveBlock && !waved)}
+                onPress={() => hello.send(person.suggestion.user.id, entry.unitTitle)}
+              />
+            ) : !person && emptyAction ? (
+              <Button label={emptyAction.label} onPress={emptyAction.run} />
+            ) : null}
+            <Button label={t.tomorrow} variant={person || emptyAction ? 'link' : 'accent'} onPress={home} />
             {bonusLeft ? <Button label={t.bonusNow} variant="link" onPress={() => router.replace('/chemin/seance')} /> : null}
           </Stack>
         }
@@ -95,6 +107,7 @@ export default function Fin() {
             objet={person ? 'etoile' : 'nuage'}
             line={person ? null : (empty?.text ?? null)}
             species={species}
+            outfit={pet.data?.pet.outfit ?? null}
             bubble={result.revelation.text}
             mascot={entry.mascot}
             mascotMoment="cheer"
@@ -108,14 +121,9 @@ export default function Fin() {
               person={{ name: person.suggestion.user.displayName, pet: person.suggestion.user.pet, face: person.suggestion.user.face, avatarUrl: person.suggestion.user.avatarUrl }}
               line={person.line}
               togetherTitle={person.together.title}
-              points={person.together.points}
+              points={person.together.points.slice(0, 2)}
               opener={person.opener.text ? t.opener(person.opener.text) : null}
-              helloLabel={waved ? t.helloDone : t.hello}
-              helloDone={waved}
-              helloLoading={hello.wave.isPending}
-              helloDisabled={!!waveBlock && !waved}
               helloNote={waveBlock ?? (hello.wave.isError && !isWaveLimit(hello.wave.error) ? errorText(hello.wave.error, rencontres.actionError) : null)}
-              onHello={() => hello.send(person.suggestion.user.id, entry.unitTitle)}
             />
           ) : null}
         </Stack>

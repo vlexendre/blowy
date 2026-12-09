@@ -46,7 +46,8 @@ export function HomePanel({
       moodLabel={t.mood[mood]}
       speech={speech ?? undefined}
       height={small ? 276 : 360}
-      petSize={small ? 124 : 198}
+      // Taille choisie pour garder 16 pt entre le bas de la bulle et le haut du minimoa (couvre-chef compris).
+      petSize={small ? 100 : 160}
       scene={{ straddle: small ? 24 : 46, careSize }}
       mood={formBodyPose(pet.form)}
       sleep={{ after: sleepAfter, wakeLabel: t.wake, wakeA11y: t.wakeA11y(pet.name), onSleepChange }}

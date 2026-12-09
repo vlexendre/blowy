@@ -16,6 +16,7 @@ import { Text } from '../atoms/Text';
 import { Appear } from '../motion/Appear';
 import { Panel } from '../atoms/Panel';
 import { Title } from '../atoms/Title';
+import { announce } from '../lib/a11y';
 import { ease, fadeTo, useReducedMotion } from '../lib/motion';
 import { SpeechBubble } from '../molecules/SpeechBubble';
 import type { PetLure } from '../motion/pets/lure';
@@ -163,6 +164,10 @@ export function PetStage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reaction, reactionKey, reduced, dim]);
   const night = useAnimatedStyle(() => ({ opacity: dim.value }));
+  // VoiceOver lit la bulle de la scène quand elle change (`accessibilityLiveRegion` ne vaut que sur Android).
+  useEffect(() => {
+    if (scene && speech) announce(speech);
+  }, [scene, speech]);
 
   const petNode = (
     <View ref={lure?.target} collapsable={false} style={{ width: petSize, height: Math.round(petSize / 0.9) }}>
@@ -195,7 +200,8 @@ export function PetStage({
         <View style={{ height }}>
           <Panel gradient={gradient ?? speciesGradient[pet.species]} radius={radius.scene} padding="none" overflow={lifted} style={styles.fill}>
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.nightScene, night]} />
-            <View style={[styles.petCentered, { bottom: Math.round(height * 0.105), marginLeft: -Math.round(petSize * 0.4653) }]} pointerEvents="box-none">
+            {/* Les dessins sont centrés sur leur toile (centre utile à 50 % ± 0,4 %) : la toile centrée centre le minimoa. */}
+            <View style={[styles.petCentered, { bottom: Math.round(height * 0.105), marginLeft: -petSize / 2 }]} pointerEvents="box-none">
               {petNode}
             </View>
             <View style={styles.sceneName} pointerEvents="box-none">
@@ -225,6 +231,8 @@ export function PetStage({
                   <Text variant="bodyBold" size={15} color={color.pure} numberOfLines={2}>
                     {speech}
                   </Text>
+                  {/* Queue de 12 × 8 en bas à gauche, vers la tête du minimoa. */}
+                  <View style={styles.sceneTail} />
                 </View>
               </Appear>
             ) : null}
@@ -377,6 +385,7 @@ const styles = themed(() => ({
     backgroundColor: color.scene,
     ...shadow.soft,
   },
+  sceneTail: { position: 'absolute', left: 0, bottom: -7, width: 0, height: 0, borderTopWidth: 8, borderRightWidth: 12, borderTopColor: color.scene, borderRightColor: 'transparent' },
   sceneRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 3 },
   sceneWake: { height: 44, paddingLeft: 16, paddingRight: 20, borderRadius: radius.button, ...shadow.soft },
 }));

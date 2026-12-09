@@ -43,7 +43,7 @@ export const chemin = messages({
       streakA11y: (n: number): string => `${n} ${days(n)} d’affilée`,
       hello: 'Dire bonjour',
       helloDone: 'Bonjour envoyé',
-      opener: (text: string): string => `Pour dire bonjour : ${text}`,
+      opener: (text: string): string => `Pour dire bonjour : « ${text} »`,
       invite: 'Inviter un pote',
       location: 'Choisir ma zone',
       tap: 'Touche pour continuer',

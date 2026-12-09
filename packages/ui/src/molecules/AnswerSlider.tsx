@@ -112,7 +112,7 @@ function End({ label, icon, on, right }: { label: string; icon?: string | null; 
           {icon}
         </Text>
       ) : null}
-      <Text variant="bodyBold" size={15} style={[styles.endText, right ? styles.right : null, on ? null : styles.endOff]}>
+      <Text variant="bodyBold" size={15} lineBreakStrategyIOS="push-out" style={[styles.endText, right ? styles.right : null, on ? null : styles.endOff]}>
         {label}
       </Text>
     </View>
@@ -131,6 +131,6 @@ const styles = themed(() => ({
   end: { flex: 1, gap: 2 },
   endRight: { alignItems: 'flex-end' },
   right: { textAlign: 'right' },
-  endText: { lineHeight: 20, maxWidth: 160 },
+  endText: { lineHeight: 20 },
   endOff: { opacity: 0.85 },
 }));

@@ -38,7 +38,7 @@ export const fr: SeedTexts = {
   q: {
     energie_batterie: {
       t: 'Après une semaine chargée, tu recharges tes batteries…',
-      o: 'Demande-lui comment elle ou il recharge ses batteries.',
+      o: 'Demande-lui ce qui lui recharge les batteries.',
       a: [
         ['Au calme, chez moi', 'Plaid validé. Je fais le thé.'],
         ['Avec plein de monde autour', 'Je préviens la bande !'],

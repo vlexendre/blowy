@@ -17,3 +17,8 @@ export function useAccessibilityFocus(active = true, delay = 500) {
   }, [active, delay]);
   return ref;
 }
+
+/** Fait lire une phrase par VoiceOver / TalkBack (bulle du minimoa, réaction) ; rien là où l'appel n'existe pas. */
+export function announce(text: string): void {
+  if (typeof AccessibilityInfo.announceForAccessibility === 'function') AccessibilityInfo.announceForAccessibility(text);
+}

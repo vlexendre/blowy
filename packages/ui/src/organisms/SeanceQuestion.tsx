@@ -1,8 +1,11 @@
 import type { Outfit, Species } from '@blowy/domain';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '../atoms/Icon';
-import { PetImage } from '../atoms/PetImage';
+import { DressedPet } from '../atoms/DressedPet';
+import { RENDER_RATIO } from '../assets/pets';
+import { announce } from '../lib/a11y';
 import { Text } from '../atoms/Text';
 import { ICON_NAMES, type IconName } from '../assets/pets';
 import { AnswerSlider, type AnswerSliderProps } from '../molecules/AnswerSlider';
@@ -58,9 +61,16 @@ export const optionIcon = (icon: string): { emoji?: string; icon?: IconName } =>
  * puis les réponses : des cartes de 64 pt (picto, libellé, rond) ou un curseur entre deux bouts écrits dessous.
  * Les réponses entrent en cascade (coupée par « Réduire les animations »).
  */
+/** Largeur du minimoa de la séance (96 pt, comme la maquette). */
+const HOST = 96;
+
 export function SeanceQuestion({ kicker, text, pet, format, options, picked, onPick, slider, reaction, reactKey, questionKey, note, mascot, mascotMoment, mascotKey }: SeanceQuestionProps) {
   const low = options[0];
   const high = options[options.length - 1];
+  // VoiceOver lit la réaction du minimoa à chaque réponse.
+  useEffect(() => {
+    if (reaction) announce(reaction);
+  }, [reaction, reactKey]);
   return (
     <View style={styles.wrap}>
       {kicker ? (
@@ -69,7 +79,7 @@ export function SeanceQuestion({ kicker, text, pet, format, options, picked, onP
         </Text>
       ) : null}
       <Appear key={`q:${questionKey}`} replay={questionKey} distance={10} duration={220}>
-        <Text variant="bodyBold" size={22} style={styles.question} accessibilityRole="header">
+        <Text variant="bodyBold" size={22} style={styles.question} accessibilityRole="header" lineBreakStrategyIOS="push-out">
           {text}
         </Text>
       </Appear>
@@ -79,15 +89,15 @@ export function SeanceQuestion({ kicker, text, pet, format, options, picked, onP
       <View style={styles.host}>
         <AnimatedMascot
           source={mascot}
-          size={96}
+          size={HOST}
           moment={mascotMoment}
           momentKey={mascotKey}
           accessibilityLabel={pet.name}
-          fallback={<PetImage species={pet.species} mood="joie" size={96} animation="breathe" />}
+          fallback={<DressedPet species={pet.species} outfit={pet.outfit ?? null} pose="joie" size={HOST} animated />}
         />
         {reaction ? (
           <PopIn key={reactKey} from={0.9} style={styles.bubbleWrap}>
-            <View style={styles.bubble} accessibilityLiveRegion="polite">
+            <View style={styles.bubble}>
               <Text variant="bodyBold" size={17} style={styles.bubbleText}>
                 {reaction}
               </Text>
@@ -122,7 +132,8 @@ const styles = themed(() => ({
   // Zone fixe de deux lignes (22 / 27) : rien ne saute d'une question à l'autre ; elle grandit en très grand texte.
   question: { minHeight: 54, lineHeight: 27, letterSpacing: -0.2 },
   note: { minHeight: 17, lineHeight: 17 },
-  host: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 96, marginTop: 4 },
+  // Hauteur réelle du minimoa en pied (toile 900 × 1000) : ses pieds ne sont jamais rognés.
+  host: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: Math.round(HOST / RENDER_RATIO), marginTop: 4 },
   bubbleWrap: { flexShrink: 1 },
   bubble: {
     paddingVertical: 10,

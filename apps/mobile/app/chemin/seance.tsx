@@ -189,7 +189,8 @@ export default function Seance() {
       <ScreenTemplate
         header={
           <SeanceBar
-            step={done}
+            // Question n : n segments remplis (ce que VoiceOver lit aussi).
+            step={Math.min(done + 1, total)}
             total={total}
             onClose={close}
             closeLabel={t.close}

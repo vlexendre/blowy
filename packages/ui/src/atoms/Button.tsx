@@ -90,7 +90,8 @@ export function Button({ label, onPress, variant = 'accent', size = 'lg', icon, 
         { backgroundColor: v.bg, paddingHorizontal: size === 'chip' ? space.md + 2 : size === 'sm' ? space.lg : space.xl - 2 },
         v.border ? { borderWidth: sizes.border, borderColor: v.border } : null,
         full ? styles.block : styles.inline,
-        disabled && !loading ? styles.disabled : null,
+        // « Pas encore actif » (`off`) dit déjà son état par ses couleurs, lisibles (≥ 4,5:1) : pas d'opacité en plus.
+        disabled && !loading && variant !== 'off' ? styles.disabled : null,
         style,
       ]}
     >

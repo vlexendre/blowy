@@ -1,22 +1,23 @@
-import type { FaceVisibility, Species } from '@blowy/domain';
+import type { FaceVisibility, Outfit, Species } from '@blowy/domain';
 import type { ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 
 import type { ObjetName } from '../assets/objets';
+import { RENDER_RATIO } from '../assets/pets';
 import { Avatar } from '../atoms/Avatar';
+import { DressedPet } from '../atoms/DressedPet';
 import { Objet } from '../atoms/Objet';
 import { Title } from '../atoms/Title';
 import { AnimatedMascot } from '../molecules/AnimatedMascot';
 import { Button } from '../atoms/Button';
 import { IconButton } from '../atoms/IconButton';
-import { PetImage } from '../atoms/PetImage';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { useAccessibilityFocus } from '../lib/a11y';
 import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
 import type { MascotMoment, MascotSource } from '../motion/mascot';
-import { color, radius, shadow, space, themed, veil } from '../theme';
+import { color, inner, radius, shadow, space, themed, veil } from '../theme';
 import type { PetLook } from '../types';
 
 export interface PersonOfDayCardProps {
@@ -31,14 +32,15 @@ export interface PersonOfDayCardProps {
   points: readonly string[];
   /** L'amorce (« Pour lui dire bonjour : « … » »). */
   opener?: string | null;
-  helloLabel: string;
+  /** « Dire bonjour » dans la carte ; absent : l'écran le pose ailleurs (pied de la fin de séance). */
+  helloLabel?: string;
   /** Déjà salué : le bouton dit où on en est et ne fait plus rien. */
   helloDone?: boolean;
   helloLoading?: boolean;
   helloDisabled?: boolean;
   /** Pourquoi on ne peut pas saluer (plafond de signes), sous les boutons. */
   helloNote?: string | null;
-  onHello: () => void;
+  onHello?: () => void;
   secondaryLabel?: string;
   onSecondary?: () => void;
   /** Sous tout le reste (« Plus tard »). */
@@ -118,6 +120,7 @@ export function PersonOfDayCard(p: PersonOfDayCardProps) {
             </Text>
           </View>
         ) : null}
+        {p.helloLabel && p.onHello ? (
         <View style={[layout.row, styles.actions]}>
           <Button
             label={p.helloLabel}
@@ -127,10 +130,11 @@ export function PersonOfDayCard(p: PersonOfDayCardProps) {
             loading={p.helloLoading}
             disabled={p.helloDisabled || p.helloDone}
             onPress={p.onHello}
-            style={layout.fill}
+            style={[layout.fill, styles.innerButton]}
           />
           {p.secondaryLabel && p.onSecondary ? <Button label={p.secondaryLabel} size="md" variant="ghost" onPress={p.onSecondary} style={layout.fill} /> : null}
         </View>
+        ) : null}
         {p.helloNote ? (
           <Text size={14} muted>
             {p.helloNote}
@@ -150,12 +154,15 @@ const styles = themed(() => ({
   who: { gap: space.md },
   together: { gap: space.sm },
   point: { borderRadius: radius.chip, backgroundColor: color.card, paddingHorizontal: space.md, paddingVertical: 6 },
-  opener: { borderRadius: radius.field, backgroundColor: color.card, paddingHorizontal: space.md, paddingVertical: space.sm + 2 },
+  // Encart et bouton dans la carte : rayon concentrique (carte 22, marge 16).
+  opener: { borderRadius: inner(radius.card, space.lg), backgroundColor: color.card, paddingHorizontal: space.md, paddingVertical: space.sm + 2 },
   actions: { gap: space.sm },
+  innerButton: { borderRadius: inner(radius.card, space.lg) },
   endHead: { gap: 8, paddingTop: 16 },
-  endTitleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, minHeight: 48 },
+  endTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 48 },
   endLine: { lineHeight: 20, marginTop: -2 },
-  endHost: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 96 },
+  // Hauteur réelle du minimoa en pied (toile 900 × 1000) : ses pieds ne sont jamais rognés.
+  endHost: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: Math.round(END_HOST / RENDER_RATIO) },
   endBubbleWrap: { flexShrink: 1 },
   endBubble: {
     paddingVertical: 10,
@@ -172,6 +179,9 @@ const styles = themed(() => ({
   endBubbleText: { lineHeight: 20 },
 }));
 
+/** Largeur du minimoa de la fin de séance (96 pt). */
+const END_HOST = 96;
+
 export interface SeanceEndHeadProps {
   /** Le titre de la fin (« CE SOIR, POUR TOI », « RIEN CE SOIR, POUR L’INSTANT »), en capitales. */
   title: string;
@@ -180,6 +190,8 @@ export interface SeanceEndHeadProps {
   /** Sous le titre, une ligne (« Nino te prévient si un plan arrive. »). */
   line?: string | null;
   species: Species;
+  /** Sa tenue (le minimoa en pied, habillé). */
+  outfit?: Outfit | null;
   /** Ce que le minimoa a retenu de la séance, dans sa bulle. */
   bubble?: string | null;
   mascot?: MascotSource | null;
@@ -194,7 +206,7 @@ export interface SeanceEndHeadProps {
  * Haut de la fin de séance (V7-FinSeance) : le titre en capitales (24 pt) et son objet qui flotte, une ligne, puis le
  * minimoa (96 pt) et sa phrase dans une bulle. Ce qui suit (le plan, la personne) se pose dessous.
  */
-export function SeanceEndHead({ title, objet, line, species, bubble, mascot, mascotMoment, mascotKey, name, focusTitle = false }: SeanceEndHeadProps) {
+export function SeanceEndHead({ title, objet, line, species, outfit, bubble, mascot, mascotMoment, mascotKey, name, focusTitle = false }: SeanceEndHeadProps) {
   const titleRef = useAccessibilityFocus(focusTitle);
   return (
     <View style={styles.endHead}>
@@ -211,7 +223,7 @@ export function SeanceEndHead({ title, objet, line, species, bubble, mascot, mas
         </Text>
       ) : null}
       <View style={styles.endHost}>
-        <AnimatedMascot source={mascot} size={96} moment={mascotMoment} momentKey={mascotKey} accessibilityLabel={name} fallback={<PetImage species={species} mood="joie" size={96} animation="breathe" />} />
+        <AnimatedMascot source={mascot} size={END_HOST} moment={mascotMoment} momentKey={mascotKey} accessibilityLabel={name} fallback={<DressedPet species={species} outfit={outfit ?? null} pose="joie" size={END_HOST} animated />} />
         {bubble ? (
           <Appear delay={200} distance={8} style={styles.endBubbleWrap}>
             <View style={styles.endBubble}>
