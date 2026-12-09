@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { ImageProcessor, ImagesStatus } from './ports';
+import { type ImageProcessor, type ImagesStatus, withBlurRecipe } from './ports';
 import { SharpImages } from './sharp-images';
 
 /** Une vraie image (JPEG, PNG, WebP), assez grande pour être une photo : pas les octets factices des tests. */
@@ -50,7 +50,7 @@ export class MemoryImages implements ImageProcessor {
       const out = await this.real.blurredThumbnail(input);
       if (out) return out;
     }
-    return tagged(`blur:${createHash('sha256').update(input).digest('hex').slice(0, 12)}`);
+    return withBlurRecipe(tagged(`blur:${createHash('sha256').update(input).digest('hex').slice(0, 12)}`));
   }
 
   async planBlurred(input: Buffer, seed: string): Promise<Buffer | null> {
@@ -59,7 +59,7 @@ export class MemoryImages implements ImageProcessor {
       const out = await this.real.planBlurred(input, seed);
       if (out) return out;
     }
-    return tagged(`plan-blur:${createHash('sha256').update(input).update(seed).digest('hex').slice(0, 12)}`);
+    return withBlurRecipe(tagged(`plan-blur:${createHash('sha256').update(input).update(seed).digest('hex').slice(0, 12)}`));
   }
 
   async reencode(input: Buffer): Promise<Buffer | null> {

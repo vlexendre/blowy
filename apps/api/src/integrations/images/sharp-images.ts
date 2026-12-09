@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import type SharpModule from 'sharp';
-import { BLURRED_SIDE, BLURRED_SOURCE_SIDE, type ImageProcessor, type ImagesStatus } from './ports';
+import { BLURRED_FINAL_SIGMA, BLURRED_SIDE, BLURRED_SOURCE_SIDE, type ImageProcessor, type ImagesStatus, withBlurRecipe } from './ports';
 
 /** Au-delà, l'image est refusée sans être décodée (protection mémoire : une photo de téléphone en fait ~12 M). */
 /** Côté maximal d'une photo nette servie. */
@@ -14,7 +14,9 @@ type SharpFactory = typeof SharpModule;
  * Vignette floue avec sharp (libvips), chargé à la première utilisation : les tests et le mode mémoire ne chargent
  * jamais le module natif.
  * 1. orientation EXIF appliquée, réduction à 12 × 12 px (recadrage au centre, comme le disque de l'app) ;
- * 2. flou gaussien à cette taille, puis agrandissement à 64 px et second flou : rien d'autre qu'un dégradé de couleurs.
+ * 2. flou gaussien à cette taille, puis agrandissement à 64 px et second flou (`BLURRED_FINAL_SIGMA`, flou effectif
+ *    ≥ 0,36 × diamètre) : rien d'autre qu'un dégradé de couleurs, ni ovale de visage ni cheveux.
+ * Un commentaire JPEG dit la version de la recette (`BLUR_RECIPE_TAG`).
  * Aucune métadonnée n'est recopiée (sharp n'en garde aucune par défaut).
  */
 export class SharpImages implements ImageProcessor {
@@ -64,9 +66,10 @@ export class SharpImages implements ImageProcessor {
         .toBuffer({ resolveWithObject: true });
       return await sharp(tiny.data, { raw: { width: tiny.info.width, height: tiny.info.height, channels: tiny.info.channels } })
         .resize(BLURRED_SIDE, BLURRED_SIDE, { kernel: 'cubic' })
-        .blur(6)
+        .blur(BLURRED_FINAL_SIGMA)
         .jpeg({ quality: 70, mozjpeg: true })
-        .toBuffer();
+        .toBuffer()
+        .then(withBlurRecipe);
     } catch (err) {
       this.logger.warn(`vignette floue impossible : ${err instanceof Error ? err.message : 'erreur inconnue'}`);
       return null;
@@ -103,9 +106,10 @@ export class SharpImages implements ImageProcessor {
       }
       return await sharp(noisy, { raw: { width: tiny.info.width, height: tiny.info.height, channels: tiny.info.channels } })
         .resize(BLURRED_SIDE, BLURRED_SIDE, { kernel: 'cubic' })
-        .blur(6)
+        .blur(BLURRED_FINAL_SIGMA)
         .jpeg({ quality: 70, mozjpeg: true })
-        .toBuffer();
+        .toBuffer()
+        .then(withBlurRecipe);
     } catch (err) {
       this.logger.warn(`vignette floue de plan impossible : ${err instanceof Error ? err.message : 'erreur inconnue'}`);
       return null;
