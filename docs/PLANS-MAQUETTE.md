@@ -749,3 +749,9 @@ L'app devient claire, chaude et premium (référence : Tolan), avec un mode somb
 - **Graisse plus fine** : titres d'écran en Allo **une graisse en dessous** (Bold au lieu d'ExtraBold) ou Bricolage 600 ; corps 400, emphase 500–600 ; plus de 800 hors nom du minimoa.
 - Flou des visages : disque `#EFE8DD` derrière la photo floue (clair) / `#2A2A32` (sombre).
 - Barre d'onglets : pilule flottante blanche à ombre douce ; onglet actif = pilule `#EFE8DD` + libellé encre ; sombre : barre `#1C1C22`, actif `#2A2A32`.
+
+### 9.14 Flou payant et drapeaux (fondateur, 9/12/2026, 12 h)
+- **Minimoa+ montre les visages avant la confirmation** (décision du fondateur, après rappel qu'elle remplace la règle « visages nets seulement à la confirmation » et la promesse « Les visages ne s'achètent pas »). Compte gratuit : visages flous, lien secondaire « Voir les visages » vers Minimoa+.
+- **Honnêteté obligatoire** : aucun texte ne promet plus le flou à tous ; formule « Floue pour tous, sauf les membres Minimoa+ ». Avant le code : mettre à jour la politique de confidentialité, l'écran de vérification photo et l'ADR (§1.4, flou côté serveur : l'adresse de la photo nette est envoyée aux comptes Minimoa+).
+- **Garde-fou proposé, à valider** : réglage « Rester floue jusqu'à la confirmation ».
+- **Drapeaux** : emoji d'Apple pour pays, ville et langues parlées, un par élément ; jamais dans les titres de plans.
