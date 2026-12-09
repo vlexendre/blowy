@@ -83,7 +83,7 @@ Injection explicite partout (`@Inject(JETON)`) : pas de `emitDecoratorMetadata`,
 | `AuthVerifier`, `AuthAdmin`, `UserEmails` | Supabase Auth | jetons `test:<uuid>[:<e-mail>]` |
 | `AppleTokenClient`, `AppleTokenStore` (révocation de Sign in with Apple à la suppression, `docs/CONNEXION.md`) | `appleid.apple.com` (JWT ES256) · table `apple_tokens` ; désactivé sans clé | Apple imité · `MemoryDb` |
 | `Storage` | Supabase Storage (URL signées, lecture et écriture par l'API pour les vignettes, `list(dossier)` pour effacer tout `avatars/<personne>/` et `blurred/<personne>/`) | `/dev/uploads`, `/dev/media` |
-| `ImageProcessor` (vignette très floue des photos de profil, seule image montrée avant le lien : `AvatarBlurs`, décision 7 de `docs/ADA-2027.md`) | sharp (libvips) : réduction à 12 px, flou, JPEG 64 px ; essai au démarrage (`selfCheck`, erreur journalisée, `images` dans `GET /health`) | `MemoryImages` (petite image grise, sans un octet de la photo) |
+| `ImageProcessor` (vignette très floue des photos de profil, seule image montrée avant le lien : `AvatarBlurs`, décision 7 de `docs/ADA-2027.md`) | sharp (libvips) : réduction à 12 px, flou, JPEG 64 px ; essai au démarrage (`selfCheck`, erreur journalisée, `images` dans `GET /health`) | `MemoryImages` : une vraie photo (portraits fictifs de `apps/api/fixtures/portraits`, posés sur les personnes de démo ; photo prise en local) passe par sharp comme en production ; les octets factices des tests rendent une petite image grise, sans un octet de la photo |
 | `Mailer` | Resend | console (`outbox`) |
 | `AiGateway` → `ModelClient` | Anthropic (Haiku, Sonnet) | `MemoryModel` déterministe |
 | `Pusher` | Expo push | `MemoryPusher` (`outbox`) |

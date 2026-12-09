@@ -35,3 +35,39 @@ describe('Images des plans (sharp)', () => {
     expect((await sharp(a).metadata()).width).toBe(64);
   });
 });
+
+describe('Images en mémoire : vrais portraits fictifs, même traitement que la production', () => {
+  it('démo locale : les personnes de démo ont un visage ; la route des visages sert une vraie vignette floue (sharp)', async () => {
+    const { startWorld, onboardBody, upload } = await import('./helpers');
+    const { MEMORY_DB } = await import('../src/shared/tokens');
+    const { readFileSync } = await import('node:fs');
+    const { randomUUID } = await import('node:crypto');
+    const { createApiClient } = await import('@blowy/api-client');
+    const w = await startWorld({ BLOWY_DEMO: '1', APP_IOS_PLANS_BUILD: '70' });
+    try {
+      const db = w.app.get<import('../src/persistence/memory-db').MemoryDb>(MEMORY_DB);
+      const lea = db.profiles.get('00000000-0000-4000-8000-00000000000a');
+      expect(lea?.avatarPath).toMatch(/^avatars\//);
+      const id = randomUUID();
+      const api = createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${id}`, getClientInfo: () => ({ platform: 'ios', build: 70 }) });
+      await api.me.onboard(onboardBody({ displayName: 'Zoé', gender: 'femme', tastes: { envie: 'verre', table: 'ecoute', quartier: 'arrive', curiosite: 'tout_savoir', fin: 'on_verra' } }));
+      // Ma propre photo : un vrai portrait envoyé par le ticket.
+      const ticket = await api.me.avatarTicket('image/jpeg');
+      await fetch(ticket.uploadUrl, { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: readFileSync('fixtures/portraits/alex.jpg') });
+      await api.me.setAvatar(ticket.path);
+      const home = await api.plans.home();
+      const face = home.plans.flatMap((c) => c.faces ?? []).find((f) => f.avatarUrl);
+      expect(face?.face).toBe('blurred');
+      const url = new URL(face!.avatarUrl!);
+      const res = await fetch(`${w.baseUrl}${url.pathname}${url.search}`);
+      expect(res.status).toBe(200);
+      const bytes = Buffer.from(await res.arrayBuffer());
+      const meta = await sharp(bytes).metadata();
+      expect(meta).toMatchObject({ format: 'jpeg', width: 64, height: 64 });
+      expect(meta.exif).toBeUndefined();
+      expect(bytes.length).toBeGreaterThan(400);
+    } finally {
+      await w.close();
+    }
+  });
+});

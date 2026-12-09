@@ -1,4 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
+import { DemoPortraits } from './demo-portraits';
 import { EncountersModule } from '../modules/encounters/encounters.module';
 import { LinksModule } from '../modules/links/links.module';
 import type { OnboardedHook } from '../modules/me/ports';
@@ -50,6 +51,7 @@ export class DemoModule {
         RituelsDemo,
         PlateformeDemo,
         PlansDemo,
+        DemoPortraits,
         LinksDemo,
         GroupesDemo,
         SeedBoot,

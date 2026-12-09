@@ -19,6 +19,7 @@ import { PlateformeDemo } from './plateforme-demo';
 import { RituelsDemo } from './rituels-demo';
 import { GroupesDemo } from './groupes-demo';
 import { PlansDemo } from './plans-demo';
+import { DemoPortraits } from './demo-portraits';
 import { SeedBoot } from './seed/seed-boot';
 
 /** Minimoa+ des personnes de démo qui portent des objets premium. */
@@ -52,6 +53,7 @@ export class DemoWorld implements OnApplicationBootstrap, OnboardedHook {
     @Inject(GroupesDemo) private readonly groupes: GroupesDemo,
     @Inject(PlansDemo) private readonly plansDemo: PlansDemo,
     @Inject(SeedBoot) private readonly seedBoot: SeedBoot,
+    @Inject(DemoPortraits) private readonly portraits: DemoPortraits,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(IDS) private readonly ids: Ids,
   ) {}
@@ -102,6 +104,7 @@ export class DemoWorld implements OnApplicationBootstrap, OnboardedHook {
       await this.vision.record(p.id, signals);
       if (p.place) await this.locations.record(p.id, p.place, true);
     }
+    await this.attempt('visages', () => this.portraits.seed());
     await this.createLink.execute({ by: DEMO_MALO, with: DEMO_SASHA });
     await this.rituels.seed();
     await this.groupes.seed();

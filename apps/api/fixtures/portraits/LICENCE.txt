@@ -1,0 +1,2 @@
+Portraits fictifs, générés par l'équipe Minimoa pour les tests et la démo locale (adaptateurs mémoire).
+Aucune personne réelle. Ne jamais les servir en dev ni en production.
