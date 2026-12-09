@@ -1,0 +1,76 @@
+---
+/**
+ * Plan partagé (V7-PlanWeb) : /p/<code> (réécrit vers cette page). Ce que dit `GET /v1/public/plans/:code`, rien de
+ * plus : titre, moment, type de lieu, quartier, places libres et espèce des minimoas. Ni visage, ni prénom, ni lieu.
+ * « Ouvrir dans Minimoa » (minimoa://p/CODE) et « Installer l'app » (App Store). Cinq langues, celle du téléphone.
+ */
+import Public from '../../layouts/Public.astro';
+import StateBlock from '../../components/molecules/StateBlock.astro';
+import LoadingState from '../../components/organisms/public/LoadingState.astro';
+import NetworkError from '../../components/organisms/public/NetworkError.astro';
+import { planWebText } from '../../content/plan-web';
+import { publicText } from '../../content/public';
+import { APP_STORE_ID, APP_STORE_URL } from '../../config/site';
+import { localePath, type Locale } from '../../i18n/site';
+
+const install = APP_STORE_URL ?? `https://apps.apple.com/app/id${APP_STORE_ID}`;
+---
+<Public shell="always" noindex bare ogImage="/og/i.jpg" meta={(l) => ({ ...planWebText[l].meta, ogAlt: planWebText[l].ogAlt })}>
+  {
+    (l: Locale) => {
+      const t = planWebText[l];
+      return (
+        <>
+          <LoadingState locale={l} />
+          <section class="pub-state plan-web" data-state="ready" hidden aria-live="polite">
+            <h1 class="pub-title plan-title" tabindex="-1" data-plan-title />
+            <div data-plan-open>
+              <ul class="plan-infos">
+                <li>
+                  <span data-plan-when />
+                  <span class="plan-puce">{t.publicPlace}</span>
+                </li>
+                <li data-plan-seats />
+              </ul>
+              <ul class="plan-table" data-plan-table />
+              <p class="plan-note">{t.facesNote}</p>
+            </div>
+            <p class="plan-past" role="status" data-plan-past hidden>{t.past}</p>
+            <div class="pub-actions plan-actions">
+              <a class="btn l" data-open href="minimoa://">{t.open}</a>
+              <a class="plan-install" href={install} rel="noopener">{t.install}</a>
+            </div>
+            <p class="plan-promise">{t.promise}</p>
+          </section>
+          <StateBlock state="not_found" title={t.notFoundTitle} text={t.notFoundText} pet={{ src: '/img/nino_triste.webp', alt: '' }}>
+            <div class="pub-actions">
+              <a class="btn l" href={install} rel="noopener">{t.install}</a>
+              <a class="plan-install" href={localePath(l, '/')}>{publicText[l].common.home}</a>
+            </div>
+          </StateBlock>
+          <NetworkError locale={l} />
+        </>
+      );
+    }
+  }
+</Public>
+<style is:global>
+  .plan-web { gap: 18px; text-align: left; align-items: stretch; }
+  .plan-title { overflow-wrap: break-word; text-wrap: balance; }
+  .plan-infos { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-weight: 600; }
+  .plan-infos li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 30px; }
+  .plan-puce { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 13px; }
+  .plan-table { display: flex; align-items: center; margin: 12px 0 0; padding: 0; list-style: none; }
+  .plan-table > * + * { margin-left: -6px; }
+  .plan-moa, .plan-free { width: 56px; height: 56px; border-radius: 50%; display: block; overflow: hidden; box-shadow: 0 0 0 2px var(--bg); }
+  .plan-moa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .plan-free { border: 2px dashed var(--mute); }
+  .plan-note, .plan-promise { margin: 8px 0 0; font-size: 13px; line-height: 17px; color: var(--mute); }
+  .plan-promise { text-align: center; }
+  .plan-past { margin: 0; padding: 14px; border-radius: 18px; border: 1px solid var(--line); font-weight: 600; }
+  .plan-actions { flex-direction: column; align-items: stretch; }
+  .plan-install { min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+</style>
+<script>
+  import '../../scripts/plan-page';
+</script>
