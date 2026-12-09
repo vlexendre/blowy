@@ -1,6 +1,9 @@
 import type { Pet } from '@blowy/contract';
 import { CARE_ACTIONS } from '@blowy/domain';
 import { CareBar, formBodyPose, PetStage, usePetLure } from '@blowy/ui';
+import { useMemo } from 'react';
+
+import { SESSION_SIZE } from '@/features/chemin';
 
 import { careAvailable } from '@/features/pet';
 import { accueil as t } from '@/locales/accueil';
@@ -39,6 +42,11 @@ export function HomePanel({
   const careSize = small ? 48 : 56;
   const height = small ? 276 : 360;
   const pose = formBodyPose(pet.form);
+  // Toutes les phrases de la bulle de l'accueil : la plus grande fixe la taille du minimoa (il ne saute jamais).
+  const speechSamples = useMemo(
+    () => [t.questionsLine(SESSION_SIZE), t.restLine, t.sleepLine, t.hello, ...CARE_ACTIONS.flatMap((a) => [careLabel[a]?.done ?? '', careLabel[a]?.refused ?? ''].filter(Boolean))],
+    [],
+  );
   // 198 pt (150 sur petit écran), chapeau ou non : la bulle s'adapte à la tête et au couvre-chef (8 pt d'air dessous,
   // `sceneLayout`) ; la taille est fixée une fois par tenue, jamais sous 0,85 × cette taille.
   const petSize = small ? 150 : 198;
@@ -50,6 +58,7 @@ export function HomePanel({
       titleSize={small ? 56 : 66}
       moodLabel={t.mood[mood]}
       speech={speech ?? undefined}
+      speechSamples={speechSamples}
       height={height}
       petSize={petSize}
       scene={{ straddle: small ? 24 : 46, careSize }}

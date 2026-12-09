@@ -61,6 +61,11 @@ export interface PetStageProps {
   moodLabel?: string;
   /** Ce que dit le pet (bulle sombre dans le panneau) ; chaque nouvelle phrase s'écrit mot à mot. */
   speech?: string;
+  /**
+   * Scène : toutes les phrases que la bulle peut dire ici (textes de l'écran). Mesurées une fois, la plus grande fixe la
+   * taille du minimoa pour la tenue : elle ne saute jamais d'une phrase à l'autre.
+   */
+  speechSamples?: readonly string[];
   /** Sommeil au repos, avec son réveil visible. Absent : il ne s'endort jamais. */
   sleep?: PetStageSleep | null;
   /** Bouton blanc en haut à droite (« Garde-robe »), 44 pt, sans pastille. */
@@ -119,6 +124,7 @@ export function PetStage({
   titleSize = 66,
   moodLabel,
   speech,
+  speechSamples,
   sleep,
   action,
   reaction,
@@ -178,8 +184,17 @@ export function PetStage({
   const [sceneWidth, setSceneWidth] = useState(0);
   const [bubbleSize, setBubbleSize] = useState<{ speech: string; width: number; height: number } | null>(null);
   const measured = speech && bubbleSize?.speech === speech ? bubbleSize : null;
+  // Les phrases possibles, mesurées une fois à la place habituelle de la bulle : la plus large et la plus haute.
+  const samplesKey = (speechSamples ?? []).join('\u0000');
+  const [sampleSizes, setSampleSizes] = useState<{ key: string; sizes: Record<number, { width: number; height: number }> }>({ key: samplesKey, sizes: {} });
+  const sizes = sampleSizes.key === samplesKey ? sampleSizes.sizes : {};
+  const sampleList = Object.values(sizes);
+  const widest =
+    speechSamples && speechSamples.length > 0 && sampleList.length === speechSamples.length
+      ? { width: Math.max(...sampleList.map((x) => x.width)), height: Math.max(...sampleList.map((x) => x.height)) }
+      : null;
   const layout = scene
-    ? sceneLayout({ width: sceneWidth, height, species: pet.species, outfit: pet.outfit, pose: mood, max: petSize, bubble: measured })
+    ? sceneLayout({ width: sceneWidth, height, species: pet.species, outfit: pet.outfit, pose: mood, max: petSize, bubble: measured, widest })
     : null;
   const shownSize = layout?.petSize ?? petSize;
 
@@ -239,6 +254,25 @@ export function PetStage({
                 style={styles.sceneAction}
               />
             ) : null}
+            {(speechSamples ?? []).map((sample, k) => (
+              <View
+                key={`m${k}`}
+                pointerEvents="none"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={[styles.sceneSpeech, styles.measure]}
+                onLayout={(e) => {
+                  const { width, height: h } = e.nativeEvent.layout;
+                  setSampleSizes((prev) => ({ key: samplesKey, sizes: { ...(prev.key === samplesKey ? prev.sizes : {}), [k]: { width, height: h } } }));
+                }}
+              >
+                <View style={styles.sceneBubble}>
+                  <Text variant="bodyBold" size={SCENE_SPEECH.size} color={color.pure} numberOfLines={SCENE_SPEECH.lines}>
+                    {sample}
+                  </Text>
+                </View>
+              </View>
+            ))}
             {speech ? (
               // Copie invisible de la bulle, à sa place habituelle : sa taille réelle décide de la mise en page.
               <View

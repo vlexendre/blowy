@@ -138,7 +138,7 @@ export const dark: ThemeTokens = {
   barreActif: '#2A2A32',
   verre: {
     fond: 'rgba(28,28,34,0.8)',
-    lentille: 'rgba(255,255,255,0.12)',
+    lentille: 'rgba(255,255,255,0.08)',
     lentilleBord: 'rgba(255,255,255,0.22)',
     filet: 'rgba(245,243,247,0.12)',
     filetFort: 'rgba(245,243,247,0.42)',
