@@ -113,7 +113,7 @@ export function PlusPlansTemplate<K extends string>({
     <View style={styles.root}>
       <ScrollView style={layout.fill} contentContainerStyle={[styles.content, { paddingTop: top }]} showsVerticalScrollIndicator={false}>
         <SheetHandle>
-          <Panel gradient={speciesGradient[species]} radius={radius.scene} padding="none" ink={SCENE_INK} style={{ height: sceneH }}>
+          <Panel gradient={speciesGradient[species]} radius={radius.scene} padding="none" ink={SCENE_INK} overflow style={{ height: sceneH }}>
             <View style={styles.sceneText}>
               <Title text={title} size={short ? 30 : 36} color={SCENE_INK} />
               <Text size={short ? 16 : 17} color={SCENE_INK} style={styles.headline}>

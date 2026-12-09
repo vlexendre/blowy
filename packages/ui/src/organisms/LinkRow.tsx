@@ -11,7 +11,7 @@ import { LevelPill } from '../molecules/LevelPill';
 import { LinkMoodIcon } from '../molecules/LinkMoodIcon';
 import { StreakPill } from '../molecules/StreakPill';
 import { layout } from '../lib/styles';
-import { color, extra, space, veil, themed } from '../theme';
+import { color, extra, radius, space, theme, veil, themed } from '../theme';
 import type { LinkLook } from '../types';
 
 export interface LinkRowProps {
@@ -81,7 +81,7 @@ export const LinkRow = memo(function LinkRow({
       scaleTo={0.98}
       dimTo={0.85}
       accessibilityLabel={a11y}
-      style={[layout.row, styles.row]}
+      style={[layout.row, styles.row, highlight ? [styles.lilac, { backgroundColor: theme.pastel.lilas }] : null]}
     >
       {/* Un seul portrait de 56 pt (V7-Chats) : la personne, son minimoa en médaillon si son visage est flou. */}
       <Avatar size={56} uri={other.avatarUrl} face={other.face} pet={other.pet} name={other.displayName} />
@@ -115,6 +115,12 @@ export const LinkRow = memo(function LinkRow({
           </Text>
           <Badge count={unread} tone="accent" />
         </View>
+        {/* « Rencontrés grâce à Nino », « Rencontrés au plan de jeudi » : une ligne grise (V7-Chats). */}
+        {noteLabel ? (
+          <Text size={14} muted numberOfLines={1}>
+            {noteLabel}
+          </Text>
+        ) : null}
         {mood ? (
           <View style={[layout.row, styles.mood]}>
             <LinkMoodIcon warmth={mood.warmth} size={15} color={extra.preview} />
@@ -127,7 +133,7 @@ export const LinkRow = memo(function LinkRow({
           {levelLabel ? <LevelPill label={levelLabel} tone={(highlight ?? unread > 0) ? 'accent' : 'glass'} size="sm" /> : null}
           {streak > 0 && streakUnit ? <StreakPill count={streak} label={streakUnit} style={styles.streak} /> : null}
           {turnLabel ? <Chip label={turnLabel} tone="orange" size="sm" /> : null}
-          {noteLabel ? <Chip label={noteLabel} size="sm" /> : null}
+
         </View>
       </View>
     </Pressable>
@@ -135,6 +141,7 @@ export const LinkRow = memo(function LinkRow({
 });
 
 const styles = themed(() => ({
+  lilac: { borderRadius: radius.card, marginHorizontal: -10, paddingHorizontal: 10, borderBottomWidth: 0 },
   row: {
     gap: space.md,
     paddingVertical: space.md - 1,

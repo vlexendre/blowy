@@ -67,6 +67,7 @@ export const plans = messages({
     cities: { paris: 'Paris', lyon: 'Lyon', marseille: 'Marseille', bordeaux: 'Bordeaux', lille: 'Lille' } satisfies Record<PlanCity, string>,
 
     quartier: {
+      greetLine: (n: number, weekend: boolean): string => (n === 0 ? '' : `${n} ${plural(n, { one: 'plan', other: 'plans' })} ${weekend ? 'ce week-end' : 'ce soir'} dans ton quartier.`),
       slowDown: 'Le quartier se met à jour. Reviens dans un instant.',
       list: 'Liste',
       map: 'Carte',
@@ -481,7 +482,7 @@ export const plans = messages({
     chats: {
       heading: 'CHATS',
       unread: (n: number): string => `${n} ${plural(n, { one: 'non lu', other: 'non lus' })}`,
-      title: 'Plans en cours',
+      title: 'Chats des plans',
       links: 'Tes liens',
       confirmed: 'Confirmé',
       waiting: 'En attente',
@@ -532,6 +533,7 @@ export const plans = messages({
     cities: { paris: 'Paris', lyon: 'Lyon', marseille: 'Marseille', bordeaux: 'Bordeaux', lille: 'Lille' } satisfies Record<PlanCity, string>,
 
     quartier: {
+      greetLine: (n: number, weekend: boolean): string => (n === 0 ? '' : `${n} ${n === 1 ? 'plan' : 'plans'} ${weekend ? 'this weekend' : 'tonight'} in your neighbourhood.`),
       slowDown: 'The neighbourhood is updating. Come back in a moment.',
       list: 'List',
       map: 'Map',
@@ -927,7 +929,7 @@ export const plans = messages({
     chats: {
       heading: 'CHATS',
       unread: (n: number): string => `${n} unread`,
-      title: 'Plans in progress',
+      title: 'Plan chats',
       links: 'Your links',
       confirmed: 'Confirmed',
       waiting: 'Waiting',
@@ -976,6 +978,7 @@ export const plans = messages({
     cities: { paris: 'París', lyon: 'Lyon', marseille: 'Marsella', bordeaux: 'Burdeos', lille: 'Lille' } satisfies Record<PlanCity, string>,
 
     quartier: {
+      greetLine: (n: number, weekend: boolean): string => (n === 0 ? '' : `${n} ${n === 1 ? 'plan' : 'planes'} ${weekend ? 'este finde' : 'esta noche'} en tu barrio.`),
       slowDown: 'El barrio se está actualizando. Vuelve en un momento.',
       list: 'Lista',
       map: 'Mapa',
@@ -1371,7 +1374,7 @@ export const plans = messages({
     chats: {
       heading: 'CHATS',
       unread: (n: number): string => `${n} sin leer`,
-      title: 'Planes en curso',
+      title: 'Chats de los planes',
       links: 'Tus vínculos',
       confirmed: 'Confirmado',
       waiting: 'En espera',
@@ -1420,6 +1423,7 @@ export const plans = messages({
     cities: { paris: 'Paris', lyon: 'Lyon', marseille: 'Marselha', bordeaux: 'Bordéus', lille: 'Lille' } satisfies Record<PlanCity, string>,
 
     quartier: {
+      greetLine: (n: number, weekend: boolean): string => (n === 0 ? '' : `${n} ${n === 1 ? 'plano' : 'planos'} ${weekend ? 'neste fim de semana' : 'hoje à noite'} no seu bairro.`),
       slowDown: 'O bairro está atualizando. Volte daqui a pouco.',
       list: 'Lista',
       map: 'Mapa',
@@ -1815,7 +1819,7 @@ export const plans = messages({
     chats: {
       heading: 'CHATS',
       unread: (n: number): string => `${n} ${n === 1 ? 'não lida' : 'não lidas'}`,
-      title: 'Planos em andamento',
+      title: 'Chats dos planos',
       links: 'Suas conexões',
       confirmed: 'Confirmado',
       waiting: 'Aguardando',
@@ -1864,6 +1868,7 @@ export const plans = messages({
     cities: { paris: 'Parijs', lyon: 'Lyon', marseille: 'Marseille', bordeaux: 'Bordeaux', lille: 'Rijsel' } satisfies Record<PlanCity, string>,
 
     quartier: {
+      greetLine: (n: number, weekend: boolean): string => (n === 0 ? '' : `${n} ${n === 1 ? 'plan' : 'plannen'} ${weekend ? 'dit weekend' : 'vanavond'} in je buurt.`),
       slowDown: 'De buurt wordt bijgewerkt. Kom zo terug.',
       list: 'Lijst',
       map: 'Kaart',
@@ -2259,7 +2264,7 @@ export const plans = messages({
     chats: {
       heading: 'CHATS',
       unread: (n: number): string => `${n} ongelezen`,
-      title: 'Lopende plannen',
+      title: 'Planchats',
       links: 'Je banden',
       confirmed: 'Bevestigd',
       waiting: 'In afwachting',

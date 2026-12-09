@@ -8,7 +8,6 @@
 import {
   Appear,
   Banner,
-  Card,
   EmptyState,
   EncounterHistory,
   LinkList,
@@ -80,6 +79,7 @@ export default function ChatsScreen() {
   return (
     <ScreenMotion>
       <TabTemplate
+        wash={pet.data?.pet.species}
         title={plansText.chats.heading}
         right={
           unread > 0 ? (
@@ -98,8 +98,8 @@ export default function ChatsScreen() {
             <Text variant="bodyBold" size={18} accessibilityRole="header">
               {plansText.chats.title}
             </Text>
-            <Card padding="sm">
-              {plansNow.map((p, i) => {
+            <Stack gap={10}>
+              {plansNow.map((p) => {
                 const confirmed = p.status === 'confirmed' && p.my === 'confirmed';
                 return (
                   <PlanRow
@@ -110,7 +110,7 @@ export default function ChatsScreen() {
                     seats={cardFaces(p)}
                     seatsA11y={plansText.seatsA11y(p.seatsTaken, p.capacity)}
                     confirmed={confirmed}
-                    divider={i < plansNow.length - 1}
+                    tint={p.place.kind}
                     onPress={() =>
                       router.push(confirmed ? { pathname: '/plan/[id]/chat', params: { id: p.id } } : { pathname: '/plan/[id]', params: { id: p.id } })
                     }
@@ -123,7 +123,7 @@ export default function ChatsScreen() {
                   />
                 );
               })}
-            </Card>
+            </Stack>
           </Stack>
         ) : null}
 
@@ -189,6 +189,7 @@ export default function ChatsScreen() {
                   streak={0}
                   streakUnit={t.streakUnit}
                   turnLabel={isMyTurn(l) ? t.turn : undefined}
+                  highlight={isMyTurn(l)}
                   onPress={() => {
                     prefetch(l.id);
                     router.push(`/link/${l.id}`);

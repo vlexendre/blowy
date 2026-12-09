@@ -19,6 +19,8 @@ import { openPlus } from '@/features/plus';
 import { common } from '@/locales/common';
 import { moi } from '@/locales/moi';
 import { plans } from '@/locales/plans';
+import { accueil } from '@/locales/accueil';
+import { isEvening } from '@/features/home';
 import { formatDate } from '@/locales/runtime';
 
 const t = plans.moi;
@@ -94,12 +96,13 @@ export default function Moi() {
 
   return (
     <ScreenMotion>
-      <TabTemplate refreshControl={refresh} gutter={16} gap={20} top={6}>
+      <TabTemplate refreshControl={refresh} gutter={16} gap={20} top={6} wash={m.pet.species}>
         <Stagger onceKey="moi-v7" step={55}>
           <MeHead
             key="head"
             uri={m.avatarUrl}
             name={m.displayName}
+            greeting={accueil.greet(isEvening(), m.displayName)}
             right={<IconButton label={t.settings} glyph="gear" onPress={() => router.push('/moi/reglages')} />}
           />
 
@@ -147,6 +150,8 @@ export default function Moi() {
                 objet: PLACE_OBJET[s.kind],
                 kind: plans.kind[s.kind],
                 date: shortDay(s.localDay),
+                tint: s.kind,
+                title: s.title,
                 onPress: () => router.push({ pathname: '/moi/souvenir/[id]', params: { id: s.planId } }),
                 accessibilityLabel: t.souvenirA11y(plans.kind[s.kind], shortDay(s.localDay), s.title),
               }))}

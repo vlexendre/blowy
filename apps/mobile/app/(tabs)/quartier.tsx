@@ -10,6 +10,7 @@ import { ApiError } from '@blowy/api-client';
 import type { PlanCard } from '@blowy/contract';
 import { PLAN_CITIES, type PlanCity } from '@blowy/domain';
 import {
+  Greeting,
   announce,
   Banner,
   Button,
@@ -38,6 +39,8 @@ import { PlanMapLayer } from '@/features/plans/PlanMapLayer';
 import { openPlus } from '@/features/plus';
 import { useScreenReader } from '@/features/plans/useScreenReader';
 import { plans as t } from '@/locales/plans';
+import { accueil } from '@/locales/accueil';
+import { isEvening } from '@/features/home';
 
 export default function QuartierScreen() {
   const router = useRouter();
@@ -252,6 +255,8 @@ export default function QuartierScreen() {
               onOpen={() => openPlan(current.id)}
               openA11y={t.quartier.openPlan(current.title)}
               says={h?.featured && h.featured.plan.id === current.id && pet ? { pet, line: h.featured.line } : undefined}
+              tint={current.place.kind}
+              objet={PLACE_OBJET[current.place.kind]}
             />
           </Stack>
         );
@@ -293,6 +298,8 @@ export default function QuartierScreen() {
   return (
     <ScreenMotion>
       <QuartierTemplate
+        wash={pet?.species}
+        greeting={<Greeting text={accueil.greet(isEvening(), m.displayName)} line={t.quartier.greetLine(pins.length, moment === 'weekend') || null} />}
         pills={pills}
         pillsEnd={pillsEnd}
         list={list}

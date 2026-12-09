@@ -60,7 +60,9 @@ export default function Souvenir() {
                 key: o.planId,
                 objet: PLACE_OBJET[o.kind],
                 kind: plans.kind[o.kind],
-                date: shortDay(o.localDay),
+                date: longDay(o.localDay),
+                tint: o.kind,
+                title: o.title,
                 onPress: () => router.replace({ pathname: '/moi/souvenir/[id]', params: { id: o.planId } }),
                 accessibilityLabel: t.souvenirA11y(plans.kind[o.kind], shortDay(o.localDay), o.title),
               }))}

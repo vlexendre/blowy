@@ -5,22 +5,23 @@
  * toi », sa phrase, « J’en suis » en une touche), ou rien (« Rien ce soir, pour l’instant », « Poser le premier plan »).
  * Ce qu'il a retenu de tes réponses parle dans sa bulle. Aucune vente, aucun palier fêté.
  */
-import { Banner, Button, NoticePanel, PlanFloatCard, ScreenTemplate, SeanceBar, SeanceEndHead, Stack, announce } from '@blowy/ui';
+import { Banner, Button, NoticePanel, PlanFloatCard, PresentCard, ScreenTemplate, SeanceBar, SeanceEndHead, Stack, Text, announce } from '@blowy/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { ScreenMotion } from '@/core';
-import { PeopleOfDay } from '@/features/encounters/blocks';
 import { errorText } from '@/features/links';
 import { usePet } from '@/features/pet';
-import { cardFaces, planInfo, useJoinPlan } from '@/features/plans';
+import { cardFaces, PLACE_OBJET, planInfo, useJoinPlan } from '@/features/plans';
 import { useDailySeance, useSeanceResults } from '@/features/seance';
 import { chemin } from '@/locales/chemin';
 import { plans as t } from '@/locales/plans';
 
 export default function Fin() {
   const { day } = useLocalSearchParams<{ day?: string }>();
-  const result = useSeanceResults((s) => (day ? s.results[day] : undefined));
+  const stored = useSeanceResults((s) => (day ? s.results[day] : undefined));
   const seance = useDailySeance().data;
+  // Relisible toute la journée (D11) : la fin de séance que l'API garde une fois la séance faite, sinon celle d'ici.
+  const result = (seance?.state === 'done' && (!day || seance.day === day) ? seance.result : undefined) ?? stored;
   const pet = usePet().data?.pet;
   const join = useJoinPlan();
   const home = () => router.dismissTo('/(tabs)/pet');
@@ -49,7 +50,33 @@ export default function Fin() {
   const open = (id: string) => router.replace({ pathname: '/plan/[id]', params: { id } });
   const mine = result.mine;
   // « Ta personne du jour » en premier, avant le plan de ce soir (cœur 1:1) ; vide : la raison de l'API.
-  const people = result.people ? <PeopleOfDay people={result.people} empty={result.peopleEmpty} /> : null;
+  const ch = t.chaleur;
+  const petName = pet?.name ?? '';
+  const people = result.people?.length ? (
+    <Stack gap={10}>
+      {result.people.map((p) => (
+        <PresentCard
+          key={p.suggestion.user.id}
+          kicker={ch.presentKicker}
+          title={ch.presentTitle(petName, p.suggestion.user.displayName)}
+          line={p.together.points[0] ?? p.line}
+          person={p.suggestion.user}
+          onPress={() => router.push({ pathname: '/presente/[userId]', params: { userId: p.suggestion.user.id } })}
+          accessibilityLabel={ch.presentA11y(petName, p.suggestion.user.displayName, p.together.points[0] ?? p.line)}
+        />
+      ))}
+    </Stack>
+  ) : result.peopleEmpty ? (
+    <Stack gap={4}>
+      <Text variant="bodyBold" size={18} accessibilityRole="header">
+        {result.peopleEmpty.title}
+      </Text>
+      <Text size={15} muted>
+        {result.peopleEmpty.text}
+      </Text>
+    </Stack>
+  ) : null;
+  const peekOf = (c: { faces?: readonly { pet: { species: (typeof species) } }[] }) => (c.faces ?? []).map((f) => f.pet.species).slice(0, 3);
   const tonight = result.tonight;
   const head = (title: string, objet: 'etoile' | 'nuage' | 'cotillon', line: string | null, bubble: string | null) => (
     <SeanceEndHead title={title.toUpperCase()} objet={objet} line={line} species={species} outfit={pet?.outfit ?? null} bubble={bubble} name={pet?.name} focusTitle />
@@ -59,6 +86,7 @@ export default function Fin() {
     return (
       <ScreenMotion>
         <ScreenTemplate
+          wash={species}
           header={header}
           footer={
             mine.status === 'confirmed' ? (
@@ -69,9 +97,9 @@ export default function Fin() {
           }
         >
           <Stack gap={12}>
-            {head(t.fin.youGo, 'cotillon', null, result.learned)}
             {people}
-            <PlanFloatCard title={mine.title} info={planInfo(mine)} seats={cardFaces(mine)} seatsA11y={t.seatsA11y(mine.seatsTaken, mine.capacity)} onOpen={() => open(mine.id)} openA11y={t.quartier.openPlan(mine.title)} />
+            {head(t.fin.youGo, 'cotillon', null, result.learned)}
+            <PlanFloatCard tint={mine.place.kind} objet={PLACE_OBJET[mine.place.kind]} peek={peekOf(mine)} title={mine.title} info={planInfo(mine)} seats={cardFaces(mine)} seatsA11y={t.seatsA11y(mine.seatsTaken, mine.capacity)} onOpen={() => open(mine.id)} openA11y={t.quartier.openPlan(mine.title)} />
           </Stack>
         </ScreenTemplate>
       </ScreenMotion>
@@ -83,6 +111,7 @@ export default function Fin() {
     return (
       <ScreenMotion>
         <ScreenTemplate
+          wash={species}
           header={header}
           footer={
             <Stack gap={4}>
@@ -105,9 +134,9 @@ export default function Fin() {
           }
         >
           <Stack gap={12}>
-            {head(t.fin.forYou, 'etoile', result.todayIn?.line ?? null, tonight.why ?? result.learned)}
             {people}
-            <PlanFloatCard title={p.title} info={planInfo(p)} seats={cardFaces(p)} seatsA11y={t.seatsA11y(p.seatsTaken, p.capacity)} onOpen={() => open(p.id)} openA11y={t.quartier.openPlan(p.title)} />
+            {head(t.fin.forYou, 'etoile', result.todayIn?.line ?? null, tonight.why ?? result.learned)}
+            <PlanFloatCard tint={p.place.kind} objet={PLACE_OBJET[p.place.kind]} peek={peekOf(p)} title={p.title} info={planInfo(p)} seats={cardFaces(p)} seatsA11y={t.seatsA11y(p.seatsTaken, p.capacity)} onOpen={() => open(p.id)} openA11y={t.quartier.openPlan(p.title)} />
           </Stack>
         </ScreenTemplate>
       </ScreenMotion>
@@ -116,10 +145,10 @@ export default function Fin() {
 
   return (
     <ScreenMotion>
-      <ScreenTemplate header={header} footer={<Button label={t.fin.poseFirst} block onPress={() => router.replace('/plan/poser')} />}>
+      <ScreenTemplate wash={species} header={header} footer={<Button label={t.fin.poseFirst} block onPress={() => router.replace('/plan/poser')} />}>
         <Stack gap={12}>
-          {head(t.fin.nothing, 'nuage', result.todayIn?.line ?? t.fin.nothingLine(pet?.name ?? ''), result.learned)}
           {people}
+          {head(t.fin.nothing, 'nuage', result.todayIn?.line ?? t.fin.nothingLine(pet?.name ?? ''), result.learned)}
         </Stack>
       </ScreenTemplate>
     </ScreenMotion>

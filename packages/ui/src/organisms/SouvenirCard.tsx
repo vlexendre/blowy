@@ -1,6 +1,7 @@
 import type { ComponentRef, Ref } from 'react';
 import { View } from 'react-native';
 
+import { Objet } from '../atoms/Objet';
 import { Panel } from '../atoms/Panel';
 import { PetBadge } from '../atoms/PetBadge';
 import { Text } from '../atoms/Text';
@@ -47,6 +48,19 @@ export function SouvenirCard({ ref, date, title, pets, line, story, offscreen, a
       </Text>
     </>
   );
+  const bodyApp = (
+    <>
+      <Text variant="bodyBold" size={16} color={SCENE_INK}>
+        {date}
+      </Text>
+      <Text variant="bodyBold" size={22} color={SCENE_INK}>
+        {title}
+      </Text>
+      <Text variant="bodyBold" size={17} color={SCENE_INK}>
+        {line}
+      </Text>
+    </>
+  );
   if (story) {
     return (
       <View
@@ -66,17 +80,28 @@ export function SouvenirCard({ ref, date, title, pets, line, story, offscreen, a
       </View>
     );
   }
+  // Écran : les minimoas de la tablée débordent du bord haut, le cotillon du coin (passe « chaleur »).
   return (
-    <View accessible accessibilityLabel={accessibilityLabel}>
+    <View accessible accessibilityLabel={accessibilityLabel} style={styles.appWrap}>
       <Panel gradient="coral" radius={radius.card} padding="none" ink={SCENE_INK} style={styles.app}>
-        {body}
+        {bodyApp}
       </Panel>
+      <View style={styles.appPets} pointerEvents="none">
+        {pets.slice(0, 6).map((p, i) => (
+          <PetBadge key={i} species={p.species} outfit={p.outfit} size={48} background={petTint[p.species]} ring={color.pure} style={i > 0 ? styles.overlap : undefined} />
+        ))}
+      </View>
+      <Objet name="cotillon" size={64} style={styles.corner} />
     </View>
   );
 }
 
 const styles = themed(() => ({
-  app: { padding: 18, gap: space.md },
+  app: { padding: 18, paddingTop: 34, gap: space.sm },
+  appWrap: { marginTop: 24 },
+  appPets: { position: 'absolute', top: -24, left: 14, flexDirection: 'row' },
+  overlap: { marginLeft: -10 },
+  corner: { position: 'absolute', top: -18, right: 16 },
   story: { ...STORY_SIZE, overflow: 'hidden' },
   // Zones libres de texte des stories : 84 pt en haut, 114 pt en bas.
   storyFill: { flex: 1, paddingTop: 96, paddingHorizontal: 28, gap: space.lg },
