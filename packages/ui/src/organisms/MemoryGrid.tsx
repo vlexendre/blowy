@@ -11,7 +11,7 @@ import { layout } from '../lib/styles';
 import { staggerDelay } from '../motion/Appear';
 import { useFirstTime } from '../motion/once';
 import { hashString, makeSeed } from '../motion/seed';
-import { color, motion, radius, veil } from '../theme';
+import { color, motion, radius, veil, themed, live } from '../theme';
 import type { MemoryDayLook, MemoryStatsLook } from '../types';
 
 export interface MemoryGridProps {
@@ -32,7 +32,7 @@ export interface MemoryGridProps {
 }
 
 const STAT_KEYS: readonly (keyof MemoryStatsLook)[] = ['daysTogether', 'bestStreak', 'photos', 'messages'];
-const STAT_COLORS: Record<keyof MemoryStatsLook, string> = { daysTogether: color.white, bestStreak: color.orange, photos: color.accent, messages: color.rose };
+const STAT_COLORS: Record<keyof MemoryStatsLook, string> = live(() => ({ daysTogether: color.white, bestStreak: color.orange, photos: color.accent, messages: color.rose }));
 
 function Half({ uri, blurred }: { uri: string | null; blurred?: boolean }) {
   return (
@@ -133,7 +133,7 @@ function Land({ play, index, seed, children }: { play: boolean; index: number; s
   return <Animated.View style={[styles.land, style]}>{children}</Animated.View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   land: { flex: 1 },
   // Maquette V6-Souvenirs : 4 colonnes séparées de 8, vignettes de 78 pt, rayon 16, date en bas à gauche.
   tile: { height: 78, borderRadius: 16, overflow: 'hidden', backgroundColor: color.card },
@@ -141,4 +141,4 @@ const styles = StyleSheet.create({
   half: { flex: 1, backgroundColor: veil.glass },
   label: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 7, paddingVertical: 3, borderRadius: radius.pill, backgroundColor: veil.darkLabel },
   filler: { flex: 1 },
-});
+}));

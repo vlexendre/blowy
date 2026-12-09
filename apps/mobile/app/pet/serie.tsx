@@ -5,7 +5,6 @@
  * « Faire ma séance du jour ». Tout vient de `GET /v1/chemin` (`streak`). Un jour manqué est dit simplement.
  */
 import { itemLabel } from '@/locales/content';
-import { color } from '@blowy/tokens';
 import {
   Banner,
   Button,
@@ -22,6 +21,7 @@ import {
   Text,
   TipRow,
   Title,
+  color,
 } from '@blowy/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';

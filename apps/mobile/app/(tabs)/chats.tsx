@@ -4,7 +4,7 @@
  * un seul endroit). En tête, les séries en jeu, puis les liens (vies, séries, niveaux).
  */
 
-import { color, speciesColor } from '@blowy/tokens';
+import { speciesColor } from '@blowy/tokens';
 import {
   Appear,
   Banner,
@@ -19,6 +19,7 @@ import {
   NudgeBanner,
   staggerDelay,
   TabTemplate,
+  color,
 } from '@blowy/ui';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';

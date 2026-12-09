@@ -12,7 +12,7 @@ import { InkProvider } from '../lib/ink';
 import { fadeTo, springs, useReducedMotion } from '../lib/motion';
 import { useOverlay } from '../lib/overlay';
 import { layout } from '../lib/styles';
-import { alpha, color, extra, motion, radius, space, veil } from '../theme';
+import { alpha, color, extra, motion, radius, space, veil, themed } from '../theme';
 import type { TitleContent } from '../types';
 import { useUiStrings } from '../lib/strings';
 
@@ -298,7 +298,7 @@ export function SheetTemplate({ visible, onClose, title, children, footer, close
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, justifyContent: 'flex-end' },
   // `.scrim` : rgba(5,4,12,.72).
   scrim: { backgroundColor: alpha(color.night, 0.72) },
@@ -326,4 +326,4 @@ const styles = StyleSheet.create({
   scroll: { flexShrink: 1 },
   bare: { maxHeight: '100%', paddingHorizontal: 0, paddingTop: 0, gap: 0, overflow: 'hidden', backgroundColor: color.night },
   bareGrabber: { position: 'absolute', top: 8, marginBottom: 0, backgroundColor: alpha(color.white, 0.32) },
-});
+}));

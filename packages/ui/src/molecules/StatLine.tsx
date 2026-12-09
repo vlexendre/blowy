@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Card } from '../atoms/Card';
 import { Text } from '../atoms/Text';
 import { CountUp } from '../motion/CountUp';
-import { space, veil } from '../theme';
+import { space, veil, themed } from '../theme';
 
 export interface StatLineItem {
   key: string;
@@ -37,9 +37,9 @@ export function StatLine({ items }: StatLineProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   card: { flexDirection: 'row', borderRadius: 22, paddingVertical: space.sm + 2, paddingHorizontal: space.md + 2 },
   item: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 36 },
   sep: { borderLeftWidth: StyleSheet.hairlineWidth * 2, borderLeftColor: veil.line, paddingLeft: space.md, marginLeft: space.md },
   label: { flexShrink: 1, lineHeight: 16 },
-});
+}));

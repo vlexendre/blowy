@@ -6,7 +6,7 @@ import { layout } from '../lib/styles';
 import { AxisCompare } from '../molecules/AxisCompare';
 import { DotNote } from '../molecules/DotNote';
 import { Appear } from '../motion/Appear';
-import { color, space } from '../theme';
+import { color, space, themed } from '../theme';
 
 /** Un axe expliqué (forme de `MatchExplanation.common[n]` / `.explore` du contrat, plus les côtés quand on les connaît). */
 export interface VisionMatchAxis {
@@ -85,7 +85,7 @@ function Legend({ mine, theirs }: { mine: string; theirs: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { gap: 0 },
   kicker: {
     alignSelf: 'flex-start',
@@ -102,4 +102,4 @@ const styles = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: 5, marginLeft: 4 },
   mine: { backgroundColor: color.accent },
   theirs: { borderWidth: 2, borderColor: color.white },
-});
+}));

@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from 'react-native';
 
-import { radius, size, space, veil } from '../theme';
+import { radius, size, space, veil, themed } from '../theme';
 
 /** Styles de mise en page partagés par les composants (évite de dupliquer les mêmes objets). */
 export const layout = StyleSheet.create({
@@ -19,11 +19,11 @@ export const layout = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });
 
-export const surface = StyleSheet.create({
+export const surface = themed(() => ({
   pill: { borderRadius: radius.pill },
   glass: { backgroundColor: veil.glass },
   round: { width: size.touch, height: size.touch, borderRadius: size.touch / 2, alignItems: 'center', justifyContent: 'center' },
-});
+}));
 
 /** Zone de toucher étendue pour atteindre 44 pt quand le visuel est plus petit. */
 export function hitSlopFor(visual: number): { top: number; bottom: number; left: number; right: number } | undefined {

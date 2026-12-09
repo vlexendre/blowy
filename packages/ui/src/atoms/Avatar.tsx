@@ -4,7 +4,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { hasOutfit } from '../assets/fit';
 import { type PetPose, petImage } from '../assets/pets';
-import { color, opacity, petTint, radius, size as sizes } from '../theme';
+import { color, opacity, petTint, radius, size as sizes, themed } from '../theme';
 import type { PetLook } from '../types';
 import { PetBadge } from './PetBadge';
 import { Text } from './Text';
@@ -84,11 +84,11 @@ export function Avatar({ size = 44, uri, name, pet, face, blurred, hidden, pose 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   self: { alignSelf: 'flex-start' },
   gap: { padding: sizes.ring, borderRadius: radius.pill },
   disc: { borderRadius: radius.pill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   fill: { width: '100%', height: '100%' },
   mark: { position: 'absolute', right: -2, bottom: -2, padding: sizes.ring, backgroundColor: color.night },
   dimmed: { opacity: opacity.ghost },
-});
+}));

@@ -2,7 +2,7 @@ import { type ComponentRef, type ReactNode, type Ref, useState } from 'react';
 import { type StyleProp, StyleSheet, TextInput, type TextInputProps, View, type ViewStyle } from 'react-native';
 
 import { layout } from '../lib/styles';
-import { color, radius, size, space, type, veil } from '../theme';
+import { color, radius, size, space, type, veil, themed } from '../theme';
 import { FocusRing } from './FocusRing';
 import { Text } from './Text';
 
@@ -86,7 +86,7 @@ export function TextField({ label, hint, error, right, large, inset, hero, style
             </Text>
           ) : null}
           {input}
-          <FocusRing on={lit} radius={radius.md} />
+          <FocusRing on={lit} radius={radius.field} />
         </View>
         {note}
       </View>
@@ -102,19 +102,19 @@ export function TextField({ label, hint, error, right, large, inset, hero, style
       <View style={[styles.box, layout.row, { borderColor: border }, !editable && styles.off]}>
         {input}
         {right ? <View style={styles.right}>{right}</View> : null}
-        <FocusRing on={lit} radius={radius.md + 2} />
+        <FocusRing on={lit} radius={radius.field} />
       </View>
       {note}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   box: {
     minHeight: size.button.lg,
-    borderRadius: radius.md + 2,
+    borderRadius: radius.field,
     borderWidth: size.border,
-    backgroundColor: color.panel,
+    backgroundColor: color.card,
     paddingLeft: space.lg + 2,
     paddingRight: space.sm,
     gap: space.sm,
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, lineHeight: 16, letterSpacing: 1, marginHorizontal: space.xs, marginBottom: space.xs + 2 },
   hint: { marginHorizontal: space.xs + 2, marginTop: space.sm },
   right: { alignSelf: 'center' },
-  inset: { borderRadius: radius.md, borderWidth: size.border, backgroundColor: color.card, paddingVertical: 9, paddingHorizontal: space.lg, gap: 1 },
+  inset: { borderRadius: radius.field, borderWidth: size.border, backgroundColor: color.card, paddingVertical: 9, paddingHorizontal: space.lg, gap: 1 },
   insetLabel: { lineHeight: 14, letterSpacing: 1.1 },
   insetInput: { ...type.bodyBold, fontSize: 17, lineHeight: 22 },
   insetHint: { marginTop: 10, lineHeight: 16 },
@@ -134,4 +134,4 @@ const styles = StyleSheet.create({
   hero: { ...type.bodyHeavy, fontSize: 34, lineHeight: 42, textAlign: 'center' },
   heroPad: { paddingVertical: space.sm, minHeight: 58 },
   underline: { height: 3, borderRadius: radius.pill, marginHorizontal: space.xxl },
-});
+}));

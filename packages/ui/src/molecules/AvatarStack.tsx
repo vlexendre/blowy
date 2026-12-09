@@ -2,7 +2,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Avatar, type AvatarProps } from '../atoms/Avatar';
 import { Text } from '../atoms/Text';
-import { color, radius, size as sizes } from '../theme';
+import { color, radius, size as sizes, themed } from '../theme';
 
 export interface AvatarStackProps {
   /** Les minimoas du groupe (visage caché), dans l'ordre. */
@@ -42,8 +42,8 @@ export function AvatarStack({ people, size = 34, max = 3, accessibilityLabel, st
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   row: { flexDirection: 'row', alignItems: 'center' },
   ring: { padding: RING - sizes.ring, borderRadius: radius.pill, backgroundColor: color.night },
   more: { backgroundColor: color.card, alignItems: 'center', justifyContent: 'center' },
-});
+}));

@@ -5,7 +5,7 @@ import { Text } from '../atoms/Text';
 import { InkProvider } from '../lib/ink';
 import { layout } from '../lib/styles';
 import { PopIn } from '../motion/PopIn';
-import { color, gradient, radius, space } from '../theme';
+import { color, gradient, radius, space, themed } from '../theme';
 import { AxisBar } from './AxisBar';
 
 export interface VisionMeterProps {
@@ -58,10 +58,10 @@ export function VisionMeter({ title, value, low, high, sticker, stickerKey = 0, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   card: { borderRadius: radius.card, overflow: 'hidden', paddingHorizontal: 14, paddingTop: 12, paddingBottom: 12, gap: space.sm + 2 },
   head: { minHeight: 32, gap: space.sm },
   sticker: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: color.accent, transform: [{ rotate: '-4deg' }] },
   poles: { gap: space.md },
   off: { opacity: 0.75 },
-});
+}));

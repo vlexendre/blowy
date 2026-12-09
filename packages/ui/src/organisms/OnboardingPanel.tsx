@@ -11,7 +11,7 @@ import { MessageBubble } from '../molecules/MessageBubble';
 import { ease, springs, useReducedMotion } from '../lib/motion';
 import { Appear } from '../motion/Appear';
 import { PopIn } from '../motion/PopIn';
-import { color, type GradientName, radius, space } from '../theme';
+import { color, type GradientName, radius, space, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 export interface OnboardingPanelProps {
@@ -91,7 +91,7 @@ export function OnboardingPanel({ title, titleSize = 60, gradient = 'coral', pet
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   panel: { flexGrow: 1, minHeight: 440, paddingVertical: 24, paddingHorizontal: 22 },
   pet: { position: 'absolute', right: -70, bottom: -44 },
   compact: { minHeight: 290 },
@@ -101,4 +101,4 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: color.dark },
   feet: { transformOrigin: '50% 90%' },
   speech: { position: 'absolute', left: 16, top: 316, width: 236 },
-});
+}));

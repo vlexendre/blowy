@@ -6,7 +6,7 @@ import { Avatar } from '../atoms/Avatar';
 import { Text } from '../atoms/Text';
 import { useLoop } from '../lib/motion';
 import { PopIn } from '../motion/PopIn';
-import { alpha, color, extra, radius, speciesColor } from '../theme';
+import { alpha, color, extra, radius, speciesColor, themed } from '../theme';
 
 export interface ZonePreviewProps {
   /** Ton minimoa, au centre. */
@@ -69,7 +69,7 @@ export function ZonePreview({ species, others, radiusLabel, accessibilityLabel, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { alignSelf: 'center' },
   map: { position: 'absolute', overflow: 'hidden', backgroundColor: extra.map.ground, borderWidth: 1, borderColor: alpha(color.white, 0.08) },
   street: { position: 'absolute', left: -20, right: -20, height: 8, backgroundColor: extra.map.street },
@@ -79,4 +79,4 @@ const styles = StyleSheet.create({
   ring: { position: 'absolute', borderWidth: 2, borderStyle: 'dashed', borderColor: color.accent },
   spot: { position: 'absolute' },
   chip: { position: 'absolute', left: 14, paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: color.accent, transform: [{ rotate: '-4deg' }] },
-});
+}));

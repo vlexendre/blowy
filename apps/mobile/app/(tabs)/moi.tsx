@@ -3,7 +3,7 @@
  * chiffres (jours d'affilée, réponses, liens) et « Ce que Nino sait de toi » (niveau, jauges, les floues grisées, lien
  * vers Ton chemin) ; puis le lien « 3 mots », Minimoa+ (ses avantages réels), la liste courte menant aux réglages.
  */
-import { color, space } from '@blowy/tokens';
+import { space } from '@blowy/tokens';
 import {
   Appear,
   Banner,
@@ -18,6 +18,7 @@ import {
   StatLine,
   TabTemplate,
   WordsShareCard,
+  color,
 } from '@blowy/ui';
 import { router } from 'expo-router';
 import { RefreshControl, View } from 'react-native';
@@ -106,7 +107,7 @@ export default function Moi() {
   const stats = [
     { key: 'streak', value: streakNow, label: c.stats.streak(streakNow), color: color.orange },
     { key: 'answers', value: pr?.answers ?? 0, label: c.stats.answers(pr?.answers ?? 0) },
-    { key: 'links', value: linkList.length, label: c.stats.links(linkList.length), color: color.accent },
+    { key: 'links', value: linkList.length, label: c.stats.links(linkList.length), color: color.link },
   ];
   const member = m.plus;
 

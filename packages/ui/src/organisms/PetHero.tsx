@@ -13,7 +13,7 @@ import { Sticker } from '../atoms/Sticker';
 import { fitTitleSize, Title } from '../atoms/Title';
 import { SpeechBubble } from '../molecules/SpeechBubble';
 import { hitSlopFor, layout } from '../lib/styles';
-import { alpha, color, type GradientName, speciesGradient } from '../theme';
+import { alpha, color, type GradientName, speciesGradient, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 export interface PetHeroProps {
@@ -92,10 +92,10 @@ export function PetHero({ pet, title, moodLabel, formLabel, speech, gradient, po
       <View style={styles.text} pointerEvents="box-none">
         {moodLabel || onEdit ? (
           <View style={[layout.row, styles.chips]} onLayout={(e) => setChipsW(e.nativeEvent.layout.width)}>
-            {moodLabel ? <Chip label={moodLabel} tone="dark" ink={color.accent} left={<View style={styles.moodDot} />} style={styles.mood} /> : null}
+            {moodLabel ? <Chip label={moodLabel} tone="dark" left={<View style={styles.moodDot} />} style={styles.mood} /> : null}
             {onEdit ? (
               <Pressable onPress={onEdit} accessibilityLabel={editLabel} haptic="selection" hitSlop={hitSlopFor(EDIT)} style={styles.edit}>
-                <Glyph name="more" size={14} color={color.dark} />
+                <Glyph name="more" size={14} color={color.scene} />
               </Pressable>
             ) : null}
           </View>
@@ -108,12 +108,12 @@ export function PetHero({ pet, title, moodLabel, formLabel, speech, gradient, po
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   panel: { height: PANEL_H, paddingTop: 16, paddingHorizontal: 18 },
   text: { zIndex: 2, alignItems: 'flex-start' },
   chips: { gap: 6, alignSelf: 'flex-start' },
   mood: { height: 26, paddingHorizontal: 11 },
-  edit: { width: EDIT, height: EDIT, borderRadius: EDIT / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(color.dark, 0.12) },
+  edit: { width: EDIT, height: EDIT, borderRadius: EDIT / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(color.scene, 0.12) },
   // Le pet déborde à droite : le titre revient à la ligne avant lui (« PLUTÔT SOCIABLE »).
   title: { marginTop: 12, maxWidth: '64%' },
   pet: { position: 'absolute', right: -38, bottom: -40, zIndex: 1 },
@@ -121,5 +121,5 @@ const styles = StyleSheet.create({
   speech: { position: 'absolute', top: 14, right: 14, maxWidth: SPEECH_W, zIndex: 3, alignSelf: 'auto' },
   speechLow: { top: 52, maxWidth: 136 },
   sticker: { position: 'absolute', bottom: 16, right: 24, zIndex: 3 },
-  moodDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: color.accent },
-});
+  moodDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: color.lime },
+}));

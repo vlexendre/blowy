@@ -3,7 +3,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { InkProvider } from '../lib/ink';
 import { hitSlopFor } from '../lib/styles';
-import { color, opacity, veil } from '../theme';
+import { color, opacity, shadow, live } from '../theme';
 import { Badge } from './Badge';
 import { Glyph, type GlyphName } from './Glyph';
 import { Pressable } from './Pressable';
@@ -26,14 +26,17 @@ export interface IconButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const BG: Record<IconButtonVariant, { bg: string; ink: string }> = {
-  glass: { bg: veil.glass, ink: color.white },
-  back: { bg: veil.track, ink: color.white },
+const BG: Record<IconButtonVariant, { bg: string; ink: string }> = live(() => ({
+  glass: { bg: color.panel, ink: color.white },
+  back: { bg: color.panel, ink: color.white },
   accent: { bg: color.accent, ink: color.dark },
-  dark: { bg: color.dark, ink: color.white },
-  white: { bg: color.white, ink: color.dark },
+  dark: { bg: color.scene, ink: color.pure },
+  white: { bg: color.panel, ink: color.white },
   plain: { bg: 'transparent', ink: color.white },
-};
+}));
+
+/** Ronds flottants (44 pt) : carte du mode à ombre douce (§9.13). */
+const FLOATING = new Set<IconButtonVariant>(['glass', 'back', 'white']);
 
 /** Bouton rond à pictogramme (retour, +, fermer, envoyer). */
 export function IconButton({ label, onPress, glyph, icon, variant = 'glass', size = 44, badge, disabled, style }: IconButtonProps) {
@@ -45,7 +48,7 @@ export function IconButton({ label, onPress, glyph, icon, variant = 'glass', siz
       accessibilityLabel={label}
       hitSlop={hitSlopFor(size)}
       scaleTo={0.9}
-      style={[styles.base, { width: size, height: size, borderRadius: size / 2, backgroundColor: v.bg }, disabled && styles.disabled, style]}
+      style={[styles.base, { width: size, height: size, borderRadius: size / 2, backgroundColor: v.bg }, FLOATING.has(variant) && shadow.soft, disabled && styles.disabled, style]}
     >
       <InkProvider value={v.ink}>{glyph ? <Glyph name={glyph} size={Math.round(size * 0.4)} /> : icon}</InkProvider>
       {badge ? (

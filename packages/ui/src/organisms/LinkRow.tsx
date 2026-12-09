@@ -11,7 +11,7 @@ import { LevelPill } from '../molecules/LevelPill';
 import { LinkMoodIcon } from '../molecules/LinkMoodIcon';
 import { StreakPill } from '../molecules/StreakPill';
 import { layout } from '../lib/styles';
-import { color, extra, space, speciesColor, veil } from '../theme';
+import { color, extra, space, speciesColor, veil, themed } from '../theme';
 import type { LinkLook } from '../types';
 
 export interface LinkRowProps {
@@ -136,7 +136,7 @@ export const LinkRow = memo(function LinkRow({
   );
 });
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   row: {
     gap: space.md,
     paddingVertical: space.md - 1,
@@ -152,4 +152,4 @@ const styles = StyleSheet.create({
   meta: { marginTop: 2, flexWrap: 'wrap', rowGap: space.xs },
   // Même hauteur que les autres pastilles de la ligne.
   streak: { height: 24, paddingHorizontal: space.sm },
-});
+}));

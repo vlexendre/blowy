@@ -7,8 +7,7 @@
  * La mention légale d'Apple Plans reste toujours visible : les marges de la carte suivent l'en-tête et le pied mesurés.
  * Ailleurs (Android sans clé Google, module natif absent, erreur du module) : la carte dessinée (`ZoneMap`).
  */
-import { color } from '@blowy/tokens';
-import { alpha, MapBlob, MapCluster, MapSticker, ZoneMap } from '@blowy/ui';
+import { alpha, MapBlob, MapCluster, MapSticker, ZoneMap, color, useTheme } from '@blowy/ui';
 import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 
@@ -111,6 +110,7 @@ function NativeMap({
   onClusterPress,
 }: MapLayerProps & { module: MapsModule }) {
   const { default: MapView, Marker, Circle } = module;
+  const theme = useTheme();
   const ref = useRef<InstanceType<typeof MapView> | null>(null);
   const [ready, setReady] = useState(false);
   // Minimoa+ : seul un geste de la personne déplace ce qu'on regarde (pas un recalage de la caméra).
@@ -154,7 +154,7 @@ function NativeMap({
       initialRegion={initial}
       onMapReady={() => setReady(true)}
       mapType="mutedStandard"
-      userInterfaceStyle="dark"
+      userInterfaceStyle={theme.scheme}
       showsPointsOfInterests={false}
       showsBuildings={false}
       showsCompass={false}
@@ -180,7 +180,7 @@ function NativeMap({
         onRegionChange({ lat: r.latitude, lng: r.longitude, radiusKm: Math.min(25, Math.max(0.5, (r.latitudeDelta * KM_PER_DEG) / 2)) });
       }}
     >
-      <Circle center={center} radius={radiusKm * 1000} strokeColor={color.accent} strokeWidth={3} fillColor={alpha(color.accent, 0.06)} lineDashPattern={[2, 9]} />
+      <Circle center={center} radius={radiusKm * 1000} strokeColor={color.link} strokeWidth={3} fillColor={alpha(color.link, 0.06)} lineDashPattern={[2, 9]} />
       {blurred.map((b, i) => (
         <Marker key={`b${i}`} coordinate={b} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
           <MapBlob delay={i * 340} />

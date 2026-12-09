@@ -3,7 +3,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { ProgressBar } from '../atoms/ProgressBar';
 import { Text } from '../atoms/Text';
 import { CountUp } from '../motion/CountUp';
-import { alpha, color, radius, space, veil } from '../theme';
+import { alpha, color, radius, space, veil, themed } from '../theme';
 
 export interface HeroMeterProps {
   /** « Sociabilité ». */
@@ -45,8 +45,8 @@ export function HeroMeter({ label, value, suffix, lowAt = 40, note, accessibilit
 }
 
 
-const styles = StyleSheet.create({
-  box: { borderRadius: radius.md, paddingHorizontal: space.md, paddingTop: space.sm + 2, paddingBottom: space.md, backgroundColor: alpha(color.dark, 0.62), gap: space.xs },
+const styles = themed(() => ({
+  box: { borderRadius: radius.md, paddingHorizontal: space.md, paddingTop: space.sm + 2, paddingBottom: space.md, backgroundColor: alpha(color.scene, 0.62), gap: space.xs },
   value: { marginTop: -2, marginBottom: 2 },
   note: { marginTop: 2 },
-});
+}));

@@ -5,7 +5,7 @@ import { IconButton } from '../atoms/IconButton';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
-import { alpha, color, radius, space } from '../theme';
+import { alpha, color, radius, space, live } from '../theme';
 import { useUiStrings } from '../lib/strings';
 
 export type BannerTone = 'error' | 'info' | 'success';
@@ -24,7 +24,7 @@ export interface BannerProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const TONE: Record<BannerTone, string> = { error: color.danger, info: color.accent, success: color.ok };
+const TONE: Record<BannerTone, string> = live(() => ({ error: color.danger, info: color.accent, success: color.ok }));
 
 /** Message en ligne (erreur réseau, info, confirmation). */
 export function Banner({ text, title, tone = 'info', actionLabel, onAction, onClose, closeLabel, actionBelow, style }: BannerProps) {

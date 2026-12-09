@@ -24,3 +24,4 @@ export { hitSlopFor, layout, surface } from './styles';
 export { ScrollLockProvider, useScrollLock } from './scroll-lock';
 export { frenchSpaces, highlightRuns, normalizeRuns, revealTokens } from './runs';
 export { type UiStrings, UiStringsProvider, useUiStrings } from './strings';
+export { ThemeProvider, type ThemeProviderProps, useTheme } from './theme-context';

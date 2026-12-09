@@ -9,7 +9,7 @@ import { hapticFor } from '../lib/haptics';
 import { InkProvider } from '../lib/ink';
 import { fadeTo, springs, useReducedMotion } from '../lib/motion';
 import { DrawnCheck } from '../motion/DrawnCheck';
-import { color, motion, veil } from '../theme';
+import { color, motion, veil, themed } from '../theme';
 
 export interface HoldButtonProps {
   label: string;
@@ -161,7 +161,7 @@ export function HoldButton({ label, doneLabel, onDone, onPressDone, doneA11yLabe
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   track: { position: 'absolute', left: 0, top: 0, backgroundColor: veil.track },
   clip: { position: 'absolute', top: 0, overflow: 'hidden' },
@@ -169,4 +169,4 @@ const styles = StyleSheet.create({
   halfFill: { position: 'absolute', top: 0, backgroundColor: color.accent },
   core: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.card, overflow: 'hidden' },
   face: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
-});
+}));

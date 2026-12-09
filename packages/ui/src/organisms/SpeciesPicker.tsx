@@ -24,7 +24,7 @@ import { hapticFor } from '../lib/haptics';
 import { ease, fadeTo, springs, useReducedMotion } from '../lib/motion';
 import { hitSlopFor, layout } from '../lib/styles';
 import { PopIn } from '../motion/PopIn';
-import { alpha, color, craft, motion, radius, shadow, space } from '../theme';
+import { alpha, color, craft, motion, radius, shadow, space, themed } from '../theme';
 
 export interface SpeciesPickerProps {
   value: Species;
@@ -317,7 +317,7 @@ function Peeker({ species, spec, index, width, stage, play }: PeekerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   stage: { borderRadius: radius.xl - 4 },
   stageFill: { borderRadius: radius.xl - 4 },
   peekClip: { borderRadius: radius.xl - 4, overflow: 'hidden', zIndex: 3 },
@@ -338,4 +338,4 @@ const styles = StyleSheet.create({
   swatchOn: { transform: [{ scale: 1.08 }] },
   // `box-shadow: 0 0 0 3px nuit, 0 0 0 6px blanc` : anneau blanc séparé de la pastille par la nuit.
   ring: { position: 'absolute', top: -6, left: -6, right: -6, bottom: -6, borderRadius: radius.pill, borderWidth: 3, borderColor: color.white },
-});
+}));

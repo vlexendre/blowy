@@ -5,8 +5,7 @@
  * « Dire bonjour », le même geste que les rencontres), et les autres présentés du jour en aperçu flouté, avec un point
  * commun. Personne : l'écran d'avant. Minimoa+ n'est plus proposé ici (docs/DESIR.md).
  */
-import { color } from '@blowy/tokens';
-import { Button, PersonOfDayCard, PreviewPeople, ReadyHero, ScreenTemplate, Stack, StageTemplate, Text } from '@blowy/ui';
+import { Button, PersonOfDayCard, PreviewPeople, ReadyHero, ScreenTemplate, Stack, StageTemplate, Text, color } from '@blowy/ui';
 import { Redirect, router } from 'expo-router';
 
 import { ScreenMotion } from '@/core';
@@ -37,7 +36,7 @@ export default function Pret() {
       <ScreenMotion>
         <ScreenTemplate footer={<Button label={first.waved ? t.cta : c.later} variant={first.waved ? 'accent' : 'ghost'} onPress={home} />}>
           <Stack top={24} gap={14}>
-            <Text variant="label" color={color.accent} center>
+            <Text variant="label" color={color.link} center>
               {c.personKicker}
             </Text>
             <Text variant="h1" size={44} center>

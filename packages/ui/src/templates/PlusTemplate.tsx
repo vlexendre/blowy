@@ -17,7 +17,7 @@ import { Appear } from '../motion/Appear';
 import { PlusHero, type PlusHeroPose } from '../organisms/PlusHero';
 import { type PlusPlanCard, PlusPlanCards } from '../organisms/PlusPlanCards';
 import { TrialTimeline, type TrialStepView } from '../organisms/TrialTimeline';
-import { color, plusBackdrop, radius, space, veil } from '../theme';
+import { color, plusBackdrop, radius, space, veil, themed, live } from '../theme';
 import { SheetHandle, useSheet } from './SheetTemplate';
 
 /** Une offre telle que la feuille la montre (les prix arrivent mis en forme : jamais écrits dans le kit). */
@@ -99,7 +99,7 @@ export interface PlusTemplateProps<K extends string> {
 /** En dessous : petit écran (375 × 667 et moins) ; une seule pose, liste et frise resserrées. */
 const SHORT = 740;
 
-const STATUS_TINT = { info: color.accent, success: color.ok, error: color.danger } as const;
+const STATUS_TINT = live(() => ({ info: color.accent, success: color.ok, error: color.danger } as const));
 
 /**
  * Minimoa+ : feuille haute sur un fond doux aux couleurs de la marque. En haut la marque et la croix (active tout de
@@ -301,7 +301,7 @@ function LegalLink({ label, onPress, cell }: { label: string; onPress: () => voi
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: color.night },
   rootSheet: { backgroundColor: 'transparent' },
   content: { flexGrow: 1 },
@@ -346,4 +346,4 @@ const styles = StyleSheet.create({
   secondary: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   legalItem: { minHeight: 44, justifyContent: 'center' },
   underline: { textDecorationLine: 'underline' },
-});
+}));

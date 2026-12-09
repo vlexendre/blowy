@@ -5,7 +5,7 @@ import { Avatar } from '../atoms/Avatar';
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
-import { alpha, color, radius, space } from '../theme';
+import { alpha, color, radius, space, themed } from '../theme';
 
 export interface NotifPreviewProps {
   species: Species;
@@ -49,8 +49,8 @@ export function NotifPreview({ species, app, items, accessibilityLabel }: NotifP
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { gap: space.sm },
   card: { borderRadius: radius.md + 4, backgroundColor: alpha(color.white, 0.09), borderWidth: 1, borderColor: alpha(color.white, 0.08), padding: space.md },
   row: { gap: space.md, alignItems: 'center' },
-});
+}));

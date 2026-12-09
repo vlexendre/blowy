@@ -1,79 +1,73 @@
 /**
- * Extension locale des jetons (@blowy/tokens) pour les besoins propres aux composants.
- * Toute couleur de packages/ui vient d'ici ou de @blowy/tokens : aucun hexadécimal ailleurs.
+ * Thème de l'app (« Crème lumineux », docs/PLANS-MAQUETTE.md §9.13) : jetons de @blowy/tokens, en clair ou en sombre
+ * selon le réglage de l'iPhone (`ThemeProvider`, `useTheme`). Toute couleur de packages/ui vient d'ici : aucun
+ * hexadécimal ailleurs.
+ *
+ * Les objets exportés (`color`, `veil`, `extra`, `gradient`, `onGradient`, `shadow`, `toggle`…) sont « vivants » : ils
+ * donnent toujours les valeurs du mode courant, et les feuilles de style écrites avec `themed(() => ({ … }))` sont
+ * recalculées une fois par mode. `ThemeProvider` règle le mode avant de rendre ses enfants et les remonte quand il
+ * change (comme la langue), si bien qu'une couleur lue au rendu est toujours celle du mode.
+ * Les clés V6 (`color.night`, `color.white`, `color.accent`…) gardent leur nom le temps de migrer, mais pointent vers
+ * les rôles du thème : `night` = fond, `panel` = carte, `card` = surface, `white` = encre, `mute` = texte secondaire,
+ * `accent` = bouton principal (encre, blanc en sombre), `dark` = texte du bouton principal. Plus de violet ni de jaune.
  */
-import { color, type GradientName, gradient, radius, space, speciesColor, speciesGradient, toggle, type } from '@blowy/tokens';
+import {
+  type GradientName as TokenGradientName,
+  gradient as tokenGradient,
+  radius,
+  SCENE_INK,
+  type Scheme,
+  space,
+  speciesColor,
+  speciesGradient,
+  type ThemeTokens,
+  themes,
+  type,
+  inner,
+} from '@blowy/tokens';
+import { StyleSheet } from 'react-native';
 
-export { color, gradient, radius, space, speciesColor, speciesGradient, toggle, type };
-export type { GradientName };
+export { inner, radius, SCENE_INK, space, speciesColor, speciesGradient, themes, type };
+export type { Scheme, ThemeTokens };
+export type GradientName = TokenGradientName;
 
-/** Jetons absents de @blowy/tokens (à remonter si l'app ou le site en ont besoin). */
-export const extra = {
-  /** Cœurs des vies (maquettes : `.hearts i`). */
-  heart: '#FF3D6E',
-  /** Fond des remplissages de photo en attente (dégradé « ciel » des maquettes). */
-  sky: '#5CE1FF',
-  /** Aperçu du dernier message dans la liste des chats (blanc teinté de lavande). */
-  preview: '#D8D3EC',
-  /** Dégradé rose pâle du niveau d'un lien (V6-Lien, `#FF8FC6 → #FFC4DF`). */
-  roseLight: ['#FF8FC6', '#FFC4DF'] as const,
-  /** Contour d'un bouton radio éteint (`.rad`). */
-  radioOff: '#5A5480',
-  /** Fond plein écran d'un lien endormi (nuit violette, jamais de rouge : ADA-2027 item 27). */
-  sleep: ['#1B1640', '#3B1B78'] as const,
-  /** Disque de l'avatar qui dort et nom au-dessus de sa bulle. */
-  sleepDisc: '#3A3550',
-  sleepInk: '#E9E4FF',
-  /** Corail clair des baisses (flèche ↓, puce « −5 bavard »). */
-  coralSoft: '#FF8F6B',
-  /** Plan stylisé du quartier (écran Carte, maquette V6-Carte). */
-  map: {
-    ground: '#0E0C1C',
-    block: '#141127',
-    street: '#231F40',
-    avenue: '#2A2550',
-    lane: '#1F1B3A',
-    park: '#10271F',
-    tree: '#15342A',
-    water: '#16224A',
-    waterLine: '#1D2C5E',
-    label: '#4E4878',
-    waterLabel: '#3D4F8C',
-  },
-  /** Rouge des lignes destructives (`.red` des réglages). */
-  dangerSoft: '#FF6B6B',
-  /** Silhouette de remplacement d'une photo absente (tête, fond). */
-  skin: '#FFD9B8',
-  /** Poignée d'une feuille (barre grise en haut). */
-  grabber: '#3A3559',
-  wineDeep: '#8C1D4F',
-  /** Couleurs de marque imposées par Google pour son « G » (bouton « Continuer avec Google »). */
-  google: { red: '#EA4335', blue: '#4285F4', yellow: '#FBBC05', green: '#34A853' },
-  /** Feuilles et queue de la fraise du soin « nourrir » (animation). */
-  leaf: '#4CB944',
-  stem: '#2F8F2A',
-  /**
-   * Ton chemin (V6-GAccueil) : étapes rondes « en relief », chacune avec l'ombre portée plus foncée de sa couleur
-   * (faite, du jour, à venir), le bandeau violet de la séance du jour et sa tranche, la lune de « À demain ».
-   */
-  relief: {
-    done: '#A8D52A',
-    doneEdge: '#6E8F12',
-    nowEdge: '#B37F00',
-    /** Lune de « À demain » (`.carte.demain svg`). */
-    moon: '#C9B8FF',
-    locked: '#221E3C',
-    lockedEdge: '#0E0C1A',
-    lockedInk: '#9A93B8',
-    /** Contour d'une étape à venir (`.nd.lk`, 2 pt). */
-    lockedRing: '#3E3862',
-    unit: '#7A45F0',
-    unitEdge: '#4E2AA6',
-    path: '#2E2950',
-  },
-} as const;
+let current: Scheme = 'light';
 
-/** `#RRGGBB` + opacité → `rgba()`. Sert aux voiles blancs / sombres des maquettes (rgba(255,255,255,.1)…). */
+/** Mode courant (réglé par `ThemeProvider`). */
+export const currentScheme = (): Scheme => current;
+/** Règle le mode courant. Réservé à `ThemeProvider` (et aux tests). */
+export function setScheme(next: Scheme): void {
+  current = next;
+}
+
+/**
+ * Objet « vivant » : chaque lecture donne la valeur du mode courant ; `build` n'est appelé qu'une fois par mode.
+ * Les valeurs rendues sont des objets ordinaires (un tableau de couleurs reste un tableau).
+ */
+export function live<T extends object>(build: (t: ThemeTokens) => T): T {
+  const cache: Partial<Record<Scheme, T>> = {};
+  const now = (): T => (cache[current] ??= build(themes[current]));
+  return new Proxy({} as T, {
+    get: (_, key) => Reflect.get(now(), key),
+    has: (_, key) => Reflect.has(now(), key),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (_, key) => {
+      const d = Reflect.getOwnPropertyDescriptor(now(), key);
+      return d ? { ...d, configurable: true } : undefined;
+    },
+  });
+}
+
+/** `StyleSheet.create` qui suit le mode : `const styles = themed(() => ({ root: { backgroundColor: color.panel } }))`. */
+type StyleInput = Parameters<typeof StyleSheet.create>[0];
+export function themed<S extends StyleInput>(factory: () => S & StyleInput): Readonly<S> {
+  return live(() => StyleSheet.create<S>(factory()));
+}
+
+/** Jetons sémantiques du mode courant (hors composant ; dans un composant, `useTheme()`). */
+export const theme: ThemeTokens = live((t) => t);
+
+/** `#RRGGBB` + opacité → `rgba()`. */
 export function alpha(hex: string, a: number): string {
   const m = /^#([0-9a-f]{6})$/i.exec(hex);
   if (!m?.[1]) return hex;
@@ -81,30 +75,154 @@ export function alpha(hex: string, a: number): string {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-/** Voiles récurrents (blanc ou encre sur un fond). */
-export const veil = {
-  line: alpha(color.white, 0.08),
-  hairline: alpha(color.white, 0.07),
-  glass: alpha(color.white, 0.1),
-  glassStrong: alpha(color.white, 0.14),
-  track: alpha(color.white, 0.12),
-  off: alpha(color.white, 0.18),
-  text: alpha(color.white, 0.85),
-  scrim: alpha(color.night, 0.7),
-  darkGlass: alpha(color.dark, 0.35),
-  darkLabel: alpha(color.dark, 0.55),
+const PURE_WHITE = '#FFFFFF';
+
+/** Anciennes clés V6, remappées sur les rôles du thème (voir l'en-tête). */
+export const color = live((t) => ({
+  night: t.fond,
+  panel: t.carte,
+  card: t.surface,
+  line: t.filet,
+  mute: t.texte2,
+  white: t.encre,
+  dark: t.boutonTexte,
+  accent: t.bouton,
+  accentSoft: t.accent,
+  /** Accent du thème : liens, sélection, focus (corail profond, corail clair en sombre). */
+  link: t.accent,
+  /** Blanc pur (texte sur une photo, pastille) : rare. */
+  pure: PURE_WHITE,
+  /** Encre des scènes des minimoas, la même dans les deux modes. */
+  scene: SCENE_INK,
+  silver: '#D9D6E8',
+  bronze: '#E8A15C',
+  coral: '#FF5A3C',
+  /** Plus de violet d'interface : l'ancienne clé donne l'accent. */
+  violet: t.accent,
+  rose: '#FF8FC6',
+  orange: '#FF9A3D',
+  lime: '#A8D52A',
+  sky: '#5CE1FF',
+  heart: '#FF3D6E',
+  danger: t.danger,
+  ok: t.ok,
+}));
+
+/** Interrupteur : encre allumé (blanc en sombre), piste éteinte claire cerclée, pastille. */
+export const toggle = live((t) => ({ on: t.interrupteur.on, off: t.interrupteur.off, edge: t.interrupteur.bord, knob: t.interrupteur.pastille, knobOn: t.interrupteur.pastilleOn }));
+
+/**
+ * Dégradés des panneaux. Les couleurs des minimoas (`coral`, `rose`, `orange`, `lavande`) restent des scènes ;
+ * les anciens panneaux d'interface (`accent` jaune, `violet`, `wine`) deviennent des cartes, `night` le fond.
+ */
+export const gradient = live((t) => ({
+  accent: [t.carte, t.carte] as const,
+  orange: tokenGradient.orange,
+  coral: tokenGradient.coral,
+  violet: [t.carte, t.carte] as const,
+  rose: tokenGradient.rose,
+  wine: [t.carte, t.carte] as const,
+  night: [t.fond, t.fond] as const,
+  lavande: tokenGradient.lavande,
+})) as Record<GradientName, readonly [string, string]>;
+
+/** Couleur d'encre à utiliser sur chaque dégradé : l'encre des scènes sur les couleurs des minimoas. */
+export const onGradient: Record<GradientName, string> = live((t) => ({
+  accent: t.encre,
+  orange: SCENE_INK,
+  coral: SCENE_INK,
+  violet: t.encre,
+  rose: SCENE_INK,
+  wine: t.encre,
+  night: t.encre,
+  lavande: SCENE_INK,
+}));
+
+const map = {
+  light: {
+    ground: '#EFE8DD',
+    block: '#F8F4ED',
+    street: '#FFFFFF',
+    avenue: '#FFFFFF',
+    lane: '#FBF8F3',
+    park: '#DDE8D3',
+    tree: '#C8DCBB',
+    water: '#D3E2EE',
+    waterLine: '#BCD2E4',
+    label: '#8F867C',
+    waterLabel: '#5F7F9E',
+  },
+  dark: {
+    ground: '#121216',
+    block: '#18181E',
+    street: '#26262E',
+    avenue: '#2E2E37',
+    lane: '#202027',
+    park: '#14231B',
+    tree: '#1A2E22',
+    water: '#152030',
+    waterLine: '#1C2B40',
+    label: '#6A6A76',
+    waterLabel: '#5A7090',
+  },
 } as const;
 
-/** Couleur d'encre (texte) à utiliser sur chaque dégradé. */
-export const onGradient: Record<GradientName, string> = {
-  accent: color.dark,
-  orange: color.dark,
-  coral: color.white,
-  violet: color.white,
-  rose: color.dark,
-  wine: color.white,
-  night: color.white,
-};
+/** Jetons absents de @blowy/tokens (à remonter si l'app ou le site en ont besoin). */
+export const extra = live((t) => {
+  const isDark = t.scheme === 'dark';
+  return {
+    heart: '#FF3D6E',
+    sky: '#5CE1FF',
+    /** Aperçu du dernier message dans la liste des chats. */
+    preview: t.texte2,
+    roseLight: ['#FF8FC6', '#FFC4DF'] as const,
+    /** Contour d'un bouton radio éteint. */
+    radioOff: isDark ? '#4A4A55' : '#C9BFB1',
+    /** Fond plein écran d'un lien endormi : calme, jamais de rouge (ADA-2027 item 27). */
+    sleep: (isDark ? ['#16161C', '#22222A'] : ['#EDE7DE', '#E2DACD']) as readonly [string, string],
+    sleepDisc: t.surface,
+    sleepInk: t.encre,
+    coralSoft: '#FF8F6B',
+    /** Plan stylisé du quartier. */
+    map: map[t.scheme],
+    dangerSoft: t.danger,
+    skin: '#FFD9B8',
+    /** Poignée d'une feuille. */
+    grabber: isDark ? 'rgba(245,243,247,0.24)' : 'rgba(26,22,38,0.18)',
+    wineDeep: '#8C1D4F',
+    google: { red: '#EA4335', blue: '#4285F4', yellow: '#FBBC05', green: '#34A853' },
+    leaf: '#4CB944',
+    stem: '#2F8F2A',
+    /** Ton chemin : étapes rondes en relief (faite, du jour, à venir), bandeau de la séance du jour, lune. */
+    relief: {
+      done: '#A8D52A',
+      doneEdge: '#6E8F12',
+      nowEdge: isDark ? '#B8B8C2' : '#000000',
+      moon: '#C9B8FF',
+      locked: t.surface,
+      lockedEdge: isDark ? '#121216' : '#D8CFC1',
+      lockedInk: t.texte2,
+      lockedRing: isDark ? '#3A3A44' : '#D8CFC1',
+      unit: t.carte,
+      unitEdge: t.filet,
+      path: isDark ? '#2A2A32' : '#E3DACC',
+    },
+  };
+});
+
+/** Voiles récurrents (encre du mode sur un fond). */
+export const veil = live((t) => ({
+  line: t.filet,
+  hairline: t.filet,
+  glass: alpha(t.encre, 0.05),
+  glassStrong: alpha(t.encre, 0.1),
+  track: alpha(t.encre, 0.08),
+  off: alpha(t.encre, 0.16),
+  text: alpha(t.encre, 0.85),
+  scrim: t.voile,
+  darkGlass: alpha(SCENE_INK, 0.35),
+  darkLabel: alpha(SCENE_INK, 0.55),
+}));
 
 /** Opacités partagées. `dim` = la partie estompée des titres (`.dim` des maquettes). */
 export const opacity = { dim: 0.38, mute: 0.7, disabled: 0.4, ghost: 0.5 } as const;
@@ -127,21 +245,21 @@ export const density = {
   secondary: 13,
 } as const;
 
-/** Tailles d'interaction et de composants. */
+/** Tailles d'interaction et de composants. `fab` : bouton rond flottant (44 pt). */
 export const size = {
   touch: 44,
-  button: { sm: 40, md: 48, lg: 52 },
-  tabBar: 66,
+  fab: 44,
+  button: { sm: 40, md: 48, lg: 50 },
+  tabBar: 62,
+  /** Écart entre la barre d'onglets et une carte flottante posée au-dessus d'elle. */
+  aboveTabBar: 12,
   heart: 14,
   border: 1,
   ring: 2,
 } as const;
 
-/** Ombres portées (iOS / web) + élévation Android. */
-export const shadow = {
-  soft: { shadowColor: color.night, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
-  lift: { shadowColor: color.night, shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 14 }, elevation: 10 },
-} as const;
+/** Ombres douces du mode : `card` (cartes blanches, aucune en sombre), `soft` et `lift` (éléments flottants), `object`. */
+export const shadow = live((t) => ({ card: t.ombre.carte, soft: t.ombre.flottant, lift: t.ombre.flottant, object: t.ombre.objet }));
 
 /** Ressort Reanimated (`withSpring`) : amortissement, raideur, masse. */
 export interface SpringToken {
@@ -200,28 +318,19 @@ export const motion = {
   [k: string]: unknown;
 };
 
-/**
- * Création du pet (V6-Craft) : pastille et dégradé du panneau de chaque espèce,
- * dans la famille de son pelage (lime, rose, orange, violet).
- */
+/** Création du minimoa : pastille et aplat de la scène de chaque espèce (sa couleur, §9.13). */
 export const craft = {
-  nino: { swatch: '#B9E53A', gradient: ['#D4FA5E', '#A9E61F'] },
-  suzie: { swatch: color.rose, gradient: ['#FF8FC6', '#FFC4DF'] },
-  gaston: { swatch: color.orange, gradient: gradient.orange },
-  pia: { swatch: color.violet, gradient: gradient.violet },
+  nino: { swatch: '#FF5A3C', gradient: tokenGradient.coral },
+  suzie: { swatch: '#FF8FC6', gradient: tokenGradient.rose },
+  gaston: { swatch: '#FF9A3D', gradient: tokenGradient.orange },
+  pia: { swatch: '#A98BFF', gradient: tokenGradient.lavande },
 } as const satisfies Record<keyof typeof speciesColor, { swatch: string; gradient: readonly [string, string] }>;
 
-/** Grand panneau de Minimoa+ (V6-Paywall) : prune vers lie-de-vin. */
-export const plusGradient = ['#2A0F2E', extra.wineDeep] as const;
+/** Grand panneau de Minimoa+ : une carte du mode (plus de prune). */
+export const plusGradient = live((t) => ({ colors: [t.carte, t.carte] as readonly [string, string] }));
 
-/**
- * Fond de la feuille Minimoa+ : un voile violet de la marque en haut (derrière le titre et les minimoas) qui se fond
- * dans la nuit avant les offres ; le texte blanc y tient 4,5:1 partout.
- */
-export const plusBackdrop = { colors: ['#3B1B78', '#2A0F2E', color.night] as const, locations: [0, 0.38, 0.7] as const };
+/** Fond de la feuille Minimoa+ : le fond du mode. */
+export const plusBackdrop = live((t) => ({ colors: [t.fond, t.fond, t.fond] as const, locations: [0, 0.38, 0.7] as const }));
 
-/**
- * Couleur d'un pet dans les conversations (disque d'avatar, nom au-dessus des bulles) :
- * toutes les maquettes mettent Nino en jaune d'accent, les autres à la couleur de leur pelage.
- */
-export const petTint = { nino: color.accent, suzie: speciesColor.suzie, gaston: speciesColor.gaston, pia: speciesColor.pia } as const;
+/** Couleur d'un minimoa dans les conversations (disque d'avatar, nom au-dessus des bulles) : sa couleur d'espèce. */
+export const petTint = { nino: speciesColor.nino, suzie: speciesColor.suzie, gaston: speciesColor.gaston, pia: speciesColor.pia } as const;

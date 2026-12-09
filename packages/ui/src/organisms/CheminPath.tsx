@@ -6,7 +6,7 @@ import { Glyph } from '../atoms/Glyph';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { Pulse } from '../motion/PopIn';
-import { color, extra, radius, space } from '../theme';
+import { color, extra, radius, shadow, space, themed, live } from '../theme';
 
 /**
  * Une étape du chemin de l'accueil : faite, faite aujourd'hui, celle du jour (à commencer), à venir. Plus de coffre ni
@@ -60,12 +60,12 @@ export interface CheminStepRowProps {
   onStart?: () => void;
 }
 
-const LOOK: Record<CheminStepKind, { bg: string; edge: string; ink: string }> = {
-  done: { bg: extra.relief.done, edge: extra.relief.doneEdge, ink: color.dark },
-  today: { bg: extra.relief.done, edge: extra.relief.doneEdge, ink: color.dark },
+const LOOK: Record<CheminStepKind, { bg: string; edge: string; ink: string }> = live(() => ({
+  done: { bg: extra.relief.done, edge: extra.relief.doneEdge, ink: color.scene },
+  today: { bg: extra.relief.done, edge: extra.relief.doneEdge, ink: color.scene },
   current: { bg: color.accent, edge: extra.relief.nowEdge, ink: color.dark },
   locked: { bg: extra.relief.locked, edge: extra.relief.lockedEdge, ink: extra.relief.lockedInk },
-};
+}));
 
 /**
  * Une ligne du chemin de l'accueil (V6-GAccueil `.chemin`), faite pour une liste virtualisée : chaque ligne dessine
@@ -105,7 +105,7 @@ export const CheminStepRow = memo(function CheminStepRow({ step, index, first, l
               <Disc kind="current" size={size} />
               <View style={[styles.tag, { maxWidth: tagRoom }]}>
                 <View style={[styles.tagTail, labelLeft ? styles.tailRight : styles.tailLeft]} />
-                <Text variant="bodyHeavy" size={17} color={color.dark} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.6}>
+                <Text variant="bodyHeavy" size={17} color={color.white} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.6}>
                   {startLabel}
                 </Text>
               </View>
@@ -154,7 +154,7 @@ function Disc({ kind, size }: { kind: CheminStepKind; size: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   abs: { position: 'absolute' },
   disc: { position: 'absolute', left: 0, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   // `.nd.lk` : contour de 2 pt.
@@ -166,13 +166,14 @@ const styles = StyleSheet.create({
   tag: {
     height: 44,
     paddingHorizontal: space.lg,
-    borderRadius: 14,
-    backgroundColor: color.white,
+    borderRadius: radius.button,
+    backgroundColor: color.panel,
+    ...shadow.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: NOW_EDGE,
   },
-  tagTail: { position: 'absolute', top: 16, width: 12, height: 12, backgroundColor: color.white, transform: [{ rotate: '45deg' }] },
+  tagTail: { position: 'absolute', top: 16, width: 12, height: 12, backgroundColor: color.panel, transform: [{ rotate: '45deg' }] },
   tailLeft: { left: -5 },
   tailRight: { right: -5 },
-});
+}));

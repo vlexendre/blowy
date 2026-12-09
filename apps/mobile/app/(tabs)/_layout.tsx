@@ -1,5 +1,4 @@
-import { color } from '@blowy/tokens';
-import { BottomTabBar, type BottomTabItem } from '@blowy/ui';
+import { BottomTabBar, type BottomTabItem, color } from '@blowy/ui';
 import { Redirect, Tabs, useIsFocused } from 'expo-router';
 
 import { useEncounters } from '@/features/encounters';

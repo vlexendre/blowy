@@ -7,7 +7,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { hapticFor } from '../lib/haptics';
 import { ease, fadeTo, springs, useLoop, useReducedMotion } from '../lib/motion';
-import { alpha, color, petTint, radius, space } from '../theme';
+import { alpha, color, petTint, radius, space, themed } from '../theme';
 import type { PetLook } from '../types';
 
 export interface MapStickerProps {
@@ -94,7 +94,7 @@ export function MapSticker({ pet, label, selected, me, hot, onPress, accessibili
       {/* La pointe de l'épingle, sous le visage (blanche, jaune pour un présenté du jour). */}
       {me ? null : <View style={[styles.tail, hot ? styles.tailHot : null]} />}
       <View style={[styles.chip, me || selected ? styles.chipOn : null]}>
-        <Text variant="bodyHeavy" size={13} color={color.dark} numberOfLines={1}>
+        <Text variant="bodyHeavy" size={13} color={color.scene} numberOfLines={1}>
           {label}
         </Text>
       </View>
@@ -170,7 +170,7 @@ export function MapCluster({ count, pets, onPress, accessibilityLabel }: MapClus
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   cluster: { alignItems: 'center' },
   stack: { flexDirection: 'row', alignItems: 'center' },
   stackFace: { width: 42, height: 42, borderRadius: 21, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.white, shadowColor: color.night, shadowOpacity: 0.45, shadowRadius: 6, shadowOffset: { width: 0, height: 4 } },
@@ -188,4 +188,4 @@ const styles = StyleSheet.create({
   online: { position: 'absolute', width: 16, height: 16, borderRadius: 8, backgroundColor: color.ok, borderWidth: 3, borderColor: color.white },
   blob: { alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute' },
-});
+}));

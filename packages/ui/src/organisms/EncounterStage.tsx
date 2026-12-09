@@ -23,7 +23,7 @@ import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
 import { measureInWindow, type Rect } from '../motion/MotionHost';
 import { PopIn } from '../motion/PopIn';
-import { alpha, color, motion } from '../theme';
+import { alpha, color, motion, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 export interface EncounterStageProps {
@@ -289,12 +289,12 @@ export const EncounterStage = forwardRef<EncounterStageHandle, EncounterStagePro
   );
 });
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   panel: { flexGrow: 1, paddingTop: 14, paddingHorizontal: 16, paddingBottom: 16 },
   top: { zIndex: 3 },
   chip: { height: 26, paddingHorizontal: 11 },
   // Fond sombre et opaque : la puce passe devant la houppe des minimoas et doit rester lisible.
-  via: { backgroundColor: alpha(color.dark, 0.72), flexShrink: 1 },
+  via: { backgroundColor: alpha(color.scene, 0.72), flexShrink: 1 },
   right: { gap: 6 },
   stage: { height: 138, marginHorizontal: -16 },
   // Avec un grand titre : 290 de haut, les minimoas posés en bas du panneau.
@@ -313,4 +313,4 @@ const styles = StyleSheet.create({
   thread: { gap: 8 },
   bottom: { marginTop: 'auto', paddingTop: 10 },
   text: { marginTop: 4, lineHeight: 20, opacity: 0.85 },
-});
+}));

@@ -9,7 +9,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { ease, springs, useReducedMotion } from '../lib/motion';
 import { type Indicator, useActiveInk, useIndicator } from '../motion/indicator';
-import { color } from '../theme';
+import { color, theme, themed } from '../theme';
 
 /**
  * Hauteur d'un onglet : pictogramme 24 pt et libellé 10 pt dessous (ADA 2027 §0 : quatre onglets avec libellés, 54 pt).
@@ -26,14 +26,15 @@ export interface TabBarItemProps {
   /** Lu par VoiceOver à la place du libellé, pastille comprise (« Chats, 3 non lus »). */
   accessibilityLabel?: string;
   /**
-   * Pilule glissante de `BottomTabBar` (et rang de l'onglet) : l'onglet ne dessine plus son fond jaune,
-   * son encre passe du gris au sombre en fondu croisé quand la pilule arrive.
+   * Pilule glissante de `BottomTabBar` (et rang de l'onglet) : l'onglet ne dessine plus son fond,
+   * son encre passe du gris à l'encre en fondu croisé quand la pilule arrive.
    */
   indicator?: Indicator;
   index?: number;
 }
 
-const SW = 2.2;
+/** Trait des pictos, façon SF Symbols (§9.16 : navigation au trait). */
+const SW = 1.8;
 const ICON = 24;
 
 /**
@@ -157,28 +158,28 @@ export function TabBarItem({ label, glyph, active, badge, onPress, onLongPress, 
               <Face glyph={glyph} label={label} ink={color.mute} active={false} />
             </Animated.View>
             <Animated.View style={[StyleSheet.absoluteFill, ink.on]}>
-              <Face glyph={glyph} label={label} ink={color.dark} active />
+              <Face glyph={glyph} label={label} ink={color.white} active />
             </Animated.View>
           </>
         ) : (
-          <Face glyph={glyph} label={label} ink={active ? color.dark : color.mute} active={!!active} />
+          <Face glyph={glyph} label={label} ink={active ? color.white : color.mute} active={!!active} />
         )}
       </Animated.View>
       {badge && !active ? (
         <View style={styles.badge} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Badge count={badge} tone="light" size="tab" popOnMount />
+          <Badge count={badge} tone="accent" size="tab" popOnMount />
         </View>
       ) : null}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   base: { flex: 1, height: ITEM_HEIGHT, minWidth: 44, borderRadius: ITEM_HEIGHT / 2, alignItems: 'center', justifyContent: 'center' },
-  active: { backgroundColor: color.accent },
+  active: { backgroundColor: theme.barreActif },
   stretch: { alignSelf: 'stretch' },
   // `.ada-onglets a` : 10 pt, graisse 800, approche .02em.
   label: { letterSpacing: 0.2, maxWidth: '100%' },
   face: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 2 },
   badge: { position: 'absolute', top: 3, left: '50%', marginLeft: 6 },
-});
+}));

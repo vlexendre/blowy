@@ -12,7 +12,7 @@ import { layout } from '../lib/styles';
 import { useLoop } from '../lib/motion';
 import { Appear } from '../motion/Appear';
 import { PopIn } from '../motion/PopIn';
-import { alpha, color, motion, space } from '../theme';
+import { alpha, color, motion, space, themed } from '../theme';
 
 type Pose = ComponentProps<typeof DressedPet>['pose'];
 
@@ -129,7 +129,7 @@ const HALO = 62;
 /** Minimoa du petit écran, entre le titre et la croix. */
 const PET_COMPACT = 84;
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   brand: { lineHeight: 22, marginTop: 3, marginBottom: 3 },
   head: { alignItems: 'flex-start', gap: space.sm },
   headline: { lineHeight: 28 },
@@ -153,4 +153,4 @@ const styles = StyleSheet.create({
   teaser: { gap: space.sm, alignItems: 'center', marginTop: space.sm },
   silhouettes: { alignItems: 'center' },
   silhouetteNext: { marginLeft: -10 },
-});
+}));

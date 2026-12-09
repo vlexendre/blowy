@@ -14,7 +14,7 @@ import { Appear } from '../motion/Appear';
 import { PopIn } from '../motion/PopIn';
 import type { MascotMoment, MascotSource } from '../motion/mascot';
 import type { PetActorReaction } from '../motion/pets/PetActor';
-import { alpha, color, petTint, radius, space } from '../theme';
+import { alpha, color, petTint, radius, space, themed } from '../theme';
 
 export interface SeanceOption {
   id: string;
@@ -107,11 +107,11 @@ export function SeanceQuestion({ kicker, text, pet, format, options, picked, onP
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { gap: space.md, paddingTop: space.md },
   answers: { gap: space.sm + 2, marginTop: space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm + 2 },
   cell: { width: '48%', flexGrow: 1, display: 'flex' },
   reaction: { borderRadius: radius.card, borderWidth: 1, borderColor: alpha(color.lime, 0.5), backgroundColor: color.panel, padding: space.md },
   reactionRow: { gap: space.sm + 2 },
-});
+}));

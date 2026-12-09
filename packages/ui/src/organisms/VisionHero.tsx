@@ -7,7 +7,7 @@ import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
 import { Appear } from '../motion/Appear';
 import { PopIn } from '../motion/PopIn';
-import { color, radius, space } from '../theme';
+import { color, radius, space, themed } from '../theme';
 import type { TitleContent } from '../types';
 
 export interface VisionHeroProps {
@@ -42,10 +42,10 @@ export function VisionHero({ title, chips, species, petLabel }: VisionHeroProps)
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   panel: { minHeight: 168, paddingVertical: 20, paddingHorizontal: 20, overflow: 'hidden' },
   title: { maxWidth: '86%' },
   chips: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
   chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: color.dark },
   pet: { position: 'absolute', right: -22, bottom: -34 },
-});
+}));

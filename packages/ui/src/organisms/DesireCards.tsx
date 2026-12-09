@@ -15,7 +15,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
-import { alpha, color, radius, size, space, veil } from '../theme';
+import { alpha, color, radius, size, space, veil, themed } from '../theme';
 
 // ── Vu de loin ───────────────────────────────────────────────────────────────
 
@@ -203,7 +203,7 @@ export function WornPremium({ item, label, actionLabel, onPress }: WornPremiumPr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   far: { padding: space.lg, gap: space.sm },
   farHead: { alignItems: 'center', gap: space.md },
   stack: { alignItems: 'center' },
@@ -250,4 +250,4 @@ const styles = StyleSheet.create({
     borderColor: veil.glass,
     backgroundColor: color.card,
   },
-});
+}));

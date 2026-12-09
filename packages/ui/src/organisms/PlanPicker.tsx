@@ -4,7 +4,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { InkProvider } from '../lib/ink';
 import { layout } from '../lib/styles';
-import { color, extra, radius, space, veil } from '../theme';
+import { color, extra, radius, space, veil, themed } from '../theme';
 
 export interface Plan<K extends string = string> {
   key: K;
@@ -76,7 +76,7 @@ export function PlanPicker<K extends string>({ plans, value, onChange }: PlanPic
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { gap: 10 },
   // Maquette : 14 × 16 de marge, 100 de haut, bordure de 2 (blanche si choisie).
   card: { minHeight: 100, paddingVertical: 14, paddingHorizontal: space.lg, borderRadius: radius.lg - 4, borderWidth: 2 },
@@ -86,4 +86,4 @@ const styles = StyleSheet.create({
   price: { marginTop: space.xs, lineHeight: 28 },
   caption: { opacity: 0.75, lineHeight: 17 },
   badge: { position: 'absolute', top: -12, right: space.md, paddingHorizontal: 11, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: extra.heart },
-});
+}));

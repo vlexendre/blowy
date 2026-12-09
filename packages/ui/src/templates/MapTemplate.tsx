@@ -10,7 +10,7 @@ import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
 import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
-import { alpha, color, space } from '../theme';
+import { alpha, color, space, themed } from '../theme';
 import type { TitleContent } from '../types';
 
 /**
@@ -125,7 +125,7 @@ export function MapTemplate({ map, title, subtitle, zone, onBack, backLabel, rig
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: color.night, overflow: 'hidden' },
   head: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: 20, paddingBottom: space.xxl, gap: space.xs },
   topRow: { gap: space.sm, marginBottom: space.xs },
@@ -135,4 +135,4 @@ const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   footCol: { gap: space.sm },
   badge: { flexDirection: 'row', justifyContent: 'center', paddingBottom: space.xs },
-});
+}));

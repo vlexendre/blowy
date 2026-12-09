@@ -10,7 +10,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { useMotionActive, useReducedMotion } from '../lib/motion';
 import { MapBlob, MapSticker } from '../molecules/MapSticker';
-import { alpha, color, extra } from '../theme';
+import { alpha, color, extra, themed } from '../theme';
 import type { PetLook } from '../types';
 
 export interface MapPoint {
@@ -230,7 +230,7 @@ function Radar() {
 
 const RADAR = 132;
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: extra.map.ground, overflow: 'hidden' },
   ground: { backgroundColor: extra.map.ground },
   abs: { position: 'absolute' },
@@ -251,4 +251,4 @@ const styles = StyleSheet.create({
     borderColor: color.accent,
     backgroundColor: alpha(color.accent, 0.08),
   },
-});
+}));

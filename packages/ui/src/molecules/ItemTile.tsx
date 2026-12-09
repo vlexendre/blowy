@@ -8,7 +8,7 @@ import { Text } from '../atoms/Text';
 import { ease, useMotionActive, useReducedMotion } from '../lib/motion';
 import { Burst } from '../motion/Burst';
 import { PopIn, Shake, type ShakeHandle } from '../motion/PopIn';
-import { alpha, color, radius, size as sizes, veil } from '../theme';
+import { alpha, color, radius, size as sizes, veil, themed } from '../theme';
 
 export type ItemTileState = 'owned' | 'worn' | 'locked' | 'premium';
 
@@ -155,7 +155,7 @@ export const ItemTile = memo(function ItemTile({
   );
 });
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // `.tile` : 1/1.08, #17142A, filet 8 %, rayon 22, padding 8 6 6, écart 2.
   tile: {
     flex: 1,
@@ -188,4 +188,4 @@ const styles = StyleSheet.create({
   tagText: { letterSpacing: 0.2, lineHeight: 16 },
   shine: { position: 'absolute', top: -6, bottom: -6, left: 0, width: 12, backgroundColor: alpha(color.white, 0.45) },
   sparkle: { position: 'absolute', left: '50%', top: '50%' },
-});
+}));

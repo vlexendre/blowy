@@ -1,6 +1,4 @@
 import type { Mood, Species } from '@blowy/domain';
-import { BlurView } from 'expo-blur';
-import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
@@ -21,7 +19,7 @@ import { isOverlayOpen } from '../lib/overlay';
 import { ITEM_HEIGHT, TabBarItem } from '../molecules/TabBarItem';
 import { useIndicator, useIndicatorStyle } from '../motion/indicator';
 import { claimTabPeek } from '../motion/pets/peekBudget';
-import { alpha, color, space, veil } from '../theme';
+import { radius, shadow, space, theme, veil, themed } from '../theme';
 
 export interface BottomTabItem<K extends string = string> {
   key: K;
@@ -109,9 +107,6 @@ function TabPeek({
   );
 }
 
-/** Liquid Glass natif (iOS 26+) ; ailleurs (iOS plus ancien, Android, web) on garde le flou teinté. */
-const LIQUID_GLASS = isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
-
 /** Hauteur à réserver en bas d'un écran sous la barre flottante (hors zone de sécurité). */
 export const TAB_BAR_SPACE = BAR_HEIGHT + space.lg + space.sm;
 
@@ -125,7 +120,7 @@ export function useTabBarSpace(): number {
 }
 
 /**
- * Barre d'onglets flottante en verre (Liquid Glass sur iOS 26+, flou teinté sinon). Utilisable comme `tabBar` d'expo-router :
+ * Barre d'onglets : pilule blanche flottante (carte du mode en sombre), onglet actif en pilule de surface. Utilisable comme `tabBar` d'expo-router :
  * `tabBar={(p) => <BottomTabBar items={…} activeKey={p.state.routes[p.state.index].name} onPress={(k) => p.navigation.navigate(k)} />}`.
  */
 export function BottomTabBar<K extends string>({
@@ -184,22 +179,8 @@ export function BottomTabBar<K extends string>({
         accessibilityRole="tablist"
         accessibilityLabel={accessibilityLabel}
         onLayout={onLayout}
-        style={[styles.bar, LIQUID_GLASS && styles.barLiquid]}
+        style={styles.bar}
       >
-        {LIQUID_GLASS ? (
-          <GlassView
-            pointerEvents="none"
-            glassEffectStyle="regular"
-            colorScheme="dark"
-            tintColor={alpha(color.card, 0.35)}
-            style={styles.glass}
-          />
-        ) : (
-          <View pointerEvents="none" style={styles.glass}>
-            <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
-            <View style={[StyleSheet.absoluteFill, styles.tint]} />
-          </View>
-        )}
         {width > 0 ? (
           <Animated.View pointerEvents="none" style={[styles.pill, { width: seg }, pill]} />
         ) : null}
@@ -222,44 +203,30 @@ export function BottomTabBar<K extends string>({
   );
 }
 
-const styles = StyleSheet.create({
-  glass: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: BAR_HEIGHT / 2,
-    overflow: 'hidden',
-  },
-  tint: { backgroundColor: alpha(color.card, 0.62) },
+const styles = themed(() => ({
   floating: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  // `.ada-onglets` : à 14 des bords (environ 65 pt par onglet à 320 pt, 83 à 390).
+  // À 14 des bords (environ 65 pt par onglet à 320 pt, 83 à 390).
   outer: { paddingHorizontal: SIDE },
+  // Onglet actif : pilule de surface (pilule complète, décision du fondateur), libellé à l'encre.
   pill: {
     position: 'absolute',
     top: PAD,
     left: PAD,
     height: ITEM_HEIGHT,
-    borderRadius: ITEM_HEIGHT / 2,
-    backgroundColor: color.accent,
+    borderRadius: radius.tabBar,
+    backgroundColor: theme.barreActif,
   },
   peekClip: { position: 'absolute', width: PEEK, overflow: 'hidden' },
+  // Pilule blanche flottante à ombre douce (§9.13) ; en sombre, carte `#1C1C22` cerclée d'un filet.
   bar: {
     flexDirection: 'row',
     gap: GAP,
     padding: PAD,
     height: BAR_HEIGHT,
-    borderRadius: BAR_HEIGHT / 2,
+    borderRadius: radius.tabBar,
     borderWidth: 1,
-    borderColor: veil.glassStrong,
-    // `box-shadow: 0 14px 30px rgba(0,0,0,.45)`
-    shadowColor: color.night,
-    shadowOpacity: 0.45,
-    shadowRadius: 15,
-    shadowOffset: { width: 0, height: 14 },
-    elevation: 10,
+    borderColor: theme.scheme === 'dark' ? veil.line : 'transparent',
+    backgroundColor: theme.barre,
+    ...shadow.soft,
   },
-  // Le verre natif dessine son propre liseré et sa profondeur : bordure transparente (elle garde sa place, la pastille s'y aligne), ombre plus légère.
-  barLiquid: { borderColor: 'transparent', shadowOpacity: 0.25 },
-});
+}));

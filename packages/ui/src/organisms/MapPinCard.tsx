@@ -10,7 +10,7 @@ import { Title } from '../atoms/Title';
 import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
 import { useRipple, useRippleAnchor } from '../motion/Ripple';
-import { alpha, color, petTint, size, space, veil } from '../theme';
+import { alpha, color, petTint, size, space, veil, themed } from '../theme';
 import type { PetLook } from '../types';
 import { CompatPill } from './EncounterParts';
 
@@ -110,7 +110,7 @@ export function MapPlusStrip({ title, text, ctaLabel, onPress }: MapPlusStripPro
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   card: {
     padding: space.lg,
     borderRadius: 28,
@@ -129,4 +129,4 @@ const styles = StyleSheet.create({
   half: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
   strip: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 10, paddingHorizontal: 14 },
   cta: { height: size.touch },
-});
+}));

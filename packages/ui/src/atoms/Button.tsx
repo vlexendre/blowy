@@ -2,14 +2,15 @@ import { isValidElement, type ReactNode } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { InkProvider } from '../lib/ink';
+import { useInsetRadius } from '../lib/inset';
 import { layout } from '../lib/styles';
-import { color, opacity, radius, size as sizes, space, veil } from '../theme';
+import { color, opacity, radius, size as sizes, space, veil, live } from '../theme';
 import { Glyph, type GlyphName } from './Glyph';
 import { Loader } from './Loader';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 
-export type ButtonVariant = 'accent' | 'white' | 'dark' | 'ghost' | 'glass' | 'danger' | 'link';
+export type ButtonVariant = 'accent' | 'white' | 'scene' | 'dark' | 'ghost' | 'glass' | 'danger' | 'link';
 /** `chip` : pilule de 40 pt au libellé de puce (12 pt), comme « au hasard » dans un champ. */
 export type ButtonSize = 'chip' | 'sm' | 'md' | 'lg';
 
@@ -39,22 +40,31 @@ export interface ButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const VARIANTS: Record<ButtonVariant, { bg: string; ink: string; border?: string }> = {
+/**
+ * `accent` : bouton principal, encre pleine (blanc en sombre), un seul par écran. `white` (ancien bouton clair des
+ * panneaux devenus cartes) : le même. `scene` : blanc à l'encre des scènes, posé sur la scène colorée d'un minimoa
+ * (identique dans les deux modes). `dark`, `ghost`, `glass` : secondaires sur la surface. `danger` : rouge, texte
+ * blanc. `link` : texte seul.
+ */
+const VARIANTS: Record<ButtonVariant, { bg: string; ink: string; border?: string }> = live(() => ({
   accent: { bg: color.accent, ink: color.dark },
-  white: { bg: color.white, ink: color.dark },
-  dark: { bg: color.dark, ink: color.white },
-  ghost: { bg: veil.glass, ink: color.white, border: veil.glassStrong },
-  glass: { bg: veil.track, ink: color.white },
-  danger: { bg: color.danger, ink: color.white },
+  white: { bg: color.accent, ink: color.dark },
+  scene: { bg: color.pure, ink: color.scene },
+  dark: { bg: color.card, ink: color.white },
+  ghost: { bg: color.card, ink: color.white },
+  glass: { bg: color.card, ink: color.white },
+  danger: { bg: color.danger, ink: color.pure },
   /** Texte seul, gris (« pas cette fois » sous un bouton principal). */
   link: { bg: 'transparent', ink: color.mute },
-};
+}));
 
 const isGlyph = (v: unknown): v is GlyphName => typeof v === 'string';
 
-/** Bouton pilule des maquettes (`.btn`). */
+/** Bouton des maquettes (§9.15 : rayon 14 hors carte ; dans une carte, passer `style={{ borderRadius: inner(…) }}`). */
 export function Button({ label, onPress, variant = 'accent', size = 'lg', icon, iconRight, trailing, labelSize, hint, subLabel, loading, disabled, block, accessibilityLabel, accessibilityHint, style }: ButtonProps) {
   const v = VARIANTS[variant];
+  // Dans une carte : rayon de la carte moins sa marge (arrondis concentriques).
+  const nested = useInsetRadius();
   const small = size === 'sm' || size === 'chip';
   const h = sizes.button[size === 'chip' ? 'sm' : size];
   const full = block ?? !small;
@@ -71,6 +81,7 @@ export function Button({ label, onPress, variant = 'accent', size = 'lg', icon, 
       hitSlop={h < sizes.touch ? (sizes.touch - h) / 2 : undefined}
       style={[
         styles.base,
+        nested !== null ? { borderRadius: nested } : null,
         subLabel ? { minHeight: h + 10, paddingVertical: 6 } : { height: h },
         { backgroundColor: v.bg, paddingHorizontal: size === 'chip' ? space.md + 2 : size === 'sm' ? space.lg : space.xl - 2 },
         v.border ? { borderWidth: sizes.border, borderColor: v.border } : null,
@@ -106,7 +117,7 @@ export function Button({ label, onPress, variant = 'accent', size = 'lg', icon, 
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  base: { borderRadius: radius.button, alignItems: 'center', justifyContent: 'center' },
   block: { alignSelf: 'stretch' },
   inline: { alignSelf: 'flex-start' },
   content: { gap: space.sm + 2 },

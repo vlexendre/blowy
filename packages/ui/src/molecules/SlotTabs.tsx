@@ -6,7 +6,7 @@ import Animated from 'react-native-reanimated';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { type Indicator, useActiveInk, useIndicator, useIndicatorStyle } from '../motion/indicator';
-import { color, radius, veil } from '../theme';
+import { color, radius, veil, themed } from '../theme';
 
 export interface SlotTabsProps {
   /** Noms des emplacements (`slotLabel` : tête · visage · tenue · objets). */
@@ -79,7 +79,7 @@ export function SlotTabs({ labels, active, onChange, badges, slots = ITEM_SLOTS,
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // `.slots` : 4 colonnes, écart 4, padding 4, fond blanc 8 %.
   row: { flexDirection: 'row', gap: GAP, padding: PAD, borderRadius: radius.pill, backgroundColor: veil.line },
   pill: { position: 'absolute', top: PAD, bottom: PAD, left: PAD, borderRadius: radius.pill, backgroundColor: color.white },
@@ -87,4 +87,4 @@ const styles = StyleSheet.create({
   tab: { flex: 1, height: 34, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderRadius: radius.pill },
   on: { backgroundColor: color.white },
   dot: { position: 'absolute', top: 6, right: 10, width: 7, height: 7, borderRadius: 4, backgroundColor: color.accent },
-});
+}));

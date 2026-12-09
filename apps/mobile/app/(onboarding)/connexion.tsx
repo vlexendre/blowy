@@ -83,7 +83,7 @@ export default function Connexion() {
           compact
           gradient="accent"
           title={login ? t.loginTitle : t.title(petName)}
-          titleSize={58}
+          titleSize={40}
           text={login ? t.loginText : t.text}
           pet={{ name: petName, species }}
           pose="joie"

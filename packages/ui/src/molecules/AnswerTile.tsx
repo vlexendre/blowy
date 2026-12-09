@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
-import { alpha, color, radius, space } from '../theme';
+import { alpha, color, radius, space, themed } from '../theme';
 
 export interface AnswerTileProps {
   label: string;
@@ -45,7 +45,7 @@ export function AnswerTile({ label, emoji, icon, selected = false, onPress, acce
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   tile: {
     flex: 1,
     minHeight: 150,
@@ -63,4 +63,4 @@ const styles = StyleSheet.create({
   selected: { borderColor: color.accent, backgroundColor: alpha(color.accent, 0.14) },
   art: { minHeight: 64, alignItems: 'center', justifyContent: 'center' },
   emoji: { lineHeight: 64 },
-});
+}));

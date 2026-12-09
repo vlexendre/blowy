@@ -76,11 +76,11 @@ describe('homePerson : y a-t-il une personne du jour ?', () => {
   });
 });
 
-describe('homePanelGradient : jamais de panneau jaune sur l’accueil', () => {
-  it('aucune des 4 espèces n’a un panneau `accent` (le seul jaune est « Commencer »)', () => {
-    for (const species of Object.keys(speciesGradient) as (keyof typeof speciesGradient)[]) expect(homePanelGradient(species)).not.toBe('accent');
+describe('homePanelGradient : la scène à la couleur du minimoa', () => {
+  it('aucune des 4 espèces n’a un panneau de carte ou de fond', () => {
+    for (const species of Object.keys(speciesGradient) as (keyof typeof speciesGradient)[]) expect(['accent', 'night']).not.toContain(homePanelGradient(species));
     expect(Object.keys(speciesGradient)).toHaveLength(4);
-    expect(homePanelGradient('pia')).toBe('wine');
+    expect(homePanelGradient('pia')).toBe('lavande');
     expect(homePanelGradient('nino')).toBe(speciesGradient.nino);
   });
 });

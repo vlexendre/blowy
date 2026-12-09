@@ -3,7 +3,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
 import { fadeTo, springs, useReducedMotion } from '../lib/motion';
-import { color, motion, radius, veil } from '../theme';
+import { color, motion, radius, veil, themed } from '../theme';
 
 export interface AxisBarProps {
   /** De −100 à +100, 0 au centre. */
@@ -42,11 +42,11 @@ export function AxisBar({ value, confidence = 100, height = 8, color: fill = col
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   track: { alignSelf: 'stretch', backgroundColor: veil.track, flexDirection: 'row' },
   half: { position: 'absolute', top: 0, bottom: 0, width: '50%' },
   rightHalf: { left: '50%' },
   leftHalf: { right: '50%' },
   fill: { flex: 1 },
   mid: { position: 'absolute', left: '50%', width: 2, marginLeft: -1, borderRadius: radius.pill, backgroundColor: color.mute },
-});
+}));

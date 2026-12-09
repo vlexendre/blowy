@@ -62,7 +62,7 @@ export function QuizResult({ kicker, title, text, species, petLabel }: QuizResul
         </Animated.View>
         <Burst kind="stars" trigger={stars} count={7} spread={120} size={26} style={styles.burst} />
       </View>
-      <InkProvider value={color.dark}>
+      <InkProvider value={color.scene}>
         <Text variant="label" size={11} style={styles.kicker}>
           {kicker}
         </Text>

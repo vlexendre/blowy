@@ -11,7 +11,7 @@ import { Text } from '../atoms/Text';
 import { InkProvider } from '../lib/ink';
 import { springs, useReducedMotion } from '../lib/motion';
 import { layout } from '../lib/styles';
-import { alpha, color, type GradientName, gradient as gradients, onGradient, opacity, space } from '../theme';
+import { alpha, color, type GradientName, gradient as gradients, onGradient, opacity, space, themed } from '../theme';
 
 export interface ChoiceCardProps {
   title: string;
@@ -61,7 +61,7 @@ export function ChoiceCard({ title, caption, subtitle, compact, plain, outlined:
   const lean = useAnimatedStyle(() => ({ transform: [{ rotate: `${tilt * pick.value}deg` }, { scale: 1 + 0.03 * pick.value }] }));
   const dot = useAnimatedStyle(() => ({ opacity: pick.value, transform: [{ scale: 0.4 + 0.6 * pick.value }] }));
   const outlined = outlinedProp ?? (plain && !selected);
-  const fill = plain ? (selected ? gradients.accent : PLAIN) : (colors ?? gradients[gradient]);
+  const fill = plain ? (selected ? gradients.accent : plainFill()) : (colors ?? gradients[gradient]);
   const fg = plain ? (selected ? color.dark : color.white) : (ink ?? onGradient[gradient]);
   return (
     <Pressable
@@ -120,9 +120,9 @@ export function ChoiceCard({ title, caption, subtitle, compact, plain, outlined:
 
 const RADIUS = 28;
 /** Carte sombre du style `plain`. */
-const PLAIN = [color.card, color.panel] as const;
+const plainFill = (): readonly [string, string] => [color.panel, color.panel];
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   card: { minHeight: 104, borderRadius: RADIUS },
   inner: { flexGrow: 1, minHeight: 104, borderRadius: RADIUS, justifyContent: 'center' },
   fill: { borderRadius: RADIUS },
@@ -139,4 +139,4 @@ const styles = StyleSheet.create({
   faded: { opacity: opacity.disabled },
   marker: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   markerFill: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-});
+}));

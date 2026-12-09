@@ -96,7 +96,7 @@ function inline(style: StyleProp<TextStyle>): TextStyle {
 }
 
 /** Hauteur de ligne naturelle d'iOS (ascendante + descendante, en em) des polices de l'app. */
-const NATURAL_LINE: Record<string, number> = { [font.body]: 1.21, [font.bodyBold]: 1.21, [font.bodyHeavy]: 1.21 };
+const NATURAL_LINE: Record<string, number> = { [font.body]: 1.21, [font.medium]: 1.21, [font.bodyBold]: 1.21 };
 /** Marge de sécurité au-dessus des capitales accentuées des titres (É, À…), en em. */
 const ACCENT_ROOM = 0.12;
 

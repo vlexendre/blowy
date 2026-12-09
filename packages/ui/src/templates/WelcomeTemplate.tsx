@@ -19,7 +19,7 @@ import { Appear } from '../motion/Appear';
 import { Burst } from '../motion/Burst';
 import { Pulse } from '../motion/PopIn';
 import { TypingDots } from '../motion/TypingDots';
-import { alpha, color, gradient, motion, radius, shadow, size, space, veil } from '../theme';
+import { alpha, color, craft, motion, radius, shadow, size, space, veil, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 export interface WelcomeTemplateProps {
@@ -67,9 +67,9 @@ const BUST_BOTTOM = '50% 84%';
 function TypingBubble({ pet }: { pet: PetLook }) {
   return (
     <View style={styles.typingRow}>
-      <Avatar size={30} pet={pet} hidden bg={color.accent} />
+      <Avatar size={30} pet={pet} hidden bg={color.pure} />
       <View>
-        <Text variant="bodyHeavy" size={11} color={color.dark} style={styles.typingName}>
+        <Text variant="bodyHeavy" size={11} color={color.scene} style={styles.typingName}>
           {pet.name}
         </Text>
         <View style={styles.typingBubble}>
@@ -81,7 +81,7 @@ function TypingBubble({ pet }: { pet: PetLook }) {
 }
 
 /**
- * Écran d'accueil (V6-Welcome) : grand panneau jaune, promesse, aperçu de chat avec le pet, puis les deux actions.
+ * Écran d'accueil (V6-Welcome) : grande scène à la couleur du minimoa (encre des scènes dessus), promesse, aperçu de chat avec le pet, puis les deux actions.
  * Mouvement : le panneau se pose, le pet passe la tête par la droite et salue, puis le chat s'écrit message par
  * message (« … » avant ceux du pet) ; à la fin, le bouton respire une fois. Le pet se touche (étincelles) et s'attrape.
  * Rien n'attend : les boutons répondent tout de suite. Animations réduites : tout est là, en fondu.
@@ -144,17 +144,17 @@ export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel
   return (
     <View style={styles.root}>
       <Appear from="none" scale={0.96} duration={320} style={[styles.panel, { height: panelBottom - space.xs - 2 }]}>
-        <LinearGradient colors={gradient.accent} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={craft[pet.species].gradient} style={StyleSheet.absoluteFill} />
         <View style={[styles.disc, styles.discLight]} />
         <View style={[styles.disc, styles.discDark, { top: 300 - 44 + insets.top }]} />
       </Appear>
 
-      <InkProvider value={color.dark}>
+      <InkProvider value={color.scene}>
         <Appear from="above" distance={10} delay={80} style={[layout.rowBetween, styles.top, { paddingTop: insets.top + 10 }]}>
           <View style={styles.brand}>
-            <Text variant="bodyHeavy" size={26} color={color.white} style={styles.brandText}>
+            <Text variant="bodyHeavy" size={26} color={color.pure} style={styles.brandText}>
               {brand}
-              <Text variant="bodyHeavy" size={26} color={color.accent}>
+              <Text variant="bodyHeavy" size={26} color={color.coral}>
                 .
               </Text>
             </Text>
@@ -191,8 +191,8 @@ export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel
                   message={{ author: m.from === 'pet' ? 'my_pet' : 'me', kind: 'text', body: m.text, mediaUrl: null }}
                   pet={m.from === 'pet' ? pet : undefined}
                   name={m.from === 'pet' ? pet.name : undefined}
-                  nameColor={color.dark}
-                  avatarBg={color.accent}
+                  nameColor={color.scene}
+                  avatarBg={color.pure}
                 />
               </Appear>
             ) : (
@@ -218,26 +218,26 @@ export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: color.night },
-  panel: { position: 'absolute', left: space.xs + 2, right: space.xs + 2, top: space.xs + 2, borderRadius: radius.xl + 4, overflow: 'hidden' },
+  panel: { position: 'absolute', left: space.xs + 2, right: space.xs + 2, top: space.xs + 2, borderRadius: radius.scene, overflow: 'hidden' },
   disc: { position: 'absolute', borderRadius: radius.pill },
-  discLight: { width: 420, height: 420, right: -170, bottom: -150, backgroundColor: alpha(color.white, 0.28) },
-  discDark: { width: 180, height: 180, left: -70, backgroundColor: alpha(color.dark, 0.06) },
+  discLight: { width: 420, height: 420, right: -170, bottom: -150, backgroundColor: alpha(color.pure, 0.22) },
+  discDark: { width: 180, height: 180, left: -70, backgroundColor: alpha(color.scene, 0.06) },
   top: { paddingHorizontal: space.xl, zIndex: 2 },
-  brand: { height: 42, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: color.dark, justifyContent: 'center' },
+  brand: { height: 42, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: color.scene, justifyContent: 'center' },
   brandText: { lineHeight: 30, letterSpacing: -1.04 },
-  tagline: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: alpha(color.dark, 0.1) },
+  tagline: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: alpha(color.scene, 0.1) },
   taglineText: { lineHeight: 16 },
   title: { marginTop: 22, marginHorizontal: space.xl, zIndex: 2 },
-  petClip: { position: 'absolute', left: CLIP_TOP, right: CLIP_TOP, top: CLIP_TOP, borderRadius: radius.xl + 4, overflow: 'hidden', zIndex: 2 },
+  petClip: { position: 'absolute', left: CLIP_TOP, right: CLIP_TOP, top: CLIP_TOP, borderRadius: radius.scene, overflow: 'hidden', zIndex: 2 },
   pet: { position: 'absolute', right: -92 + CLIP_TOP, transform: [{ rotate: '-6deg' }] },
   petPivot: { transformOrigin: BUST_BOTTOM },
   hearts: { position: 'absolute', left: 150, top: 90 },
   typingRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   typingName: { marginBottom: 3, marginLeft: space.xs },
-  typingBubble: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 20, borderBottomLeftRadius: 6, backgroundColor: color.card, borderWidth: 1, borderColor: veil.glass },
+  typingBubble: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 20, borderBottomLeftRadius: 6, backgroundColor: color.panel, borderWidth: 1, borderColor: veil.glass },
   chat: { position: 'absolute', left: space.lg, zIndex: 3 },
   actions: { position: 'absolute', left: 18, right: 18, gap: space.xs, zIndex: 4 },
   secondary: { height: 48, alignItems: 'center', justifyContent: 'center' },
-});
+}));

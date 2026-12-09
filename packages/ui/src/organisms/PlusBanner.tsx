@@ -5,7 +5,7 @@ import { Panel } from '../atoms/Panel';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
-import { color, radius, size, space } from '../theme';
+import { color, radius, size, space, themed } from '../theme';
 import type { TitleContent } from '../types';
 
 export interface PlusBannerProps {
@@ -44,9 +44,9 @@ export function PlusBanner({ title, text, ctaLabel, onPress }: PlusBannerProps) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   panel: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingVertical: space.sm + 2, paddingHorizontal: space.md + 2 },
   texts: { flex: 1, minWidth: 0 },
   text: { opacity: 0.85, marginTop: 1 },
   cta: { height: 32, paddingHorizontal: space.md + 2, borderRadius: size.touch, alignItems: 'center', justifyContent: 'center', backgroundColor: color.white },
-});
+}));

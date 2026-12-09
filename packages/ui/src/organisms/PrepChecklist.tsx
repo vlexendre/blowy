@@ -15,7 +15,7 @@ import { Appear, Stagger } from '../motion/Appear';
 import { CountUp } from '../motion/CountUp';
 import { DrawnCheck } from '../motion/DrawnCheck';
 import { TypingDots } from '../motion/TypingDots';
-import { color, radius, space, veil } from '../theme';
+import { color, radius, space, veil, themed } from '../theme';
 import type { TitleContent } from '../types';
 
 export type PrepItemState = 'todo' | 'doing' | 'done';
@@ -106,7 +106,7 @@ function Hatch({ species, step, stalled }: { species: Species; step: number; sta
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { alignSelf: 'stretch', alignItems: 'center' },
   hatch: { transformOrigin: '50% 95%' },
   title: { marginTop: space.md },
@@ -117,4 +117,4 @@ const styles = StyleSheet.create({
   todo: { opacity: 0.45 },
   dot: { width: DOT, height: DOT, borderRadius: radius.pill, borderWidth: 2, borderColor: veil.off, alignItems: 'center', justifyContent: 'center' },
   dotDone: { backgroundColor: color.accent, borderColor: color.accent },
-});
+}));

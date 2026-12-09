@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { ease, fadeTo, springs, useReducedMotion } from '../lib/motion';
-import { alpha, color, motion, size } from '../theme';
+import { alpha, color, motion, size, themed } from '../theme';
 
 export interface FocusRingProps {
   /** Le champ a le focus (et pas d'erreur). */
@@ -42,7 +42,7 @@ export function FocusRing({ on, radius }: FocusRingProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // Le cadre a déjà sa bordure de repos (1 pt) : la bordure allumée la recouvre exactement.
   border: { position: 'absolute', top: -size.border, left: -size.border, right: -size.border, bottom: -size.border, borderWidth: size.border, borderColor: color.accent },
   halo: {
@@ -54,4 +54,4 @@ const styles = StyleSheet.create({
     borderWidth: HALO,
     borderColor: alpha(color.accent, 0.22),
   },
-});
+}));

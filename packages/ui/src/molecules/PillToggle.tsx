@@ -4,7 +4,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { Toggle } from '../atoms/Toggle';
 import { layout } from '../lib/styles';
-import { alpha, color, space, veil } from '../theme';
+import { alpha, color, space, veil, themed } from '../theme';
 
 export interface PillToggleProps {
   label: string;
@@ -37,6 +37,6 @@ export function PillToggle({ label, value, onValueChange, accessibilityLabel, di
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   pill: { gap: space.sm, paddingLeft: space.md, paddingRight: 6, minHeight: 44, borderRadius: 999, backgroundColor: alpha(color.panel, 0.92), borderWidth: 1, borderColor: veil.glass },
-});
+}));

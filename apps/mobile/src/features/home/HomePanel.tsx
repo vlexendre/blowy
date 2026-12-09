@@ -39,7 +39,7 @@ export function HomePanel({
       pet={pet}
       title={pet.name.toUpperCase()}
       gradient={homePanelGradient(pet.species)}
-      titleSize={small ? 36 : 42}
+      titleSize={small ? 56 : 66}
       moodLabel={t.mood[mood]}
       height={small ? 168 : 184}
       petSize={small ? 136 : 156}

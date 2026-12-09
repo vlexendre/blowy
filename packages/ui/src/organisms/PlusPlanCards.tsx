@@ -7,7 +7,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { titleWidthEm } from '../atoms/Title';
 import { InkProvider } from '../lib/ink';
-import { color, gradient, radius, space, veil } from '../theme';
+import { color, gradient, radius, space, veil, themed } from '../theme';
 
 /** Une offre en carte (les prix arrivent mis en forme par l'app, depuis le magasin : jamais écrits dans le kit). */
 export interface PlusPlanCard<K extends string = string> {
@@ -118,7 +118,7 @@ export function PlusPlanCards<K extends string>({ plans, selected, onSelect, lab
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   row: { flexDirection: 'row', gap: GAP, alignItems: 'stretch' },
   // Place pour la pastille qui dépasse au-dessus de la carte annuelle.
   rowBadge: { paddingTop: 11 },
@@ -165,4 +165,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: color.accent,
   },
-});
+}));

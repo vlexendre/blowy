@@ -8,7 +8,7 @@ import { Text } from '../atoms/Text';
 import { haptic } from '../lib/haptics';
 import { springs } from '../lib/motion';
 import { layout } from '../lib/styles';
-import { alpha, color, radius, space } from '../theme';
+import { alpha, color, radius, space, themed } from '../theme';
 
 export interface AnswerSliderProps {
   /** Les deux bouts (libellé et emoji ou rien), de gauche à droite. */
@@ -118,7 +118,7 @@ function End({ label, icon, on, right }: { label: string; icon?: string | null; 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { gap: space.md, paddingTop: space.sm },
   track: { height: KNOB, justifyContent: 'center' },
   rail: { position: 'absolute', left: KNOB / 2, right: KNOB / 2, height: 10, borderRadius: radius.pill, backgroundColor: alpha(color.white, 0.12) },
@@ -130,4 +130,4 @@ const styles = StyleSheet.create({
   end: { flex: 1, gap: 2 },
   endRight: { alignItems: 'flex-end' },
   right: { textAlign: 'right' },
-});
+}));

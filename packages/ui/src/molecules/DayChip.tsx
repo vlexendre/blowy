@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '../atoms/Text';
-import { radius, space, veil } from '../theme';
+import { radius, space, veil, themed } from '../theme';
 
 export interface DayChipProps {
   label: string;
@@ -18,8 +18,8 @@ export function DayChip({ label }: DayChipProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // `.daychip` : 11 px, 800, letter-spacing .12em, fond blanc à 7 %, padding 4 × 10.
   base: { alignSelf: 'center', paddingHorizontal: space.md - 2, paddingVertical: space.xs, borderRadius: radius.pill, backgroundColor: veil.hairline },
   text: { letterSpacing: 1.32 },
-});
+}));

@@ -7,7 +7,7 @@ import { IconButton } from '../atoms/IconButton';
 import { Text } from '../atoms/Text';
 import { ease, fadeTo, springs, useReducedMotion } from '../lib/motion';
 import { layout } from '../lib/styles';
-import { color, motion, radius, size, space, type, veil } from '../theme';
+import { color, motion, radius, size, space, type, veil, themed } from '../theme';
 import { useUiStrings } from '../lib/strings';
 
 export interface ComposerProps {
@@ -30,11 +30,13 @@ export interface ComposerProps {
 }
 
 /** Avion en papier de la maquette (19 pt). */
-const SEND = (
+function SendGlyph() {
+  return (
   <Svg width={19} height={19} viewBox="0 0 24 24">
     <Path d="M4 12l16-8-6 16-2-7z" fill={color.dark} />
   </Svg>
 );
+}
 
 /** Barre de saisie du chat : +, champ pilule, envoyer (plus de suggestions ni de bascules au-dessus du champ). */
 export function Composer({
@@ -156,13 +158,13 @@ function Plane({ ready, sending, launch }: { ready: boolean; sending: boolean; l
       ],
     };
   });
-  return <Animated.View style={style}>{SEND}</Animated.View>;
+  return <Animated.View style={style}><SendGlyph /></Animated.View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // Maquette : padding 6 12 26 ; le gabarit pose déjà 12 au-dessus et la zone de sécurité en dessous.
   wrap: { paddingHorizontal: space.md, gap: space.sm },
   disabled: { minHeight: size.button.lg, justifyContent: 'center', marginHorizontal: space.md, borderRadius: radius.pill, backgroundColor: veil.line },
   field: { flex: 1, minHeight: 46, borderRadius: 23, backgroundColor: veil.line, borderWidth: 1, borderColor: veil.track, paddingLeft: space.lg, paddingRight: space.xs },
   input: { flex: 1, minWidth: 0, color: color.white, fontSize: 15, lineHeight: 20, maxHeight: 120, paddingTop: 12, paddingBottom: 12 },
-});
+}));

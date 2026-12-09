@@ -10,7 +10,7 @@ import { PetImage } from '../atoms/PetImage';
 import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
 import { layout } from '../lib/styles';
-import { alpha, color, extra, speciesColor } from '../theme';
+import { alpha, color, extra, speciesColor, themed } from '../theme';
 import type { PersonLook, PetLook } from '../types';
 
 /**
@@ -260,7 +260,7 @@ export function EncounterNext({ pet, title, text, onPress }: EncounterNextProps)
     <Card
       onPress={onPress}
       accessibilityLabel={`${title}, ${text}`}
-      highlight={alpha(extra.relief.unit, 0.45)}
+      highlight={alpha(color.link, 0.45)}
       style={[layout.row, styles.row, styles.next]}
     >
       <PetImage species={pet.species} mood="joie" size={44} />
@@ -277,7 +277,7 @@ export function EncounterNext({ pet, title, text, onPress }: EncounterNextProps)
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   header: { marginTop: 4, gap: 12, alignItems: 'center' },
   headerBtn: { height: 44 },
   sec: { marginTop: 6 },
@@ -290,5 +290,5 @@ const styles = StyleSheet.create({
   name: { gap: 8 },
   line: { marginTop: 2, lineHeight: 20 },
   stack: { marginLeft: -12 },
-  next: { backgroundColor: alpha(extra.relief.unit, 0.16) },
-});
+  next: { backgroundColor: alpha(color.link, 0.12) },
+}));

@@ -18,7 +18,7 @@ export function PointRow({ glyph, disc, title, text }: PointRowProps) {
   return (
     <View style={[layout.row, styles.row]}>
       <View style={[styles.disc, { backgroundColor: color[disc] }]}>
-        <Glyph name={glyph} size={22} color={disc === 'accent' || disc === 'lime' ? color.dark : color.white} />
+        <Glyph name={glyph} size={22} color={disc === 'accent' ? color.dark : disc === 'lime' ? color.scene : color.white} />
       </View>
       <View style={[layout.grow, styles.texts]}>
         <Text variant="bodyHeavy" size={17}>

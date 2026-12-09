@@ -22,7 +22,7 @@ import { Text } from '../atoms/Text';
 import { InkProvider } from '../lib/ink';
 import { useReducedMotion } from '../lib/motion';
 import { ScrollLockProvider, useScrollLock } from '../lib/scroll-lock';
-import { alpha, color, type GradientName, gradient as gradients, space, veil } from '../theme';
+import { alpha, color, type GradientName, gradient as gradients, space, veil, themed } from '../theme';
 
 export interface ScreenTemplateProps {
   children?: ReactNode;
@@ -279,7 +279,7 @@ function useKeyboardUp(active: boolean): boolean {
   return active && up;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: color.night },
   fill: { flex: 1 },
   grow: { flexGrow: 1 },
@@ -296,4 +296,4 @@ const styles = StyleSheet.create({
   refreshRow: { flexDirection: 'row', gap: 5, alignItems: 'center' },
   refreshDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.accent },
   headerFade: { position: 'absolute', left: 0, right: 0, top: 0, height: 14 },
-});
+}));

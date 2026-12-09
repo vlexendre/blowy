@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { IconButton } from '../atoms/IconButton';
 import { Text } from '../atoms/Text';
 import { Title, fitTitleSize } from '../atoms/Title';
-import { density, space, veil } from '../theme';
+import { density, space, veil, themed } from '../theme';
 import type { TitleContent } from '../types';
 import { ScreenTemplate } from './ScreenTemplate';
 
@@ -68,7 +68,7 @@ export function SettingsTemplate({ title, onBack, backLabel, children, footer, g
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // ScreenTemplate ajoute 4 au-dessus et 8 en dessous : on retombe sur `padding: 6px 0 4px` + 10 d'écart.
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: GUTTER, paddingTop: 2, paddingBottom: 6 },
   back: { backgroundColor: veil.track },
@@ -77,4 +77,4 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: GUTTER, gap: space.sm },
   intro: { paddingHorizontal: space.xs + 2 },
   note: { marginTop: 'auto', paddingTop: space.lg },
-});
+}));

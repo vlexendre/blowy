@@ -10,7 +10,7 @@ import { hapticFor } from '../lib/haptics';
 import { layout } from '../lib/styles';
 import { useBurst } from '../motion/MotionHost';
 import { PopIn } from '../motion/PopIn';
-import { space, veil } from '../theme';
+import { space, veil, themed } from '../theme';
 import type { PersonLook, PetLook } from '../types';
 import { ScreenTemplate, type ScreenTemplateProps } from './ScreenTemplate';
 import { useUiStrings } from '../lib/strings';
@@ -106,7 +106,7 @@ export function LinkTemplate<K extends string>({
 // Maquettes (`.hd`, `.tabs3`) : en-tête à 14 pt des bords, onglets 10 pt sous la rangée du haut.
 const EDGE = 14;
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   head: { gap: 10, paddingTop: 2 },
   top: { gap: 10 },
   /** Une commande de plus dans l'en-tête : un peu moins d'air, pour que le prénom reste lisible. */
@@ -117,4 +117,4 @@ const styles = StyleSheet.create({
   level: { marginLeft: 'auto', paddingLeft: space.xs },
   /** Marges de 14 pt (le gabarit de base en met 16) ; le chat gère les siennes dans sa liste. */
   inset: { paddingHorizontal: EDGE },
-});
+}));

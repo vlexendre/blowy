@@ -5,7 +5,7 @@ import { Avatar } from '../atoms/Avatar';
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
-import { color, radius, space, veil } from '../theme';
+import { color, radius, space, veil, themed } from '../theme';
 import type { PetLook } from '../types';
 
 export interface PreviewPerson {
@@ -62,9 +62,9 @@ export function PreviewPeople({ people, note }: PreviewPeopleProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { gap: space.sm + 2 },
   row: { gap: space.md, borderRadius: radius.card, backgroundColor: color.panel, borderWidth: 1, borderColor: veil.line, paddingHorizontal: space.lg, paddingVertical: space.md },
   head: { gap: space.sm, marginBottom: 6 },
   hidden: { width: 70, height: 14, borderRadius: radius.pill, backgroundColor: color.line },
-});
+}));

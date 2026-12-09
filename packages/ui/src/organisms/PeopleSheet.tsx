@@ -19,7 +19,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { haptic } from '../lib/haptics';
 import { useReducedMotion } from '../lib/motion';
-import { color, motion, radius, space, veil } from '../theme';
+import { color, motion, radius, space, veil, themed } from '../theme';
 
 /** Les trois crans : replié (le titre seul), à mi-hauteur, ouvert. */
 export type SheetDetent = 'peek' | 'half' | 'full';
@@ -277,7 +277,7 @@ export function PeopleSheet({ title, subtitle, children, initial, hidden = false
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   sheet: {
     position: 'absolute',
     left: 0,
@@ -301,4 +301,4 @@ const styles = StyleSheet.create({
   grip: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: veil.off, marginBottom: space.sm },
   scroll: { flex: 1 },
   content: { paddingHorizontal: space.md, gap: space.sm + 2 },
-});
+}));

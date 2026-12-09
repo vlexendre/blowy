@@ -2,7 +2,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
-import { alpha, color, space, veil } from '../theme';
+import { alpha, color, space, veil, themed } from '../theme';
 
 export interface MatchWhyProps {
   /** « 3 points communs ». */
@@ -50,10 +50,10 @@ export function MatchWhy({ commonTitle, common, exploreTitle, explore, accessibi
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { gap: 6 },
   line: { flexWrap: 'wrap', gap: 6 },
   pill: { height: 26, paddingHorizontal: 10, borderRadius: 999, justifyContent: 'center' },
   common: { backgroundColor: alpha(color.accent, 0.14) },
   explore: { borderWidth: 1.5, borderColor: veil.off, marginLeft: 4 },
-});
+}));

@@ -16,7 +16,7 @@ import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
 import { CountUp } from '../motion/CountUp';
 import type { MascotMoment, MascotSource } from '../motion/mascot';
-import { color, radius, space } from '../theme';
+import { color, radius, space, themed } from '../theme';
 import type { PetLook } from '../types';
 
 export interface StreakRiseProps {
@@ -260,7 +260,7 @@ export function CheminEmptyCard({ title, text, species, actionLabel, onAction, s
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   rise: { gap: space.sm, flexWrap: 'wrap', minHeight: 28 },
   revelation: { minHeight: 150 },
   revelationQuiet: { borderWidth: 1, borderColor: color.line },
@@ -278,4 +278,4 @@ const styles = StyleSheet.create({
   empty: { gap: space.md, minHeight: 200 },
   emptyText: { maxWidth: '72%', gap: space.sm },
   emptyPet: { position: 'absolute', right: -4, top: 14 },
-});
+}));

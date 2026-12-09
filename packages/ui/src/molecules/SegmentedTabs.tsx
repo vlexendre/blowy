@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { type Indicator, useActiveInk, useIndicator, useIndicatorStyle } from '../motion/indicator';
-import { color, radius, space, veil } from '../theme';
+import { color, radius, space, veil, themed } from '../theme';
 
 export interface SegmentedTabItem<K extends string = string> {
   key: K;
@@ -77,10 +77,10 @@ export function SegmentedTabs<K extends string>({ items, activeKey, onChange, st
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // `.tabs3` : 3 colonnes séparées de 4, onglets de 34 pt, fond blanc à 8 %.
   base: { flexDirection: 'row', gap: GAP, padding: PAD, borderRadius: radius.pill, backgroundColor: veil.line },
   thumb: { position: 'absolute', top: PAD, bottom: PAD, left: PAD, borderRadius: radius.pill, backgroundColor: color.white },
   tab: { flex: 1, height: 34, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.xs, borderRadius: radius.pill },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.accent },
-});
+}));

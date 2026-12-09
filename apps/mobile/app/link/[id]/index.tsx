@@ -1,7 +1,6 @@
 import { levelLabel } from '@/locales/content';
 import type { Link } from '@blowy/contract';
 import { LEVEL_KEYS } from '@blowy/domain';
-import { color } from '@blowy/tokens';
 import {
   Avatar,
   Banner,
@@ -31,6 +30,7 @@ import {
   TodoRow,
   Button,
   type MessageLook,
+  color,
 } from '@blowy/ui';
 import type { Message } from '@blowy/contract';
 import { ApiError } from '@blowy/api-client';

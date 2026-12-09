@@ -84,13 +84,11 @@ export function homePerson(o: {
 
 // ── Le panneau du minimoa ─────────────────────────────────────────────────────
 /**
- * Panneau de l'accueil : celui de l'espèce, jamais jaune (le seul jaune de l'écran est l'étape du jour « Commencer »).
- * Pia (panneau `accent` ailleurs) passe sur `wine` : nom blanc à 17,4:1 en haut du dégradé, « Garde-robe » (blanc,
- * encre `#14101F`) à 18,7:1, et son pelage violet s'y détache.
+ * Panneau de l'accueil : la scène de l'espèce, à sa couleur (§9.13 : Nino corail, Suzie rose, Gaston orange, Pia
+ * lavande), encre des scènes dessus dans les deux modes. Jamais un aplat de carte (`accent`) ni le fond (`night`).
  */
 export function homePanelGradient(species: keyof typeof speciesGradient): GradientName {
-  const g: GradientName = speciesGradient[species];
-  return g === 'accent' ? 'wine' : g;
+  return speciesGradient[species];
 }
 
 // ── Le chemin de l'accueil ────────────────────────────────────────────────────

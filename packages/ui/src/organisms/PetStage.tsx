@@ -1,3 +1,4 @@
+import { POSTER_FROM } from '@blowy/tokens';
 import type { Mood } from '@blowy/domain';
 import { Image } from 'expo-image';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -14,7 +15,7 @@ import { ease, fadeTo, useReducedMotion } from '../lib/motion';
 import { SpeechBubble } from '../molecules/SpeechBubble';
 import type { PetLure } from '../motion/pets/lure';
 import { PetActor, type PetActorHandle, type PetActorReaction, type PetTouch } from '../motion/pets/PetActor';
-import { alpha, color, type GradientName, motion, speciesGradient } from '../theme';
+import { alpha, color, type GradientName, motion, speciesGradient, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 /** Réaction jouée par le pet : les quatre soins, plus `joy`, `no` (refus), `wave`, `surprise`. */
@@ -45,7 +46,7 @@ export interface PetStageProps {
   pet: PetLook & { id?: string };
   /** Titre ; défaut le nom du pet. */
   title?: TitleContent;
-  /** Taille de maquette du nom (rendue × 0,74, `displaySize`). Défaut 40. */
+  /** Taille de maquette du titre (`displaySize`) ; à partir de `POSTER_FROM`, une affiche (nom du minimoa, 800). Défaut 66 (40 px). */
   titleSize?: number;
   /** Puce d'humeur sous le nom (« En pleine forme », « Fait la sieste »), inclinée, sur fond sombre. */
   moodLabel?: string;
@@ -99,7 +100,7 @@ export interface PetStageProps {
 export function PetStage({
   pet,
   title,
-  titleSize = 40,
+  titleSize = 66,
   moodLabel,
   speech,
   sleep,
@@ -183,7 +184,7 @@ export function PetStage({
       </View>
       <View style={styles.head} pointerEvents="box-none">
         <View style={styles.name}>
-          <Title text={title ?? pet.name.toUpperCase()} size={titleSize} numberOfLines={1} />
+          <Title text={title ?? pet.name.toUpperCase()} variant={titleSize >= POSTER_FROM ? 'hero' : 'h1'} size={titleSize} numberOfLines={1} />
           {moodLabel ? (
             <Chip label={moodLabel} tone="dark" left={<View style={styles.dot} />} style={styles.chip} />
           ) : null}
@@ -193,7 +194,7 @@ export function PetStage({
             label={action.label}
             onPress={action.onPress}
             accessibilityLabel={action.accessibilityLabel}
-            variant="white"
+            variant="scene"
             size="sm"
             labelSize={15}
             block={false}
@@ -212,7 +213,7 @@ export function PetStage({
             label={sleep.wakeLabel}
             onPress={() => actor.current?.wake()}
             accessibilityLabel={sleep.wakeA11y}
-            variant="white"
+            variant="scene"
             size="sm"
             labelSize={17}
             block={false}
@@ -251,7 +252,7 @@ function Habitat({ petSize, night }: { petSize: number; night: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   fill: { flex: 1 },
   decor: { position: 'absolute' },
   // Halo de la veilleuse : un disque jaune très transparent.
@@ -264,7 +265,7 @@ const styles = StyleSheet.create({
   name: { flexShrink: 1, minWidth: 0, alignItems: 'flex-start' },
   // `.humeur` : inclinée de −3°, fond sombre opaque (jamais translucide sur un minimoa).
   chip: { marginTop: 6, transform: [{ rotate: '-3deg' }] },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.white },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.lime },
   // `.garde` : 44 pt.
   action: { height: 44, paddingHorizontal: 18 },
   speech: { position: 'absolute', left: 16, top: 96, maxWidth: 168, zIndex: 2 },
@@ -273,4 +274,4 @@ const styles = StyleSheet.create({
   wake: { height: 44, paddingHorizontal: 20 },
   // `.moa` : à −6 du bord droit, −12 sous le bas du panneau.
   pet: { position: 'absolute', right: -6, bottom: -12 },
-});
+}));

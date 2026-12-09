@@ -8,7 +8,7 @@ import { Text } from '../atoms/Text';
 import { ScrollLockProvider, useScrollLock } from '../lib/scroll-lock';
 import { useTabBarSpace } from '../organisms/BottomTabBar';
 import { type CheminStep, CheminStepRow } from '../organisms/CheminPath';
-import { alpha, color } from '../theme';
+import { alpha, color, themed } from '../theme';
 
 /** Le chemin s'efface sur ses 32 derniers points, juste au-dessus de la barre d'onglets (`.chemin` de V6-GAccueil). */
 const FADE = 32;
@@ -108,7 +108,7 @@ function HomeList({ header, steps, firstIndex = 0, startLabel, onStart, endNote,
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   fill: { flex: 1, backgroundColor: color.night },
   header: { gap: GAP, paddingBottom: GAP },
   headerCell: { zIndex: 2, elevation: 2 },
@@ -116,4 +116,4 @@ const styles = StyleSheet.create({
   footer: { paddingTop: GAP },
   status: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: color.night },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-});
+}));

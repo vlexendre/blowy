@@ -3,7 +3,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Button } from '../atoms/Button';
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
-import { alpha, color, space, veil } from '../theme';
+import { alpha, color, space, veil, themed } from '../theme';
 
 export interface MapZoneBarProps {
   /** Ce qu'on regarde : « Ta zone · 1,5 km », « Tu regardes Lyon · 20 km », « Tu regardes ailleurs ». */
@@ -68,7 +68,7 @@ export function MapZoneBar({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   col: { gap: space.xs, alignItems: 'flex-start' },
   row: { gap: space.sm, flexWrap: 'wrap' },
   pill: {
@@ -85,4 +85,4 @@ const styles = StyleSheet.create({
   pillAway: { borderColor: veil.glassStrong },
   dot: { width: 8, height: 8, borderRadius: 4 },
   note: { paddingLeft: 2, maxWidth: 320 },
-});
+}));

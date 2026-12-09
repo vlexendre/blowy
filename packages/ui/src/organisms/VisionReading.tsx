@@ -5,7 +5,7 @@ import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
 import { AxisBar } from '../molecules/AxisBar';
 import { Appear } from '../motion/Appear';
-import { color, radius, space, veil } from '../theme';
+import { color, radius, shadow, space, veil, themed } from '../theme';
 
 export interface VisionReadingAxis {
   key: string;
@@ -47,11 +47,11 @@ export function VisionReading({ axes, note, summary, summaryNote, action, detail
       {summary ? (
         <Appear distance={8}>
           <View style={styles.summary}>
-            <Text variant="bodyHeavy" size={22} color={color.dark} style={styles.summaryText}>
+            <Text variant="bodyHeavy" size={22} style={styles.summaryText}>
               {summary}
             </Text>
             {summaryNote ? (
-              <Text size={15} color={color.dark}>
+              <Text size={15} muted>
                 {summaryNote}
               </Text>
             ) : null}
@@ -97,9 +97,9 @@ export function VisionReading({ axes, note, summary, summaryNote, action, detail
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { gap: space.md },
-  summary: { borderRadius: radius.card, backgroundColor: color.accent, padding: space.lg, gap: space.sm },
+  summary: { borderRadius: radius.card, backgroundColor: color.panel, padding: space.lg, gap: space.sm, ...shadow.card },
   summaryText: { lineHeight: 27 },
   detail: { marginTop: space.xs, marginLeft: space.xs },
   card: { borderRadius: radius.card, borderWidth: 1, borderColor: veil.line, backgroundColor: color.panel, padding: 14, gap: space.md },
@@ -107,4 +107,4 @@ const styles = StyleSheet.create({
   poles: { gap: space.md },
   right: { textAlign: 'right' },
   rule: { height: 1, backgroundColor: veil.line },
-});
+}));

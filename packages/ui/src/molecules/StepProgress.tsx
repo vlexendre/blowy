@@ -6,7 +6,7 @@ import { Text } from '../atoms/Text';
 import { ease, fadeTo, useReducedMotion } from '../lib/motion';
 import { layout } from '../lib/styles';
 import { PopIn } from '../motion/PopIn';
-import { alpha, color, motion, radius, space, veil } from '../theme';
+import { alpha, color, motion, radius, space, veil, themed } from '../theme';
 
 export interface StepProgressProps {
   /** Étape courante, à partir de 1. */
@@ -68,7 +68,7 @@ function Segment({ done, current, before }: { done: boolean; current: boolean; b
     <View style={styles.seg}>
       {/* Sur fond nuit, comme la maquette (et non par-dessus la piste blanche). */}
       <Animated.View style={[styles.layer, { backgroundColor: color.night }, halfStyle]}>
-        <View style={[styles.layer, { backgroundColor: CURRENT }]} />
+        <View style={[styles.layer, { backgroundColor: currentTint() }]} />
       </Animated.View>
       <Animated.View style={[styles.layer, { backgroundColor: color.accent }, fillStyle]} />
     </View>
@@ -76,14 +76,14 @@ function Segment({ done, current, before }: { done: boolean; current: boolean; b
 }
 
 /** Segment à venir : blanc à 16 % (maquettes). */
-const OFF = alpha(color.white, 0.16);
-const CURRENT = alpha(color.accent, 0.45);
+const off = (): string => alpha(color.white, 0.12);
+const currentTint = (): string => alpha(color.accent, 0.45);
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   base: { gap: space.md },
   segments: { gap: 5 },
-  seg: { flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: OFF, overflow: 'hidden' },
+  seg: { flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: off(), overflow: 'hidden' },
   layer: { ...StyleSheet.absoluteFill, borderRadius: radius.pill, transformOrigin: 'left' },
   count: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: veil.track },
   countText: { lineHeight: 16 },
-});
+}));

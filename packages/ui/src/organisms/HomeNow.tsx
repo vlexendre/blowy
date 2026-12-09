@@ -10,7 +10,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
 import { Appear } from '../motion/Appear';
-import { alpha, color, extra, radius, space } from '../theme';
+import { alpha, color, extra, radius, space, themed } from '../theme';
 import type { PetLook } from '../types';
 
 /**
@@ -146,7 +146,7 @@ export function HelloRow({ text, person, onPress, accessibilityLabel }: HelloRow
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   // `.serie` : 44 pt, fond panneau, liseré orange.
   streak: {
@@ -201,4 +201,4 @@ const styles = StyleSheet.create({
   rest: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   hello: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 80, paddingVertical: 12 },
   grow: { flex: 1 },
-});
+}));

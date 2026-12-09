@@ -4,7 +4,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { IconButton } from '../atoms/IconButton';
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
-import { space, veil } from '../theme';
+import { space, veil, themed } from '../theme';
 import { useUiStrings } from '../lib/strings';
 
 export interface HeaderProps {
@@ -52,9 +52,9 @@ export function Header({ onBack, backLabel, backGlyph = 'back', title, titleSize
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   base: { minHeight: 52, gap: space.md - 2, paddingVertical: space.xs },
   center: { justifyContent: 'center' },
   // `.back` des maquettes : fond blanc à 12 %.
   back: { backgroundColor: veil.track },
-});
+}));

@@ -9,7 +9,6 @@
  * cachées pour tout le monde jusqu'au lien noué (décision 7). « Déjà croisés » vit maintenant en bas des Chats.
  */
 import { entitlements } from '@blowy/domain';
-import { color } from '@blowy/tokens';
 import {
   Banner,
   Button,
@@ -27,6 +26,7 @@ import {
   TabTemplate,
   Text,
   useFirstTime,
+  color,
 } from '@blowy/ui';
 import { useMemo, useState } from 'react';
 import { Platform, RefreshControl } from 'react-native';
