@@ -306,6 +306,8 @@ export function createApiClient(opts: ApiClientOptions) {
       history: (before?: string) =>
         call('GET', routes.encounterHistory() + (before ? `?before=${encodeURIComponent(before)}` : ''), EncounterHistoryZ),
       wave: (userId: string) => call('POST', routes.wave(), OkZ, { userId }),
+      /** « Pas cette fois » (builds « Plans ») : écartée des présentations du jour et de la personne du jour. */
+      skip: (userId: string) => call('POST', routes.encounterSkip(), OkZ, { userId }),
       accept: (id: string) => call('POST', routes.encounterAccept(id), LinkZ),
       decline: (id: string) => call('POST', routes.encounterDecline(id), OkZ),
     },

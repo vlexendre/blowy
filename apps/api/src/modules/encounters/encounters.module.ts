@@ -1,3 +1,4 @@
+import { SkipEncounter } from './application/skip-encounter.usecase';
 import { Module } from '@nestjs/common';
 import { LinksModule } from '../links/links.module';
 import { PetsModule } from '../pets/pets.module';
@@ -13,7 +14,7 @@ import { EncountersController } from './interface/encounters.controller';
 @Module({
   imports: [PetsModule, LinksModule, VisionModule, HabitSharingModule],
   controllers: [EncountersController],
-  providers: [ListEncounters, ListEncounterHistory, Wave, AnswerEncounter, WaveGuard],
+  providers: [ListEncounters, ListEncounterHistory, Wave, AnswerEncounter, WaveGuard, SkipEncounter],
   exports: [Wave, AnswerEncounter, WaveGuard, ListEncounters],
 })
 export class EncountersModule {}

@@ -27,6 +27,18 @@ export interface ProposalsRepository {
   purgeBefore(day: string): Promise<number>;
 }
 
+/**
+ * « Pas cette fois » : une personne écartée des présentations du jour (et de la personne du jour), ce jour-là seulement.
+ * Rien n'est dit à l'autre ; aucun effet sur l'appariement les jours suivants.
+ */
+export interface EncounterSkipsRepository {
+  add(userId: string, day: string, skippedUser: string, at: string): Promise<void>;
+  listForDay(userId: string, day: string): Promise<Set<string>>;
+  /** Ménage. Rend le nombre supprimé. */
+  purgeBefore(day: string): Promise<number>;
+}
+export const ENCOUNTER_SKIPS = Symbol('ENCOUNTER_SKIPS');
+
 export interface EncountersRepository {
   findById(id: string): Promise<EncounterRecord | null>;
   findPair(fromUser: string, toUser: string): Promise<EncounterRecord | null>;

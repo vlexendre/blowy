@@ -430,6 +430,7 @@ export const confidentialite: LegalPage = {
           ['Exchanges with support', '1 year after the request is closed.'],
           ['Requests to exercise your rights', '5 years, so we can prove we answered.'],
           ['Backups', 'Overwritten as they rotate at our data host: {{dataHost.backupRetention}}.'],
+          ['“Not this time” on someone introduced to you', '2 days (they are only set aside that day; they are never told).'],
         ],
       },
     },

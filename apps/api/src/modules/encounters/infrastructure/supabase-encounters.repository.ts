@@ -1,6 +1,6 @@
 import type { Db } from '../../../persistence/database.types';
 import { check, iso, isUniqueViolation } from '../../../persistence/supabase';
-import type { EncounterRecord, EncounterStatus, EncountersRepository, ProposalsRepository } from '../ports';
+import type { EncounterRecord, EncounterSkipsRepository, EncounterStatus, EncountersRepository, ProposalsRepository } from '../ports';
 
 interface EncounterRow {
   id: string;
@@ -103,5 +103,25 @@ export class SupabaseProposalsRepository implements ProposalsRepository {
     const { data, error } = await this.client.from('encounter_proposals').delete().lt('day', day).select('day');
     check(error, 'purge des rencontres proposées');
     return (data ?? []).length;
+  }
+}
+
+export class SupabaseEncounterSkipsRepository implements EncounterSkipsRepository {
+  constructor(private readonly client: Db) {}
+  async add(userId: string, day: string, skippedUser: string, at: string): Promise<void> {
+    const { error } = await this.client
+      .from('encounter_skips')
+      .upsert({ user_id: userId, day, skipped_user: skippedUser, created_at: at }, { onConflict: 'user_id,day,skipped_user', ignoreDuplicates: true });
+    check(error, 'encounter_skips.add');
+  }
+  async listForDay(userId: string, day: string): Promise<Set<string>> {
+    const { data, error } = await this.client.from('encounter_skips').select('skipped_user').eq('user_id', userId).eq('day', day).limit(1000);
+    check(error, 'encounter_skips.listForDay');
+    return new Set((data ?? []).map((r) => r.skipped_user));
+  }
+  async purgeBefore(day: string): Promise<number> {
+    const { data, error } = await this.client.from('encounter_skips').delete().lt('day', day).select('user_id');
+    check(error, 'encounter_skips.purgeBefore');
+    return data?.length ?? 0;
   }
 }

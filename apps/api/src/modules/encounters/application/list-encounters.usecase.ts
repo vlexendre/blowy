@@ -14,7 +14,7 @@ import { Audience } from '../../safety/application/audience';
 import type { BlocksRepository } from '../../safety/ports';
 import { Matchmaker } from '../../vision/application/matchmaker';
 import { type ExplanationInput, firstCommonLine } from '../../vision/interface/vision.presenter';
-import { ENCOUNTER_PROPOSALS, type EncounterRecord, type EncountersRepository, type ProposalsRepository } from '../ports';
+import { ENCOUNTER_PROPOSALS, ENCOUNTER_SKIPS, type EncounterRecord, type EncounterSkipsRepository, type EncountersRepository, type ProposalsRepository } from '../ports';
 import { WaveGuard } from './wave-guard';
 
 export interface Candidate {
@@ -72,6 +72,7 @@ export class ListEncounters {
     @Inject(Audience) private readonly audience: Audience,
     @Inject(ENCOUNTER_PROPOSALS) private readonly proposals: ProposalsRepository,
     @Inject(WaveGuard) private readonly guard: WaveGuard,
+    @Inject(ENCOUNTER_SKIPS) private readonly skips: EncounterSkipsRepository,
   ) {}
 
   /** Plus grand nombre de suggestions déjà noté par personne et par jour (dans cette instance) : une écriture quand il augmente. */
@@ -105,12 +106,13 @@ export class ListEncounters {
     if (!me) throw new DomainError('not_onboarded');
     const now = this.clock.now();
     const today = todayOf(this.clock);
-    const [myPet, blocked, involved, myLinks, seeker] = await Promise.all([
+    const [myPet, blocked, involved, myLinks, seeker, skipped] = await Promise.all([
       this.character.load(userId),
       this.blocks.blockedEitherWay(userId),
       this.encounters.listInvolving(userId),
       this.links.listForUsers([userId]),
       this.matchmaker.seeker(me),
+      this.skips.listForDay(userId, today),
     ]);
     const otherOf = (a: string, b: string): string => (a === userId ? b : a);
     const petShape = shapeOf(myPet.needs);
@@ -122,7 +124,8 @@ export class ListEncounters {
     const incoming = involved.filter((e) => e.toUser === userId && e.status === 'waved' && !blocked.has(e.fromUser) && !linked.has(e.fromUser));
     const pendingFrom = new Set(incoming.map((e) => e.fromUser));
     const myWaves = new Set(involved.filter((e) => e.fromUser === userId && e.status === 'waved').map((e) => e.toUser));
-    const excluded = (id: string): boolean => id === userId || blocked.has(id) || linked.has(id) || declined.has(id) || pendingFrom.has(id);
+    // « Pas cette fois » : écartée des présentations du jour seulement (ses coucous reçus restent visibles).
+    const excluded = (id: string): boolean => id === userId || blocked.has(id) || linked.has(id) || declined.has(id) || pendingFrom.has(id) || skipped.has(id);
 
     // Amis d'amis : les personnes liées à mes liens (hors archivés).
     const friends = myLinks.filter((l) => l.status !== 'archived').map((l) => otherOf(l.userA, l.userB));

@@ -13,7 +13,7 @@ import {
 } from '@blowy/domain';
 import { Notifier as MailNotifier } from '../../../integrations/mailer/notifier';
 import { PROFILES } from '../../../shared/tokens';
-import { ENCOUNTER_PROPOSALS, type ProposalsRepository } from '../../encounters/ports';
+import { ENCOUNTER_PROPOSALS, ENCOUNTER_SKIPS, type EncounterSkipsRepository, type ProposalsRepository } from '../../encounters/ports';
 import { DeleteMe } from '../../me/application/delete-me.usecase';
 import type { ProfilesRepository } from '../../me/ports';
 import type { TickJob } from '../../tick/tick-job';
@@ -43,6 +43,7 @@ export class RetentionJobs implements TickJob {
     @Inject(MailNotifier) private readonly mail: MailNotifier,
     @Inject(DeleteMe) private readonly deleteMe: DeleteMe,
     @Inject(ENCOUNTER_PROPOSALS) private readonly proposals: ProposalsRepository,
+    @Inject(ENCOUNTER_SKIPS) private readonly skips: EncounterSkipsRepository,
   ) {}
 
   async runDue(now: Date, deadline: number = Date.now() + 20_000): Promise<number> {
@@ -91,6 +92,8 @@ export class RetentionJobs implements TickJob {
       done += await this.repo.purgeAuditLog(keptSince);
       // Rencontres proposées par personne (statistiques) : 30 jours, comme un journal technique.
       done += await this.proposals.purgeBefore(addDays(today, -TECHNICAL_LOG_DAYS));
+      // « Pas cette fois » : 2 jours.
+      done += await this.skips.purgeBefore(addDays(today, -2));
     }
     return done;
   }

@@ -444,6 +444,7 @@ export const confidentialite: LegalPage = {
           ['Conversas com o suporte', '1 ano após o encerramento do pedido.'],
           ['Pedidos de exercício dos seus direitos', '5 anos, para podermos provar que respondemos.'],
           ['Backups', 'Substituídos conforme a rotação deles na nossa hospedagem de dados: {{dataHost.backupRetention}}.'],
+          ['“Desta vez não” sobre uma pessoa apresentada', '2 dias (ela só é afastada naquele dia; não fica sabendo).'],
         ],
       },
     },

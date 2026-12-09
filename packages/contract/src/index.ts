@@ -707,6 +707,8 @@ export const routes = {
   encounters: () => `${API_PREFIX}/encounters`,
   encounterHistory: () => `${API_PREFIX}/encounters/history`,
   wave: () => `${API_PREFIX}/encounters/wave`,
+  /** POST (`WaveBody`, builds « Plans ») : « Pas cette fois », la personne sort des présentations du jour, sans rien dire. */
+  encounterSkip: () => `${API_PREFIX}/encounters/skip`,
   encounterAccept: (id: string) => `${API_PREFIX}/encounters/${id}/accept`,
   encounterDecline: (id: string) => `${API_PREFIX}/encounters/${id}/decline`,
   invite: (code: string) => `${API_PREFIX}/invites/${code}`,

@@ -430,6 +430,7 @@ export const confidentialite: LegalPage = {
           ['Contact met de klantenservice', '1 jaar na het sluiten van het verzoek.'],
           ['Verzoeken om je rechten uit te oefenen', '5 jaar, zodat we kunnen aantonen dat we hebben geantwoord.'],
           ['Back-ups', 'Overschreven naarmate ze roteren bij onze gegevenshost: {{dataHost.backupRetention}}.'],
+          ['„Deze keer niet” bij iemand die je is voorgesteld', '2 dagen (diegene wordt alleen die dag overgeslagen en hoort er niets van).'],
         ],
       },
     },

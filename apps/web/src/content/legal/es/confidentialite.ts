@@ -430,6 +430,7 @@ export const confidentialite: LegalPage = {
           ['Intercambios con el soporte', '1 año después del cierre de la solicitud.'],
           ['Solicitudes de ejercicio de tus derechos', '5 años, para poder demostrar que respondimos.'],
           ['Copias de seguridad', 'Se sobrescriben a medida que rotan en nuestro proveedor de datos: {{dataHost.backupRetention}}.'],
+          ['«Esta vez no» sobre una persona presentada', '2 días (solo se aparta ese día; no se entera).'],
         ],
       },
     },

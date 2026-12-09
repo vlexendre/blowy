@@ -11,7 +11,7 @@ import type { MemoryPusher } from '../src/integrations/push/memory-pusher';
 import { PUSHER } from '../src/integrations/push/pusher';
 import type { MemoryDb } from '../src/persistence/memory-db';
 import { MEMORY_DB } from '../src/shared/tokens';
-import { type TestWorld, onboardBody, startWorld } from './helpers';
+import { type TestWorld, errorCode, onboardBody, startWorld } from './helpers';
 
 const PLANS_BUILD = 70;
 const TASTES: TastesAnswers = { envie: 'verre', table: 'lance', quartier: 'par_coeur', curiosite: 'sortie', fin: 'tot' };
@@ -84,6 +84,30 @@ describe('Ta personne du jour (builds « Plans »)', () => {
     // Aucun coucou ni aucune présentation comptée par la relecture.
     expect(db.encounters.size).toBe(encountersBefore);
     expect(pusher.outbox.slice(sentBefore).some((m) => m.data?.kind === 'waved')).toBe(false);
+  });
+
+  it('« Pas cette fois » : la personne sort de la personne du jour et des présentations du jour, sans rien dire ni écrire de refus', async () => {
+    const k = await person('Katia');
+    await k.api.seance.answer(firstChoices(await k.api.seance.get()));
+    const l = await person('Léna');
+    const r = await l.api.seance.answer(firstChoices(await l.api.seance.get()));
+    const target = r.people![0]!.suggestion.user.id;
+    const sentBefore = pusher.outbox.length;
+    const encountersBefore = db.encounters.size;
+    expect(await l.api.encounters.skip(target)).toEqual({ ok: true });
+    expect(await l.api.encounters.skip(target)).toEqual({ ok: true }); // idempotent
+    expect((await l.api.seance.get()).result?.people?.some((p) => p.suggestion.user.id === target)).toBe(false);
+    expect((await l.api.encounters.list()).suggestions.some((s) => s.user.id === target)).toBe(false);
+    // Rien pour l'autre : ni notification, ni rencontre écrite (aucun refus).
+    expect(pusher.outbox.length).toBe(sentBefore);
+    expect(db.encounters.size).toBe(encountersBefore);
+    // Soi-même : refusé ; une ancienne build : la route n'existe pas.
+    expect(await errorCode(l.api.encounters.skip(l.id))).toBe('invalid');
+    const old = createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${l.id}`, getClientInfo: () => ({ platform: 'ios', build: PLANS_BUILD - 1 }) });
+    expect(await errorCode(old.encounters.skip(target))).toBe('not_found');
+    // Le lendemain, la personne peut revenir (écartée pour la journée seulement).
+    w.clock.advanceDays(1);
+    expect(db.encounterSkips.size).toBeGreaterThan(0);
   });
 
   it('Minimoa+ : jusqu’à trois personnes du jour, toutes différentes', async () => {

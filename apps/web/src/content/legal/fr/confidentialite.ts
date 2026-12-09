@@ -444,6 +444,7 @@ export const confidentialite: LegalPage = {
           ['Échanges avec l’assistance', '1 an après la clôture de la demande.'],
           ['Demandes d’exercice de tes droits', '5 ans, pour pouvoir prouver qu’on y a répondu.'],
           ['Sauvegardes', 'Écrasées au fil de leur rotation chez notre hébergeur de données : {{dataHost.backupRetention}}.'],
+          ['« Pas cette fois » sur une personne présentée', '2 jours (elle n’est écartée que ce jour-là ; elle n’en sait rien).'],
         ],
       },
     },

@@ -92,6 +92,8 @@ export class MemoryDb {
   readonly encounters = new Map<string, EncounterRecord>();
   /** Rencontres proposées, clé `${day}:${userId}`. */
   readonly encounterProposals = new Map<string, { proposed: number; scoreSum: number }>();
+  /** « Pas cette fois » : `user:day:autre`. */
+  readonly encounterSkips = new Map<string, { userId: string; day: string; skippedUser: string }>();
   /** clé `${blocker}:${blocked}` */
   readonly blocks = new Map<string, BlockRecord>();
   readonly reports: ReportRecord[] = [];
@@ -299,6 +301,7 @@ export class MemoryDb {
 
     for (const [id, e] of this.encounters)
       if (e.fromUser === userId || e.toUser === userId) this.encounters.delete(id);
+    for (const [k, v] of this.encounterSkips) if (v.userId === userId || v.skippedUser === userId) this.encounterSkips.delete(k);
     for (const key of [...this.encounterProposals.keys()])
       if (key.endsWith(`:${userId}`)) this.encounterProposals.delete(key);
     for (const [key, b] of this.blocks)

@@ -1,5 +1,5 @@
 import type { MemoryDb } from '../../../persistence/memory-db';
-import type { EncounterRecord, EncounterStatus, EncountersRepository, ProposalsRepository } from '../ports';
+import type { EncounterRecord, EncounterSkipsRepository, EncounterStatus, EncountersRepository, ProposalsRepository } from '../ports';
 
 export class MemoryEncountersRepository implements EncountersRepository {
   constructor(private readonly db: MemoryDb) {}
@@ -74,6 +74,21 @@ export class MemoryProposalsRepository implements ProposalsRepository {
         n += 1;
       }
     }
+    return n;
+  }
+}
+
+export class MemoryEncounterSkipsRepository implements EncounterSkipsRepository {
+  constructor(private readonly db: MemoryDb) {}
+  async add(userId: string, day: string, skippedUser: string): Promise<void> {
+    this.db.encounterSkips.set(`${userId}:${day}:${skippedUser}`, { userId, day, skippedUser });
+  }
+  async listForDay(userId: string, day: string): Promise<Set<string>> {
+    return new Set([...this.db.encounterSkips.values()].filter((s) => s.userId === userId && s.day === day).map((s) => s.skippedUser));
+  }
+  async purgeBefore(day: string): Promise<number> {
+    let n = 0;
+    for (const [k, v] of this.db.encounterSkips) if (v.day < day) (this.db.encounterSkips.delete(k), (n += 1));
     return n;
   }
 }
