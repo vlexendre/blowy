@@ -159,3 +159,16 @@ describe('liens de croissance (docs/VIRALITE.md)', () => {
     expect(needsAccount('/quartier')).toBe(true);
   });
 });
+
+describe('plans (notifications des plans)', () => {
+  const id = '6f1c2a54-9d3b-4e1f-8a2b-3c4d5e6f7a8b';
+  it('la fiche, le chat, le lendemain, le Quartier', () => {
+    expect(pathFromPushUrl(`blowy://plan/${id}`)).toBe(`/plan/${id}`);
+    expect(pathFromPushUrl(`blowy://plan/${id}/chat`)).toBe(`/plan/${id}/chat`);
+    expect(pathFromPushUrl(`blowy://plan/${id}/lendemain`)).toBe(`/plan/${id}/lendemain`);
+    expect(pathFromPushUrl('blowy://quartier')).toBe('/quartier');
+  });
+  it('un plan demande un compte prêt', () => {
+    expect(needsAccount(`/plan/${id}/chat`)).toBe(true);
+  });
+});

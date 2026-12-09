@@ -81,9 +81,12 @@ export async function unregisterDevice(api: ApiClient): Promise<void> {
 }
 
 /** Conversation ouverte d'après le chemin (`/link/<id>`), pour la présence et le bandeau. */
-export function openConversation(path: string): { linkId?: string } {
+export function openConversation(path: string): { linkId?: string; planId?: string } {
   const link = /^\/link\/([0-9a-f-]{36})\/?$/i.exec(path);
   if (link?.[1]) return { linkId: link[1] };
+  // Chat d'un plan ouvert : pas de push pour lui (`planId` de la présence).
+  const plan = /^\/plan\/([0-9a-f-]{36})\/chat\/?$/i.exec(path);
+  if (plan?.[1]) return { planId: plan[1] };
   return {};
 }
 
@@ -93,6 +96,7 @@ const isOpenNow = (data: unknown): boolean => {
   const parsed = PushDataZ.safeParse(data);
   if (!parsed.success) return false;
   const open = openConversation(currentPath);
+  if (parsed.data.planId !== undefined && parsed.data.planTopic === 'plan_message') return open.planId === parsed.data.planId;
   return parsed.data.linkId !== undefined && open.linkId === parsed.data.linkId;
 };
 
@@ -176,6 +180,16 @@ export function useNotificationsBridge(gate: Gate): void {
         router.push(`/link/${linkId}`);
         return;
       }
+      if (tap.action === MUTE_ACTION && parsed.data.planTopic) {
+        // Plans : « Ne plus recevoir » coupe les plans, ou seulement le chat du plan pour un message.
+        const body = parsed.data.planTopic === 'plan_message' ? { planChat: false } : { plans: false };
+        void api.notifications.updateSettings(body).then(
+          (s) => qc.setQueryData(notificationKeys.settings, s),
+          () => undefined,
+        );
+        router.push('/moi/notifications');
+        return;
+      }
       if (tap.action === MUTE_ACTION) {
         // Désinscription en un geste : toute la catégorie du type (la même ligne que dans Moi › Notifications).
         const category = categoryOf(parsed.data.kind);
@@ -232,6 +246,8 @@ export function useUpdateNotificationSettings() {
           kinds,
           morningHour: body.morningHour ?? before.morningHour,
           marketing: body.marketing ?? before.marketing,
+          ...(body.plans !== undefined ? { plans: body.plans } : {}),
+          ...(body.planChat !== undefined ? { planChat: body.planChat } : {}),
         });
       }
       return { before };

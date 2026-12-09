@@ -3,7 +3,7 @@
  * l'humeur du minimoa, la scène, et le petit moment joué à l'ouverture. Pur : ni
  * horloge, ni aléa (l'heure arrive en paramètre).
  */
-import type { CheminMap } from '@blowy/contract';
+import type { DailySeance } from '@blowy/contract';
 import { type GradientName, speciesGradient } from '@blowy/tokens';
 
 /** La séance du jour vue de l'accueil : à faire, faite, ou pas encore lue (rien d'inventé). */
@@ -15,7 +15,7 @@ export type HomeBubble = 'questions' | 'done' | 'sleep' | null;
 
 export interface HomeInput {
   /** État du jour de la séance ; null tant qu'il n'est pas lu (ou en erreur). */
-  today: CheminMap['today']['state'] | null;
+  today: DailySeance['state'] | null;
   /** Le minimoa dort (endormi au repos sur l'accueil). */
   asleep: boolean;
   /** Forme du minimoa (`Pet.shape`) : seulement pour l'humeur, jamais une bouderie. */

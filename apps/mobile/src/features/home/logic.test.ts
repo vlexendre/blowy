@@ -10,8 +10,8 @@ describe('homeState : la séance du jour vue de l’accueil (V7)', () => {
     expect(homeState({ today: 'todo', asleep: false, shape: 'normal' })).toEqual({ seance: 'todo', bubble: 'questions', mood: 'calm' });
     expect(homeState({ today: 'todo', asleep: false, shape: 'en_forme' }).mood).toBe('great');
   });
-  it('faite (bonus et révision compris) : « Séance faite », bulle de fin, content', () => {
-    for (const today of ['done', 'bonus', 'all_done'] as const) expect(homeState({ today, asleep: false, shape: 'normal' })).toEqual({ seance: 'done', bubble: 'done', mood: 'content' });
+  it('faite : « Séance faite », bulle de fin, content', () => {
+    expect(homeState({ today: 'done', asleep: false, shape: 'normal' })).toEqual({ seance: 'done', bubble: 'done', mood: 'content' });
   });
   it('sieste : « Zzz… », la séance reste à sa place', () => {
     expect(homeState({ today: 'todo', asleep: true, shape: 'normal' })).toEqual({ seance: 'todo', bubble: 'sleep', mood: 'asleep' });

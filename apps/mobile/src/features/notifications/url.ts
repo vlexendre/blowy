@@ -119,7 +119,7 @@ export const pathFromPushUrl = appPathFromUrl;
 export function needsAccount(path: string): boolean {
   const p = path.split('?')[0] ?? '';
   // `/quartier` seul est l'onglet ; `/quartier/<code>` (inscription « Ouvre ton quartier ») gère la session lui-même.
-  return /^\/(mots|rencontre|link|moi|pet|chats|chemin)(\/|$)/.test(p) || /^\/quartier\/?$/.test(p);
+  return /^\/(mots|rencontre|link|moi|pet|chats|chemin|plan)(\/|$)/.test(p) || /^\/quartier\/?$/.test(p);
 }
 
 /**

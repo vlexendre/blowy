@@ -8,6 +8,7 @@ import { SESSION_SIZE } from '@/features/chemin';
 import { careAvailable } from '@/features/pet';
 import { accueil as t } from '@/locales/accueil';
 import { careLabel } from '@/locales/content';
+import { plans } from '@/locales/plans';
 
 import { useHomeCompact } from './compact';
 import { type HomeMood, homePanelGradient } from './logic';
@@ -44,7 +45,7 @@ export function HomePanel({
   const pose = formBodyPose(pet.form);
   // Les phrases qui restent affichées dans la bulle (questions, repos, sieste, coucou) : la plus contraignante fixe la
   // taille du minimoa. Les réactions passagères (soins, refus, erreurs) se déplacent ou se tronquent sans la changer.
-  const speechSamples = useMemo(() => [t.questionsLine(SESSION_SIZE), t.restLine, t.sleepLine, t.hello], []);
+  const speechSamples = useMemo(() => [t.questionsLine(SESSION_SIZE), t.restLine, t.sleepLine, t.hello, plans.tonightBlock.speechOut], []);
   // 198 pt (126 sur petit écran : ≈ 92 pt de corps, ~10 % sous la maquette, même proportion qu'en 390 ; à 150 la bulle
   // ne tiendrait à sa place sous « Garde-robe » pour aucune espèce), chapeau ou non : la bulle reste à sa place si
   // possible (8 pt d'air, `sceneLayout`, jusqu'à 8 % de réduction) ; la taille est fixée une fois par tenue.
