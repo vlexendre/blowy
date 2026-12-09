@@ -67,7 +67,7 @@ export function SeatFaces({ seats, size = 30, layout = 'pile', accessibilityLabe
 
 const styles = themed(() => ({
   row: { flexDirection: 'row', alignItems: 'flex-start' },
-  gapRow: { gap: 6 },
+  gapRow: { gap: 6, flexWrap: 'wrap', rowGap: 10 },
   cell: { alignItems: 'center' },
   disc: { backgroundColor: extra.trait, opacity: 0.55, borderWidth: 2, borderColor: color.night },
   name: { marginTop: 4, color: color.white, textAlign: 'center' },

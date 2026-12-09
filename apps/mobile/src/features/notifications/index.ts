@@ -182,7 +182,8 @@ export function useNotificationsBridge(gate: Gate): void {
       }
       if (tap.action === MUTE_ACTION && parsed.data.planTopic) {
         // Plans : « Ne plus recevoir » coupe les plans, ou seulement le chat du plan pour un message.
-        const body = parsed.data.planTopic === 'plan_message' ? { planChat: false } : { plans: false };
+        const topic = parsed.data.planTopic;
+        const body = topic === 'plan_message' ? { planChat: false } : topic === 'plan_featured' ? { planFeatured: false } : { plans: false };
         void api.notifications.updateSettings(body).then(
           (s) => qc.setQueryData(notificationKeys.settings, s),
           () => undefined,
@@ -248,6 +249,7 @@ export function useUpdateNotificationSettings() {
           marketing: body.marketing ?? before.marketing,
           ...(body.plans !== undefined ? { plans: body.plans } : {}),
           ...(body.planChat !== undefined ? { planChat: body.planChat } : {}),
+          ...(body.planFeatured !== undefined ? { planFeatured: body.planFeatured } : {}),
         });
       }
       return { before };

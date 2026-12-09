@@ -172,3 +172,9 @@ describe('plans (notifications des plans)', () => {
     expect(needsAccount(`/plan/${id}/chat`)).toBe(true);
   });
 });
+
+describe('plan mis en avant (plan_featured)', () => {
+  it('ouvre la séance du jour, qui tend le plan à la fin', () => {
+    expect(pathFromPushUrl('blowy://chemin/seance')).toBe('/chemin/seance');
+  });
+});

@@ -100,7 +100,7 @@ export default function Fin() {
           }
         >
           <Stack gap={12}>
-            {head(t.fin.forYou, 'etoile', null, tonight.why ?? result.learned)}
+            {head(t.fin.forYou, 'etoile', result.todayIn?.line ?? null, tonight.why ?? result.learned)}
             <PlanFloatCard title={p.title} info={planInfo(p)} seats={cardFaces(p)} seatsA11y={t.seatsA11y(p.seatsTaken, p.capacity)} onOpen={() => open(p.id)} openA11y={t.quartier.openPlan(p.title)} />
           </Stack>
         </ScreenTemplate>
@@ -111,7 +111,7 @@ export default function Fin() {
   return (
     <ScreenMotion>
       <ScreenTemplate header={header} footer={<Button label={t.fin.poseFirst} block onPress={() => router.replace('/plan/poser')} />}>
-        {head(t.fin.nothing, 'nuage', t.fin.nothingLine(pet?.name ?? ''), result.learned)}
+        {head(t.fin.nothing, 'nuage', result.todayIn?.line ?? t.fin.nothingLine(pet?.name ?? ''), result.learned)}
       </ScreenTemplate>
     </ScreenMotion>
   );

@@ -87,12 +87,13 @@ export default function Notifications() {
             />
             <SettingsSection key="links" title={t.sections.links} rows={toRows(s, linkRows)} />
             {/* Plans (builds « Plans ») : les lignes n'existent que si l'API les rend, avec leurs libellés. */}
-            {s.plansLabel !== undefined || s.planChatLabel !== undefined ? (
+            {s.plansLabel !== undefined || s.planChatLabel !== undefined || s.planFeaturedLabel !== undefined ? (
               <SettingsSection
                 key="plans"
                 rows={[
                   ...(s.plansLabel !== undefined ? [{ key: 'plans', title: s.plansLabel, switchValue: s.plans !== false, onSwitchChange: (on: boolean) => update.mutate({ plans: on }) }] : []),
                   ...(s.planChatLabel !== undefined ? [{ key: 'planChat', title: s.planChatLabel, switchValue: s.planChat !== false, onSwitchChange: (on: boolean) => update.mutate({ planChat: on }) }] : []),
+                  ...(s.planFeaturedLabel !== undefined ? [{ key: 'planFeatured', title: s.planFeaturedLabel, switchValue: s.planFeatured !== false, onSwitchChange: (on: boolean) => update.mutate({ planFeatured: on }) }] : []),
                 ]}
               />
             ) : null}

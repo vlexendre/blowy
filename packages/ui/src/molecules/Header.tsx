@@ -32,7 +32,7 @@ export function Header({ onBack, backLabel, backGlyph = 'back', backVariant, tit
   const uiStrings = useUiStrings();
   return (
     <View style={[layout.row, styles.base, style]}>
-      {onBack ? <IconButton glyph={backGlyph} label={backLabel ?? uiStrings.back} onPress={onBack} size={backVariant ? undefined : 40} variant={backVariant} style={styles.back} /> : null}
+      {onBack ? <IconButton glyph={backGlyph} label={backLabel ?? uiStrings.back} onPress={onBack} size={backVariant ? undefined : 40} variant={backVariant} style={backVariant ? undefined : styles.back} /> : null}
       <View style={[layout.grow, styles.center]}>
         {center ?? (
           <>
