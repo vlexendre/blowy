@@ -218,10 +218,11 @@ export class PlanPresenter {
     };
   }
 
-  /** La tournée (qui pose) : personnes à qui le plan a été montré, et personnes qui s'y sont assises. */
+  /** La tournée (qui pose) : personnes à qui le plan a été montré, et celles qui y ont une place (« ont dit oui »). */
   private async tour(loaded: LoadedPlan): Promise<{ shown: number; joined: number }> {
     const shown = await this.core.showings.countForPlan(loaded.plan.id);
-    const joined = loaded.seats.filter((s) => s.role === 'guest' && s.status !== 'removed').length;
+    // Maquette V7-Tournee : « Mon minimoa a parlé à 12 minimoas. 3 ont dit oui. » : les oui en cours (places actives).
+    const joined = loaded.seats.filter((s) => s.role === 'guest' && isActiveSeat(s.status)).length;
     return { shown: Math.max(shown, joined), joined };
   }
 
