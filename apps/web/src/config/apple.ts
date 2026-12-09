@@ -43,6 +43,7 @@ export const APP_LINK_PATHS: readonly Component[] = [
   { '/': '/c/*', comment: 'code d’un créateur (source d’arrivée)' },
   { '/': '/r/*', comment: 'rencontre' },
   { '/': '/l/*', comment: 'lien (conversation)' },
+  { '/': '/p/*', comment: 'plan partagé (fiche du plan par son code de partage)' },
   { '/': '/plus', comment: 'Minimoa+' },
   { '/': '/plus/', comment: 'Minimoa+' },
   { '/': '/defi', comment: 'défi du jour' },
