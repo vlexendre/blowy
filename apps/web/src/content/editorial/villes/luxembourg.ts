@@ -47,7 +47,7 @@ export const luxembourg: CityPage = {
         '**La Fête nationale**, le 23 juin, et sa veille festive : la ville dans la rue, l’occasion d’inviter des voisins.',
         '**Les associations** : clubs sportifs, chorales, associations culturelles des différentes communautés, bénévolat. Le tissu associatif est dense, et beaucoup fonctionnent en plusieurs langues.',
         'Tu viens de t’installer ? Lis notre guide pour [s’installer dans une ville où l’on ne connaît personne](/guides/se-faire-des-amis-nouvelle-ville/) : il explique comment passer des collègues aux amis.',
-        'Beaucoup de gens qui travaillent au Luxembourg vivent de l’autre côté d’une frontière. Si tu es frontalier, nos pages pour [se faire des amis à Strasbourg](/se-faire-des-amis/strasbourg/) et pour [rencontrer des gens à Liège](/se-faire-des-amis/liege/) peuvent t’aider à créer des liens près de chez toi. Pour que Minimoa arrive dans ta commune, [ouvre ton quartier au Grand-Duché](/quartier/), et [mesure ton style d’ami avec le quiz](/quiz/).',
+        'Beaucoup de gens qui travaillent au Luxembourg vivent de l’autre côté d’une frontière. Si tu es frontalier, nos pages pour [se faire une bande à Metz, côté lorrain](/se-faire-des-amis/metz/), pour [se faire des amis à Strasbourg](/se-faire-des-amis/strasbourg/) et pour [rencontrer des gens à Liège](/se-faire-des-amis/liege/) peuvent t’aider à créer des liens près de chez toi. Pour que Minimoa arrive dans ta commune, [ouvre ton quartier au Grand-Duché](/quartier/), et [mesure ton style d’ami avec le quiz](/quiz/).',
       ],
     },
   ],

@@ -276,6 +276,19 @@ SEO quand `treg` est disponible.
   (mesure de départ) et « rencontrer des gens à marseille ». Maillage : 0 page orpheline sur 110 indexables,
   profondeur ≤ 3. Prochaine ville : Perpignan ou Metz (vérifier l'ordre avec la population de référence 2023) ;
   surveiller la tenue du guide « application » en première page.
+- 9 décembre 2026 : page ville `/se-faire-des-amis/metz/` (prochaine grande ville absente par population ; Insee,
+  population de référence 2023 : Metz 122 572, devant Perpignan 121 616 ; requêtes « se faire des amis / rencontrer des
+  gens à Metz ») : Ancienne Ville, Nouvelle Ville, Les Îles, Outre-Seille, Sablon-Queuleu-Plantières, Borny-Grigy-
+  Technopôle ; Marché couvert (ancien palais épiscopal, marché depuis 1833, du mardi au samedi de 7 h à 17 h 30), plan
+  d'eau et berges, Cité musicale-Metz (Arsenal, BAM, Trinitaires), Constellations (25 juin-5 septembre 2026), Fêtes de la
+  Mirabelle (21-30 août 2026), marchés de Noël (20 novembre-30 décembre 2026, cinq places), FC Metz, Metz Handball,
+  frontaliers ; sans zone de quartier. Citée dans le texte de Strasbourg, Reims, Luxembourg et du guide « nouvelle
+  ville ». Santé : 110 URLs en 200, aucune erreur ; Lighthouse mobile / 94-100-100, Limoges 99-100-100. Positions (treg,
+  5 requêtes, 0,020 $) : absent du top 30 sur « application pour se faire des amis » (6e la veille), « appli pour se
+  faire des amis », Paris, Limoges (mesure de départ) et « rencontrer des gens à bordeaux ». Les URL des résultats
+  DataForSEO sont désormais masquées (`google.com/goto`) : contrôle fait sur le fil d'Ariane et le titre. Maillage :
+  0 page orpheline sur 111 indexables, profondeur ≤ 3. Prochaine action : enrichir le guide « application » (première
+  page instable) ; prochaine ville : Perpignan.
 
 ## 6. Blog d'actualité et GEO
 

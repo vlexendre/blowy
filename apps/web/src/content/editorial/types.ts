@@ -51,7 +51,7 @@ export interface OgSpec {
 }
 
 export const CITY_SLUGS = [
-  'paris', 'lyon', 'bordeaux', 'toulouse', 'nantes', 'lille', 'marseille', 'rennes', 'montpellier', 'nice', 'strasbourg', 'toulon', 'reims', 'saint-etienne', 'le-havre', 'villeurbanne', 'dijon', 'angers', 'grenoble', 'nimes', 'aix-en-provence', 'clermont-ferrand', 'le-mans', 'tours', 'brest', 'amiens', 'annecy', 'limoges',
+  'paris', 'lyon', 'bordeaux', 'toulouse', 'nantes', 'lille', 'marseille', 'rennes', 'montpellier', 'nice', 'strasbourg', 'toulon', 'reims', 'saint-etienne', 'le-havre', 'villeurbanne', 'dijon', 'angers', 'grenoble', 'nimes', 'aix-en-provence', 'clermont-ferrand', 'le-mans', 'tours', 'brest', 'amiens', 'annecy', 'limoges', 'metz',
   'bruxelles', 'liege', 'geneve', 'lausanne', 'luxembourg',
 ] as const;
 export type CitySlug = (typeof CITY_SLUGS)[number];
