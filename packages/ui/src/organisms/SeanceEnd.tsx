@@ -1,6 +1,6 @@
 import type { FaceVisibility, Species } from '@blowy/domain';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import type { ObjetName } from '../assets/objets';
 import { Avatar } from '../atoms/Avatar';
@@ -21,6 +21,7 @@ import type { PetLook } from '../types';
 
 export interface PersonOfDayCardProps {
   /** « Ta personne du jour ». */
+  /** Surtitre de la carte ; vide quand l'écran le dit déjà au-dessus (fin de séance V7). */
   kicker: string;
   person: { name: string; pet: PetLook; face: FaceVisibility; avatarUrl: string | null };
   /** Sous le prénom : ce que dit le minimoa en la présentant, ou d'où elle est (« dans ton quartier »). */
@@ -62,14 +63,18 @@ export function PersonOfDayCard(p: PersonOfDayCardProps) {
   return (
     <Appear delay={150} distance={16}>
       <View style={styles.card}>
-        <View style={[layout.row, styles.top]}>
-          <View ref={titleRef} accessible accessibilityRole="header" accessibilityLabel={p.kicker} style={layout.shrink}>
-            <Text variant="label" color={color.accent}>
-              {p.kicker}
-            </Text>
+        {p.kicker || p.onClose ? (
+          <View style={[layout.row, styles.top]}>
+            {p.kicker ? (
+              <View ref={titleRef} accessible accessibilityRole="header" accessibilityLabel={p.kicker} style={layout.shrink}>
+                <Text variant="label" muted>
+                  {p.kicker}
+                </Text>
+              </View>
+            ) : null}
+            {p.onClose ? <IconButton glyph="close" label={p.closeLabel ?? ''} variant="plain" size={32} onPress={p.onClose} /> : null}
           </View>
-          {p.onClose ? <IconButton glyph="close" label={p.closeLabel ?? ''} variant="plain" size={32} onPress={p.onClose} /> : null}
-        </View>
+        ) : null}
         <Pressable
           onPress={p.onPress}
           disabled={!p.onPress}
@@ -194,7 +199,8 @@ export function SeanceEndHead({ title, objet, line, species, bubble, mascot, mas
   return (
     <View style={styles.endHead}>
       <View style={styles.endTitleRow}>
-        <View ref={titleRef} accessible accessibilityRole="header" accessibilityLabel={title} style={layout.shrink}>
+        {/* Le titre porte déjà le rôle d'en-tête (pas d'en-tête imbriqué sur le web). */}
+        <View ref={titleRef} accessible={Platform.OS !== 'web'} accessibilityRole={Platform.OS === 'web' ? undefined : 'header'} accessibilityLabel={title} style={layout.shrink}>
           <Title text={title} size={40} />
         </View>
         {objet ? <Objet name={objet} size={48} float /> : null}

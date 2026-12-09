@@ -104,7 +104,7 @@ export default function Fin() {
           />
           {person ? (
             <PersonOfDayCard
-              kicker={person.title}
+              kicker=""
               person={{ name: person.suggestion.user.displayName, pet: person.suggestion.user.pet, face: person.suggestion.user.face, avatarUrl: person.suggestion.user.avatarUrl }}
               line={person.line}
               togetherTitle={person.together.title}
