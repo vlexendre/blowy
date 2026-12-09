@@ -162,7 +162,9 @@ describe('Plans, lot 2 : le minimoa travaille', () => {
     await host.api.plans.answerAfter(p.id, { hellos: [guest.id] });
     const [souvenir] = (await guest.api.plans.souvenirs()).items;
     expect(souvenir).toMatchObject({ planId: p.id, title: 'Qui pour refaire le monde', kind: 'bar', table: 2, links: 1 });
-    expect(souvenir?.line).toBe('2 inconnus, 1 table, 0 silence gênant (d’après Nino).');
+    // Les inconnus : les autres minimoas montrés (moi exclue).
+    expect(souvenir?.line).toBe('1 inconnu, 0 silence gênant (d’après Nino).');
+    expect(souvenir?.pets.filter((x) => x.name === '')).toHaveLength(1);
     expect(souvenir?.pets.map((x) => x.name).sort()).toEqual(['', 'Nino']);
     expect(JSON.stringify(souvenir)).not.toMatch(/Maya|Petit Zinc|rue de Bretagne/);
     // Bloquée : son minimoa et le lien disparaissent du souvenir.
@@ -170,6 +172,8 @@ describe('Plans, lot 2 : le minimoa travaille', () => {
     const after = (await guest.api.plans.souvenirs()).items[0];
     expect(after).toMatchObject({ table: 2, links: 0 });
     expect(after?.pets).toHaveLength(1);
+    // Bloquée : elle n'est plus comptée parmi les inconnus (le nombre suit les minimoas montrés).
+    expect(after?.line).toBe('0 inconnu, 0 silence gênant (d’après Nino).');
 
     // Le mois du quartier : rien sous 20 plans ; puis 20 plans dans la zone.
     w.clock.advanceDays(30);

@@ -149,7 +149,7 @@ export const plansText = defineMessages({
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Aujourd’hui à ${city}, ${pct} % ont répondu comme toi à « ${question} »`,
     /** Souvenir d'un plan (`n` : places confirmées). */
-    souvenir: (n: number, minimoa: string): string => `${n} inconnus, 1 table, 0 silence gênant (d’après ${minimoa}).`,
+    souvenir: (n: number, minimoa: string): string => `${n} ${n <= 1 ? 'inconnu' : 'inconnus'}, 0 silence gênant (d’après ${minimoa}).`,
     /** Licence ODbL : sous toute liste de lieux qui en vient. */
     osmAttribution: '© les contributeurs d’OpenStreetMap',
     placeRefused: {
@@ -293,7 +293,7 @@ export const plansText = defineMessages({
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Today in ${city}, ${pct}% answered like you to “${question}”`,
     /** Souvenir d'un plan (`n` : places confirmées). */
-    souvenir: (n: number, minimoa: string): string => `${n} strangers, 1 table, 0 awkward silences (according to ${minimoa}).`,
+    souvenir: (n: number, minimoa: string): string => `${n} ${n === 1 ? 'stranger' : 'strangers'}, 0 awkward silences (according to ${minimoa}).`,
     /** Licence ODbL : sous toute liste de lieux qui en vient. */
     osmAttribution: '© OpenStreetMap contributors',
     placeRefused: {
@@ -456,7 +456,7 @@ export const plansText = defineMessages({
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Hoy en ${city}, el ${pct} % respondió como tú a «${question}»`,
     /** Souvenir d'un plan (`n` : places confirmées). */
-    souvenir: (n: number, minimoa: string): string => `${n} desconocidos, 1 mesa, 0 silencios incómodos (según ${minimoa}).`,
+    souvenir: (n: number, minimoa: string): string => `${n} ${n === 1 ? 'desconocido' : 'desconocidos'}, 0 silencios incómodos (según ${minimoa}).`,
     /** Licence ODbL : sous toute liste de lieux qui en vient. */
     osmAttribution: '© colaboradores de OpenStreetMap',
     placeRefused: {
@@ -616,7 +616,7 @@ export const plansText = defineMessages({
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Hoje em ${city}, ${pct}% responderam como você a “${question}”`,
     /** Souvenir d'un plan (`n` : places confirmées). */
-    souvenir: (n: number, minimoa: string): string => `${n} desconhecidos, 1 mesa, 0 silêncio constrangedor (segundo ${minimoa}).`,
+    souvenir: (n: number, minimoa: string): string => `${n} ${n === 1 ? 'desconhecido' : 'desconhecidos'}, 0 silêncio constrangedor (segundo ${minimoa}).`,
     /** Licence ODbL : sous toute liste de lieux qui en vient. */
     osmAttribution: '© colaboradores do OpenStreetMap',
     placeRefused: {
@@ -777,7 +777,7 @@ export const plansText = defineMessages({
     /** Fin de séance (lot 2) : part réelle d'une réponse dans la ville (la question n'a pas de point final). */
     todayIn: (city: string, pct: number, question: string): string => `Vandaag in ${city} antwoordde ${pct}% zoals jij op ‘${question}’`,
     /** Souvenir d'un plan (`n` : places confirmées). */
-    souvenir: (n: number, minimoa: string): string => `${n} onbekenden, 1 tafel, 0 ongemakkelijke stiltes (volgens ${minimoa}).`,
+    souvenir: (n: number, minimoa: string): string => `${n} ${n === 1 ? 'onbekende' : 'onbekenden'}, 0 ongemakkelijke stiltes (volgens ${minimoa}).`,
     /** Licence ODbL : sous toute liste de lieux qui en vient. */
     osmAttribution: '© OpenStreetMap-bijdragers',
     placeRefused: {

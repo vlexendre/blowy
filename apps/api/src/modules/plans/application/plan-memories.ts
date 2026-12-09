@@ -77,7 +77,9 @@ export class PlanMemories {
         const pet = ctx.pets.get(s.userId);
         return pet ? [s.userId === userId ? pet : speciesOnly(pet)] : [];
       });
-      return [{ planId: plan.id, localDay: plan.localDay, title: plan.title, kind, table: seats.length, pets, line: t.souvenir(seats.length, myPet?.name ?? 'Nino'), links: links.get(plan.id) ?? 0 }];
+      // « Inconnus » : les autres personnes de la tablée que je vois encore (ni moi, ni une place cachée par l'Audience).
+      const strangers = seats.filter((s) => s.userId !== userId && visible.has(s.userId)).length;
+      return [{ planId: plan.id, localDay: plan.localDay, title: plan.title, kind, table: seats.length, pets, line: t.souvenir(strangers, myPet?.name ?? 'Nino'), links: links.get(plan.id) ?? 0 }];
     });
     return { items };
   }

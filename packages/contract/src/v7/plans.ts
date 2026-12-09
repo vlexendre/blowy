@@ -404,7 +404,7 @@ export const PlanSouvenirZ = z.object({
   /** Places confirmées (moi compris). */
   table: count,
   pets: z.array(Pet),
-  /** « 6 inconnus, 1 table, 0 silence gênant (d’après Nino). » */
+  /** « 5 inconnus, 0 silence gênant (d’après Nino). » : les autres minimoas montrés (ni moi, ni une place cachée). */
   line: z.string(),
   /** Liens nés de ce plan et encore là (« Ce qu’il en reste : 2 liens »). */
   links: count,
