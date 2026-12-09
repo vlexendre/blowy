@@ -14,7 +14,7 @@ import { ease, springs, useReducedMotion } from '../lib/motion';
 import { useScrollLock } from '../lib/scroll-lock';
 import { lureHits, type PetLure } from '../motion/pets/lure';
 import { Pulse } from '../motion/PopIn';
-import { color, motion, opacity, size as sizes, veil } from '../theme';
+import { alpha, color, motion, opacity, size as sizes, veil, themed } from '../theme';
 
 export interface CareButtonProps {
   /** Le geste (« nourrir »). */
@@ -50,6 +50,8 @@ export interface CareButtonProps {
   level?: CareLevel;
   /** Disque seul, sans libellé visible (la pastille des soins dans la carte du minimoa) ; le libellé reste lu. */
   hideLabel?: boolean;
+  /** Posé sur la scène colorée du minimoa : disque blanc translucide (§9.11) au lieu de la surface. */
+  onScene?: boolean;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -74,6 +76,7 @@ export function CareButton({
   icon,
   carry,
   hideLabel = false,
+  onScene = false,
   onPress,
   hot,
   refused,
@@ -234,7 +237,7 @@ export function CareButton({
     >
       {/* Conseillé : deux battements pour attirer l'œil, puis repos. */}
       <Pulse active={!!lit && !lifted} beats={2} delay={700}>
-        <Animated.View style={[styles.disc, { width: size, height: size, borderRadius: size / 2 }, lit ? styles.hot : null, anim]}>
+        <Animated.View style={[styles.disc, onScene ? styles.discScene : null, { width: size, height: size, borderRadius: size / 2 }, lit ? styles.hot : null, anim]}>
           <InkProvider value={ink}>
             {loading ? (
               <Loader color={ink} size={7} />
@@ -270,7 +273,7 @@ export function CareButton({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // `.care` : colonne, écart 6, libellé 12/800.
   root: { flex: 1, minWidth: sizes.touch, alignItems: 'center', gap: 5 },
   // Barre du besoin sous le libellé : courte, centrée (le disque reste la cible).
@@ -279,6 +282,8 @@ const styles = StyleSheet.create({
   lifted: { zIndex: 20, elevation: 20 },
   // `.care u` : disque 64 #221E3C, filet blanc 12 %.
   disc: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.card, borderWidth: sizes.border, borderColor: veil.track },
+  // Sur la scène du minimoa : disque blanc translucide, sans filet (l'objet réel y est centré).
+  discScene: { backgroundColor: alpha(color.pure, 0.82), borderColor: 'transparent' },
   // `.care.hot u` : jaune, ombre 0 8 18 jaune 35 %.
   hot: {
     backgroundColor: color.accent,
@@ -295,4 +300,4 @@ const styles = StyleSheet.create({
   // `.care.off` : opacité .38.
   off: { opacity: opacity.dim },
   inactive: { opacity: opacity.disabled },
-});
+}));

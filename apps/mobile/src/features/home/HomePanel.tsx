@@ -45,7 +45,7 @@ export function HomePanel({
       petSize={small ? 136 : 156}
       mood={formBodyPose(pet.form)}
       sleep={{ after: sleepAfter, wakeLabel: t.wake, wakeA11y: t.wakeA11y(pet.name), onSleepChange }}
-      action={{ label: t.wardrobe, onPress: onWardrobe, accessibilityLabel: t.wardrobeA11y }}
+      action={{ label: t.wardrobe, onPress: onWardrobe, accessibilityLabel: t.wardrobeA11y, objet: 'cintre' }}
       reaction={play.reaction}
       reactionKey={play.reactionKey}
       reactionItem={play.reactionItem}

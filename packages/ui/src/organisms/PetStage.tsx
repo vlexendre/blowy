@@ -1,4 +1,6 @@
 import { POSTER_FROM } from '@blowy/tokens';
+import type { ObjetName } from '../assets/objets';
+import { Objet } from '../atoms/Objet';
 import type { Mood } from '@blowy/domain';
 import { Image } from 'expo-image';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -25,6 +27,8 @@ export interface PetStageAction {
   label: string;
   onPress: () => void;
   accessibilityLabel?: string;
+  /** Objet réel devant le libellé (§9.16 : cintre pour la garde-robe). */
+  objet?: ObjetName;
 }
 
 /**
@@ -197,6 +201,7 @@ export function PetStage({
             variant="scene"
             size="sm"
             labelSize={15}
+            icon={action.objet ? <Objet name={action.objet} size={22} shadowed={false} /> : undefined}
             block={false}
             style={styles.action}
           />

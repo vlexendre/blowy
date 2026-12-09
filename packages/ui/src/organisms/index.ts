@@ -43,7 +43,7 @@ export { SpeciesPicker, type SpeciesPickerProps } from './SpeciesPicker';
 export { SuggestionCard, type SuggestionCardProps } from './SuggestionCard';
 export { LinkTodayHero, type LinkTodayHeroProps, type LinkTodaySide } from './LinkTodayHero';
 export { WordsShareCard, type WordsShareCardProps } from './WordsShareCard';
-export { CareBar, type CareBarProps } from './CareBar';
+export { CARE_OBJETS, CareBar, type CareBarProps } from './CareBar';
 export { NeedsPanel, type NeedsPanelProps } from './NeedsPanel';
 export { OutfitPreview, type OutfitPreviewHandle, type OutfitPreviewProps } from './OutfitPreview';
 export { type PetReaction, PetStage, type PetStageAction, type PetStageProps, type PetStageSleep } from './PetStage';

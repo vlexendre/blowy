@@ -6,6 +6,7 @@ export { Chip, type ChipProps, type ChipTone } from './Chip';
 export { Divider, type DividerProps } from './Divider';
 export { Glyph, type GlyphName, type GlyphProps, GLYPHS } from './Glyph';
 export { Icon, type IconProps } from './Icon';
+export { Objet, type ObjetProps } from './Objet';
 export { IconButton, type IconButtonProps, type IconButtonVariant } from './IconButton';
 export { Loader, type LoaderProps } from './Loader';
 export { Panel, type PanelProps } from './Panel';
