@@ -122,7 +122,7 @@ export function PlusPlansTemplate<K extends string>({
             </View>
             <Objet name="corde-velours" size={short ? 84 : 124} style={[styles.rope, short && styles.ropeShort]} />
             <View style={styles.pet}>
-              <DressedPet species={species} outfit={outfit ?? null} pose="coucou" size={short ? 116 : 168} animated />
+              <DressedPet species={species} outfit={outfit ?? null} pose="coucou" size={short ? 100 : 168} animated />
             </View>
             <Objet name="ticket-or" size={short ? 40 : 54} float style={[styles.ticket, short && styles.ticketShort]} />
           </Panel>
@@ -235,7 +235,7 @@ const styles = themed(() => ({
   ropeShort: { left: 96, bottom: -4 },
   pet: { position: 'absolute', right: 6, bottom: -8 },
   ticket: { position: 'absolute', right: 2, bottom: 70 },
-  ticketShort: { bottom: 46 },
+  ticketShort: { bottom: 24, right: 0 },
   // Croix : disque d'encre des scènes, à 16 pt du coin de la scène (cible 44 pt).
   close: { position: 'absolute', top: 16, right: 16 },
   perks: { gap: 10, paddingHorizontal: 4 },

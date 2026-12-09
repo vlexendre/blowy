@@ -3,6 +3,7 @@ import { Redirect, Tabs, useIsFocused } from 'expo-router';
 
 import { useEncounters } from '@/features/encounters';
 import { totalUnread, useLinks } from '@/features/links';
+import { useMe } from '@/features/me';
 import { usePet } from '@/features/pet';
 import { useGate } from '@/features/session';
 import { useWidgetSync } from '@/features/widgets';
@@ -30,6 +31,7 @@ export default function TabsLayout() {
   const links = useLinks();
   const encounters = useEncounters();
   const pet = usePet().data?.pet;
+  const me = useMe(gate === 'ready').data;
   // Faux quand un écran est poussé par-dessus les onglets (lien, garde-robe…) : aucun pet décoratif alors.
   const focused = useIsFocused();
   const hellos = encounters.data?.incoming.length ?? 0;
@@ -55,6 +57,10 @@ export default function TabsLayout() {
   // Session expirée ou fermée pendant qu'on est dans les onglets : retour à l'accueil.
   if (gate === 'signedOut') return <Redirect href="/(onboarding)/welcome" />;
   if (gate === 'needsOnboarding') return <Redirect href="/" />;
+  // Photo retirée (rattrapage du minuteur sans visage entier : plus de photo, jamais « contrôlée »), ou compte d'avant
+  // les plans sans photo : retour à la photo prise sur le moment (V7-Verif). Une photo en attente de contrôle (photo
+  // présente, pas encore contrôlée) laisse passer : la carte se voit, s'asseoir attend le contrôle.
+  if (me && me.plans && !me.plans.photoVerifiedAt && !me.avatarUrl) return <Redirect href={{ pathname: '/verif', params: { next: '/(tabs)/quartier' } }} />;
   return (
     <>
       <Tabs
