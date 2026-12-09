@@ -186,7 +186,7 @@ export function WelcomeTemplate({ brand, tagline, title, subtitle, chat, pet, pr
         <View pointerEvents="box-none" style={[styles.pet, { top: panelBottom - PET_FROM_BOTTOM - CLIP_TOP }]}>
           <Animated.View style={[styles.petPivot, peek]}>
             <Pressable onPress={touch} haptic={false} scaleTo={1} accessibilityRole="image" accessibilityLabel={pet.name}>
-              <PetImage species={pet.species} mood="salut" size={PET_WIDTH} animation="breathe" style={shadow.lift} />
+              <PetImage species={pet.species} mood="salut" size={PET_WIDTH} animation="breathe" style={subtitle ? undefined : shadow.lift} />
             </Pressable>
           </Animated.View>
           <Burst kind="sparkles" trigger={hearts} seed={`welcome:${hearts % 3}`} count={hearts % 2 ? 3 : 4} spread={150} size={34} style={styles.hearts} />
