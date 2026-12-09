@@ -15,7 +15,7 @@ import { useBlock } from '@/features/safety';
 import { options as optionsText } from '@/locales/chats';
 import { useEncounters, useWave } from '@/features/encounters';
 import { usePet } from '@/features/pet';
-import { useDailySeance, useSeanceResults, useSetAside } from '@/features/seance';
+import { useDailySeance, useSeanceResults, useSetAside, useSkipPerson } from '@/features/seance';
 import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
 import { plans } from '@/locales/plans';
@@ -32,6 +32,7 @@ export default function Presente() {
   const [sent, setSent] = useState(false);
   const seanceDay = useDailySeance().data?.day;
   const hide = useSetAside((st) => st.hide);
+  const skip = useSkipPerson();
   const router = useRouter();
   const block = useBlock();
   const [sheet, setSheet] = useState<'menu' | 'report' | 'block' | null>(null);
@@ -79,9 +80,10 @@ export default function Presente() {
                   variant="glass"
                   block={false}
                   onPress={() => {
-                    // Pas de route de refus : mise de côté pour la journée sur ce téléphone, la carte disparaît.
+                    // Masquée tout de suite ; envoyée à l'API (réessai si l'envoi échoue), puis la séance est relue.
                     const day = seanceDay ?? Object.entries(useSeanceResults.getState().results).find(([, r]) => r.people?.some((p) => p.suggestion.user.id === s.user.id))?.[0];
                     if (day) hide(day, s.user.id);
+                    skip.mutate(s.user.id);
                     back();
                   }}
                 />}

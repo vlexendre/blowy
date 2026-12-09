@@ -6,6 +6,7 @@
 import type { DailySeance, SeanceAnswersBody, SeanceResult } from '@blowy/contract';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -32,15 +33,16 @@ export const useSeanceResults = create<{ results: Record<string, SeanceResult>; 
 }));
 
 /**
- * « Pas cette fois » sur la personne du jour : aucune route de refus de présentation dans l'API, la carte est donc
- * masquée sur ce téléphone pour la journée (jour de la séance) ; le lendemain, la liste repart de zéro.
+ * « Pas cette fois » en attente d'envoi : la carte est masquée tout de suite et le reste tant que
+ * `POST /v1/encounters/skip` n'a pas réussi (réessai au retour sur l'accueil) ; ensuite l'API ne la rend plus.
  */
-export const useSetAside = create<{ day: string | null; ids: string[]; hide: (day: string, userId: string) => void }>()(
+export const useSetAside = create<{ day: string | null; ids: string[]; hide: (day: string, userId: string) => void; unhide: (userId: string) => void }>()(
   persist(
     (set) => ({
       day: null,
       ids: [],
       hide: (day, userId) => set((s) => (s.day === day ? { ids: [...new Set([...s.ids, userId])] } : { day, ids: [userId] })),
+      unhide: (userId) => set((s) => ({ ids: s.ids.filter((id) => id !== userId) })),
     }),
     { name: 'blowy.seance.setAside', version: 1, storage: createJSONStorage(() => AsyncStorage), partialize: ({ day, ids }) => ({ day, ids }) },
   ),
@@ -65,4 +67,28 @@ export function useAnswerDaily() {
       void qc.invalidateQueries({ queryKey: ['plans'] });
     },
   });
+}
+
+/** « Pas cette fois » : masquée tout de suite, envoyée à l'API, puis la séance du jour est relue. */
+export function useSkipPerson() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => api.encounters.skip(userId),
+    onSuccess: (_r, userId) => {
+      useSetAside.getState().unhide(userId);
+      void qc.invalidateQueries({ queryKey: seanceKey });
+      void qc.invalidateQueries({ queryKey: ['encounters'] });
+    },
+  });
+}
+
+/** Réessaie les « Pas cette fois » restés en attente (envoi qui avait échoué). */
+export function useRetrySkips() {
+  const skip = useSkipPerson();
+  const pending = useSetAside((s) => s.ids.join(','));
+  useEffect(() => {
+    if (pending) for (const id of pending.split(',')) skip.mutate(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending]);
 }

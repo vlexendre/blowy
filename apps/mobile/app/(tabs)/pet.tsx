@@ -41,7 +41,7 @@ import { errorText } from '@/features/links';
 import { usePushIntroOnce, usePushPermission } from '@/features/notifications';
 import { useLivePet, usePetSleep, useUnlocks } from '@/features/pet';
 import { cardFaces, livePlans, mapPlans, PLACE_OBJET, planInfo, usePlansHome } from '@/features/plans';
-import { useDailySeance, useSeanceResults, useSetAside, visiblePeople } from '@/features/seance';
+import { useDailySeance, useRetrySkips, useSeanceResults, useSetAside, visiblePeople } from '@/features/seance';
 import { useBlocks } from '@/features/safety';
 import { plans as plansText } from '@/locales/plans';
 import { UnlockCelebration } from '@/features/pet/UnlockCelebration';
@@ -75,6 +75,7 @@ export default function PetHome() {
   // « Ta personne du jour » : la fin de séance que l'API garde pour la journée (D11), sinon celle de cet appareil.
   const stored = useSeanceResults((r) => (cm?.day ? r.results[cm.day]?.people : undefined));
   const setAside = useSetAside();
+  useRetrySkips();
   const blocked = new Set((useBlocks().data ?? []).map((b) => b.userId));
   const todayPeople = visiblePeople((cm?.state === 'done' ? cm.result?.people : undefined) ?? stored, cm?.day, setAside, blocked);
   const me = useMe().data;
