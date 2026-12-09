@@ -681,13 +681,12 @@ export class PlansUseCases {
       .filter((p) => shownHosts.has(p.hostId as string))
       .sort((a, b) => Number(b.zoneId === zone?.id) - Number(a.zoneId === zone?.id) || a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id));
     const loaded = await this.core.loadMany(plans.slice(0, PREVIEW_MAX));
-    const t = plansText.in(locale);
     const views = await Promise.all(loaded.map((l) => this.publicView(l, locale)));
     return {
       city: { id: city, name: cityName(CITY_LABEL[city], locale) },
       zone: zone ? { id: zone.id, name: zoneLabel(zone, locale) } : null,
       count: plans.length,
-      plans: views.map((v, i) => (loaded[i]!.plan.titleReview === 'ok' ? v : { ...v, title: t.previewTitle[loaded[i]!.place.kind] })),
+      plans: views,
     };
   }
 
@@ -703,7 +702,10 @@ export class PlansUseCases {
     return this.publicView(loaded, locale);
   }
 
-  /** La forme publique d'un plan (page partagée, aperçu) : ni prénom, ni visage, ni lieu ; l'espèce seule des minimoas. */
+  /**
+   * La forme publique d'un plan (page partagée, aperçu) : ni prénom, ni visage, ni lieu ; l'espèce seule des minimoas.
+   * Un titre pas encore relu par l'équipe (il peut contenir un prénom, une adresse) est remplacé par un titre neutre.
+   */
   private async publicView(loaded: LoadedPlan, locale: Locale): Promise<PublicPlan> {
     const { plan } = loaded;
     const now = this.core.now();
@@ -715,7 +717,7 @@ export class PlansUseCases {
     const zone = zoneById(plan.zoneId);
     const open = LIVE_PLAN_STATUSES.includes(plan.status) && canStillSit(plan.startsAt, now);
     return {
-      title: plan.title,
+      title: plan.titleReview === 'ok' ? plan.title : plansText.in(locale).previewTitle[loaded.place.kind],
       startsAt: plan.startsAt,
       localDay: plan.localDay,
       moment: planMoment(plan, now),

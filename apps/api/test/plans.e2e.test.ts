@@ -240,8 +240,15 @@ describe('Plans', () => {
       // La page publique : ni visage, ni prénom, ni lieu.
       const code = d.shareUrl?.split('/p/')[1] ?? '';
       const pub = await w.anonymous.plans.publicPlan(code);
-      expect(pub).toMatchObject({ title: plan.title, kind: 'parc', open: true, capacity: 6 });
+      // Titre pas encore relu par l'équipe : un titre neutre (un titre libre peut contenir un prénom, une adresse).
+      expect(pub).toMatchObject({ title: 'Un plan au parc', kind: 'parc', open: true, capacity: 6 });
       expect(JSON.stringify(pub)).not.toMatch(/Camille|Square du Temple|avatar/);
+      expect(JSON.stringify(pub)).not.toContain(plan.title);
+      // Relu (« C’est bon ») : le vrai titre.
+      const reviewed = db.plans.get(plan.id)!;
+      db.plans.set(plan.id, { ...reviewed, titleReview: 'ok' });
+      expect((await w.anonymous.plans.publicPlan(code)).title).toBe(plan.title);
+      db.plans.set(plan.id, reviewed);
     });
 
     it('5. une personne suspendue perd sa place, la tablée est recalculée', async () => {
