@@ -984,9 +984,11 @@ export type Database = {
           review_world: string | null;
           created_at: string;
           hidden_at: string | null;
+          title_alerted_at: string | null;
         },
         | 'id'
         | 'hidden_at'
+        | 'title_alerted_at'
         | 'host_id'
         | 'timezone'
         | 'women_only'

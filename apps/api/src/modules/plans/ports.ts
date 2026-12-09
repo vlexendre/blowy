@@ -89,6 +89,8 @@ export interface PlanRecord extends PlanModel {
   createdAt: string;
   /** Masqué après deux signalements distincts, en attendant la relecture (ADR §5) ; null ou absent : visible. */
   hiddenAt?: string | null;
+  /** Titre annoncé à l'équipe (alerte de la file) ; null ou absent : pas encore. */
+  titleAlertedAt?: string | null;
 }
 export type PlanPatch = Partial<
   Pick<
@@ -141,6 +143,11 @@ export interface PlansRepository {
   listLiveWithoutHost(limit: number): Promise<PlanRecord[]>;
   /** File « Titres à relire » : titres `pending` des plans vivants, les masqués d'abord, puis les plus risqués, puis les plus anciens. */
   titleQueue(limit: number): Promise<PlanRecord[]>;
+  /**
+   * Alerte de l'équipe : marque `titleAlertedAt` des titres `pending` de plans vivants pas encore annoncés (créés avant
+   * `createdBefore` si donné) et rend ceux réellement marqués par cet appel.
+   */
+  claimTitleAlerts(createdBefore: string | null, at: string): Promise<PlanRecord[]>;
   /** Pose le code de partage ; faux s'il est déjà pris par un autre plan. */
   setShareCode(id: string, code: string): Promise<boolean>;
   findByShareCode(code: string): Promise<PlanRecord | null>;

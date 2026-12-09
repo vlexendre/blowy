@@ -8,6 +8,7 @@
  * 4. lendemain 12 h → messages supprimés, `chat_erased_at`, `took_place` ;
  * 5. ménage : bonjours sans réponse après 7 jours, tournée après 30 jours ; plan dont qui pose a disparu → `cancelled` ;
  *    place d'une personne suspendue → retirée (la tablée est recalculée).
+ * 6. alerte de l'équipe : plus de 20 titres à relire, ou un titre qui attend depuis plus de 2 h (`PlanTitleAlerts`).
  */
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PLAN_WINDOWS, afterDueAt, chatErasesAt, nextPlanStatus, planEndsAt, planExpiresAt } from '@blowy/domain';
@@ -17,6 +18,7 @@ import type { SuspensionsRepository } from '../../admin/ports';
 import { SUSPENSIONS } from '../../admin/tokens';
 import { PlanExits } from './plan-exits';
 import { PlanNotices } from './plan-notices';
+import { PlanTitleAlerts } from './plan-title-alerts';
 import { PlansCore } from './plans-core';
 
 const PAGE = 200;
@@ -37,6 +39,7 @@ export class PlanJobs implements TickJob {
     @Inject(PlanExits) private readonly exits: PlanExits,
     @Inject(SUSPENSIONS) private readonly suspensions: SuspensionsRepository,
     @Inject(PlanNotices) private readonly notices: PlanNotices,
+    @Inject(PlanTitleAlerts) private readonly titleAlerts: PlanTitleAlerts,
   ) {}
 
   async runDue(now: Date, deadline?: number): Promise<number> {
@@ -50,6 +53,7 @@ export class PlanJobs implements TickJob {
       ['sans hôte', () => this.hostless(now)],
       ['places suspendues', () => this.suspendedSeats(now, deadline)],
       ['ménage', () => this.cleanup(now)],
+      ['alerte des titres à relire', () => this.titleAlerts.runDue(now)],
     ];
     for (const [name, run] of steps) {
       if (over()) return done;

@@ -168,3 +168,21 @@ export function parsePlanTitleVerdict(text: string): PlanTitleVerdict | null {
 /** Catégorie de signalement d'un verdict grave (`ReportDesk`). */
 export const planTitleReportCategory = (label: Exclude<PlanTitleAiLabel, 'OK' | 'DOUBT'>): ModerationCategory | null =>
   label === 'SEXUAL' || label === 'SEDUCTION' ? 'sexual' : label === 'MINOR' ? 'minor_sexual' : label === 'THREAT' ? 'threat' : label === 'HATE' ? 'hate' : label === 'SPAM' || label === 'SALE' ? 'scam' : null;
+
+// ── Alerte de l'équipe (ADR §5, 4) ───────────────────────────────────────────
+/** Au-delà de ce nombre de titres en attente, l'équipe est alertée. */
+export const PLAN_TITLE_ALERT_PENDING = 20;
+/** Un titre en attente depuis plus longtemps que cela (heures) alerte l'équipe. */
+export const PLAN_TITLE_ALERT_HOURS = 2;
+
+/**
+ * Faut-il alerter, et pour quoi ? `volume` : plus de 20 titres en attente dont au moins un pas encore annoncé ;
+ * `late` : un titre pas encore annoncé attend depuis plus de 2 h. Null sinon.
+ */
+export function planTitleAlertDue(i: { pending: readonly { createdAt: string; alerted: boolean }[]; now: Date }): 'volume' | 'late' | null {
+  const fresh = i.pending.filter((p) => !p.alerted);
+  if (fresh.length === 0) return null;
+  if (i.pending.length > PLAN_TITLE_ALERT_PENDING) return 'volume';
+  const limit = i.now.getTime() - PLAN_TITLE_ALERT_HOURS * 3_600_000;
+  return fresh.some((p) => Date.parse(p.createdAt) <= limit) ? 'late' : null;
+}

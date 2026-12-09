@@ -4,6 +4,7 @@ import { LinksModule } from '../links/links.module';
 import { PlanAffinities } from './application/plan-affinities';
 import { PlanFeaturedJobs } from './application/plan-featured.jobs';
 import { PlanMemories } from './application/plan-memories';
+import { PlanTitleAlerts } from './application/plan-title-alerts';
 import { PlanModeration } from './application/plan-moderation';
 import { AI_GATEWAY, type AiGateway } from '../../integrations/ai/ai-gateway';
 import type { Env } from '../../config/env';
@@ -42,6 +43,7 @@ import { PlacesTastesController, PlanFacesController, PlansController, PublicPla
     PlanModeration,
     PlanMemories,
     PlanFeaturedJobs,
+    PlanTitleAlerts,
     {
       // Relecture des titres : l'IA (passerelle) avec les adaptateurs réels ; un relecteur réglable en mémoire.
       provide: PLAN_TITLE_REVIEWER,

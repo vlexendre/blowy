@@ -420,6 +420,24 @@ export function moderationAlertEmail(input: { kind: 'new' | 'overdue'; reports: 
   });
 }
 
+/** Alerte de l'équipe : la file « Titres à relire » déborde (plus de 20) ou attend (plus de 2 h). Sans aucun titre. */
+export function planTitlesAlertEmail(input: { kind: 'volume' | 'late'; pending: number; hidden: number; oldestHours: number; adminUrl: string }): Email {
+  const plural = input.pending > 1 ? 's' : '';
+  const subject = input.kind === 'volume' ? `[Minimoa] ${input.pending} titre${plural} de plan à relire` : `[Minimoa] Un titre de plan attend depuis plus de 2 h`;
+  const lead =
+    input.kind === 'volume'
+      ? `${input.pending} titre${plural} en attente de relecture${input.hidden > 0 ? `, dont ${input.hidden} plan${input.hidden > 1 ? 's' : ''} masqué${input.hidden > 1 ? 's' : ''} après deux signalements` : ''}.`
+      : `Le plus ancien titre en attente a ${Math.floor(input.oldestHours)} h. Engagement : relu dans l’heure entre 16 h et 23 h pendant le lancement, dans la journée sinon.`;
+  return renderEmail('fr', subject, {
+    scene: 'pia-check',
+    eyebrow: 'Équipe de modération',
+    preheader: lead,
+    title: 'Titres à relire',
+    paragraphs: [lead, `${input.pending} en attente au total.`, 'Aucun titre dans cet e-mail : tout est dans l’administration.'],
+    cta: { label: 'Ouvrir « Titres à relire »', url: `${input.adminUrl.replace(/\/$/, '')}/#/titles` },
+  });
+}
+
 // ── Consignes de l'IA de modération (stables, en français ; réponse d'un mot) ─
 
 /** Confirmation d'un message que la règle n'a pas su trancher (lien nu). */

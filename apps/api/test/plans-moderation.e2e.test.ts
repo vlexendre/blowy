@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { MemoryPusher } from '../src/integrations/push/memory-pusher';
 import { PUSHER } from '../src/integrations/push/pusher';
 import { PlanModeration } from '../src/modules/plans/application/plan-moderation';
+import { PlanTitleAlerts } from '../src/modules/plans/application/plan-title-alerts';
 import type { MemoryPlanTitleReviewer } from '../src/modules/plans/infrastructure/title-reviewers';
 import type { PlacesRepository } from '../src/modules/plans/ports';
 import { PLACES, PLAN_TITLE_REVIEWER } from '../src/modules/plans/tokens';
@@ -113,7 +114,7 @@ describe('Plans : modération après coup', () => {
     await admin().decidePlanTitle(p.id, 'ok');
     expect(db.plans.get(p.id)).toMatchObject({ titleReview: 'ok', hiddenAt: null, titleReviewedBy: ADMIN });
     expect((await c.api.plans.get(p.id)).id).toBe(p.id);
-    expect(db.auditLog.at(-1)).toMatchObject({ adminEmail: ADMIN, action: 'dismiss', targetUserId: host.id });
+    expect(db.auditLog.at(-1)).toMatchObject({ adminEmail: ADMIN, action: 'plan_title_ok', targetUserId: host.id });
     // Après « C’est bon », les anciens signalements ne masquent plus : il en faut deux nouveaux.
     await c.api.safety.report({ planId: p.id, reason: 'titre' });
     expect(db.plans.get(p.id)?.hiddenAt ?? null).toBeNull();
@@ -127,9 +128,34 @@ describe('Plans : modération après coup', () => {
     await admin().decidePlanTitle(p.id, 'remove');
     expect(db.plans.get(p.id)).toMatchObject({ status: 'removed', endReason: 'moderation', titleReview: 'removed', titleReviewedBy: ADMIN });
     for (const who of [host, guest]) expect(pushesTo(who.token).at(-1)).toMatchObject({ body: 'Il a été retiré. D’autres plans t’attendent dans le quartier.' });
-    expect(db.auditLog.at(-1)).toMatchObject({ action: 'delete', targetUserId: host.id });
+    expect(db.auditLog.at(-1)).toMatchObject({ action: 'plan_title_remove', targetUserId: host.id });
     // Réservé à l'équipe.
     const outsider = createAdminClient({ baseUrl: w.baseUrl, getToken: () => `test:${randomUUID()}:quelquun@exemple.fr` });
     expect(await errorCode(outsider.planTitles())).toBe('forbidden');
+  });
+
+  it('alerte de l’équipe : un titre qui attend depuis plus de 2 h, puis plus de 20 titres ; une fois par titre, sans titre dans l’e-mail', async () => {
+    const alerts = w.app.get(PlanTitleAlerts);
+    const host = await person('Nora', 'femme');
+    const p = await pose(host.api, '22:30', 'Karaoké très secret');
+    // Rien de nouveau ni d'ancien : pas d'alerte au-delà de ce que la file a déjà.
+    for (const plan of db.plans.values()) if (plan.id !== p.id) db.plans.set(plan.id, { ...plan, titleAlertedAt: plan.titleAlertedAt ?? w.clock.now().toISOString() });
+    expect(await alerts.runDue(w.clock.now())).toBe(0);
+    db.plans.set(p.id, { ...db.plans.get(p.id)!, createdAt: new Date(w.clock.now().getTime() - 3 * 3_600_000).toISOString() });
+    const before = w.outbox.length;
+    expect(await alerts.runDue(w.clock.now())).toBe(1);
+    const mail = w.outbox.at(-1)!;
+    expect(mail).toMatchObject({ to: ADMIN, subject: '[Minimoa] Un titre de plan attend depuis plus de 2 h' });
+    expect(JSON.stringify(mail)).not.toContain('Karaoké');
+    expect(await alerts.runDue(w.clock.now())).toBe(0);
+    expect(w.outbox.length).toBe(before + 1);
+    // Plus de 20 en attente : une alerte pour les nouveaux.
+    const base = db.plans.get(p.id)!;
+    for (let i = 0; i < 21; i++) {
+      const id = randomUUID();
+      db.plans.set(id, { ...base, id, title: `Plan ${i}`, shareCode: null, titleAlertedAt: null, createdAt: w.clock.now().toISOString() });
+    }
+    expect(await alerts.runDue(w.clock.now())).toBe(21);
+    expect(w.outbox.at(-1)?.subject).toMatch(/^\[Minimoa\] \d+ titres de plan à relire$/);
   });
 });

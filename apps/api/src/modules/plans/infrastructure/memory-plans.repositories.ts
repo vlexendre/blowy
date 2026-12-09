@@ -159,6 +159,17 @@ export class MemoryPlansRepository implements PlansRepository {
       .slice(0, limit)
       .map(copy);
   }
+  async claimTitleAlerts(createdBefore: string | null, at: string): Promise<PlanRecord[]> {
+    const out: PlanRecord[] = [];
+    for (const p of this.all()) {
+      if (p.titleReview !== 'pending' || (p.status !== 'open' && p.status !== 'confirmed') || p.titleAlertedAt) continue;
+      if (createdBefore !== null && p.createdAt > createdBefore) continue;
+      const next = { ...p, titleAlertedAt: at };
+      this.db.plans.set(p.id, next);
+      out.push(copy(next));
+    }
+    return out;
+  }
   async setShareCode(id: string, code: string): Promise<boolean> {
     const p = this.db.plans.get(id);
     if (!p) return false;

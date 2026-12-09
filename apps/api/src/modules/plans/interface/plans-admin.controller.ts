@@ -15,7 +15,7 @@ const PAGE = 100;
 
 /**
  * Administration des plans (ADR 0001 §5, 4) : la file « Titres à relire », unique pour les cinq villes, filtrable par
- * ville ; deux gestes, journalisés (`admin_audit_log` : « C’est bon » = `dismiss`, « Retirer » = `delete`, visant qui pose).
+ * ville ; deux gestes, journalisés (`admin_audit_log` : `plan_title_ok`, `plan_title_remove`, visant qui pose).
  */
 @Controller('admin/plans')
 @UseGuards(AdminGuard)
@@ -54,7 +54,7 @@ export class PlansAdminController {
     await this.audit.append({
       at: new Date().toISOString(),
       adminEmail: email,
-      action: body.decision === 'ok' ? 'dismiss' : 'delete',
+      action: body.decision === 'ok' ? 'plan_title_ok' : 'plan_title_remove',
       targetUserId: plan.hostId,
       targetName: null,
       reportId: null,

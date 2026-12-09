@@ -12,6 +12,7 @@ import type {
   AdminSuspensions,
   ModerationActionBody,
 } from '@blowy/contract';
+import { legacyAuditAction } from '@blowy/contract';
 import { moderationTextIn } from '@blowy/content';
 import { priorityOfRank } from '@blowy/domain';
 import { Notifier as MailNotifier } from '../../../integrations/mailer/notifier';
@@ -37,7 +38,8 @@ const PHOTO_URL_SECONDS = 300;
 
 const hoursBetween = (from: string, to: string): number => Math.round(((Date.parse(to) - Date.parse(from)) / 3_600_000) * 10) / 10;
 
-export const presentAudit = (e: AuditRecord): AdminAuditEntry => ({ ...e });
+/** `action` : repli pour les anciens lecteurs ; `kind` : l'action exacte. */
+export const presentAudit = (e: AuditRecord): AdminAuditEntry => ({ ...e, action: legacyAuditAction(e.action), kind: e.action });
 
 /**
  * Modération : signalements à traiter (le plus ancien d'abord), contexte limité au message signalé et à ses voisins

@@ -173,6 +173,7 @@ const planFromRow = (r: PlanRow): PlanRecord => ({
   reviewWorld: r.review_world,
   createdAt: iso(r.created_at),
   hiddenAt: isoOrNull(r.hidden_at ?? null),
+  titleAlertedAt: isoOrNull(r.title_alerted_at ?? null),
 });
 
 const planPatchRow = (p: PlanPatch): Partial<PlanRow> => {
@@ -343,6 +344,14 @@ export class SupabasePlansRepository implements PlansRepository {
       .order('created_at')
       .limit(limit);
     check(error, 'plans.titleQueue');
+    return (data ?? []).map(planFromRow);
+  }
+  async claimTitleAlerts(createdBefore: string | null, at: string): Promise<PlanRecord[]> {
+    // Mise à jour conditionnelle (title_alerted_at nul) : deux minuteurs ne réservent jamais le même titre.
+    let q = this.table.update({ title_alerted_at: at }).eq('title_review', 'pending').in('status', ['open', 'confirmed']).is('title_alerted_at', null);
+    if (createdBefore) q = q.lte('created_at', createdBefore);
+    const { data, error } = await q.select('*');
+    check(error, 'plans.claimTitleAlerts');
     return (data ?? []).map(planFromRow);
   }
   async setShareCode(id: string, code: string): Promise<boolean> {

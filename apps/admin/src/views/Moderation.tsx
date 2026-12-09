@@ -393,7 +393,7 @@ function ReportDrawer({ id, onClose, onDone }: { id: string; onClose: () => void
                 <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
                   {data.history.map((h) => (
                     <li key={h.id}>
-                      {fmtDateTime(h.at)} · {ACTIONS[h.action]} par {h.adminEmail} : {h.reason}
+                      {fmtDateTime(h.at)} · {ACTIONS[h.kind ?? h.action]} par {h.adminEmail} : {h.reason}
                     </li>
                   ))}
                 </ul>

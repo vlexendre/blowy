@@ -1,5 +1,5 @@
 import type { Day, Shape } from '@blowy/domain';
-import type { ModerationActionKind } from '@blowy/contract';
+import type { AuditActionKind, ModerationActionKind } from '@blowy/contract';
 
 // ── Suspensions et journal ────────────────────────────────────────────────
 
@@ -29,7 +29,7 @@ export interface AuditRecord {
   id: string;
   at: string;
   adminEmail: string;
-  action: ModerationActionKind;
+  action: AuditActionKind;
   targetUserId: string | null;
   targetName: string | null;
   reportId: string | null;
@@ -38,7 +38,7 @@ export interface AuditRecord {
 }
 
 export interface AuditFilter {
-  action?: ModerationActionKind;
+  action?: AuditActionKind;
   /** Recherche sur le prénom recopié, l'adresse de l'admin ou le motif. */
   q?: string;
   targetUserId?: string;

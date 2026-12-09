@@ -85,6 +85,14 @@ export type AdminFunnel = z.infer<typeof AdminFunnelZ>;
 export const REPORT_STATUSES = ['open', 'handled'] as const;
 export const ModerationActionKindZ = z.enum(['warn', 'suspend', 'delete', 'dismiss', 'lift']);
 export type ModerationActionKind = z.infer<typeof ModerationActionKindZ>;
+/**
+ * Toutes les actions du journal, y compris celles de la file « Titres à relire » (plans) : `plan_title_ok`
+ * (« C’est bon »), `plan_title_remove` (« Retirer »). Les anciens lecteurs gardent `action` (repli : `dismiss`, `delete`).
+ */
+export const AuditActionKindZ = z.enum(['warn', 'suspend', 'delete', 'dismiss', 'lift', 'plan_title_ok', 'plan_title_remove']);
+export type AuditActionKind = z.infer<typeof AuditActionKindZ>;
+/** Repli d'une action du journal vers les valeurs que connaissent les anciens lecteurs. */
+export const legacyAuditAction = (k: AuditActionKind): ModerationActionKind => (k === 'plan_title_ok' ? 'dismiss' : k === 'plan_title_remove' ? 'delete' : k);
 
 export const AdminPersonZ = z.object({ id: Id, displayName: z.string() });
 export const AdminReportItemZ = z.object({
@@ -154,6 +162,8 @@ export const AdminAuditEntryZ = z.object({
   at: z.string(),
   adminEmail: z.string(),
   action: ModerationActionKindZ,
+  /** L'action exacte (présente depuis les actions des plans) ; absente : `action`. */
+  kind: AuditActionKindZ.optional(),
   targetUserId: z.string().nullable(),
   /** Prénom au moment de l'action (le compte peut avoir été supprimé depuis). */
   targetName: z.string().nullable(),
@@ -198,7 +208,7 @@ export const ModerationResultZ = z.object({ ok: z.literal(true), entry: AdminAud
 export const AdminAuditZ = z.object({ items: z.array(AdminAuditEntryZ), nextCursor: z.string().nullable() });
 export type AdminAudit = z.infer<typeof AdminAuditZ>;
 export const AdminAuditQuery = z.object({
-  action: ModerationActionKindZ.optional(),
+  action: AuditActionKindZ.optional(),
   q: z.string().trim().max(60).optional(),
   cursor: z.string().max(80).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(25),

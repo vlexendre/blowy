@@ -1,5 +1,5 @@
 import type { Day } from '@blowy/domain';
-import type { ModerationActionKind } from '@blowy/contract';
+import type { AuditActionKind, ModerationActionKind } from '@blowy/contract';
 import type { Database, Db } from '../../../persistence/database.types';
 import { check, iso, isoOrNull } from '../../../persistence/supabase';
 import type {
@@ -93,7 +93,7 @@ const auditFromRow = (r: AuditRow): AuditRecord => ({
   id: String(r.id),
   at: iso(r.at),
   adminEmail: r.admin_email,
-  action: r.action as ModerationActionKind,
+  action: r.action as AuditActionKind,
   targetUserId: r.target_user_id,
   targetName: r.target_name,
   reportId: r.report_id === null ? null : String(r.report_id),
