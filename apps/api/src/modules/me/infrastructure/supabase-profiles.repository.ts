@@ -20,6 +20,8 @@ interface ProfileRow {
   review_world?: string | null;
   avatar_checked_at?: string | null;
   show_habits?: boolean;
+  selfie_verified_at?: string | null;
+  gender_set_at?: string | null;
 }
 
 const fromRow = (r: ProfileRow): Profile => ({
@@ -40,6 +42,8 @@ const fromRow = (r: ProfileRow): Profile => ({
   reviewWorld: r.review_world ?? null,
   avatarCheckedAt: isoOrNull(r.avatar_checked_at ?? null),
   showHabits: r.show_habits ?? true,
+  selfieVerifiedAt: isoOrNull(r.selfie_verified_at ?? null),
+  genderSetAt: isoOrNull(r.gender_set_at ?? null),
 });
 
 export class SupabaseProfilesRepository implements ProfilesRepository {
@@ -90,6 +94,7 @@ export class SupabaseProfilesRepository implements ProfilesRepository {
       welcome_sent_at: p.welcomeSentAt,
       created_at: p.createdAt,
       ...(p.reviewWorld ? { review_world: p.reviewWorld } : {}),
+      ...(p.genderSetAt ? { gender_set_at: p.genderSetAt } : {}),
     });
     check(error, 'création du profil');
   }
@@ -106,6 +111,8 @@ export class SupabaseProfilesRepository implements ProfilesRepository {
     if (patch.reviewWorld !== undefined) row.review_world = patch.reviewWorld;
     if (patch.avatarCheckedAt !== undefined) row.avatar_checked_at = patch.avatarCheckedAt;
     if (patch.showHabits !== undefined) row.show_habits = patch.showHabits;
+    if (patch.selfieVerifiedAt !== undefined) row.selfie_verified_at = patch.selfieVerifiedAt;
+    if (patch.genderSetAt !== undefined) row.gender_set_at = patch.genderSetAt;
     const { data, error } = await this.table.update(row).eq('id', id).select('*').single();
     check(error, 'mise à jour du profil');
     return fromRow(data as ProfileRow);

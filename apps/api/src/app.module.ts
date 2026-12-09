@@ -25,6 +25,8 @@ import { RetentionModule } from './modules/retention/retention.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
 import { ReviewModule } from './review/review.module';
 import { GroupsModule } from './modules/groups/groups.module';
+import { PlansModule } from './modules/plans/plans.module';
+import { SeanceModule } from './modules/seance/seance.module';
 import { FideliteModule } from './modules/fidelite/fidelite.module';
 import { GrowthModule } from './modules/growth/growth.module';
 import { QuartiersModule } from './modules/quartiers/quartiers.module';
@@ -61,6 +63,9 @@ export class AppModule {
         AdminModule.forRoot({ demo: env.demo }),
         RetentionModule,
         GroupsModule,
+        // Plans et séance du jour commune (docs/adr/0001-plans.md) : builds « Plans » seulement.
+        PlansModule,
+        SeanceModule,
         // Fidélisation : premiers pas, nouvelles du minimoa, anniversaires (docs/FIDELISATION.md).
         FideliteModule,
         // Croissance : codes, premier lancement, partages, tableau de l'administration (docs/VIRALITE.md).

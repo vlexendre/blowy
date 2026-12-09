@@ -1,0 +1,304 @@
+/**
+ * Vues des plans pour la personne qui regarde (contrat `v7/plans.ts`). Règles de forme tenues ici :
+ * - aucune réponse ne porte un genre ni la raison d'une attente ;
+ * - avant confirmation de ma place : ni nom, ni voie, ni point du lieu (`venue` null), ni prénom d'autrui (sauf celui
+ *   de qui pose), visages flous (`Audience.tableFace`) ;
+ * - les nombres (`tour`, `seatsTaken`, compteurs) sont réels.
+ */
+import { createHash } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
+import { plansText } from '@blowy/content';
+import type { MyPlan, PlanCard, PlanDetail, PlanMessage, PlanSeat, PublicPet } from '@blowy/contract';
+import {
+  type DistanceBand,
+  type Locale,
+  type PlanMoment,
+  RANK_POINTS,
+  chatErasesAt,
+  chatOpen,
+  distanceBand,
+  distanceKm,
+  isActiveSeat,
+  localClock,
+  planMoment,
+  rankPlans,
+  seatsTaken,
+  shapeOf,
+  shownPosition,
+  tableOf,
+} from '@blowy/domain';
+import { MEDIA_URL_SECONDS, type Storage } from '../../../integrations/storage/ports';
+import { STORAGE } from '../../../shared/tokens';
+import { AvatarBlurs } from '../../me/application/avatar-blurs';
+import type { Profile } from '../../me/ports';
+import { livePet, moodForShape } from '../../pets/application/pet-catch-up';
+import { toPublicPet } from '../../pets/interface/pet.presenter';
+import type { PlanMessageRecord, PlanSeatRecord } from '../ports';
+import { type LoadedPlan, type PlanViewer, PlansCore } from '../application/plans-core';
+
+/** Ce qu'il faut pour écrire des cartes : minimoas des places et de qui pose. */
+export interface CardContext {
+  pets: Map<string, PublicPet>;
+}
+
+const SATURDAY = 5;
+
+/** Clé opaque et stable d'une place pour ce plan : ni identifiant, ni rang (empreinte de la clé de la ligne). */
+export const seatKeyOf = (seat: Pick<PlanSeatRecord, 'id'>): string => createHash('sha256').update(`plan-seat:${seat.id}`).digest('base64url').slice(0, 16);
+
+@Injectable()
+export class PlanPresenter {
+  constructor(
+    @Inject(PlansCore) private readonly core: PlansCore,
+    @Inject(AvatarBlurs) private readonly blurs: AvatarBlurs,
+    @Inject(STORAGE) private readonly storage: Storage,
+  ) {}
+
+  /** Minimoas publics des personnes données (qui pose, places). */
+  async context(userIds: readonly string[]): Promise<CardContext> {
+    const pets = await this.core.pets.findByOwners([...new Set(userIds)]);
+    const now = this.core.now();
+    const out = new Map<string, PublicPet>();
+    for (const raw of pets) {
+      const pet = livePet(raw, now);
+      out.set(raw.ownerId, toPublicPet(pet, moodForShape(shapeOf(pet.needs))));
+    }
+    return { pets: out };
+  }
+
+  /** Vignettes floues de ces personnes (identifiant → URL). */
+  async blurred(profiles: readonly Profile[]): Promise<ReadonlyMap<string, string>> {
+    return this.blurs.urls(profiles);
+  }
+
+  band(viewer: Pick<PlanViewer, 'home'>, loaded: LoadedPlan): DistanceBand {
+    return viewer.home ? distanceBand(distanceKm(viewer.home, { lat: loaded.place.lat, lng: loaded.place.lng })) : 'autour';
+  }
+
+  /** Moment d'un plan ; un plan passé ou lointain garde le moment de son jour (« ce soir » en semaine). */
+  moment(loaded: LoadedPlan): PlanMoment {
+    const m = planMoment(loaded.plan, this.core.now());
+    if (m) return m;
+    return localClock(new Date(loaded.plan.startsAt), loaded.plan.timezone).weekday >= SATURDAY ? 'weekend' : 'tonight';
+  }
+
+  /** Ordre de mise en avant pour `viewer` (lot 1 : goûts, proximité, urgence) ; aucun plan n'est retiré. */
+  async rank(viewer: PlanViewer, loaded: readonly LoadedPlan[]): Promise<LoadedPlan[]> {
+    const seated = [...new Set(loaded.flatMap((l) => tableOf(l.seats).map((s) => s.userId)))];
+    const profiles = await this.core.profiles.findByIds(seated);
+    const genderOf = new Map(profiles.map((p) => [p.id, p.gender]));
+    const items = loaded.map((l) => ({
+      id: l.plan.id,
+      loaded: l,
+      kind: l.place.kind,
+      band: this.band(viewer, l),
+      localStartMinutes: localClock(new Date(l.plan.startsAt), l.plan.timezone).minutes,
+      minTable: l.plan.minTable,
+      seats: tableOf(l.seats).flatMap((s) => {
+        const gender = genderOf.get(s.userId);
+        return gender ? [{ gender, status: s.status }] : [];
+      }),
+    }));
+    return rankPlans({ userId: viewer.profile.id, gender: viewer.profile.gender, tastes: viewer.tastes }, items, this.core.today()).map((x) => x.loaded);
+  }
+
+  /** « Pourquoi Nino te le montre » : la phrase du terme qui pèse le plus, née d'un fait (jamais un genre). */
+  why(viewer: PlanViewer, loaded: LoadedPlan, locale: Locale): string | null {
+    const t = plansText.in(locale).why;
+    const active = tableOf(loaded.seats).length;
+    if (active === loaded.plan.minTable - 1) return t.almost;
+    const band = this.band(viewer, loaded);
+    if (RANK_POINTS.proximity[band] >= RANK_POINTS.proximity.quartier) return t.near;
+    const drink = ['bar', 'bistrot', 'cafe', 'restaurant'].includes(loaded.place.kind);
+    if (viewer.tastes.envie === 'verre' && drink) return t.drink;
+    if (viewer.tastes.envie === 'activite' && !drink) return t.activity;
+    if (viewer.tastes.fin === 'tot' && localClock(new Date(loaded.plan.startsAt), loaded.plan.timezone).minutes < 20 * 60) return t.early;
+    return null;
+  }
+
+  card(viewer: Pick<PlanViewer, 'home'>, loaded: LoadedPlan, ctx: CardContext): PlanCard | null {
+    const { plan, place } = loaded;
+    const hostPet = plan.hostId ? ctx.pets.get(plan.hostId) : undefined;
+    if (!hostPet) return null;
+    return {
+      id: plan.id,
+      title: plan.title,
+      startsAt: plan.startsAt,
+      moment: this.moment(loaded),
+      place: { kind: place.kind, band: this.band(viewer, loaded) },
+      spot: (({ lat, lng }) => ({ latitude: lat, longitude: lng }))(shownPosition({ lat: place.lat, lng: place.lng }, plan.id)),
+      seatsTaken: seatsTaken(loaded.seats),
+      capacity: plan.capacity,
+      womenOnly: plan.womenOnly,
+      featured: false,
+      hostPet,
+    };
+  }
+
+  /** Ma place : aucune, en attente, confirmée, ou c'est mon plan. */
+  my(loaded: LoadedPlan, userId: string): MyPlan['my'] {
+    if (loaded.plan.hostId === userId) return 'host';
+    const seat = this.core.mySeat(loaded, userId);
+    if (!seat) return 'none';
+    return seat.status === 'confirmed' ? 'confirmed' : 'pending';
+  }
+
+  /** Les places de la tablée vues par `viewer` (Audience `table`), visages et prénoms selon `tableFace`. */
+  private async seats(viewer: PlanViewer, loaded: LoadedPlan, ctx: CardContext): Promise<PlanSeat[]> {
+    const me = viewer.profile.id;
+    const active = tableOf(loaded.seats);
+    const visible = await this.core.audience.visible(
+      me,
+      active.map((s) => s.userId),
+      'table',
+    );
+    const profileOf = new Map<string, Profile>([[me, viewer.profile], ...visible.map((p) => [p.id, p] as const)]);
+    const mine = this.core.mySeat(loaded, me);
+    const viewerConfirmed = mine?.status === 'confirmed';
+    const open = chatOpen(loaded.plan.localDay, loaded.plan.timezone, this.core.now());
+    const shown = active.filter((s) => profileOf.has(s.userId));
+    const faces = shown.map((s) => ({
+      seat: s,
+      profile: profileOf.get(s.userId) as Profile,
+      face: this.core.audience.tableFace({ self: s.userId === me, viewerConfirmed, seatConfirmed: s.status === 'confirmed', chatOpen: open }),
+    }));
+    const blurred = await this.blurs.urls(faces.filter((f) => f.face === 'blurred').map((f) => f.profile));
+    const clearPaths = faces.filter((f) => f.face === 'clear' && f.profile.avatarPath).map((f) => f.profile.avatarPath as string);
+    const signed = clearPaths.length > 0 ? await this.storage.signedUrls(clearPaths, MEDIA_URL_SECONDS).catch(() => clearPaths.map(() => null)) : [];
+    const clearUrl = new Map(clearPaths.map((p, i) => [p, signed[i] ?? null]));
+    return faces.flatMap(({ seat, profile, face }) => {
+      const pet = ctx.pets.get(seat.userId);
+      if (!pet) return [];
+      const url = face === 'clear' ? (profile.avatarPath ? (clearUrl.get(profile.avatarPath) ?? null) : null) : (blurred.get(profile.id) ?? null);
+      const host = seat.role === 'host';
+      const named = face === 'clear';
+      return [
+        {
+          key: seatKeyOf(seat),
+          host,
+          me: seat.userId === me,
+          face: url ? face : 'hidden',
+          avatarUrl: url,
+          pet,
+          userId: named ? seat.userId : null,
+          displayName: named || host ? profile.displayName : null,
+        },
+      ];
+    });
+  }
+
+  async detail(viewer: PlanViewer, loaded: LoadedPlan, locale: Locale): Promise<PlanDetail> {
+    const { plan, place } = loaded;
+    const me = viewer.profile.id;
+    const ctx = await this.context([...(plan.hostId ? [plan.hostId] : []), ...tableOf(loaded.seats).map((s) => s.userId)]);
+    const card = this.card(viewer, loaded, ctx);
+    if (!card) throw new Error('plan sans minimoa de qui pose');
+    const my = this.my(loaded, me);
+    const confirmedSeat = my === 'confirmed' || (my === 'host' && this.core.mySeat(loaded, me)?.status === 'confirmed');
+    const knowsVenue = my === 'host' || my === 'confirmed';
+    const [seats, tour, unread] = await Promise.all([
+      this.seats(viewer, loaded, ctx),
+      my === 'host' ? this.tour(loaded) : Promise.resolve(null),
+      confirmedSeat ? this.unread(loaded, me) : Promise.resolve(0),
+    ]);
+    return {
+      ...card,
+      status: plan.status,
+      my,
+      seats,
+      venue: knowsVenue ? { name: place.name, kind: place.kind, street: place.street, point: { latitude: place.lat, longitude: place.lng } } : null,
+      why: my === 'none' ? this.why(viewer, loaded, locale) : null,
+      story: [],
+      tour,
+      chat: confirmedSeat ? { erasesAt: chatErasesAt(plan.localDay, plan.timezone), unread } : null,
+      shareUrl: plan.shareCode ? `${this.core.env.webUrl.replace(/\/$/, '')}/p/${plan.shareCode}` : null,
+    };
+  }
+
+  /** La tournée (qui pose) : personnes à qui le plan a été montré, et personnes qui s'y sont assises. */
+  private async tour(loaded: LoadedPlan): Promise<{ shown: number; joined: number }> {
+    const shown = await this.core.showings.countForPlan(loaded.plan.id);
+    const joined = loaded.seats.filter((s) => s.role === 'guest' && s.status !== 'removed').length;
+    return { shown: Math.max(shown, joined), joined };
+  }
+
+  async unread(loaded: LoadedPlan, userId: string): Promise<number> {
+    const seat = loaded.seats.find((s) => s.userId === userId);
+    if (!seat || seat.status !== 'confirmed') return 0;
+    // Tout le chat compte tant qu'il n'a pas été lu (l'annonce de la confirmation comprise).
+    return this.core.messages.countUnread(loaded.plan.id, userId, seat.lastReadAt);
+  }
+
+  /** Un de mes plans (Quartier, « Plans en cours ») : carte, ma place, dernier message (place confirmée), non lus. */
+  async mine(viewer: PlanViewer, loaded: readonly LoadedPlan[], locale: Locale): Promise<MyPlan[]> {
+    const me = viewer.profile.id;
+    const ctx = await this.context(loaded.flatMap((l) => (l.plan.hostId ? [l.plan.hostId] : [])));
+    const confirmed = loaded.filter((l) => this.core.mySeat(l, me)?.status === 'confirmed');
+    const latest = await this.core.messages.latest(confirmed.map((l) => l.plan.id));
+    const authors = await this.core.profiles.findByIds([...new Set([...latest.values()].flatMap((m) => (m.authorId ? [m.authorId] : [])))]);
+    const out: MyPlan[] = [];
+    for (const l of loaded) {
+      const card = this.card(viewer, l, ctx);
+      if (!card) continue;
+      const last = latest.get(l.plan.id);
+      const author = last?.authorId ? authors.find((a) => a.id === last.authorId) : undefined;
+      out.push({
+        ...card,
+        status: l.plan.status,
+        my: this.my(l, me),
+        lastMessage: last ? { authorName: author?.displayName ?? null, body: this.text(last, locale), at: last.createdAt } : null,
+        unread: await this.unread(l, me),
+      });
+    }
+    return out;
+  }
+
+  /** Texte d'un message : le sien, ou la phrase de l'événement dans la langue de la requête. */
+  text(m: PlanMessageRecord, locale: Locale): string {
+    if (m.kind === 'text') return m.body ?? '';
+    const t = plansText.in(locale);
+    const name = m.eventVars.name || t.someone;
+    const minimoa = m.eventVars.minimoa ?? '';
+    switch (m.event) {
+      case 'seat_joined':
+        return t.events.seat_joined(name);
+      case 'seat_left':
+        return t.events.seat_left(name);
+      case 'confirmed':
+        return t.events.confirmed;
+      case 'icebreaker':
+        return t.events.icebreaker(minimoa);
+      case 'day_of':
+        return t.events.day_of(minimoa);
+      default:
+        return '';
+    }
+  }
+
+  /** Messages du chat (place confirmée) : auteurs nommés seulement s'ils sont à la tablée confirmée et visibles. */
+  async messages(viewer: PlanViewer, loaded: LoadedPlan, rows: readonly PlanMessageRecord[], locale: Locale): Promise<PlanMessage[]> {
+    const me = viewer.profile.id;
+    const confirmed = loaded.seats.filter((s) => s.status === 'confirmed' || (s.confirmedAt !== null && !isActiveSeat(s.status)));
+    const authorIds = [...new Set(rows.flatMap((m) => (m.authorId && m.authorId !== me ? [m.authorId] : [])))];
+    const visible = await this.core.audience.visibleIds(me, authorIds, 'table');
+    const names = new Map((await this.core.profiles.findByIds([...visible])).map((p) => [p.id, p.displayName]));
+    const hostPet = loaded.plan.hostId ? await this.core.pets.findByOwner(loaded.plan.hostId) : null;
+    return rows.flatMap((m): PlanMessage[] => {
+      if (m.authorKind === 'user' && m.authorId && m.authorId !== me && !visible.has(m.authorId)) return [];
+      const seat = m.authorId ? confirmed.find((s) => s.userId === m.authorId) : undefined;
+      const author: PlanMessage['author'] = m.authorKind === 'pet' ? 'pet' : m.authorKind === 'system' ? 'system' : m.authorId === me ? 'me' : 'other';
+      return [
+        {
+          id: m.id,
+          author,
+          authorName:
+            author === 'pet' ? (m.eventVars.minimoa ?? hostPet?.name ?? null) : author === 'me' ? viewer.profile.displayName : author === 'other' ? (m.authorId ? (names.get(m.authorId) ?? null) : null) : null,
+          seatKey: seat && author !== 'pet' && author !== 'system' ? seatKeyOf(seat) : null,
+          kind: m.kind,
+          body: this.text(m, locale),
+          createdAt: m.createdAt,
+        },
+      ];
+    });
+  }
+}

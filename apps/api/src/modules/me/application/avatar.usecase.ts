@@ -50,7 +50,9 @@ export class Avatar {
     if (outcome === 'rejected') throw new DomainError('content_refused', (l) => refusedText(l, 'photo', null));
     // Le profil d'abord : la vignette se relit contre lui (`AvatarBlurs.make`). D'ici qu'elle existe, les personnes sans
     // lien voient le minimoa (`hidden`), jamais l'original.
-    await this.profiles.update(userId, { avatarPath: path, avatarCheckedAt: outcome === 'ok' ? this.clock.now().toISOString() : null });
+    // Verdict `ok` : la photo est contrôlée (plans : `selfieVerifiedAt`, ADR 0001 §9) ; sinon le minuteur la relira.
+    const checkedAt = outcome === 'ok' ? this.clock.now().toISOString() : null;
+    await this.profiles.update(userId, { avatarPath: path, avatarCheckedAt: checkedAt, selfieVerifiedAt: checkedAt });
     await this.blurs.makeQuietly(path);
     await this.sweep(userId, path, profile.avatarPath);
   }

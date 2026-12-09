@@ -17,6 +17,8 @@ import { GroupJobs } from '../groups/application/group.jobs';
 import { FideliteJobs } from '../fidelite/application/fidelite.jobs';
 import { QuartierJobs } from '../quartiers/application/quartier.jobs';
 import { LeagueJobs } from '../progression/application/league.jobs';
+import { PlanJobs } from '../plans/application/plan.jobs';
+import { SeanceJobs } from '../seance/application/seance.jobs';
 import type { TickJobClass } from './tick-job';
 
 export const TICK_JOBS: ReadonlyArray<{ name: string; job: TickJobClass }> = [
@@ -34,4 +36,6 @@ export const TICK_JOBS: ReadonlyArray<{ name: string; job: TickJobClass }> = [
   { name: 'fidelite', job: FideliteJobs },
   { name: 'quartiers', job: QuartierJobs },
   { name: 'ligues', job: LeagueJobs },
+  { name: 'plans', job: PlanJobs },
+  { name: 'seance', job: SeanceJobs },
 ];

@@ -27,12 +27,16 @@ export interface Profile {
   avatarCheckedAt?: string | null;
   /** « Montrer mes habitudes » (spéc §25) ; absent : activé. */
   showHabits?: boolean;
+  /** Plans (ADR 0001 §9) : photo prise sur le moment et contrôlée (verdict `ok`) ; null : ni poser, ni s'asseoir. */
+  selfieVerifiedAt?: string | null;
+  /** Plans : « Tu es » répondu (inscription ou changement). */
+  genderSetAt?: string | null;
 }
 
 export type ProfilePatch = Partial<
   Pick<
     Profile,
-    'displayName' | 'avatarPath' | 'welcomeSentAt' | 'gender' | 'locale' | 'discreet' | 'locationConsentAt' | 'reviewWorld' | 'avatarCheckedAt' | 'showHabits'
+    'displayName' | 'avatarPath' | 'welcomeSentAt' | 'gender' | 'locale' | 'discreet' | 'locationConsentAt' | 'reviewWorld' | 'avatarCheckedAt' | 'showHabits' | 'selfieVerifiedAt' | 'genderSetAt'
   >
 >;
 

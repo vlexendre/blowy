@@ -1,0 +1,574 @@
+/**
+ * Cas d'usage des plans (docs/adr/0001-plans.md §4) : le Quartier, mes plans, la fiche, poser, « J’en suis », « Me
+ * retirer », annuler, le chat du plan, le lendemain, les lieux, les cinq questions, la page publique, `Me.plans`, et
+ * le plan tendu en fin de séance. Les règles viennent de `@blowy/domain` (`plans/`) ; la tablée ne s'écrit que par
+ * `PlanTable` ; « qui voit qui » ne passe que par `Audience`.
+ */
+import { Inject, Injectable } from '@nestjs/common';
+import { cityName, plansText, refusedText, zoneLabel } from '@blowy/content';
+import type {
+  MePlans,
+  MyPlan,
+  MyPlans,
+  PlaceItem,
+  PlanAfter,
+  PlanAfterBody,
+  PlanCard,
+  PlanDetail,
+  PlanMessage,
+  PlanMessages,
+  PlansHome,
+  PlansQuery,
+  PosePlanBody,
+  PublicPlan,
+  Places,
+  PlacesQuery,
+  Tastes,
+  TastesBody,
+} from '@blowy/contract';
+import {
+  type Locale,
+  type ModerationCategory,
+  LIVE_PLAN_STATUSES,
+  PLAN_CITIES,
+  PLAN_CITY_AREAS,
+  PLAN_LIMITS,
+  PLAN_WINDOWS,
+  TASTE_QUESTION_IDS,
+  TASTE_QUESTIONS,
+  type PlanCity,
+  type PosedPlan,
+  type MySeatOnPlan,
+  addDays,
+  afterDueAt,
+  canPose,
+  canSit,
+  canStillSit,
+  canUseWomenOnly,
+  capacityAllowed,
+  cellOf,
+  cellsAround,
+  chatErasesAt,
+  chatOpen,
+  checkPlanTitle,
+  classifyText,
+  dayOf,
+  decideModeration,
+  distanceBand,
+  distanceKm,
+  entitlements,
+  isActiveSeat,
+  isPlanTerminal,
+  isTasteChoice,
+  minTable,
+  nextPlanStatus,
+  planCityOfZone,
+  planMoment,
+  planSchedule,
+  tableOf,
+  tastesDone,
+  zoneById,
+} from '@blowy/domain';
+import { DomainError } from '../../../shared/errors';
+import { ReportDesk } from '../../moderation/report-desk';
+import type { Profile } from '../../me/ports';
+import { PlanPresenter } from '../interface/plan.presenter';
+import type { PlanMessageRecord, PlanRecord } from '../ports';
+import { PlanTable } from './plan-table';
+import { type LoadedPlan, type PlanViewer, PlansCore } from './plans-core';
+
+/** Plans lus pour le Quartier (une ville, une semaine). */
+const HOME_SCAN = 400;
+/** Messages par page du chat. */
+const CHAT_PAGE = 40;
+/** Lieux rendus par une recherche. */
+const PLACES_MAX = 60;
+/** Rayon de recherche des lieux autour d'une zone (km). */
+const PLACES_RADIUS_KM = 3;
+/** Heure locale qui sert à dire « Confirmé dès 2 ou 3 » dans la liste des lieux (un début avant 22 h). */
+const PLACE_HINT_HOUR = 20;
+/** Plans posés relus pour le quota (une semaine et un jour de marge). */
+const QUOTA_LOOKBACK_DAYS = 8;
+const EXCERPT = 120;
+
+const CITY_LABEL: Record<PlanCity, string> = { paris: 'Paris', lyon: 'Lyon', marseille: 'Marseille', bordeaux: 'Bordeaux', lille: 'Lille' };
+/** Motif d'un signalement automatique (même table que le chat des liens et des groupes). */
+const reasonOf = (c: ModerationCategory | null): string => (c === 'minor_sexual' ? 'mineur' : c === 'insult' || c === 'threat' || c === 'hate' ? 'harcelement' : 'contenu_inapproprie');
+const excerpt = (text: string): string => (text.length > EXCERPT ? `${text.slice(0, EXCERPT - 1)}…` : text);
+
+@Injectable()
+export class PlansUseCases {
+  constructor(
+    @Inject(PlansCore) private readonly core: PlansCore,
+    @Inject(PlanTable) private readonly table: PlanTable,
+    @Inject(PlanPresenter) private readonly presenter: PlanPresenter,
+    @Inject(ReportDesk) private readonly desk: ReportDesk,
+  ) {}
+
+  // ── Lecture ────────────────────────────────────────────────────────────────
+  /** Plans vivants d'une ville, visibles par `viewer`, pas encore commencés (les miens à part). */
+  private async cityPlans(viewer: PlanViewer, city: PlanCity): Promise<{ others: LoadedPlan[]; mine: LoadedPlan[] }> {
+    const area = PLAN_CITY_AREAS[city];
+    const today = this.core.today();
+    const rows = await this.core.plans.listLive(cellsAround(area.center, area.radiusKm), today, addDays(today, 6), HOME_SCAN);
+    const visible = await this.core.visible(viewer.profile, await this.core.loadMany(rows));
+    const now = this.core.now();
+    const me = viewer.profile.id;
+    const isMine = (l: LoadedPlan) => l.plan.hostId === me || !!this.core.mySeat(l, me);
+    return {
+      others: visible.filter((l) => !isMine(l) && canStillSit(l.plan.startsAt, now) && planMoment(l.plan, now) !== null),
+      mine: visible.filter(isMine),
+    };
+  }
+
+  /** Mes plans en cours : vivants, ou finis dont le chat n'est pas encore effacé. */
+  private async myLoaded(viewer: PlanViewer): Promise<LoadedPlan[]> {
+    const me = viewer.profile.id;
+    const seats = await this.core.seats.listForUser(me, ['pending', 'confirmed']);
+    const plans = (await this.core.plans.findMany([...new Set(seats.map((s) => s.planId))])).filter(
+      (p) => LIVE_PLAN_STATUSES.includes(p.status) || (p.status === 'ended' && p.chatErasedAt === null),
+    );
+    const loaded = await this.core.visible(viewer.profile, await this.core.loadMany(plans));
+    return loaded.sort((a, b) => a.plan.startsAt.localeCompare(b.plan.startsAt));
+  }
+
+  async home(userId: string, query: PlansQuery, locale: Locale): Promise<PlansHome> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const city = query.city ?? viewer.city;
+    if (city !== viewer.city && !viewer.plus) throw new DomainError('forbidden');
+    const moment = query.moment ?? 'tonight';
+    const now = this.core.now();
+    const { others } = await this.cityPlans(viewer, city);
+    const ranked = await this.presenter.rank(viewer, others);
+    const inMoment = ranked.filter((l) => planMoment(l.plan, now) === moment);
+    const ctx = await this.presenter.context(inMoment.flatMap((l) => (l.plan.hostId ? [l.plan.hostId] : [])));
+    const plans = inMoment.flatMap((l) => {
+      const card = this.presenter.card(viewer, l, ctx);
+      return card ? [card] : [];
+    });
+    await this.recordShowings(userId, plans);
+    const zone = city === viewer.city && viewer.zone ? viewer.zone : null;
+    return {
+      city,
+      cityOpen: viewer.cityOpen,
+      cities: PLAN_CITIES.map((id) => ({ id, name: cityName(CITY_LABEL[id], locale), mine: id === viewer.city, open: id === viewer.city || viewer.plus })),
+      zone: zone ? { id: zone.id, name: zoneLabel(zone, locale) } : { id: city, name: cityName(CITY_LABEL[city], locale) },
+      moment,
+      counts: {
+        tonight: others.filter((l) => planMoment(l.plan, now) === 'tonight').length,
+        weekend: others.filter((l) => planMoment(l.plan, now) === 'weekend').length,
+      },
+      featured: null,
+      plans,
+      mine: await this.presenter.mine(viewer, await this.myLoaded(viewer), locale),
+    };
+  }
+
+  /** La tournée : chaque plan montré à quelqu'un est compté une fois (nombre réel). */
+  private async recordShowings(userId: string, cards: readonly PlanCard[], featured = false): Promise<void> {
+    const at = this.core.stamp();
+    for (const c of cards) await this.core.showings.record({ planId: c.id, userId, featured, shownAt: at, pushedAt: null });
+  }
+
+  async mine(userId: string, locale: Locale): Promise<MyPlans> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    return { plans: await this.presenter.mine(viewer, await this.myLoaded(viewer), locale) };
+  }
+
+  async detail(userId: string, planId: string, locale: Locale): Promise<PlanDetail> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    return this.presenter.detail(viewer, await this.core.visibleOne(viewer.profile, planId), locale);
+  }
+
+  // ── Poser, s'asseoir ───────────────────────────────────────────────────────
+  /** Ni poser ni s'asseoir sans « Tu es », les 5 questions et la photo contrôlée. */
+  private ready(viewer: PlanViewer): void {
+    if (!viewer.profile.genderSetAt || !tastesDone(Object.keys(viewer.tastes))) throw new DomainError('profile_incomplete');
+    if (!viewer.profile.selfieVerifiedAt) throw new DomainError('photo_required');
+  }
+
+  /** Mes places actives (pour `canSit`), avec le statut de leur plan. */
+  private async mySeatsOnPlans(userId: string): Promise<MySeatOnPlan[]> {
+    const seats = await this.core.seats.listForUser(userId, ['pending', 'confirmed']);
+    const plans = await this.core.plans.findMany([...new Set(seats.map((s) => s.planId))]);
+    const byId = new Map(plans.map((p) => [p.id, p]));
+    return seats.flatMap((s) => {
+      const p = byId.get(s.planId);
+      return p ? [{ planId: p.id, localDay: p.localDay, startsAt: p.startsAt, planStatus: p.status, seatStatus: s.status }] : [];
+    });
+  }
+
+  /** Plans posés récemment, pour le quota (un plan sans invité, annulé, ne compte pas). */
+  private async posed(userId: string): Promise<PosedPlan[]> {
+    const since = new Date(this.core.now().getTime() - QUOTA_LOOKBACK_DAYS * 86_400_000).toISOString();
+    const plans = await this.core.plans.listByHost(userId, since);
+    const seats = await this.core.seats.listForPlans(plans.map((p) => p.id));
+    return plans.map((p) => ({
+      posedOn: dayOf(new Date(p.createdAt)),
+      status: p.status,
+      hadGuest: seats.some((s) => s.planId === p.id && s.role === 'guest'),
+    }));
+  }
+
+  async pose(userId: string, body: PosePlanBody, locale: Locale): Promise<PlanDetail> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    this.ready(viewer);
+    const womenOnly = body.womenOnly === true;
+    if (womenOnly && !canUseWomenOnly(viewer.profile.gender)) throw new DomainError('forbidden');
+    const title = checkPlanTitle(body.title, viewer.profile.locale, { womenOnly });
+    if (!title.ok) {
+      const reason = title.reason;
+      throw new DomainError('title_refused', (l) => plansText.in(l).titleRefused[reason]);
+    }
+    const place = await this.core.places.find(body.placeId);
+    if (!place || place.status !== 'listed' || (place.city !== viewer.city && !viewer.plus)) throw new DomainError('place_unlisted');
+    const now = this.core.now();
+    const schedule = planSchedule({ now, timeZone: place.timezone, day: body.day, time: body.time });
+    if (!schedule.ok) throw new DomainError('plan_too_late');
+    const min = minTable(place.kind, Math.floor(schedule.localStartMinutes / 60));
+    if (!capacityAllowed(body.capacity, min)) throw new DomainError('invalid');
+    const quota = canPose({ plus: viewer.plus, today: this.core.today(), posed: await this.posed(userId) });
+    if (!quota.allowed) throw new DomainError('plan_limit');
+    const id = this.core.ids.uuid();
+    const sit = canSit({ plan: { id, localDay: schedule.localDay, startsAt: schedule.startsAt }, mine: await this.mySeatsOnPlans(userId) });
+    if (!sit.allowed) throw new DomainError('join_limit');
+    const at = now.toISOString();
+    const plan: PlanRecord = {
+      id,
+      hostId: userId,
+      placeId: place.id,
+      zoneId: place.zoneId,
+      cell: cellOf({ lat: place.lat, lng: place.lng }),
+      title: title.title,
+      startsAt: schedule.startsAt,
+      localDay: schedule.localDay,
+      timezone: place.timezone,
+      capacity: body.capacity,
+      womenOnly,
+      minTable: min,
+      status: 'open',
+      endReason: null,
+      seatsVersion: 0,
+      titleReview: 'pending',
+      titleRisk: 0,
+      titleReviewedAt: null,
+      titleReviewedBy: null,
+      shareCode: null,
+      confirmedAt: null,
+      endedAt: null,
+      afterNotifiedAt: null,
+      chatErasedAt: null,
+      tookPlace: null,
+      reviewWorld: viewer.profile.reviewWorld ?? null,
+      createdAt: at,
+    };
+    await this.core.plans.create(plan);
+    // Le code de partage ne bloque jamais la pose : s'il est pris, le plan ne se partage pas.
+    if (!plan.reviewWorld) await this.core.plans.setShareCode(id, this.core.ids.code());
+    await this.core.seats.take(id, userId, 'host', at);
+    const outcome = await this.table.settle(id);
+    if (!outcome) throw new DomainError('not_found');
+    return this.presenter.detail(viewer, outcome.loaded, locale);
+  }
+
+  async join(userId: string, planId: string, locale: Locale): Promise<PlanDetail> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const loaded = await this.core.visibleOne(viewer.profile, planId);
+    // Idempotent : déjà assis (ou c'est mon plan), rien ne change.
+    if (loaded.plan.hostId === userId || this.core.mySeat(loaded, userId)) return this.presenter.detail(viewer, loaded, locale);
+    this.ready(viewer);
+    const { plan } = loaded;
+    if (isPlanTerminal(plan.status) || !canStillSit(plan.startsAt, this.core.now())) throw new DomainError('conflict');
+    const sit = canSit({ plan, mine: await this.mySeatsOnPlans(userId) });
+    if (!sit.allowed) throw new DomainError('join_limit');
+    const taken = await this.core.seats.take(plan.id, userId, 'guest', this.core.stamp());
+    if (taken === 'full') throw new DomainError('plan_full');
+    // Place retirée (modération, blocage) ou plan disparu : rien n'est dit de plus.
+    if (taken === 'closed' || taken === 'missing') throw new DomainError('not_found');
+    const outcome = await this.table.settle(plan.id);
+    if (!outcome) throw new DomainError('not_found');
+    return this.presenter.detail(viewer, outcome.loaded, locale);
+  }
+
+  async leave(userId: string, planId: string, locale: Locale): Promise<PlanDetail> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const loaded = await this.core.visibleOne(viewer.profile, planId);
+    if (loaded.plan.hostId === userId) throw new DomainError('forbidden');
+    if (!this.core.mySeat(loaded, userId) || isPlanTerminal(loaded.plan.status)) return this.presenter.detail(viewer, loaded, locale);
+    const outcome = await this.table.leave(loaded, userId, 'left');
+    return this.presenter.detail(viewer, outcome?.loaded ?? loaded, locale);
+  }
+
+  async cancel(userId: string, planId: string, locale: Locale): Promise<PlanDetail> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const loaded = await this.core.visibleOne(viewer.profile, planId);
+    if (loaded.plan.hostId !== userId) throw new DomainError('forbidden');
+    const change = nextPlanStatus(loaded.plan, { kind: 'host_cancel' });
+    if (change.changed) await this.core.plans.update(planId, { status: change.status, endReason: change.endReason, endedAt: this.core.stamp() }, loaded.plan.status);
+    return this.presenter.detail(viewer, (await this.core.load(planId)) ?? loaded, locale);
+  }
+
+  // ── Chat du plan ───────────────────────────────────────────────────────────
+  /** Le chat n'est lu et écrit que par une place confirmée (qui pose compris, une fois la tablée confirmée). */
+  private async chatSeat(viewer: PlanViewer, planId: string): Promise<{ loaded: LoadedPlan; open: boolean }> {
+    const loaded = await this.core.visibleOne(viewer.profile, planId);
+    const seat = this.core.mySeat(loaded, viewer.profile.id);
+    if (!seat || seat.status !== 'confirmed') throw new DomainError('forbidden');
+    const { plan } = loaded;
+    const open = plan.chatErasedAt === null && chatOpen(plan.localDay, plan.timezone, this.core.now()) && plan.status !== 'cancelled' && plan.status !== 'removed';
+    return { loaded, open };
+  }
+
+  async messages(userId: string, planId: string, before: string | null, locale: Locale): Promise<PlanMessages> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const { loaded, open } = await this.chatSeat(viewer, planId);
+    const erasesAt = chatErasesAt(loaded.plan.localDay, loaded.plan.timezone);
+    if (!open) return { messages: [], nextBefore: null, erasesAt, closed: true };
+    const rows = await this.core.messages.page(planId, before, CHAT_PAGE);
+    return {
+      messages: await this.presenter.messages(viewer, loaded, rows, locale),
+      nextBefore: rows.length === CHAT_PAGE ? (rows[rows.length - 1]?.createdAt ?? null) : null,
+      erasesAt,
+      closed: false,
+    };
+  }
+
+  async send(userId: string, planId: string, text: string, clientId: string | undefined, locale: Locale): Promise<PlanMessage> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const { loaded, open } = await this.chatSeat(viewer, planId);
+    if (!open) throw new DomainError('plan_chat_closed');
+    const verdict = classifyText(text, viewer.profile.locale);
+    const decision = decideModeration('message', verdict);
+    if (decision.outcome === 'block') {
+      await this.desk.file({
+        reporter: null,
+        targetUser: userId,
+        reason: reasonOf(decision.category),
+        details: `Message du chat d’un plan non envoyé : « ${excerpt(text)} »`,
+        source: 'filter',
+        category: decision.category,
+        explicitMinor: verdict.explicitMinor,
+      });
+      const category = decision.category;
+      throw new DomainError('content_refused', (l) => refusedText(l, 'message', category));
+    }
+    const at = this.core.stamp();
+    const record: PlanMessageRecord = { id: this.core.ids.uuid(), planId, authorKind: 'user', authorId: userId, kind: 'text', body: text, event: null, eventVars: {}, createdAt: at };
+    await this.core.messages.add([record]);
+    await this.core.seats.update(planId, userId, { lastReadAt: at });
+    if (decision.outcome === 'flag') {
+      await this.desk.file({ reporter: null, targetUser: userId, reason: reasonOf(decision.category), details: `Chat d’un plan : « ${excerpt(text)} »`, source: 'filter', category: decision.category });
+    }
+    const [message] = await this.presenter.messages(viewer, loaded, [record], locale);
+    if (!message) throw new DomainError('internal');
+    return clientId ? { ...message, clientId } : message;
+  }
+
+  async read(userId: string, planId: string): Promise<void> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    await this.chatSeat(viewer, planId);
+    await this.core.seats.update(planId, userId, { lastReadAt: this.core.stamp() });
+  }
+
+  // ── Le lendemain ───────────────────────────────────────────────────────────
+  /** Le lendemain n'existe que pour une place qui a été confirmée. */
+  private async afterSeat(viewer: PlanViewer, planId: string): Promise<{ loaded: LoadedPlan; open: boolean; people: Profile[] }> {
+    const loaded = await this.core.visibleOne(viewer.profile, planId);
+    const me = viewer.profile.id;
+    const mine = loaded.seats.find((s) => s.userId === me);
+    if (!mine || mine.confirmedAt === null || mine.status === 'removed') throw new DomainError('not_found');
+    const { plan } = loaded;
+    const now = this.core.now();
+    const from = Date.parse(plan.startsAt);
+    const until = Date.parse(afterDueAt(addDays(plan.localDay, PLAN_WINDOWS.afterOpenDays - 1), plan.timezone));
+    const open = (plan.status === 'ended' || plan.status === 'confirmed') && now.getTime() >= from && now.getTime() < until;
+    const others = loaded.seats.filter((s) => s.userId !== me && s.confirmedAt !== null && s.status !== 'removed').map((s) => s.userId);
+    const people = await this.core.audience.visible(me, others, 'table');
+    return { loaded, open, people };
+  }
+
+  async after(userId: string, planId: string): Promise<PlanAfter> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const { loaded, open, people } = await this.afterSeat(viewer, planId);
+    const [sent, ctx] = await Promise.all([this.core.hellos.listFrom(planId, userId), this.presenter.context(people.map((p) => p.id))]);
+    // Le lendemain, les visages redeviennent flous (`tableFace` : nets jusqu'à l'effacement du chat seulement).
+    const blurs = await this.presenter.blurred(people);
+    const mine = loaded.seats.find((s) => s.userId === userId);
+    return {
+      plan: { id: loaded.plan.id, title: loaded.plan.title, localDay: loaded.plan.localDay, kind: loaded.place.kind },
+      feeling: mine?.feeling ?? null,
+      people: people.flatMap((p) => {
+        const pet = ctx.pets.get(p.id);
+        return pet ? [{ userId: p.id, displayName: p.displayName, avatarUrl: blurs.get(p.id) ?? null, pet, helloSent: sent.some((h) => h.toUser === p.id) }] : [];
+      }),
+      open,
+    };
+  }
+
+  async postAfter(userId: string, planId: string, body: PlanAfterBody): Promise<PlanAfter> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const { open, people } = await this.afterSeat(viewer, planId);
+    if (!open) throw new DomainError('conflict');
+    const at = this.core.stamp();
+    if (body.feeling) await this.core.seats.update(planId, userId, { feeling: body.feeling, feelingAt: at });
+    const allowed = new Set(people.map((p) => p.id));
+    for (const to of body.hellos ?? []) {
+      if (!allowed.has(to)) throw new DomainError('not_found');
+      // Bonjour mutuel : le lien naît au lot 2 (`Link.originPlan`) ; ici, le bonjour est rangé.
+      await this.core.hellos.add({ planId, fromUser: userId, toUser: to, createdAt: at });
+    }
+    return this.after(userId, planId);
+  }
+
+  // ── Lieux ──────────────────────────────────────────────────────────────────
+  async searchPlaces(userId: string, query: PlacesQuery): Promise<Places> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const zone = query.near ? zoneById(query.near) : viewer.zone;
+    if (query.near && !zone) throw new DomainError('not_found');
+    const city = zone ? (planCityOfZone(zone) ?? viewer.city) : viewer.city;
+    if (city !== viewer.city && !viewer.plus) throw new DomainError('forbidden');
+    const center = zone?.center ?? PLAN_CITY_AREAS[city].center;
+    const found = await this.core.places.searchListed(cellsAround(center, PLACES_RADIUS_KM), query.q?.trim() || null, PLACES_MAX);
+    const items: PlaceItem[] = found
+      .filter((p) => p.city === city)
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        kind: p.kind,
+        street: p.street,
+        band: viewer.home ? distanceBand(distanceKm(viewer.home, { lat: p.lat, lng: p.lng })) : 'autour',
+        minTable: minTable(p.kind, PLACE_HINT_HOUR),
+      }));
+    return { places: items };
+  }
+
+  // ── Les cinq questions ─────────────────────────────────────────────────────
+  async tastes(userId: string, locale: Locale): Promise<Tastes> {
+    this.core.assertPlansBuild();
+    await this.core.profile(userId);
+    const answers = await this.core.tastes.listForUser(userId);
+    const t = plansText.in(locale);
+    const mine = Object.fromEntries(answers.filter((a) => isTasteChoice(a.questionId, a.choice)).map((a) => [a.questionId, a.choice]));
+    return {
+      questions: TASTE_QUESTION_IDS.map((id) => {
+        const q = t.tastes[id];
+        return {
+          id,
+          text: q.text,
+          choices: (TASTE_QUESTIONS[id] as readonly string[]).map((c) => {
+            const choice = (q.choices as Record<string, { label: string; hint: string }>)[c];
+            return { id: c, label: choice?.label ?? c, hint: choice?.hint ?? null };
+          }),
+        };
+      }),
+      answers: mine,
+      done: tastesDone(Object.keys(mine)),
+      daily: null,
+      summary: TASTE_QUESTION_IDS.flatMap((id) => {
+        const c = mine[id];
+        const line = c ? (t.summary[id] as Record<string, string>)[c] : undefined;
+        return line ? [line] : [];
+      }),
+    };
+  }
+
+  async answerTastes(userId: string, body: TastesBody, locale: Locale): Promise<Tastes> {
+    this.core.assertPlansBuild();
+    await this.core.profile(userId);
+    if (body.answers.some((a) => !isTasteChoice(a.questionId, a.choice))) throw new DomainError('invalid');
+    if (new Set(body.answers.map((a) => a.questionId)).size !== body.answers.length) throw new DomainError('invalid');
+    const today = this.core.today();
+    await this.core.tastes.put(body.answers.map((a) => ({ userId, questionId: a.questionId, choice: a.choice, source: 'onboarding', answeredOn: today })));
+    return this.tastes(userId, locale);
+  }
+
+  // ── Page publique d'un plan partagé ────────────────────────────────────────
+  async publicPlan(code: string, locale: Locale): Promise<PublicPlan> {
+    const plan = await this.core.plans.findByShareCode(code);
+    if (!plan || plan.reviewWorld || !plan.hostId) throw new DomainError('not_found');
+    const host = await this.core.audience.publiclyVisible(await this.core.profiles.findById(plan.hostId));
+    if (!host) throw new DomainError('not_found');
+    const loaded = (await this.core.loadMany([plan]))[0];
+    if (!loaded) throw new DomainError('not_found');
+    const now = this.core.now();
+    const active = tableOf(loaded.seats);
+    const ctx = await this.presenter.context(active.map((s) => s.userId));
+    const zone = zoneById(plan.zoneId);
+    const open = LIVE_PLAN_STATUSES.includes(plan.status) && canStillSit(plan.startsAt, now);
+    return {
+      title: plan.title,
+      startsAt: plan.startsAt,
+      localDay: plan.localDay,
+      moment: planMoment(plan, now),
+      kind: loaded.place.kind,
+      zone: { id: plan.zoneId, name: zone ? zoneLabel(zone, locale) : plan.zoneId },
+      seatsTaken: active.length,
+      capacity: plan.capacity,
+      pets: open ? active.flatMap((s) => (ctx.pets.get(s.userId) ? [ctx.pets.get(s.userId)!] : [])) : [],
+      open,
+    };
+  }
+
+  // ── Ailleurs dans l'app ────────────────────────────────────────────────────
+  /** `Me.plans` : ce qu'il faut pour entrer dans Plans, et les limites du moment. */
+  async mePlans(profile: Profile, plus: boolean): Promise<MePlans> {
+    const [answers, posed] = await Promise.all([this.core.tastes.listForUser(profile.id), this.posed(profile.id)]);
+    const quota = canPose({ plus, today: this.core.today(), posed });
+    return {
+      photoVerifiedAt: profile.selfieVerifiedAt ?? null,
+      genderSetAt: profile.genderSetAt ?? null,
+      tastesDone: tastesDone(answers.filter((a) => isTasteChoice(a.questionId, a.choice)).map((a) => a.questionId)),
+      limits: { posePer: entitlements(plus).plansPosed, canPose: quota.allowed, poseNextOn: quota.nextOn, seatsPerPlanDay: PLAN_LIMITS.seatsPerPlanDay },
+    };
+  }
+
+  /**
+   * Fin de la séance du jour : le plan que le minimoa tend ce soir dans ma ville (le premier de la mise en avant), sa
+   * phrase et combien d'autres il y a ; et mon plan confirmé de ce soir, s'il existe.
+   */
+  async tonight(userId: string, locale: Locale): Promise<{ tonight: { plan: PlanCard; why: string | null; others: number } | null; mine: MyPlan | null }> {
+    const viewer = await this.core.viewer(userId);
+    const now = this.core.now();
+    const { others } = await this.cityPlans(viewer, viewer.city);
+    const tonightPlans = await this.presenter.rank(
+      viewer,
+      others.filter((l) => planMoment(l.plan, now) === 'tonight'),
+    );
+    const first = tonightPlans[0];
+    let tonight: { plan: PlanCard; why: string | null; others: number } | null = null;
+    if (first) {
+      const ctx = await this.presenter.context(first.plan.hostId ? [first.plan.hostId] : []);
+      const card = this.presenter.card(viewer, first, ctx);
+      if (card) {
+        await this.recordShowings(userId, [card]);
+        tonight = { plan: card, why: this.presenter.why(viewer, first, locale), others: tonightPlans.length - 1 };
+      }
+    }
+    const today = this.core.today();
+    const myTonight = (await this.myLoaded(viewer)).filter(
+      (l) => l.plan.status === 'confirmed' && l.plan.localDay === today && this.core.mySeat(l, userId)?.status === 'confirmed',
+    );
+    const [mine] = await this.presenter.mine(viewer, myTonight.slice(0, 1), locale);
+    return { tonight, mine: mine ?? null };
+  }
+
+  /** Place à la tablée qui n'est plus visible pour les autres (suspension) : retirée, la tablée recalculée. */
+  async removeSeat(planId: string, userId: string): Promise<void> {
+    const loaded = await this.core.load(planId);
+    if (!loaded || !loaded.seats.some((s) => s.userId === userId && isActiveSeat(s.status))) return;
+    await this.table.leave(loaded, userId, 'removed');
+  }
+}

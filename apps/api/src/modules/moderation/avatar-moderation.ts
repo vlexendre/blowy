@@ -33,11 +33,11 @@ export class AvatarModeration {
     const now = this.clock.now().toISOString();
     if (verdict.kind === 'unchecked') return 'unchecked';
     if (verdict.kind === 'ok' || verdict.kind === 'unreadable') {
-      if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarCheckedAt: now });
+      if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarCheckedAt: now, selfieVerifiedAt: now });
       return 'ok';
     }
     // Le profil d'abord : une vignette que le minuteur écrirait pendant ce temps s'efface d'elle-même (`AvatarBlurs.make`).
-    if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarPath: null, avatarCheckedAt: now });
+    if (profile.avatarPath === path) await this.profiles.update(profile.id, { avatarPath: null, avatarCheckedAt: now, selfieVerifiedAt: null });
     await this.storage.remove([path]);
     await this.blurs.remove(path);
     await this.desk.file({

@@ -29,6 +29,7 @@ import { CheminController } from './interface/chemin.controller';
     CheminDailyPush,
     { provide: DAILY_PUSH_SOURCE, useExisting: CheminDailyPush },
   ],
-  exports: [CheminService],
+  // Le contenu du catalogue sert aussi à la séance du jour commune (`modules/seance`).
+  exports: [CheminService, CheminContentService],
 })
 export class CheminModule {}

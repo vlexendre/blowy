@@ -1,0 +1,151 @@
+/**
+ * La séance du jour commune (docs/adr/0001-plans.md, Correction C2) : `GetDailySeance` et `AnswerDailySeance`. La même
+ * étape, les mêmes 5 questions, dans le même ordre, pour tout le monde ; gelée dans `daily_seances` la veille (minuteur)
+ * ou à la première lecture. « Je passe » ne compte pour rien. Chaque réponse alimente la vision (source `daily`), et la
+ * fin de séance tend un plan de ce soir (`PlansUseCases.tonight`).
+ */
+import { Inject, Injectable } from '@nestjs/common';
+import { cheminText } from '@blowy/content';
+import type { DailySeance, SeanceAnswersBody, SeanceResult } from '@blowy/contract';
+import {
+  type Day,
+  type Locale,
+  type VisionAxis,
+  type VisionSignal,
+  answerValue,
+  dayOf,
+  revelationOf,
+  seanceComplete,
+  seanceOfDay,
+  seanceSteps,
+} from '@blowy/domain';
+import type { Env } from '../../../config/env';
+import type { Clock } from '../../../shared/clock';
+import type { ClientAppInfo } from '../../../shared/client-app';
+import { DomainError } from '../../../shared/errors';
+import { hasPlans } from '../../../shared/plans-build';
+import { seedOf } from '../../../shared/seed';
+import { CLOCK, ENV, PETS, PROFILES } from '../../../shared/tokens';
+import { CheminContentService, renderCheminQuestion, toDomainQuestion } from '../../chemin/application/chemin-content';
+import { inLocale } from '../../chemin/ports';
+import type { ProfilesRepository } from '../../me/ports';
+import type { PetsRepository } from '../../pets/ports';
+import { PlansUseCases } from '../../plans/application/plans.usecases';
+import { VisionRecorder } from '../../vision/application/vision-recorder';
+import type { DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository } from '../ports';
+import { DAILY_SEANCES, SEANCE_ANSWERS } from '../tokens';
+
+@Injectable()
+export class SeanceService {
+  constructor(
+    @Inject(DAILY_SEANCES) private readonly seances: DailySeancesRepository,
+    @Inject(SEANCE_ANSWERS) private readonly answers: SeanceAnswersRepository,
+    @Inject(CheminContentService) private readonly content: CheminContentService,
+    @Inject(VisionRecorder) private readonly vision: VisionRecorder,
+    @Inject(PlansUseCases) private readonly plans: PlansUseCases,
+    @Inject(PROFILES) private readonly profiles: ProfilesRepository,
+    @Inject(PETS) private readonly pets: PetsRepository,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(ENV) private readonly env: Env,
+  ) {}
+
+  today(): Day {
+    return dayOf(this.clock.now());
+  }
+
+  /** La séance gelée d'un jour ; écrite à la première lecture si le minuteur ne l'a pas encore fait. Null : rien à servir. */
+  async frozen(day: Day): Promise<DailySeanceRecord | null> {
+    const existing = await this.seances.find(day);
+    if (existing) return existing;
+    const live = await this.content.live();
+    const step = seanceOfDay(seanceSteps(live.catalogue), day);
+    if (!step) return null;
+    return this.seances.freeze({ day, stepId: step.stepId, questionIds: [...step.questionIds], createdAt: this.clock.now().toISOString() });
+  }
+
+  private assertPlansBuild(client: ClientAppInfo): void {
+    if (!hasPlans(this.env.appVersions, client)) throw new DomainError('not_found');
+  }
+
+  async get(userId: string, locale: Locale, client: ClientAppInfo): Promise<DailySeance> {
+    this.assertPlansBuild(client);
+    const [profile, pet] = await Promise.all([this.profiles.findById(userId), this.pets.findByOwner(userId)]);
+    if (!profile || !pet) throw new DomainError('not_onboarded');
+    const day = this.today();
+    const [seance, live, mine] = await Promise.all([this.frozen(day), this.content.live(), this.answers.listForDay(userId, day)]);
+    const mascot = this.env.mascots[pet.species] ?? null;
+    const t = cheminText.in(locale).session;
+    const intro = (t.intro[seedOf('seance-intro', day) % t.intro.length] ?? t.intro[0]!)(pet.name);
+    if (!seance) return { day, state: 'todo', title: '', intro, questions: [], mascot };
+    const step = live.steps.get(seance.stepId);
+    const caps = { build: client.build, formats: null };
+    const questions = seance.questionIds.flatMap((id) => {
+      const q = live.questions.get(id);
+      return q ? [renderCheminQuestion(q, toDomainQuestion(q).format, false, locale, caps)] : [];
+    });
+    return {
+      day,
+      state: seanceComplete(seance.questionIds, mine) ? 'done' : 'todo',
+      title: step ? inLocale(step.texts, locale).title : '',
+      intro,
+      questions: questions.slice(0, 5),
+      mascot,
+    };
+  }
+
+  async answer(userId: string, body: SeanceAnswersBody, locale: Locale, client: ClientAppInfo): Promise<SeanceResult> {
+    this.assertPlansBuild(client);
+    if (!(await this.profiles.findById(userId))) throw new DomainError('not_onboarded');
+    const day = this.today();
+    // La séance d'hier ne se rattrape pas (la même pour tout le monde, le jour même).
+    if (body.day !== day) throw new DomainError('conflict');
+    const seance = await this.frozen(day);
+    if (!seance) throw new DomainError('not_found');
+    const existing = await this.answers.listForDay(userId, day);
+    if (seanceComplete(seance.questionIds, existing)) return this.result(userId, day, existing, true, locale);
+
+    const given = new Map(body.answers.map((a) => [a.questionId, a]));
+    if (given.size !== body.answers.length || given.size !== seance.questionIds.length || !seance.questionIds.every((id) => given.has(id)))
+      throw new DomainError('invalid');
+    const live = await this.content.live();
+    const at = this.clock.now().toISOString();
+    const rows: SeanceAnswerRecord[] = [];
+    for (const id of seance.questionIds) {
+      const a = given.get(id)!;
+      const content = live.questions.get(id);
+      if (!content) throw new DomainError('invalid');
+      if (a.skipped) {
+        if (a.optionId !== undefined || a.value !== undefined) throw new DomainError('invalid');
+        rows.push({ userId, day, questionId: id, optionId: null, value: null, skipped: true, axis: null, signal: null, answeredAt: at });
+        continue;
+      }
+      const question = toDomainQuestion(content);
+      const signal = answerValue(question, { optionId: a.optionId ?? null, value: a.value ?? null });
+      if (signal === null) throw new DomainError('invalid');
+      rows.push({ userId, day, questionId: id, optionId: a.optionId ?? null, value: a.value ?? null, skipped: false, axis: question.axis, signal, answeredAt: at });
+    }
+    // Une réponse déjà écrite (envoi précédent interrompu) ne change pas : on n'ajoute que les manquantes.
+    const known = new Set(existing.map((r) => r.questionId));
+    const fresh = rows.filter((r) => !known.has(r.questionId));
+    await this.answers.addMissing(fresh);
+    await this.vision.record(
+      userId,
+      fresh.flatMap((r): VisionSignal[] => (r.axis && r.signal !== null ? [{ axis: r.axis as VisionAxis, value: r.signal, source: 'daily', at }] : [])),
+    );
+    return this.result(userId, day, await this.answers.listForDay(userId, day), false, locale);
+  }
+
+  /** Ce que le minimoa a retenu (rien si tout a été passé), le plan de ce soir, mon plan confirmé de ce soir. */
+  private async result(userId: string, day: Day, rows: readonly SeanceAnswerRecord[], alreadyRecorded: boolean, locale: Locale): Promise<SeanceResult> {
+    const counted = rows.flatMap((r) => (!r.skipped && r.axis && r.signal !== null ? [{ axis: r.axis as VisionAxis, value: r.signal }] : []));
+    const rev = revelationOf(counted);
+    const { tonight, mine } = await this.plans.tonight(userId, locale);
+    return {
+      day,
+      alreadyRecorded,
+      learned: rev ? cheminText.in(locale).revelation.axes[rev.axis][rev.side] : null,
+      tonight,
+      mine,
+    };
+  }
+}

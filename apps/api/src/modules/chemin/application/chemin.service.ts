@@ -81,7 +81,7 @@ import {
   inLocale,
 } from '../ports';
 import { CHEMIN_ANSWERS, CHEMIN_PROGRESS, CHEMIN_SESSIONS } from '../tokens';
-import { CheminContentService, type LiveContent, toDomainQuestion } from './chemin-content';
+import { CheminContentService, type LiveContent, renderCheminQuestion, toDomainQuestion } from './chemin-content';
 import { AvatarBlurs } from '../../me/application/avatar-blurs';
 
 const sessionError = (l: Locale): string => cheminText.in(l).errors.session;
@@ -443,32 +443,7 @@ export class CheminService {
     locale: Locale,
     caps: ClientCapabilities,
   ): CheminQuestionDto {
-    const texts = inLocale(q.texts, locale);
-    const domain = toDomainQuestion(q);
-    const options = domain.options.map((o) => {
-      const raw = q.options.find((x) => x.id === o.id);
-      const ot = raw ? inLocale(raw.texts, locale) : { label: o.id, reaction: '' };
-      return {
-        id: o.id,
-        label: ot.label,
-        icon: o.icon,
-        reaction: { text: ot.reaction, animation: deliverableAnimation(o, caps) },
-      };
-    });
-    const slider =
-      format === 'slider' && options.length >= 2
-        ? {
-            min: 0 as const,
-            max: 100 as const,
-            start: 50,
-            reactions: {
-              low: options[0]!.reaction,
-              mid: { text: texts.mid ?? options[0]!.reaction.text, animation: null },
-              high: options[1]!.reaction,
-            },
-          }
-        : null;
-    return { id: q.id, format, text: texts.text, review, options: options.slice(0, 6), slider };
+    return renderCheminQuestion(q, format, review, locale, caps);
   }
 
   // ── Réponses ───────────────────────────────────────────────────────────────

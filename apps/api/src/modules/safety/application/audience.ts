@@ -136,6 +136,12 @@ export class Audience {
     return i.viewerConfirmed && i.seatConfirmed && i.chatOpen ? 'clear' : 'blurred';
   }
 
+  /** Personnes suspendues en ce moment parmi `ids`, lues sans cache (minuteurs : places à retirer). */
+  async suspendedAmong(ids: readonly string[]): Promise<Set<string>> {
+    if (ids.length === 0) return new Set();
+    return new Set(await this.suspensions.activeAmong([...new Set(ids)], this.clock.now().toISOString()));
+  }
+
   /** Compte suspendu en ce moment (cache de 30 s de la garde de compte). */
   async isSuspended(userId: string): Promise<boolean> {
     return this.gate.isSuspended(userId);

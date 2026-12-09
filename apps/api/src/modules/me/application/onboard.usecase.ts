@@ -21,6 +21,8 @@ import { HabitsService } from '../../rituels/application/habits.service';
 import type { OnboardedHook, Profile, ProfilesRepository } from '../ports';
 import { Growth } from '../../growth/application/growth';
 import { Codes } from '../../growth/application/codes';
+import type { TasteAnswersRepository } from '../../plans/ports';
+import { TASTE_ANSWERS } from '../../plans/tokens';
 
 export interface OnboardInput {
   userId: string;
@@ -56,6 +58,7 @@ export class Onboard {
     @Inject(HabitsService) private readonly habits: HabitsService,
     @Inject(Growth) private readonly growth: Growth,
     @Inject(Codes) private readonly codes: Codes,
+    @Inject(TASTE_ANSWERS) private readonly tastes: TasteAnswersRepository,
   ) {}
 
   async execute({ userId, email, body }: OnboardInput): Promise<void> {
@@ -73,7 +76,8 @@ export class Onboard {
     this.filter.checkName('pet_name', body.pet.name, body.locale);
     const nowIso = this.clock.now().toISOString();
     // On ne demande plus ce que les gens cherchent (spéc. §27) : `seeking`, `whom`, `consents.sensitive` d'une ancienne app sont ignorés.
-    const identity = { gender: body.gender };
+    // « Tu es » répondu (plans : ni poser ni s'asseoir sans lui, ADR 0001 §6).
+    const identity = { gender: body.gender, genderSetAt: nowIso };
     if (body.location && !body.consents.location) throw new DomainError('invalid', textOf(visionText, (t) => t.errors.locationConsent));
     // Étape « Tes habitudes » (spéc §25) : habitudes du catalogue, 2 au plus, sans doublon.
     if (body.habits.some((h) => !habitById(h.habitId)) || new Set(body.habits.map((h) => h.habitId)).size !== body.habits.length) {
@@ -86,6 +90,12 @@ export class Onboard {
     // Vision et position avant le pet : refaits à l'identique si l'inscription est reprise.
     if (body.visionAnswers.length > 0) await this.vision.answerTest(userId, body.visionAnswers);
     if (body.location) await this.locations.record(userId, { lat: body.location.latitude, lng: body.location.longitude }, true);
+    // Les 5 questions de l'inscription (builds « Plans ») : « ta première séance », une ligne par question.
+    if (body.tastes) {
+      await this.tastes.put(
+        Object.entries(body.tastes).map(([questionId, choice]) => ({ userId, questionId, choice, source: 'onboarding' as const, answeredOn: today })),
+      );
+    }
     const petName = cleanPetName(body.pet.name);
     if (!petName) throw new DomainError('invalid', errorText('petNameEmpty'));
     const gauges = startingGauges(body.quiz);
@@ -136,7 +146,7 @@ export class Onboard {
     }
   }
 
-  private async createProfile(userId: string, body: OnboardBody, identity: Pick<Profile, 'gender'>): Promise<Profile> {
+  private async createProfile(userId: string, body: OnboardBody, identity: Pick<Profile, 'gender' | 'genderSetAt'>): Promise<Profile> {
     const now = this.clock.now().toISOString();
     const profile: Profile = {
       id: userId,
