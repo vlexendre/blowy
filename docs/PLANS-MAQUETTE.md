@@ -768,3 +768,7 @@ Un poil moins d'arrondi, et des arrondis **concentriques** : rayon intérieur = 
 | Puce / pastille de texte, onglet actif | 10 px ; barre d'onglets 24 px, actif 24 − marge 6 = 18 px |
 | Avatars, disques de soins, boutons ronds flottants | cercle (inchangé) |
 Toute imbrication respecte la règle : la marge entre deux bords est constante tout autour du coin.
+
+### 9.16 Objets réels façon Corner (fondateur, 9/12/2026, 12 h 40 — remplace les icônes 3D vernies de §9.11–9.12)
+Les objets de marque sont de **vrais objets photoréalistes détourés** (référence corner.inc), sans contour d'autocollant, ombre très douce, léger flottement. 32 objets (`/home/claude/objets-reels/`, générés dans ChatGPT). Sens fixes : allumette = série, étoile = « pour toi », pomme / balle de tennis / oreiller / doudou = soins, cotillon = fête, punaise = lieu, cloche = notifications, appareil = photo, cadenas = sécurité, cintre = garde-robe, enveloppe = bonjour, nuage = calme, lune = nuit ; vignettes de plan par type de lieu (verre, café, dé, boule à facettes, plan, ticket, croissant, gâteau, casque, tennis). Les minimoas restent en peluche : le contraste peluche / objet réel fait la marque.
+Navigation et barre d'onglets : pictos au trait (SF Symbols), règle iOS.
