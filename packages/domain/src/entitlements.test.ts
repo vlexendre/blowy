@@ -19,6 +19,7 @@ describe('entitlements', () => {
       detailedProfile: false,
       plansPosed: 'week',
       peopleOfDay: 1,
+      planFaces: false,
     });
   });
   it('avec Minimoa+ : 6 habitudes, 3 jokers, toute la carte, bilan détaillé, renommage libre', () => {
@@ -37,6 +38,7 @@ describe('entitlements', () => {
       detailedProfile: true,
       plansPosed: 'day',
       peopleOfDay: 3,
+      planFaces: true,
     });
   });
   it('chaque avantage de Minimoa+ est réellement plus généreux', () => {

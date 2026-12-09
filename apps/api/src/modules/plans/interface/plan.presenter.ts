@@ -18,6 +18,7 @@ import {
   chatOpen,
   distanceBand,
   distanceKm,
+  entitlements,
   isActiveSeat,
   localClock,
   planMoment,
@@ -73,9 +74,14 @@ export class PlanPresenter {
     return { pets: out };
   }
 
-  /** Vignettes floues de ces personnes (identifiant → URL). */
-  async blurred(profiles: readonly Profile[]): Promise<ReadonlyMap<string, string>> {
-    return this.blurs.urls(profiles);
+  /**
+   * Visages du lendemain (identifiant → URL) : vignettes floues, ou photos nettes pour un membre Minimoa+ (C10).
+   */
+  async afterFaces(viewer: PlanViewer, profiles: readonly Profile[]): Promise<ReadonlyMap<string, string>> {
+    if (!entitlements(viewer.plus).planFaces) return this.blurs.urls(profiles);
+    const withPhoto = profiles.filter((p) => p.avatarPath);
+    const urls = withPhoto.length > 0 ? await this.storage.signedUrls(withPhoto.map((p) => p.avatarPath as string), MEDIA_URL_SECONDS).catch(() => withPhoto.map(() => null)) : [];
+    return new Map(withPhoto.flatMap((p, i) => (urls[i] ? [[p.id, urls[i] as string] as const] : [])));
   }
 
   band(viewer: Pick<PlanViewer, 'home'>, loaded: LoadedPlan): DistanceBand {
@@ -171,7 +177,7 @@ export class PlanPresenter {
           .map((s) => ({
             seat: s,
             profile: profileOf.get(s.userId) as Profile,
-            face: this.core.audience.tableFace({ self: s.userId === me, viewerConfirmed, seatConfirmed: s.status === 'confirmed', chatOpen: open, viewerPlus: viewer.plus }),
+            face: this.core.audience.tableFace({ self: s.userId === me, viewerConfirmed, seatConfirmed: s.status === 'confirmed', chatOpen: open, viewerPlus: entitlements(viewer.plus).planFaces }),
           })),
       };
     });

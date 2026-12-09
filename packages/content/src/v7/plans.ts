@@ -15,6 +15,13 @@ export const plansText = defineMessages({
     },
     /** Prénom remplacé quand il ne peut pas être dit (place encore floue). */
     someone: 'Quelqu’un',
+    /** Avantages de Minimoa+ montrés aux builds « Plans » (ADR §13 et C10). */
+    perks: {
+      plan_faces: 'Les visages des plans, nets avant la confirmation',
+      other_cities: 'Les plans des quatre autres villes',
+      plans_daily: 'Un plan posé par jour au lieu d’un par semaine',
+      people_of_day: '3 personnes du jour au lieu d’une',
+    },
     /** « Personnes bloquées » : un blocage fait depuis une tablée, sans prénom ni visage. */
     blocked: {
       ofPlan: (title: string, date: string): string => `Une personne du plan « ${title} » · ${date}`,

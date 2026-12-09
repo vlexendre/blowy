@@ -132,11 +132,14 @@ export class Audience {
   }
 
   /**
-   * Visage et prénom d'une place vue par une autre (ADR §6, `tableFace`) : nets seulement entre deux places confirmées
-   * du même plan, jusqu'à l'effacement du chat ; sinon vignette floue (ou le minimoa). Sa propre place : nette.
+   * Visage d'une place vue par une autre (ADR §6 et C10, `tableFace`) : net entre deux places confirmées du même plan,
+   * jusqu'à l'effacement du chat ; net aussi pour un membre Minimoa+ (`viewerPlus` : `entitlements(plus).planFaces`),
+   * avant toute confirmation ; sinon vignette floue (ou le minimoa). Sa propre place : nette. Le prénom, lui, ne suit
+   * pas le visage : il reste réservé aux places confirmées (présentateur).
    */
   tableFace(i: { self: boolean; viewerConfirmed: boolean; seatConfirmed: boolean; chatOpen: boolean; viewerPlus?: boolean }): 'clear' | 'blurred' {
     if (i.self) return 'clear';
+    if (i.viewerPlus) return 'clear';
     return i.viewerConfirmed && i.seatConfirmed && i.chatOpen ? 'clear' : 'blurred';
   }
 

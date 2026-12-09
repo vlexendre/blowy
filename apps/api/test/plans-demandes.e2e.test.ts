@@ -97,6 +97,23 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect((await viewer.api.plans.get(p.id)).minTable).toBe(2);
   });
 
+  it('C10. un membre Minimoa+ voit les visages nets avant la confirmation, sans les prénoms ; un compte gratuit, flous', async () => {
+    const host = await person('Rose', 'femme');
+    const p = await pose(host.api, '19:00', 'Quiz musical au comptoir');
+    const libre = await person('Paul', 'homme');
+    const plus = await person('Agathe', 'femme');
+    db.profiles.set(plus.id, { ...db.profiles.get(plus.id)!, plusUntil: '2030-01-01T00:00:00.000Z' });
+    const free = await libre.api.plans.get(p.id);
+    expect(free.seats.find((s) => s.host)?.face).not.toBe('clear');
+    const seen = await plus.api.plans.get(p.id);
+    const hostSeat = seen.seats.find((s) => s.host);
+    expect(hostSeat?.face).toBe('clear');
+    expect(hostSeat?.userId).toBeNull();
+    expect(seen.venue).toBeNull();
+    const card = (await plus.api.plans.home()).plans.find((c) => c.id === p.id);
+    expect(card?.faces?.[0]?.face).toBe('clear');
+  });
+
   it('D3. voisins inscrits : nombre réel, rien sous 5', async () => {
     const lone = await person('Lou', 'femme');
     const home = await lone.api.plans.home();

@@ -49,8 +49,9 @@ describe('confidentialité', () => {
   });
   afterAll(() => world.close());
 
-  const person = async (name: string, overrides: Parameters<typeof onboardBody>[0] = {}, email?: string): Promise<Client> => {
-    const id = randomUUID();
+  const person = async (name: string, overrides: Parameters<typeof onboardBody>[0] = {}, email?: string, fixedId?: string): Promise<Client> => {
+    // `fixedId` : l'épingle montrée est décalée d'après l'identifiant (`shownPosition`) ; fixé, le test ne dépend d'aucun aléa.
+    const id = fixedId ?? randomUUID();
     const c = world.client(id, email);
     await c.api.me.onboard(onboardBody({ displayName: name, ...overrides }));
     return { ...c, token: email ? `test:${id}:${email}` : `test:${id}` };
@@ -93,6 +94,7 @@ describe('confidentialité', () => {
       'Hugo',
       { gender: 'homme', location: SAINT_CLOUD_NEAR, birthdate: '1993-02-17' },
       hugoEmail,
+      '4f0c3a7e-2b1d-4c5e-9a8f-1b2c3d4e5f60',
     );
     const lea = await person('Léa', { gender: 'femme', location: SAINT_CLOUD_NEAR, birthdate: '1990-07-08' }, 'lea.secret@example.org');
     world.clock.advanceDays(1);
@@ -110,9 +112,11 @@ describe('confidentialité', () => {
     const pin = pins.find((p) => p.user.id === hugo.id);
     expect(pin).toBeDefined();
     if (pin) {
-      // Arrondie (~300 m) et décalée : ni le point exact, ni le centre de sa maille.
+      // Arrondie (~300 m) et décalée : ni le point exact, ni le centre de sa maille. Borne haute tirée de la règle :
+      // demi-diagonale de la maille de 300 m + demi-diagonale de la maille de 600 m + décalage de ±0,35 × 600 m par axe.
       expect(pin.position).not.toEqual(SAINT_CLOUD_NEAR);
-      expect(km(pin.position, SAINT_CLOUD_NEAR)).toBeLessThan(0.4);
+      const maxShownKm = (Math.SQRT2 * (0.15 + 0.3 + 0.35 * 0.6));
+      expect(km(pin.position, SAINT_CLOUD_NEAR)).toBeLessThan(maxShownKm);
       const hugoZone = hugoMe.identity.location.zone?.center;
       expect(pin.position).not.toEqual(hugoZone);
     }

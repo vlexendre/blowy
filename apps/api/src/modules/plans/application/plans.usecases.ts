@@ -445,8 +445,8 @@ export class PlansUseCases {
     const viewer = await this.core.viewer(userId);
     const { loaded, open, people } = await this.afterSeat(viewer, planId);
     const [sent, ctx] = await Promise.all([this.core.hellos.listFrom(planId, userId), this.presenter.context(people.map((p) => p.id))]);
-    // Le lendemain, les visages redeviennent flous (`tableFace` : nets jusqu'à l'effacement du chat seulement).
-    const blurs = await this.presenter.blurred(people);
+    // Le lendemain, les visages redeviennent flous (nets jusqu'à l'effacement du chat seulement), sauf Minimoa+ (C10).
+    const blurs = await this.presenter.afterFaces(viewer, people);
     const mine = loaded.seats.find((s) => s.userId === userId);
     return {
       plan: { id: loaded.plan.id, title: loaded.plan.title, localDay: loaded.plan.localDay, kind: loaded.place.kind },

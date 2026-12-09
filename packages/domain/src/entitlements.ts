@@ -36,6 +36,8 @@ export interface Entitlements {
   plansPosed: 'week' | 'day';
   /** Plans : « Ta personne du jour » (1, ou 3 avec Minimoa+). */
   peopleOfDay: 1 | 3;
+  /** Plans (ADR 0001 C10) : les visages des plans qu'on voit, nets avant la confirmation (sans les prénoms). */
+  planFaces: boolean;
 }
 
 const FREE: Entitlements = Object.freeze({
@@ -53,6 +55,7 @@ const FREE: Entitlements = Object.freeze({
   detailedProfile: false,
   plansPosed: 'week',
   peopleOfDay: 1,
+  planFaces: false,
 });
 
 const PLUS: Entitlements = Object.freeze({
@@ -70,6 +73,7 @@ const PLUS: Entitlements = Object.freeze({
   detailedProfile: true,
   plansPosed: 'day',
   peopleOfDay: 3,
+  planFaces: true,
 });
 
 /** Limites selon l'abonnement. Pur : `plus` vient de `hasPlus(profile, now)`. */
@@ -79,7 +83,15 @@ export function entitlements(plus: boolean): Entitlements {
 
 /** Ce que Minimoa+ ajoute, dans l'ordre où le paywall le présente (clés de texte dans `@blowy/content`). */
 export const PLUS_PERKS = ['more_encounters', 'map_everywhere', 'streak_jokers', 'more_habits', 'detailed_review', 'free_rename', 'premium_items'] as const;
+/**
+ * Avantages montrés aux builds « Plans » (ADR 0001 §13 et C10) : ceux des fonctions supprimées sortent de la feuille.
+ * Les anciennes builds gardent `PLUS_PERKS`.
+ */
+export const PLANS_PLUS_PERKS = ['plan_faces', 'other_cities', 'plans_daily', 'people_of_day', 'premium_items'] as const;
+export type PlansPlusPerk = (typeof PLANS_PLUS_PERKS)[number];
 export type PlusPerk = (typeof PLUS_PERKS)[number];
+/** Ancien nom gardé pour les textes des anciennes builds. */
+export type LegacyPlusPerk = PlusPerk;
 
 /** Règles de la série pour une personne passée à Ton chemin (gels selon l'abonnement, paliers 7, 30, 100, 365). */
 export const cheminStreakRules = (plus: boolean): StreakRules => ({ ...entitlements(plus).cheminFreezes, milestones: CHEMIN_STREAK_MILESTONES });
