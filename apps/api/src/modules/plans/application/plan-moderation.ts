@@ -21,6 +21,8 @@ import { DomainError } from '../../../shared/errors';
 import { REPORTS } from '../../../shared/tokens';
 import { ReportDesk } from '../../moderation/report-desk';
 import type { ReportsRepository } from '../../safety/ports';
+import type { ModerationRepository } from '../../admin/ports';
+import { MODERATION } from '../../admin/tokens';
 import type { PlanRecord, PlanTitleReviewer } from '../ports';
 import { PLAN_TITLE_REVIEWER } from '../tokens';
 import { PlanNotices } from './plan-notices';
@@ -43,6 +45,7 @@ export class PlanModeration {
     @Inject(REPORTS) private readonly reports: ReportsRepository,
     @Inject(PLAN_TITLE_REVIEWER) private readonly reviewer: PlanTitleReviewer,
     @Inject(Background) private readonly background: Background,
+    @Inject(MODERATION) private readonly reportsAdmin: ModerationRepository,
   ) {}
 
   /** Après la pose : la relecture part en arrière-plan (la pose ne l'attend jamais). */
@@ -105,13 +108,17 @@ export class PlanModeration {
     await this.core.plans.update(planId, { titleReview: 'ok', titleReviewedAt: this.core.stamp(), titleReviewedBy: by, hiddenAt: null });
   }
 
-  /** Geste de l'équipe : rend le plan tel qu'il était (pour le journal). */
-  async decide(planId: string, decision: 'ok' | 'remove', by: string): Promise<PlanRecord> {
+  /**
+   * Geste de l'équipe : le plan validé ou retiré, puis ses signalements ouverts clos avec la même résolution (le motif
+   * est consigné au journal). Rend le plan tel qu'il était et le nombre de signalements clos.
+   */
+  async decide(planId: string, decision: 'ok' | 'remove', by: string): Promise<{ plan: PlanRecord; closed: number }> {
     const plan = await this.core.plans.find(planId);
     if (!plan) throw new DomainError('not_found');
     if (decision === 'ok') await this.approve(planId, by);
     else await this.remove(planId, by);
-    return plan;
+    const closed = await this.reportsAdmin.resolvePlan({ planId, at: this.core.stamp(), by, resolution: decision === 'ok' ? 'plan_title_ok' : 'plan_title_remove' });
+    return { plan, closed };
   }
 
   /** Ville de chaque lieu (file de relecture). */

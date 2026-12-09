@@ -112,7 +112,8 @@ export const AdminReportItemZ = z.object({
   /** Signalement dans un groupe (message, membre ou le groupe) : `GET /admin/groups/:id`, fermeture possible. */
   groupId: z.string().nullable().optional(),
   hasMessage: z.boolean(),
-  resolution: z.object({ action: ModerationActionKindZ, at: z.string(), by: z.string() }).nullable(),
+  /** `kind` : l'action exacte (dont celles de la file « Titres à relire ») ; `action` : repli pour les anciens lecteurs. */
+  resolution: z.object({ action: ModerationActionKindZ, kind: AuditActionKindZ.optional(), at: z.string(), by: z.string() }).nullable(),
   /** File de modération : urgent (mineur, menace), haut (haine, arnaque, plusieurs personnes), normal. */
   priority: z.enum(REPORT_PRIORITIES),
   /** Qui a signalé : une personne, ou le filtre automatique (message bloqué ou signalé, photo retirée). */

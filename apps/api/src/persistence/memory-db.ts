@@ -10,7 +10,7 @@ import type { ItemSource, PetEventRecord, PetRecord } from '../modules/pets/port
 import type { BlockRecord, ReportRecord } from '../modules/safety/ports';
 import type { StoreNotificationRecord, SubscriptionRecord } from '../modules/billing/ports';
 import type { AuditRecord, DailyStatsRow, SuspensionRecord } from '../modules/admin/ports';
-import type { ModerationActionKind } from '@blowy/contract';
+import type { AuditActionKind, ModerationActionKind } from '@blowy/contract';
 import type { MatchCacheEntry, PlaceRecord, VisionSnapshot } from '../modules/vision/ports';
 import type { VisionSignal } from '@blowy/domain';
 import type {
@@ -143,7 +143,7 @@ export class MemoryDb {
   /** Administration : traitement des signalements (clé : identifiant du signalement = rang dans `reports` + 1). */
   readonly reportReviews = new Map<
     string,
-    { handledAt: string; handledBy: string; resolution: ModerationActionKind }
+    { handledAt: string; handledBy: string; resolution: AuditActionKind }
   >();
   readonly suspensions = new Map<string, SuspensionRecord>();
   readonly auditLog: AuditRecord[] = [];

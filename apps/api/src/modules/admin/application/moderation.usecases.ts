@@ -244,7 +244,7 @@ export class Moderation {
         linkId: r.linkId,
         groupId: r.groupId ?? null,
         hasMessage: r.messageId !== null || (r.groupMessageId ?? null) !== null,
-        resolution: r.handledAt && r.resolution && r.handledBy ? { action: r.resolution, at: r.handledAt, by: r.handledBy } : null,
+        resolution: r.handledAt && r.resolution && r.handledBy ? { action: legacyAuditAction(r.resolution), kind: r.resolution, at: r.handledAt, by: r.handledBy } : null,
         priority: priorityOfRank(r.priority),
         source: r.source,
         category: r.category,

@@ -39,7 +39,7 @@ const reportFromRow = (r: ReportRow): AdminReportRow => ({
   createdAt: iso(r.created_at),
   handledAt: isoOrNull(r.handled_at),
   handledBy: r.handled_by,
-  resolution: r.resolution as ModerationActionKind | null,
+  resolution: r.resolution as AuditActionKind | null,
   priority: r.priority ?? 0,
   source: r.source === 'filter' ? 'filter' : 'person',
   category: r.category ?? null,
@@ -200,6 +200,16 @@ export class SupabaseModerationRepository implements ModerationRepository {
     q = input.reportId !== null ? q.eq('id', Number(input.reportId)) : q.eq('target_user', input.targetUserId);
     const { error } = await q;
     check(error, 'traitement du signalement');
+  }
+
+  async resolvePlan(input: { planId: string; at: string; by: string; resolution: 'plan_title_ok' | 'plan_title_remove' }): Promise<number> {
+    const { data, error } = await this.reports
+      .update({ handled_at: input.at, handled_by: input.by, resolution: input.resolution })
+      .eq('plan_id', input.planId)
+      .is('handled_at', null)
+      .select('id');
+    check(error, 'clôture des signalements d’un plan');
+    return data?.length ?? 0;
   }
 
   async context(linkId: string, messageId: string, around: number): Promise<ContextMessage[]> {

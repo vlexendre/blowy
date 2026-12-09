@@ -115,6 +115,13 @@ describe('Plans : modération après coup', () => {
     expect(db.plans.get(p.id)).toMatchObject({ titleReview: 'ok', hiddenAt: null, titleReviewedBy: ADMIN });
     expect((await c.api.plans.get(p.id)).id).toBe(p.id);
     expect(db.auditLog.at(-1)).toMatchObject({ adminEmail: ADMIN, action: 'plan_title_ok', targetUserId: host.id });
+    // Les signalements du plan sont clos, avec la résolution et le motif au journal.
+    expect(db.auditLog.at(-1)?.reason).toMatch(/3 signalements clos$/);
+    const ofPlan = db.reports.map((r, i) => ({ r, id: String(i + 1) })).filter((x) => x.r.planId === p.id);
+    expect(ofPlan.length).toBe(3);
+    for (const x of ofPlan) expect(db.reportReviews.get(x.id)).toMatchObject({ resolution: 'plan_title_ok', handledBy: ADMIN });
+    const listed = (await admin().reports({ status: 'handled' })).items.find((i) => i.id === ofPlan[0]!.id);
+    expect(listed?.resolution).toMatchObject({ action: 'dismiss', kind: 'plan_title_ok' });
     // Après « C’est bon », les anciens signalements ne masquent plus : il en faut deux nouveaux.
     await c.api.safety.report({ planId: p.id, reason: 'titre' });
     expect(db.plans.get(p.id)?.hiddenAt ?? null).toBeNull();

@@ -69,7 +69,7 @@ export interface AdminReportRow {
   createdAt: string;
   handledAt: string | null;
   handledBy: string | null;
-  resolution: ModerationActionKind | null;
+  resolution: AuditActionKind | null;
   /** 0 normal · 1 haut · 2 urgent ; la file des ouverts commence par les plus prioritaires. */
   priority: number;
   source: 'person' | 'filter';
@@ -105,6 +105,8 @@ export interface ModerationRepository {
   countsByTarget(userIds: readonly string[]): Promise<Map<string, { open: number; total: number }>>;
   /** Marque traités le signalement donné (ou, sans id, tous ceux ouverts sur la personne). */
   resolve(input: { reportId: string | null; targetUserId: string; at: string; by: string; resolution: ModerationActionKind }): Promise<void>;
+  /** Clôt les signalements ouverts d'un plan (file « Titres à relire »). Rend leur nombre. */
+  resolvePlan(input: { planId: string; at: string; by: string; resolution: 'plan_title_ok' | 'plan_title_remove' }): Promise<number>;
   /** Le message signalé et au plus `around` messages avant et après, dans son lien. */
   context(linkId: string, messageId: string, around: number): Promise<ContextMessage[]>;
   /** Prénoms (profils) correspondant à une recherche, pour filtrer. */

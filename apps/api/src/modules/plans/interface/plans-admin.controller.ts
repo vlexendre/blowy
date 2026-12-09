@@ -50,7 +50,7 @@ export class PlansAdminController {
   @HttpCode(200)
   async decide(@CurrentUser() user: AuthUser, @Param('id', new ZodPipe(PlanId)) id: string, @Body(new ZodPipe(AdminPlanTitleDecisionBody)) body: AdminPlanTitleDecisionBody): Promise<{ ok: true }> {
     const email = (user.email ?? '').toLowerCase();
-    const plan = await this.moderation.decide(id, body.decision, email);
+    const { plan, closed } = await this.moderation.decide(id, body.decision, email);
     await this.audit.append({
       at: new Date().toISOString(),
       adminEmail: email,
@@ -58,7 +58,7 @@ export class PlansAdminController {
       targetUserId: plan.hostId,
       targetName: null,
       reportId: null,
-      reason: `${body.decision === 'ok' ? 'Titre de plan validé' : 'Plan retiré'} : « ${plan.title} » (${plan.id})`,
+      reason: `${body.decision === 'ok' ? 'Titre de plan validé' : 'Plan retiré'} : « ${plan.title} » (${plan.id})${closed > 0 ? ` ; ${closed} signalement${closed > 1 ? 's' : ''} clos` : ''}`,
       until: null,
     });
     return { ok: true };

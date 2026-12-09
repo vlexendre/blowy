@@ -106,6 +106,8 @@ export class MemoryModerationRepository implements ModerationRepository {
         messageId: r.messageId ?? null,
         groupId: r.groupId ?? null,
         groupMessageId: r.groupMessageId ?? null,
+        planId: r.planId ?? null,
+        planMessageId: r.planMessageId ?? null,
         reason: r.reason,
         details: r.details,
         createdAt: r.createdAt,
@@ -163,6 +165,16 @@ export class MemoryModerationRepository implements ModerationRepository {
       const match = input.reportId !== null ? r.id === input.reportId : r.targetUser === input.targetUserId;
       if (match) this.db.reportReviews.set(r.id, { handledAt: input.at, handledBy: input.by, resolution: input.resolution });
     }
+  }
+
+  async resolvePlan(input: { planId: string; at: string; by: string; resolution: 'plan_title_ok' | 'plan_title_remove' }): Promise<number> {
+    let n = 0;
+    for (const r of this.rows()) {
+      if (r.handledAt !== null || r.planId !== input.planId) continue;
+      this.db.reportReviews.set(r.id, { handledAt: input.at, handledBy: input.by, resolution: input.resolution });
+      n += 1;
+    }
+    return n;
   }
 
   async context(linkId: string, messageId: string, around: number): Promise<ContextMessage[]> {

@@ -166,7 +166,7 @@ export function Moderation({ onCountsChange }: { onCountsChange?: () => void }) 
                       <td className="clip" title={r.details ?? ''}>
                         {r.hasMessage && <span className="badge" style={{ marginRight: 6 }}>message</span>}
                         {r.details ?? <span className="muted">—</span>}
-                        {r.resolution && <div className="muted small">{ACTIONS[r.resolution.action]} · {r.resolution.by}</div>}
+                        {r.resolution && <div className="muted small">{ACTIONS[r.resolution.kind ?? r.resolution.action]} · {r.resolution.by}</div>}
                       </td>
                       <td>
                         <button type="button" className="btn" onClick={() => setOpenId(r.id)} aria-label={`Ouvrir le signalement de ${r.target?.displayName ?? 'compte supprimé'}`}>
