@@ -7,6 +7,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type PlanChatEvent, type PlanStatus, confirmTable, isActiveSeat, isPlanTerminal, nextPlanStatus, tableOf } from '@blowy/domain';
 import type { PlanMessageRecord, PlanRecord } from '../ports';
+import { PlanNotices } from './plan-notices';
 import { type LoadedPlan, PlansCore } from './plans-core';
 
 /** Essais d'écriture des confirmations quand la tablée bouge pendant le calcul. */
@@ -20,13 +21,23 @@ export interface TableOutcome {
   statusChanged: { from: PlanStatus; to: PlanStatus } | null;
 }
 
+/** Qui a fait bouger la tablée (notifications) : personne ne reçoit de push pour son propre geste. */
+export interface TableMove {
+  actorId?: string;
+  /** Vient de s'asseoir (« Quelqu’un s’assoit à ta table » pour qui pose). */
+  joinedId?: string;
+}
+
 @Injectable()
 export class PlanTable {
   private readonly logger = new Logger('PlanTable');
 
-  constructor(@Inject(PlansCore) private readonly core: PlansCore) {}
+  constructor(
+    @Inject(PlansCore) private readonly core: PlansCore,
+    @Inject(PlanNotices) private readonly notices: PlanNotices,
+  ) {}
 
-  async settle(planId: string): Promise<TableOutcome | null> {
+  async settle(planId: string, move: TableMove = {}): Promise<TableOutcome | null> {
     // Confirmations écrites par un essai précédent (la tablée a bougé avant le passage de statut) : gardées pour le chat.
     const written: string[] = [];
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
@@ -77,6 +88,7 @@ export class PlanTable {
       }
       await this.events(loaded, written, statusChanged, at);
       const after = (await this.core.load(planId)) ?? loaded;
+      await this.notify(after, written, statusChanged, change.changed ? change.endReason : null, move);
       return { loaded: after, newlyConfirmed: written, statusChanged };
     }
     this.logger.warn(`tablée ${planId} : la confirmation n'a pas pu s'écrire (la tablée bougeait)`);
@@ -113,10 +125,16 @@ export class PlanTable {
     if (out.length > 0) await this.core.messages.add(out);
   }
 
+  /** Notifications d'un passage (jamais bloquantes : le `Notifier` ne lève pas). */
+  private async notify(after: LoadedPlan, written: readonly string[], changed: TableOutcome['statusChanged'], reason: PlanRecord['endReason'], move: TableMove): Promise<void> {
+    if (changed && isPlanTerminal(changed.to)) return this.notices.ended(after.plan, changed.to, reason, after.seats, move.actorId ?? null);
+    await this.notices.tableSettled(after.plan, written, move.actorId ?? null, move.joinedId ?? null);
+  }
+
   /** Une place quitte la table (départ, retrait) : un événement si elle était confirmée, puis la tablée est recalculée. */
   async leave(loaded: LoadedPlan, userId: string, status: 'left' | 'removed'): Promise<TableOutcome | null> {
     const seat = loaded.seats.find((s) => s.userId === userId && isActiveSeat(s.status));
-    if (!seat) return this.settle(loaded.plan.id);
+    if (!seat) return this.settle(loaded.plan.id, { actorId: userId });
     const at = this.core.stamp();
     const left = await this.core.seats.update(loaded.plan.id, userId, { status, leftAt: at });
     // « X quitte la table » seulement si ce départ a vraiment eu lieu (pas un second appel concurrent).
@@ -136,6 +154,6 @@ export class PlanTable {
         },
       ]);
     }
-    return this.settle(loaded.plan.id);
+    return this.settle(loaded.plan.id, { actorId: userId });
   }
 }

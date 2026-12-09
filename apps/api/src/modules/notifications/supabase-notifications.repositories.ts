@@ -22,7 +22,16 @@ export class SupabaseDevicesRepository implements DevicesRepository {
   async upsert(d: PushDeviceRecord): Promise<void> {
     const { error } = await this.client
       .from('push_devices')
-      .upsert({ token: d.token, user_id: d.userId, platform: d.platform, kind: d.kind, last_seen_at: d.lastSeenAt, disabled_at: null });
+      .upsert({
+        token: d.token,
+        user_id: d.userId,
+        platform: d.platform,
+        kind: d.kind,
+        last_seen_at: d.lastSeenAt,
+        disabled_at: null,
+        // Build inconnu : celui déjà noté est gardé.
+        ...(d.appBuild != null ? { app_build: d.appBuild } : {}),
+      });
     check(error, "enregistrement de l'appareil");
   }
 
@@ -37,6 +46,7 @@ export class SupabaseDevicesRepository implements DevicesRepository {
       createdAt: iso(r.created_at),
       lastSeenAt: iso(r.last_seen_at),
       disabledAt: isoOrNull(r.disabled_at),
+      appBuild: r.app_build ?? null,
     }));
   }
 

@@ -29,6 +29,8 @@ export interface PushDeviceRecord {
   createdAt: string;
   lastSeenAt: string;
   disabledAt: string | null;
+  /** Build de l'app au dernier enregistrement ; null ou absent : inconnu (traité comme une ancienne build). */
+  appBuild?: number | null;
 }
 
 export interface DevicesRepository {

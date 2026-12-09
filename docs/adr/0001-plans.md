@@ -184,6 +184,8 @@ Nouveaux types, envoyés seulement aux builds « Plans » ; textes dans `package
 | `plan_after` | le lendemain à 10 h, heure locale, une fois | `social` | Ton plan |
 | `plan_featured` (lot 2) | le minimoa met un plan en avant, 1 par jour au plus | `ritual` | Les plans du quartier |
 
+Mise en œuvre (10/12) : `PlanNotices` (module plans) décide qui prévenir, jamais la personne qui vient d'agir ni une place retirée ; `plan_confirmed` et `plan_ended_early` en priorité `urgent` avec `expiresAt` = heure du plan (passent les heures calmes si le plan commence avant 8 h, rien après l'heure). Clé de conversation `plan:<id>` (paquet, une fois par jour et délai par plan ; présence `planId` pour le chat ouvert). Builds « Plans » seulement : le build est noté à chaque enregistrement de l'appareil (`push_devices.app_build`), un appareil d'une ancienne build ou de build inconnue ne reçoit rien. Données du push : `kind: 'minimoa_news'` (connu de tous les builds), `planTopic` (le vrai type), `planId`, adresse `blowy://plan/<id>` (`/chat`, `/lendemain`) ou `blowy://quartier`, catégorie `minimoa_mute_plan`. Réglages : `plans` et `planChat` (+ libellés), à part de `kinds`, présents pour les builds « Plans » seulement.
+
 Bonjour rendu : type existant du nouveau lien. Retirés pour ces builds (`isRetiredNotification` étendu) : séance du jour et son rappel, série, besoins du minimoa, premiers pas liés au chemin. Les anciennes builds continuent de recevoir les leurs.
 
 ### 11. Travaux planifiés et mesure

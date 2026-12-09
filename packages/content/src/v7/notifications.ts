@@ -267,6 +267,14 @@ const fr = {
               ? 'Il va bien et il a gardé quelques histoires pour toi. Passe quand tu veux.'
               : `${v.minimoa} va bien. Tes liens ont peut-être des nouvelles pour toi.`,
     },
+    plan_confirmed: { title: () => 'C’est confirmé', body: () => 'Ta tablée est au complet. Le lieu et le chat t’attendent dans l’app.' },
+    plan_joined: { title: (v) => (Number(v.n) > 1 ? `${v.n} personnes s’assoient à ta table` : 'Quelqu’un s’assoit à ta table'), body: () => 'Le plan prend forme.' },
+    plan_ended_early: {
+      title: () => 'Ton plan n’aura pas lieu',
+      body: (v) => (v.step === 'moderation' ? 'Il a été retiré. D’autres plans t’attendent dans le quartier.' : v.step === 'host_cancelled' || v.step === 'host_gone' || v.step === 'table_dropped' ? 'Il a été annulé. D’autres plans t’attendent dans le quartier.' : 'Pas assez de monde cette fois. D’autres plans t’attendent dans le quartier.'),
+    },
+    plan_message: { title: () => 'Le chat du plan', body: (v) => (Number(v.n) > 1 ? `${v.n} nouveaux messages à ta table.` : 'Un nouveau message à ta table.') },
+    plan_after: { title: () => 'C’était comment ?', body: () => 'Dis-le en un geste, et dis bonjour à qui tu veux.' },
     league: {
       title: (v) =>
         v.step === 'passed'
@@ -346,6 +354,11 @@ const fr = {
     first_steps: 'Premiers pas',
     minimoa_news: 'Nouvelles de ton minimoa',
     plus_account: 'Ton abonnement Minimoa+',
+    plan_confirmed: 'Ton plan est confirmé',
+    plan_joined: 'Quelqu’un rejoint ta table',
+    plan_ended_early: 'Ton plan n’aura pas lieu',
+    plan_message: 'Le chat du plan',
+    plan_after: 'Le lendemain d’un plan',
     league: 'Ta ligue de la semaine',
   } as Record<NotificationKindKey, string>,
 };
@@ -536,6 +549,14 @@ export const notificationTexts = defineMessages({
                 ? 'It’s doing well and saved a few stories for you. Drop by whenever you like.'
                 : `${v.minimoa} is doing well. Your links may have news for you.`,
       },
+      plan_confirmed: { title: () => 'It’s confirmed', body: () => 'Your table is set. The place and the chat are waiting in the app.' },
+      plan_joined: { title: (v) => (Number(v.n) > 1 ? `${v.n} people joined your table` : 'Someone joined your table'), body: () => 'Your plan is taking shape.' },
+      plan_ended_early: {
+        title: () => 'Your plan won’t happen',
+        body: (v) => (v.step === 'moderation' ? 'It was removed. Other plans are waiting in the neighbourhood.' : v.step === 'host_cancelled' || v.step === 'host_gone' || v.step === 'table_dropped' ? 'It was cancelled. Other plans are waiting in the neighbourhood.' : 'Not enough people this time. Other plans are waiting in the neighbourhood.'),
+      },
+      plan_message: { title: () => 'The plan chat', body: (v) => (Number(v.n) > 1 ? `${v.n} new messages at your table.` : 'A new message at your table.') },
+      plan_after: { title: () => 'How was it?', body: () => 'Say it in one tap, and say hi to whoever you like.' },
       league: {
         title: (v) =>
           v.step === 'passed'
@@ -614,6 +635,11 @@ export const notificationTexts = defineMessages({
       first_steps: 'First steps',
       minimoa_news: 'News from your minimoa',
       plus_account: 'Your Minimoa+ subscription',
+      plan_confirmed: 'Your plan is confirmed',
+      plan_joined: 'Someone joins your table',
+      plan_ended_early: 'Your plan won’t happen',
+      plan_message: 'The plan chat',
+      plan_after: 'The day after a plan',
       league: 'Your weekly league',
     },
   },
@@ -803,6 +829,14 @@ export const notificationTexts = defineMessages({
                 ? 'Está bien y te ha guardado algunas historias. Pásate cuando quieras.'
                 : `${v.minimoa} está bien. Puede que tus vínculos tengan novedades para ti.`,
       },
+      plan_confirmed: { title: () => '¡Confirmado!', body: () => 'Tu mesa está completa. El lugar y el chat te esperan en la app.' },
+      plan_joined: { title: (v) => (Number(v.n) > 1 ? `${v.n} personas se sientan a tu mesa` : 'Alguien se sienta a tu mesa'), body: () => 'El plan va tomando forma.' },
+      plan_ended_early: {
+        title: () => 'Tu plan no se hará',
+        body: (v) => (v.step === 'moderation' ? 'Se ha retirado. Otros planes te esperan en el barrio.' : v.step === 'host_cancelled' || v.step === 'host_gone' || v.step === 'table_dropped' ? 'Se ha cancelado. Otros planes te esperan en el barrio.' : 'Esta vez no hay suficiente gente. Otros planes te esperan en el barrio.'),
+      },
+      plan_message: { title: () => 'El chat del plan', body: (v) => (Number(v.n) > 1 ? `${v.n} mensajes nuevos en tu mesa.` : 'Un mensaje nuevo en tu mesa.') },
+      plan_after: { title: () => '¿Qué tal fue?', body: () => 'Dilo con un gesto y saluda a quien quieras.' },
       league: {
         title: (v) =>
           v.step === 'passed'
@@ -881,6 +915,11 @@ export const notificationTexts = defineMessages({
       first_steps: 'Primeros pasos',
       minimoa_news: 'Noticias de tu minimoa',
       plus_account: 'Tu suscripción a Minimoa+',
+      plan_confirmed: 'Tu plan está confirmado',
+      plan_joined: 'Alguien se une a tu mesa',
+      plan_ended_early: 'Tu plan no se hará',
+      plan_message: 'El chat del plan',
+      plan_after: 'El día después de un plan',
       league: 'Tu liga de la semana',
     },
   },
@@ -1067,6 +1106,14 @@ export const notificationTexts = defineMessages({
                 ? 'Ele está bem e guardou umas histórias para você. Passe quando quiser.'
                 : `${v.minimoa} está bem. Seus vínculos talvez tenham novidades para você.`,
       },
+      plan_confirmed: { title: () => 'Está confirmado', body: () => 'Sua mesa está completa. O lugar e o chat estão te esperando no app.' },
+      plan_joined: { title: (v) => (Number(v.n) > 1 ? `${v.n} pessoas se sentaram à sua mesa` : 'Alguém se sentou à sua mesa'), body: () => 'O plano está tomando forma.' },
+      plan_ended_early: {
+        title: () => 'Seu plano não vai acontecer',
+        body: (v) => (v.step === 'moderation' ? 'Ele foi retirado. Outros planos te esperam no bairro.' : v.step === 'host_cancelled' || v.step === 'host_gone' || v.step === 'table_dropped' ? 'Ele foi cancelado. Outros planos te esperam no bairro.' : 'Não teve gente suficiente desta vez. Outros planos te esperam no bairro.'),
+      },
+      plan_message: { title: () => 'O chat do plano', body: (v) => (Number(v.n) > 1 ? `${v.n} novas mensagens na sua mesa.` : 'Uma nova mensagem na sua mesa.') },
+      plan_after: { title: () => 'Como foi?', body: () => 'Diga com um toque, e dê oi para quem você quiser.' },
       league: {
         title: (v) =>
           v.step === 'passed'
@@ -1145,6 +1192,11 @@ export const notificationTexts = defineMessages({
       first_steps: 'Primeiros passos',
       minimoa_news: 'Notícias do seu minimoa',
       plus_account: 'Sua assinatura do Minimoa+',
+      plan_confirmed: 'Seu plano está confirmado',
+      plan_joined: 'Alguém entra na sua mesa',
+      plan_ended_early: 'Seu plano não vai acontecer',
+      plan_message: 'O chat do plano',
+      plan_after: 'O dia seguinte a um plano',
       league: 'Sua liga da semana',
     },
   },
@@ -1334,6 +1386,14 @@ export const notificationTexts = defineMessages({
                 ? 'Het gaat goed met hem en hij heeft wat verhalen voor je bewaard. Kom langs wanneer je wilt.'
                 : `Het gaat goed met ${v.minimoa}. Misschien hebben je banden nieuws voor je.`,
       },
+      plan_confirmed: { title: () => 'Het is bevestigd', body: () => 'Je tafel is compleet. De plek en de chat wachten in de app.' },
+      plan_joined: { title: (v) => (Number(v.n) > 1 ? `${v.n} mensen schuiven aan bij je tafel` : 'Iemand schuift aan bij je tafel'), body: () => 'Je plan krijgt vorm.' },
+      plan_ended_early: {
+        title: () => 'Je plan gaat niet door',
+        body: (v) => (v.step === 'moderation' ? 'Het is verwijderd. Andere plannen wachten in de buurt.' : v.step === 'host_cancelled' || v.step === 'host_gone' || v.step === 'table_dropped' ? 'Het is geannuleerd. Andere plannen wachten in de buurt.' : 'Deze keer niet genoeg mensen. Andere plannen wachten in de buurt.'),
+      },
+      plan_message: { title: () => 'De chat van het plan', body: (v) => (Number(v.n) > 1 ? `${v.n} nieuwe berichten aan je tafel.` : 'Een nieuw bericht aan je tafel.') },
+      plan_after: { title: () => 'Hoe was het?', body: () => 'Zeg het met één tik, en zeg gedag tegen wie je wilt.' },
       league: {
         title: (v) =>
           v.step === 'passed'
@@ -1412,6 +1472,11 @@ export const notificationTexts = defineMessages({
       first_steps: 'Eerste stappen',
       minimoa_news: 'Nieuws van je minimoa',
       plus_account: 'Je Minimoa+-abonnement',
+      plan_confirmed: 'Je plan is bevestigd',
+      plan_joined: 'Iemand schuift aan bij je tafel',
+      plan_ended_early: 'Je plan gaat niet door',
+      plan_message: 'De chat van het plan',
+      plan_after: 'De dag na een plan',
       league: 'Je weekcompetitie',
     },
   },

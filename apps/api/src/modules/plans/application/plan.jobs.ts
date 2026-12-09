@@ -16,6 +16,7 @@ import type { PlanRecord } from '../ports';
 import type { SuspensionsRepository } from '../../admin/ports';
 import { SUSPENSIONS } from '../../admin/tokens';
 import { PlanExits } from './plan-exits';
+import { PlanNotices } from './plan-notices';
 import { PlansCore } from './plans-core';
 
 const PAGE = 200;
@@ -35,6 +36,7 @@ export class PlanJobs implements TickJob {
     @Inject(PlansCore) private readonly core: PlansCore,
     @Inject(PlanExits) private readonly exits: PlanExits,
     @Inject(SUSPENSIONS) private readonly suspensions: SuspensionsRepository,
+    @Inject(PlanNotices) private readonly notices: PlanNotices,
   ) {}
 
   async runDue(now: Date, deadline?: number): Promise<number> {
@@ -64,7 +66,10 @@ export class PlanJobs implements TickJob {
   private async tick(plan: PlanRecord, now: Date): Promise<boolean> {
     const change = nextPlanStatus(plan, { kind: 'tick', now });
     if (!change.changed) return false;
-    return this.core.plans.update(plan.id, { status: change.status, endReason: change.endReason, endedAt: now.toISOString() }, plan.status);
+    if (!(await this.core.plans.update(plan.id, { status: change.status, endReason: change.endReason, endedAt: now.toISOString() }, plan.status))) return false;
+    // « Pas assez de monde » : chaque place encore active est prévenue (un plan fini ne prévient personne).
+    await this.notices.ended(plan, change.status, change.endReason, await this.core.seats.listForPlan(plan.id), null);
+    return true;
   }
 
   /** 1. Plans non confirmés à moins de 60 min de leur heure. */
@@ -93,6 +98,7 @@ export class PlanJobs implements TickJob {
     for (const p of await this.core.plans.listAfterPending(now.toISOString(), PAGE)) {
       if (Date.parse(afterDueAt(p.localDay, p.timezone)) > now.getTime()) continue;
       await this.core.plans.update(p.id, { afterNotifiedAt: now.toISOString() });
+      await this.notices.after(p.id, await this.core.seats.listForPlan(p.id));
       n += 1;
     }
     return n;
@@ -120,7 +126,10 @@ export class PlanJobs implements TickJob {
     let n = 0;
     for (const p of await this.core.plans.listLiveWithoutHost(PAGE)) {
       const change = nextPlanStatus(p, { kind: 'host_gone' });
-      if (change.changed && (await this.core.plans.update(p.id, { status: change.status, endReason: change.endReason, endedAt: now.toISOString() }, p.status))) n += 1;
+      if (change.changed && (await this.core.plans.update(p.id, { status: change.status, endReason: change.endReason, endedAt: now.toISOString() }, p.status))) {
+        await this.notices.ended(p, change.status, change.endReason, await this.core.seats.listForPlan(p.id), null);
+        n += 1;
+      }
     }
     return n;
   }

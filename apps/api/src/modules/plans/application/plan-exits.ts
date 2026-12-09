@@ -6,6 +6,7 @@
  */
 import { Inject, Injectable } from '@nestjs/common';
 import { LIVE_PLAN_STATUSES, isActiveSeat, nextPlanStatus } from '@blowy/domain';
+import { PlanNotices } from './plan-notices';
 import { PlanTable } from './plan-table';
 import { PlansCore } from './plans-core';
 
@@ -14,6 +15,7 @@ export class PlanExits {
   constructor(
     @Inject(PlansCore) private readonly core: PlansCore,
     @Inject(PlanTable) private readonly table: PlanTable,
+    @Inject(PlanNotices) private readonly notices: PlanNotices,
   ) {}
 
   /** Plans vivants où `userId` a une place active. */
@@ -42,7 +44,9 @@ export class PlanExits {
     for (const loaded of await this.livePlansOf(userId)) {
       if (loaded.plan.hostId === userId) {
         const change = nextPlanStatus(loaded.plan, { kind: 'host_gone' });
-        if (change.changed) await this.core.plans.update(loaded.plan.id, { status: change.status, endReason: change.endReason, endedAt: this.core.stamp() }, loaded.plan.status);
+        // Les autres places sont prévenues ; jamais la personne partie (suspendue ou supprimée).
+        if (change.changed && (await this.core.plans.update(loaded.plan.id, { status: change.status, endReason: change.endReason, endedAt: this.core.stamp() }, loaded.plan.status)))
+          await this.notices.ended(loaded.plan, change.status, change.endReason, loaded.seats, userId);
       } else await this.table.leave(loaded, userId, 'removed');
     }
   }

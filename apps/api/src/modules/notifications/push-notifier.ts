@@ -20,6 +20,7 @@ import {
   type NotificationKindKey,
   addDays,
   categoryOf,
+  isPlanNotification,
   decideNotification,
   localTimeOf,
   mergeNotificationVars,
@@ -30,6 +31,7 @@ import type { NotificationKind, Notifier } from '../../integrations/push/notifie
 import { PUSHER, type PushMessage, type Pusher } from '../../integrations/push/pusher';
 import type { Env } from '../../config/env';
 import { buildIsAda, isRetiredNotification } from '../../shared/ada-build';
+import { hasPlans } from '../../shared/plans-build';
 import type { Clock } from '../../shared/clock';
 import { CLOCK, ENV, PROFILES } from '../../shared/tokens';
 import type { CheminProgressRepository } from '../chemin/ports';
@@ -58,6 +60,8 @@ export const MUTE_CATEGORY = 'minimoa_mute';
 export const MUTE_LEAGUE_CATEGORY = 'minimoa_mute_league';
 /** Message d'une personne : « Répondre » (champ de texte dans la notification) et « Ne plus recevoir ce genre ». */
 export const REPLY_CATEGORY = 'minimoa_reply';
+/** Plans : « Ne plus recevoir » coupe « Tes plans » ou « Le chat du plan » (`data.planTopic`). */
+export const MUTE_PLAN_CATEGORY = 'minimoa_mute_plan';
 
 /** Les deux listes de types (contrat de l'interface et domaine) doivent rester identiques. */
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
@@ -83,6 +87,13 @@ export function conversationKey(
     case 'group_life_lost':
     case 'group_asleep':
       return vars.groupId ?? null;
+    // Plans : un paquet, un « une fois par jour » et un délai par plan ; chat ouvert au premier plan (présence `planId`).
+    case 'plan_confirmed':
+    case 'plan_joined':
+    case 'plan_ended_early':
+    case 'plan_message':
+    case 'plan_after':
+      return vars.planId ? `plan:${vars.planId}` : null;
     default:
       return null;
   }
@@ -153,6 +164,16 @@ export function deepLink(kind: NotificationKind, vars: Readonly<Record<string, s
       return 'blowy://pet';
     case 'league':
       return 'blowy://moi/ligue';
+    // Plans : la fiche, le chat, le lendemain ; sans plan, le Quartier.
+    case 'plan_confirmed':
+    case 'plan_joined':
+      return vars.planId ? `blowy://plan/${vars.planId}` : 'blowy://quartier';
+    case 'plan_ended_early':
+      return 'blowy://quartier';
+    case 'plan_message':
+      return vars.planId ? `blowy://plan/${vars.planId}/chat` : 'blowy://quartier';
+    case 'plan_after':
+      return vars.planId ? `blowy://plan/${vars.planId}/lendemain` : 'blowy://quartier';
   }
 }
 
@@ -326,7 +347,10 @@ export class PushNotifier implements Notifier {
       return null;
     };
     const settings = await this.settings.resolve(userId);
-    const devices = (await this.devices.forUser(userId)).filter((d) => d.kind === 'expo');
+    // Plans : seulement vers un appareil dont l'app sait les lire (build « Plans » noté à l'enregistrement).
+    const devices = (await this.devices.forUser(userId)).filter(
+      (d) => d.kind === 'expo' && (!isPlanNotification(kind) || (d.appBuild != null && hasPlans(this.env.appVersions, { platform: d.platform, build: d.appBuild, version: null, source: 'headers' }))),
+    );
     // Compte suspendu : aucun push (Audience) ; un report en attente est abandonné.
     if (devices.length === 0 || !(await this.audience.canNotify(userId))) return drop();
     // Fonction supprimée de la version d'app du compte : rien (un report en attente est abandonné).
@@ -429,9 +453,10 @@ export class PushNotifier implements Notifier {
     const state = widgetState(kind, vars, endsAt);
     const single = !grouped(vars);
     const data: PushData = {
-      // `league` : inconnu des builds déjà servis ; ils suivent l'adresse (`url`).
-      kind: kind === 'league' ? 'minimoa_news' : kind,
+      // `league` et les plans : inconnus des builds déjà servis ; le vrai type est dans `topic` / `planTopic`.
+      kind: kind === 'league' || isPlanNotification(kind) ? 'minimoa_news' : kind,
       ...(kind === 'league' ? { topic: 'league' as const } : {}),
+      ...(isPlanNotification(kind) ? { planTopic: kind, ...(vars.planId ? { planId: vars.planId } : {}) } : {}),
       url: deepLink(kind, vars),
       ...(vars.linkId && single ? { linkId: vars.linkId } : {}),
       ...(vars.groupId ? { groupId: vars.groupId } : {}),
@@ -462,6 +487,8 @@ export class PushNotifier implements Notifier {
         ? { categoryId: REPLY_CATEGORY }
         : kind === 'league'
           ? { categoryId: MUTE_LEAGUE_CATEGORY }
+          : isPlanNotification(kind)
+            ? { categoryId: MUTE_PLAN_CATEGORY }
           : categoryOf(kind)
             ? { categoryId: MUTE_CATEGORY }
             : {}),

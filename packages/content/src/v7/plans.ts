@@ -27,6 +27,11 @@ export const plansText = defineMessages({
       ofPlan: (title: string, date: string): string => `Une personne du plan « ${title} » · ${date}`,
       ofPlanOn: (date: string): string => `Une personne d’un plan du ${date}`,
     },
+    /** Réglages des notifications (builds « Plans ») : les deux interrupteurs des plans. */
+    notify: {
+      plans: 'Tes plans',
+      planChat: 'Le chat de tes plans',
+    },
     /** Les cinq questions de l'inscription (maquette §3.12) : la question, et pour chaque choix son libellé et sa ligne. */
     tastes: {
       envie: {

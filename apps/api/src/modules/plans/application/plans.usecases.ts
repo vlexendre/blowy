@@ -74,6 +74,7 @@ import {
 import { DomainError } from '../../../shared/errors';
 import { ReportDesk } from '../../moderation/report-desk';
 import type { Profile } from '../../me/ports';
+import { PlanNotices } from './plan-notices';
 import { PlanPresenter, faceSignature, seatKeyOf, speciesOnly } from '../interface/plan.presenter';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
@@ -112,6 +113,7 @@ export class PlansUseCases {
     @Inject(PlanTable) private readonly table: PlanTable,
     @Inject(PlanPresenter) private readonly presenter: PlanPresenter,
     @Inject(ReportDesk) private readonly desk: ReportDesk,
+    @Inject(PlanNotices) private readonly notices: PlanNotices,
   ) {}
 
   // ── Lecture ────────────────────────────────────────────────────────────────
@@ -302,7 +304,7 @@ export class PlansUseCases {
     }
     // Le code de partage ne bloque jamais la pose : s'il est pris, le plan ne se partage pas.
     if (!plan.reviewWorld) await this.core.plans.setShareCode(id, this.core.ids.code());
-    const outcome = await this.table.settle(id);
+    const outcome = await this.table.settle(id, { actorId: userId });
     if (!outcome) throw new DomainError('not_found');
     return this.presenter.detail(viewer, outcome.loaded, locale);
   }
@@ -330,7 +332,7 @@ export class PlansUseCases {
     if (taken === 'full') throw new DomainError('plan_full');
     // Place retirée (modération, blocage) ou plan disparu : rien n'est dit de plus.
     if (taken === 'closed' || taken === 'missing') throw new DomainError('not_found');
-    const outcome = await this.table.settle(plan.id);
+    const outcome = await this.table.settle(plan.id, { actorId: userId, joinedId: userId });
     if (!outcome) throw new DomainError('not_found');
     return this.presenter.detail(viewer, outcome.loaded, locale);
   }
@@ -359,7 +361,8 @@ export class PlansUseCases {
     const loaded = await this.core.visibleOne(viewer.profile, planId);
     if (loaded.plan.hostId !== userId) throw new DomainError('forbidden');
     const change = nextPlanStatus(loaded.plan, { kind: 'host_cancel' });
-    if (change.changed) await this.core.plans.update(planId, { status: change.status, endReason: change.endReason, endedAt: this.core.stamp() }, loaded.plan.status);
+    if (change.changed && (await this.core.plans.update(planId, { status: change.status, endReason: change.endReason, endedAt: this.core.stamp() }, loaded.plan.status)))
+      await this.notices.ended(loaded.plan, change.status, change.endReason, loaded.seats, userId);
     return this.presenter.detail(viewer, (await this.core.load(planId)) ?? loaded, locale);
   }
 
@@ -416,6 +419,8 @@ export class PlansUseCases {
     if (decision.outcome === 'flag') {
       await this.desk.file({ reporter: null, targetUser: userId, reason: reasonOf(decision.category), details: `Chat d’un plan : « ${excerpt(text)} »`, source: 'filter', category: decision.category });
     }
+    // Un message retenu par le filtre (« flag ») part quand même : le push suit le message.
+    await this.notices.message(planId, userId, loaded.seats);
     const [message] = await this.presenter.messages(viewer, loaded, [record], locale);
     if (!message) throw new DomainError('internal');
     return clientId ? { ...message, clientId } : message;

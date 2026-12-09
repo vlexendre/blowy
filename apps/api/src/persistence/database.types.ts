@@ -461,8 +461,9 @@ export type Database = {
           created_at: string;
           last_seen_at: string;
           disabled_at: string | null;
+          app_build: number | null;
         },
-        'kind' | 'created_at' | 'last_seen_at' | 'disabled_at'
+        'kind' | 'created_at' | 'last_seen_at' | 'disabled_at' | 'app_build'
       >;
       notification_settings: Table<
         {

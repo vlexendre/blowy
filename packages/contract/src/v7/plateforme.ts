@@ -4,7 +4,7 @@
  * et l'usage de l'IA. Ne dépend que de zod et du domaine (pas de `../index`, pour éviter un import circulaire).
  */
 import type { PublicNotificationKind } from '@blowy/domain';
-import { CHAT_MAX_INTERVENTIONS_PER_DAY, CHAT_READING_DEFAULTS, LINK_HEALTH_KEYS, PUBLIC_NOTIFICATION_KINDS, PET_ROLES, THEIR_CONSENT_STATES } from '@blowy/domain';
+import { CHAT_MAX_INTERVENTIONS_PER_DAY, CHAT_READING_DEFAULTS, LINK_HEALTH_KEYS, PLAN_NOTIFICATION_KINDS, PUBLIC_NOTIFICATION_KINDS, PET_ROLES, THEIR_CONSENT_STATES } from '@blowy/domain';
 import { z } from 'zod';
 
 const Iso = z.string();
@@ -168,6 +168,14 @@ export const NotificationSettingsZ = z.object({
   league: z.boolean().optional(),
   /** Libellé de la ligue, dans la langue du profil. */
   leagueLabel: z.string().optional(),
+  /**
+   * Plans (builds « Plans » seulement ; absent ailleurs) : « Tes plans » (confirmé, quelqu'un s'assoit, n'aura pas
+   * lieu, le lendemain) et « Le chat du plan », à part de `kinds` pour les anciennes apps.
+   */
+  plans: z.boolean().optional(),
+  plansLabel: z.string().optional(),
+  planChat: z.boolean().optional(),
+  planChatLabel: z.string().optional(),
 });
 export type NotificationSettings = z.infer<typeof NotificationSettingsZ>;
 
@@ -179,6 +187,9 @@ export const NotificationSettingsBody = z.object({
   marketing: z.boolean().optional(),
   /** Notifications de ligue. */
   league: z.boolean().optional(),
+  /** Notifications des plans (« Tes plans ») et du chat du plan. */
+  plans: z.boolean().optional(),
+  planChat: z.boolean().optional(),
 });
 export type NotificationSettingsBody = z.infer<typeof NotificationSettingsBody>;
 
@@ -191,6 +202,8 @@ export const PresenceBody = z.object({
   foreground: z.boolean(),
   linkId: Id.optional(),
   groupId: Id.optional(),
+  /** Chat d'un plan ouvert. */
+  planId: Id.optional(),
 });
 export type PresenceBody = z.infer<typeof PresenceBody>;
 
@@ -226,6 +239,12 @@ export const PushDataZ = z.object({
    * « Ne plus recevoir ce genre » coupe ce sujet seulement.
    */
   topic: z.literal('league').optional(),
+  /**
+   * Plans (builds « Plans » seulement) : `kind` vaut alors `minimoa_news` (type connu de tous les builds) et
+   * `planTopic` dit le vrai type ; `planId` : le plan concerné (l'app ne montre rien si son chat est ouvert).
+   */
+  planTopic: z.enum(PLAN_NOTIFICATION_KINDS).optional(),
+  planId: Id.optional(),
 });
 export type PushData = z.infer<typeof PushDataZ>;
 

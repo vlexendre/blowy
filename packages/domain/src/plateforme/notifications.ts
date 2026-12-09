@@ -40,14 +40,28 @@ export const NOTIFICATION_KINDS = [
    * dernières heures), `up`, `stay`, `down` (résultat du lundi).
    */
   'league',
+  /**
+   * Plans (ADR 0001 §10), builds « Plans » seulement : ma place est confirmée, quelqu'un s'assoit à ma table, le plan
+   * n'aura pas lieu (`step` : la raison), un message dans le chat du plan, « C’était comment ? » le lendemain. Jamais de
+   * prénom, de visage ni de nom de lieu.
+   */
+  'plan_confirmed',
+  'plan_joined',
+  'plan_ended_early',
+  'plan_message',
+  'plan_after',
 ] as const;
 export type NotificationKindKey = (typeof NOTIFICATION_KINDS)[number];
+/** Types des plans : jamais montrés aux builds déjà servis (ni réglages, ni `kind` d'un push). */
+export const PLAN_NOTIFICATION_KINDS = ['plan_confirmed', 'plan_joined', 'plan_ended_early', 'plan_message', 'plan_after'] as const;
+export type PlanNotificationKind = (typeof PLAN_NOTIFICATION_KINDS)[number];
+export const isPlanNotification = (k: NotificationKindKey): k is PlanNotificationKind => (PLAN_NOTIFICATION_KINDS as readonly string[]).includes(k);
 /**
  * Types montrés à l'app (réglages, données d'un push) : sans `league`, que les builds déjà servis ne savent pas lire
  * (docs/VERSIONING.md). Une notification de ligue part avec le type `minimoa_news` dans ses données et son adresse.
  */
-export const PUBLIC_NOTIFICATION_KINDS = NOTIFICATION_KINDS.filter((k): k is Exclude<NotificationKindKey, 'league'> => k !== 'league');
-export type PublicNotificationKind = Exclude<NotificationKindKey, 'league'>;
+export type PublicNotificationKind = Exclude<NotificationKindKey, 'league' | PlanNotificationKind>;
+export const PUBLIC_NOTIFICATION_KINDS = NOTIFICATION_KINDS.filter((k): k is PublicNotificationKind => k !== 'league' && !isPlanNotification(k));
 
 // ── Priorités ─────────────────────────────────────────────────────────────────
 /**
@@ -68,7 +82,16 @@ export function notificationTierOf(kind: NotificationKindKey, step?: string | nu
     case 'message':
     case 'group_message':
     case 'new_encounter':
+    case 'plan_message':
       return 'direct';
+    // Plans : une confirmation ou une annulation touche à ce soir ; elle passe les heures calmes si le plan commence
+    // avant le matin (`expiresAt` = heure du plan), sinon elle attend 8 h.
+    case 'plan_confirmed':
+    case 'plan_ended_early':
+      return 'urgent';
+    case 'plan_joined':
+    case 'plan_after':
+      return 'social';
     case 'trial_reminder':
       return 'urgent';
     case 'plus_account':
@@ -131,6 +154,9 @@ export const NOTIFICATION_CATEGORIES = {
   group_lives: ['group_life_lost', 'group_asleep'],
   plus_account: ['plus_account'],
   league: ['league'],
+  /** Plans : « Ton plan » et « Le chat du plan ». */
+  plan: ['plan_confirmed', 'plan_joined', 'plan_ended_early', 'plan_after'],
+  plan_chat: ['plan_message'],
 } as const satisfies Record<string, readonly NotificationKindKey[]>;
 export type NotificationCategory = keyof typeof NOTIFICATION_CATEGORIES;
 
@@ -175,7 +201,7 @@ export const MESSAGE_PUSH_COOLDOWN_MINUTES = 5;
  */
 export const BUSY_CONVERSATION_PUSHES = 4;
 export const BUSY_CONVERSATION_COOLDOWN_MINUTES = 30;
-const COOLDOWN_KINDS: readonly NotificationKindKey[] = ['message', 'group_message'];
+const COOLDOWN_KINDS: readonly NotificationKindKey[] = ['message', 'group_message', 'plan_message'];
 
 /** Délai (minutes) avant le prochain push d'une conversation, d'après le nombre déjà envoyés aujourd'hui pour elle. */
 export const conversationCooldownMinutes = (sentTodayForConversation: number): number =>
@@ -203,6 +229,10 @@ export const DEFERRABLE_KINDS: readonly NotificationKindKey[] = [
   'group_asleep',
   'group_joined',
   'plus_account',
+  'plan_confirmed',
+  'plan_joined',
+  'plan_ended_early',
+  'plan_message',
 ];
 export const isDeferrable = (kind: NotificationKindKey): boolean => DEFERRABLE_KINDS.includes(kind);
 
@@ -219,6 +249,7 @@ export const ONCE_A_DAY_KINDS: readonly NotificationKindKey[] = [
   'first_steps',
   'minimoa_news',
   'league',
+  'plan_after',
 ];
 export const isOnceADay = (kind: NotificationKindKey): boolean => ONCE_A_DAY_KINDS.includes(kind);
 
@@ -232,6 +263,7 @@ export const GROUPED_KINDS: readonly NotificationKindKey[] = [
   'new_encounter',
   'group_joined',
   'item_unlocked',
+  'plan_joined',
 ];
 export const GROUP_WINDOW_MINUTES = 60;
 export const isGrouped = (kind: NotificationKindKey): boolean => GROUPED_KINDS.includes(kind);
