@@ -92,7 +92,7 @@ export class SeanceService {
     const mascot = this.env.mascots[pet.species] ?? null;
     const t = cheminText.in(locale).session;
     const intro = (t.intro[seedOf('seance-intro', day) % t.intro.length] ?? t.intro[0]!)(pet.name);
-    const streak = await this.streakView(userId, day);
+    const streak = await this.streakView(userId, day, dayOf(new Date(profile.createdAt)));
     if (!seance) return { day, state: 'todo', title: '', intro, questions: [], mascot, streak };
     const step = live.steps.get(seance.stepId);
     const caps = { build: client.build, formats: null };
@@ -167,7 +167,7 @@ export class SeanceService {
    * La série et sa semaine (lundi → dimanche). Un jour de la semaine est fait quand toutes ses questions ont une
    * réponse ou un « je passe » (5, ou moins si la séance de ce jour en avait moins).
    */
-  private async streakView(userId: string, today: Day): Promise<{ current: number; week: boolean[]; weeks: { monday: Day; days: SeanceDayState[] }[] }> {
+  private async streakView(userId: string, today: Day, since: Day | null = null): Promise<{ current: number; week: boolean[]; weeks: { monday: Day; days: SeanceDayState[] }[] }> {
     const monday = mondayOf(today);
     // Trois semaines (D12) : du lundi d'il y a deux semaines au dimanche de celle-ci.
     const [s, counts] = await Promise.all([this.streaks.find(userId), this.answers.countByDay(userId, addDays(monday, -14), addDays(monday, 6))]);
@@ -176,7 +176,7 @@ export class SeanceService {
       const frozen = await this.seances.find(day);
       if (n >= Math.min(SEANCE_SIZE, frozen?.questionIds.length ?? SEANCE_SIZE)) done.add(day);
     }
-    return { current: seanceStreakToday(s ?? NO_SEANCE_STREAK, today), week: seanceWeek(done, today), weeks: seanceWeeks(done, today, 3) };
+    return { current: seanceStreakToday(s ?? NO_SEANCE_STREAK, today), week: seanceWeek(done, today), weeks: seanceWeeks(done, today, 3, since) };
   }
 
   /** Ce que le minimoa a retenu (rien si tout a été passé), le plan de ce soir, mon plan confirmé de ce soir. */

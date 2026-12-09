@@ -1,3 +1,4 @@
+import { SEANCE_EPOCH } from './daily';
 /**
  * La série sobre (docs/adr/0001-plans.md, C1 bis) : un jour compte quand la séance du jour est faite (5 réponses ou
  * « je passe »). Un jour manqué ne casse rien ; après deux jours manqués de suite, la série repart de 1 à la séance
@@ -33,21 +34,27 @@ export function seanceWeek(doneDays: ReadonlySet<Day>, today: Day): boolean[] {
   return Array.from({ length: 7 }, (_, i) => doneDays.has(addDays(monday, i)));
 }
 
-/** État d'un jour de séance : faite, manquée (jour passé sans séance complète), à venir (aujourd'hui pas encore faite, ou plus tard). */
-export type SeanceDayState = 'done' | 'missed' | 'future';
+/**
+ * État d'un jour de séance : faite, manquée (jour passé sans séance complète), à venir (aujourd'hui pas encore faite, ou
+ * plus tard), `none` (avant le compte ou avant la première séance commune : rien à faire ce jour-là).
+ */
+export type SeanceDayState = 'done' | 'missed' | 'future' | 'none';
 
 /**
  * Les `count` dernières semaines, lundi → dimanche, la plus ancienne d'abord (D12). Un jour est fait s'il a toutes ses
  * réponses (« je passe » compris : `doneDays`) ; aujourd'hui, pas encore faite, reste « à venir », jamais « manquée ».
  */
-export function seanceWeeks(doneDays: ReadonlySet<Day>, today: Day, count = 3): { monday: Day; days: SeanceDayState[] }[] {
+export function seanceWeeks(doneDays: ReadonlySet<Day>, today: Day, count = 3, since: Day | null = null): { monday: Day; days: SeanceDayState[] }[] {
+  // Avant le premier jour possible (compte créé, séance commune ouverte) : jamais « manqué ».
+  const first = since && since > SEANCE_EPOCH ? since : SEANCE_EPOCH;
   const thisMonday = mondayOf(today);
   return Array.from({ length: count }, (_, w) => {
     const monday = addDays(thisMonday, -7 * (count - 1 - w));
     const days = Array.from({ length: 7 }, (_, i): SeanceDayState => {
       const day = addDays(monday, i);
       if (doneDays.has(day)) return 'done';
-      return day < today ? 'missed' : 'future';
+      if (day >= today) return 'future';
+      return day < first ? 'none' : 'missed';
     });
     return { monday, days };
   });

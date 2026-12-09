@@ -37,9 +37,9 @@ export const DailySeanceZ = z.object({
       /**
        * D12 · Les trois dernières semaines (la plus ancienne d'abord), lundi → dimanche : `done` (toutes ses réponses,
        * « je passe » compris), `missed` (jour passé sans séance complète), `future` (aujourd'hui pas encore faite, ou
-       * plus tard). Absent : ancienne API.
+       * plus tard), `none` (avant la création du compte ou la première séance commune : rien à faire). Absent : ancienne API.
        */
-      weeks: z.array(z.object({ monday: z.string(), days: z.array(z.enum(['done', 'missed', 'future'])).length(7) })).max(3).optional(),
+      weeks: z.array(z.object({ monday: z.string(), days: z.array(z.enum(['done', 'missed', 'future', 'none'])).length(7) })).max(3).optional(),
     })
     .optional(),
   /**

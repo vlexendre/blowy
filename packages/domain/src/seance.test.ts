@@ -97,10 +97,17 @@ describe('série sobre', () => {
 
 describe('seanceWeeks (D12)', () => {
   it('trois semaines, lundi → dimanche, la plus ancienne d’abord : faite, manquée, à venir (aujourd’hui pas faite : à venir)', () => {
-    const w = seanceWeeks(new Set(['2026-11-24', '2026-12-08']), '2026-12-09');
-    expect(w.map((x) => x.monday)).toEqual(['2026-11-23', '2026-11-30', '2026-12-07']);
+    const w = seanceWeeks(new Set(['2026-12-08', '2026-12-22']), '2026-12-23');
+    expect(w.map((x) => x.monday)).toEqual(['2026-12-07', '2026-12-14', '2026-12-21']);
     expect(w[0]!.days).toEqual(['missed', 'done', 'missed', 'missed', 'missed', 'missed', 'missed']);
     expect(w[1]!.days.every((d) => d === 'missed')).toBe(true);
     expect(w[2]!.days).toEqual(['missed', 'done', 'future', 'future', 'future', 'future', 'future']);
+  });
+  it('avant le compte (ou la première séance commune) : none, jamais manqué', () => {
+    const w = seanceWeeks(new Set(), '2026-12-09', 3, '2026-12-08');
+    expect(w[0]!.days.every((d) => d === 'none')).toBe(true);
+    expect(w[2]!.days).toEqual(['none', 'missed', 'future', 'future', 'future', 'future', 'future']);
+    // Sans date de compte : la première séance commune (1er décembre 2026) borne.
+    expect(seanceWeeks(new Set(), '2026-12-09')[1]!.days).toEqual(['none', 'missed', 'missed', 'missed', 'missed', 'missed', 'missed']);
   });
 });
