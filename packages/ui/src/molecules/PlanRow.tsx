@@ -19,6 +19,8 @@ export interface PlanRowProps {
   seatsA11y: string;
   /** Mis en avant par le minimoa : étoile sur la vignette. */
   featured?: boolean;
+  /** Tablée confirmée (Chats) : coche dans un disque sur la vignette ; l'état est aussi dit dans `accessibilityLabel`. */
+  confirmed?: boolean;
   /** Filet sous la ligne (pas sous la dernière). */
   divider?: boolean;
   onPress: () => void;
@@ -29,12 +31,17 @@ export interface PlanRowProps {
  * Ligne de plan (§9.1) : vignette + titre (deux lignes au plus) + une ligne d'info (icône + heure · lieu) + pile de
  * visages + chevron. Rien d'autre.
  */
-export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false, divider = true, onPress, accessibilityLabel }: PlanRowProps) {
+export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false, confirmed = false, divider = true, onPress, accessibilityLabel }: PlanRowProps) {
   return (
     <Pressable onPress={onPress} accessibilityLabel={accessibilityLabel} style={[styles.row, divider && styles.divider]}>
       <View style={styles.thumb}>
         <Objet name={objet} size={52} />
         {featured ? <Objet name="etoile" size={22} style={styles.star} /> : null}
+        {confirmed ? (
+          <View style={styles.check}>
+            <Glyph name="check" size={14} color={color.dark} />
+          </View>
+        ) : null}
       </View>
       <View style={styles.body}>
         <Text variant="bodyBold" size={17} numberOfLines={3}>
@@ -59,6 +66,19 @@ const styles = themed(() => ({
   divider: { borderBottomWidth: 1, borderBottomColor: color.line },
   thumb: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
   star: { position: 'absolute', right: -4, top: -2 },
+  check: {
+    position: 'absolute',
+    right: -6,
+    top: -4,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.accent,
+    borderWidth: 2,
+    borderColor: color.panel,
+  },
   body: { flex: 1, gap: 6 },
   infoRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   info: { flex: 1 },

@@ -354,6 +354,23 @@ export const plans = messages({
       back: 'Retour',
       error: 'Ça n’a pas marché. Réessaie.',
     },
+    /** Onglet Chats (V7-Chats) : les plans en cours au-dessus des liens. */
+    chats: {
+      heading: 'CHATS',
+      unread: (n: number): string => `${n} ${plural(n, { one: 'non lu', other: 'non lus' })}`,
+      title: 'Plans en cours',
+      links: 'Tes liens',
+      confirmed: 'Confirmé',
+      waiting: 'En attente',
+      rowA11y: (title: string, info: string, state: string, unread: number): string =>
+        unread > 0
+          ? `${title}, ${info}, ${state}, ${unread} ${plural(unread, { one: 'message non lu', other: 'messages non lus' })}`
+          : `${title}, ${info}, ${state}`,
+      metAt: (day: string): string => `Rencontrés au plan de ${day}`,
+      emptyTitle: 'Pas encore de chat',
+      emptyText: 'Rejoins un plan ce soir, la conversation s’ouvre ici.',
+      emptyAction: 'Voir le quartier',
+    },
   },
   en: TODO,
   es: TODO,

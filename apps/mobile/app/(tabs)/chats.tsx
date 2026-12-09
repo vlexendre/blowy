@@ -1,42 +1,38 @@
 /**
- * Onglet Chats (V6-Chats) : les conversations, et « Déjà croisés » replié tout en bas (rencontres passées, ADA 2027).
- * Les bonjours reçus vivent dans Quartier (un évènement,
- * un seul endroit). En tête, les séries en jeu, puis les liens (vies, séries, niveaux).
+ * Onglet Chats (V7-Chats) : « Plans en cours » (les miens, posés ou rejoints, encore vivants), puis « Tes liens », et
+ * « Déjà croisés » replié tout en bas (rencontres passées, ADA 2027). Les bonjours reçus vivent dans Quartier (un
+ * évènement, un seul endroit). Ni bandeau de série ni « + » (§3.13) : on rencontre par les plans.
  */
 
 import { speciesColor } from '@blowy/tokens';
 import {
   Appear,
   Banner,
-  Button,
+  Card,
   EmptyState,
+  EncounterHistory,
   LinkList,
   LinkListEmpty,
   LinkListSkeleton,
-  EncounterHistory,
-  IconButton,
   LinkRow,
-  NudgeBanner,
-  staggerDelay,
+  PlanRow,
+  Stack,
   TabTemplate,
+  Text,
   color,
+  staggerDelay,
 } from '@blowy/ui';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl } from 'react-native';
 
 import { ScreenMotion } from '@/core';
-import { historyEntry, useEncounterHistory, useEncounters, useShareInvite } from '@/features/encounters';
-import {
-  isMyTurn,
-  isNewLink,
-  sortLinks,
-  streaksWaitingOnMe,
-  timeLabel,
-  useLinks,
-  usePrefetchLink,
-} from '@/features/links';
+import { historyEntry, useEncounterHistory, useEncounters } from '@/features/encounters';
+import { isMyTurn, isNewLink, sortLinks, timeLabel, useLinks, usePrefetchLink } from '@/features/links';
 import { usePet } from '@/features/pet';
+import { cardFaces, livePlans, PLACE_OBJET, planInfo, useMyPlans, whenLabel } from '@/features/plans';
+import { plans as plansText } from '@/locales/plans';
+import { formatDate } from '@/locales/runtime';
 import { chats as t } from '@/locales/chats';
 import { rencontres as rencontresText } from '@/locales/rencontres';
 import { voisins } from '@/locales/voisins';
@@ -44,6 +40,7 @@ import { voisins } from '@/locales/voisins';
 export default function ChatsScreen() {
   const router = useRouter();
   const links = useLinks();
+  const myPlans = useMyPlans();
   const encounters = useEncounters();
   // « Déjà croisés » : relu à chaque retour sur l'onglet (une rencontre acceptée ailleurs y apparaît).
   const history = useEncounterHistory();
@@ -54,13 +51,11 @@ export default function ChatsScreen() {
     }, [refetchHistory]),
   );
   const pet = usePet();
-  const invite = useShareInvite(t.shareMessage);
   const [refreshing, setRefreshing] = useState(false);
 
   const list = sortLinks(links.data ?? []);
-  // Séries en jeu où l'autre a déjà écrit aujourd'hui : c'est à toi (la plus longue d'abord).
-  const waiting = streaksWaitingOnMe(list);
-  const petName = pet.data?.pet.name ?? '';
+  const plansNow = livePlans(myPlans.data?.plans ?? []);
+  const unread = list.reduce((n, l) => n + l.unread, 0) + plansNow.reduce((n, p) => n + p.unread, 0);
   const now = new Date();
   // Les chats qu'on a le plus de chances d'ouvrir (non lus, puis les premiers de la liste) : leurs messages sont lus
   // d'avance, le chat s'ouvre déjà rempli. Au plus 3, et pas plus d'une fois par 15 s (cache).
@@ -77,42 +72,61 @@ export default function ChatsScreen() {
 
   const refresh = async () => {
     setRefreshing(true);
-    await Promise.all([links.refetch(), encounters.refetch(), history.refetch()]);
+    await Promise.all([links.refetch(), myPlans.refetch(), encounters.refetch(), history.refetch()]);
     setRefreshing(false);
   };
-
-  // Les bonjours reçus se traitent dans Quartier (un évènement, un seul endroit) : ici, les séries en jeu.
-  const waitingFirst = waiting[0];
 
   return (
     <ScreenMotion>
       <TabTemplate
-        brand={t.brand}
-        title={t.title(list.length)}
+        title={plansText.chats.heading}
         right={
-          <IconButton
-            glyph="plus"
-            label={t.newChat}
-            variant="accent"
-            onPress={() => router.navigate('/(tabs)/quartier')}
-          />
+          unread > 0 ? (
+            <Text size={15} muted>
+              {plansText.chats.unread(unread)}
+            </Text>
+          ) : undefined
         }
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.mute} />}
       >
-        {waitingFirst ? (
-          <Appear once={`chats:turn:${waitingFirst.id}:${waitingFirst.today.day}`}>
-            <NudgeBanner
-              gradient="orange"
-              icon="flamme"
-              kicker={t.turnKicker}
-              title={t.turnTitle(waiting.length)}
-              text={t.turnText(waiting.map((l) => l.other.displayName))}
-              species={pet.data?.pet.species ?? waitingFirst.myPet.species}
-              mood="joie"
-              onPress={() => router.push(`/link/${waitingFirst.id}`)}
-              accessibilityLabel={t.turnA11y}
-            />
-          </Appear>
+        {/* Plans en cours (V7-Chats) : les miens, posés ou rejoints, encore vivants ; une ligne chacun → la fiche. */}
+        {plansNow.length > 0 ? (
+          <Stack gap={6}>
+            <Text variant="bodyBold" size={18} accessibilityRole="header">
+              {plansText.chats.title}
+            </Text>
+            <Card padding="sm">
+              {plansNow.map((p, i) => {
+                const confirmed = p.status === 'confirmed' && p.my === 'confirmed';
+                return (
+                  <PlanRow
+                    key={p.id}
+                    title={p.title}
+                    info={whenLabel(p)}
+                    objet={PLACE_OBJET[p.place.kind]}
+                    seats={cardFaces(p)}
+                    seatsA11y={plansText.seatsA11y(p.seatsTaken, p.capacity)}
+                    confirmed={confirmed}
+                    divider={i < plansNow.length - 1}
+                    onPress={() =>
+                      router.push(confirmed ? { pathname: '/plan/[id]/chat', params: { id: p.id } } : { pathname: '/plan/[id]', params: { id: p.id } })
+                    }
+                    accessibilityLabel={plansText.chats.rowA11y(
+                      p.title,
+                      planInfo(p),
+                      confirmed ? plansText.chats.confirmed : plansText.chats.waiting,
+                      p.unread,
+                    )}
+                  />
+                );
+              })}
+            </Card>
+            {list.length > 0 ? (
+              <Text variant="bodyBold" size={18} accessibilityRole="header">
+                {plansText.chats.links}
+              </Text>
+            ) : null}
+          </Stack>
         ) : null}
 
         {links.isError && !links.data ? (
@@ -127,30 +141,23 @@ export default function ChatsScreen() {
 
         {links.isPending ? (
           <LinkListSkeleton />
-        ) : list.length === 0 && !links.isError ? (
+        ) : list.length === 0 && plansNow.length === 0 && !links.isError ? (
           <LinkListEmpty>
             <EmptyState
               peek
               seed={pet.data?.pet.id}
               species={pet.data?.pet.species ?? 'nino'}
               mood="neutre"
-              title={t.emptyTitle}
-              text={t.emptyText(petName || t.yourPet)}
-              actionLabel={t.emptyAction}
+              title={plansText.chats.emptyTitle}
+              text={plansText.chats.emptyText}
+              actionLabel={plansText.chats.emptyAction}
               onAction={() => router.navigate('/(tabs)/quartier')}
             />
-            <Button
-              label={invite.copied ? t.copied : t.shareInvite}
-              variant="ghost"
-              icon="share"
-              onPress={() => void invite.share()}
-              disabled={!invite.ready}
-            />
           </LinkListEmpty>
-        ) : (
+        ) : list.length === 0 ? null : (
           <LinkList>
             {list.map((l, i) => (
-              <Appear key={l.id} once={`chats:${l.id}`} delay={(waitingFirst ? 140 : 0) + staggerDelay(i)}>
+              <Appear key={l.id} once={`chats:${l.id}`} delay={staggerDelay(i)}>
                 <LinkRow
                   link={l}
                   timeLabel={l.lastMessage ? timeLabel(l.lastMessage.at, now) : undefined}
@@ -158,7 +165,13 @@ export default function ChatsScreen() {
                   emptyPreview={t.emptyPreview}
                   mood={l.warmth === 'moment' || l.warmth === 'endormi' ? { warmth: l.warmth, label: t.mood[l.warmth] } : undefined}
                   newLabel={isNewLink(l, now) ? t.isNew : undefined}
-                  noteLabel={isNewLink(l, now) ? t.introducedBy(l.myPet.name) : undefined}
+                  noteLabel={
+                    l.originPlan
+                      ? plansText.chats.metAt(formatDate(`${l.originPlan.localDay}T12:00:00Z`, { weekday: 'long' }))
+                      : isNewLink(l, now)
+                        ? t.introducedBy(l.myPet.name)
+                        : undefined
+                  }
                   previewAuthor={
                     l.lastMessage?.author === 'my_pet'
                       ? `${l.myPet.name} :`
@@ -169,7 +182,7 @@ export default function ChatsScreen() {
                   previewAuthorColor={
                     l.lastMessage?.author === 'other_pet' ? speciesColor[l.other.pet.species] : undefined
                   }
-                  streak={l.status === 'active' ? l.streak : 0}
+                  streak={0}
                   streakUnit={t.streakUnit}
                   turnLabel={isMyTurn(l) ? t.turn : undefined}
                   onPress={() => {
