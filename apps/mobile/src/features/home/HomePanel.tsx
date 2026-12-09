@@ -1,6 +1,6 @@
 import type { Pet } from '@blowy/contract';
 import { CARE_ACTIONS } from '@blowy/domain';
-import { CareBar, formBodyPose, PetStage, scenePetSize, usePetLure } from '@blowy/ui';
+import { CareBar, formBodyPose, PetStage, usePetLure } from '@blowy/ui';
 
 import { careAvailable } from '@/features/pet';
 import { accueil as t } from '@/locales/accueil';
@@ -39,9 +39,9 @@ export function HomePanel({
   const careSize = small ? 48 : 56;
   const height = small ? 276 : 360;
   const pose = formBodyPose(pet.form);
-  // 198 pt (124 sur petit écran) sans couvre-chef ; avec un couvre-chef, la plus grande taille qui laisse 8 pt sous la
-  // bulle (hauteur réelle du chapeau tirée de `assets/fit`).
-  const petSize = scenePetSize({ height, species: pet.species, outfit: pet.outfit, pose, max: small ? 124 : 198 });
+  // 198 pt (124 sur petit écran), chapeau ou non : la bulle s'adapte au couvre-chef (`sceneLayout` dans PetStage) ;
+  // le minimoa ne rapetisse qu'en dernier recours, jamais sous 0,85 × cette taille.
+  const petSize = small ? 124 : 198;
   return (
     <PetStage
       pet={pet}

@@ -334,6 +334,42 @@ export function outfitTopEdge(species: Species, outfit: Outfit | null | undefine
   return top / FIT_CANVAS.height;
 }
 
+/**
+ * Rectangle réel du couvre-chef (objets de l'emplacement `head`, coins tournés et écrasés comme au rendu), en fractions
+ * de la toile : bords gauche et droit (largeur), haut et bas. Null sans couvre-chef.
+ */
+export function headwearRect(species: Species, outfit: Outfit | null | undefined, pose?: BodyPose): { left: number; right: number; top: number; bottom: number } | null {
+  if (!hasOutfit(outfit)) return null;
+  const { back, front } = outfitLayers(species, outfit, ['head'], pose);
+  const items = [...back, ...front];
+  if (items.length === 0) return null;
+  let left = Infinity;
+  let right = -Infinity;
+  let top = Infinity;
+  let bottom = -Infinity;
+  for (const p of items) {
+    const ox = p.left + p.originX * p.width;
+    const oy = p.top + p.originY * p.height;
+    const t = (p.rotate * Math.PI) / 180;
+    for (const [cx, cy] of [
+      [p.left, p.top],
+      [p.left + p.width, p.top],
+      [p.left, p.top + p.height],
+      [p.left + p.width, p.top + p.height],
+    ] as const) {
+      const dx = cx - ox;
+      const dy = (cy - oy) * p.scaleY;
+      const x = ox + dx * Math.cos(t) - dy * Math.sin(t);
+      const y = oy + dx * Math.sin(t) + dy * Math.cos(t);
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  }
+  return { left: left / FIT_CANVAS.width, right: right / FIT_CANVAS.width, top: top / FIT_CANVAS.height, bottom: bottom / FIT_CANVAS.height };
+}
+
 /** Vrai si la tenue contient au moins un objet dessinable. */
 export function hasOutfit(outfit: Outfit | null | undefined): outfit is Outfit {
   if (!outfit) return false;

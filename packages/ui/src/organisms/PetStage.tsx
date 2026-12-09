@@ -9,7 +9,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, wi
 
 import { type CareProp, PROP_RATIO, propImage } from '../assets/misc';
 import { type BodyPose, bodyPoseFor, type PetPose, RENDER_RATIO } from '../assets/pets';
-import { fitAnchor, outfitTopEdge } from '../assets/fit';
+import { fitAnchor, headwearRect } from '../assets/fit';
 import { Button } from '../atoms/Button';
 import { Chip } from '../atoms/Chip';
 import { Glyph } from '../atoms/Glyph';
@@ -26,29 +26,72 @@ import { alpha, color, type GradientName, motion, radius, shadow, speciesGradien
 import type { PetLook, TitleContent } from '../types';
 
 /** Réaction jouée par le pet : les quatre soins, plus `joy`, `no` (refus), `wave`, `surprise`. */
-/** Bulle de la scène V7 : son haut, sa marge, sa taille de texte, 2 lignes au plus, sa queue (12 × 8, 7 sous la bulle). */
-const SCENE_SPEECH = { top: 66, padV: 8, size: 15, lines: 2, tail: 7 } as const;
+/** Bulle de la scène V7 : son haut, sa marge droite, sa taille de texte, ses lignes (2, ou 3 décalée), sa queue. */
+const SCENE_SPEECH = { top: 66, right: 14, padV: 8, size: 15, lines: 2, linesShifted: 3, tail: 7, maxWidth: 220, minWidth: 120 } as const;
 /** Le minimoa de la scène est posé à 10,5 % du bas : le bas de sa toile est à 89,5 % de la hauteur. */
 const SCENE_GROUND = 0.895;
-/** Air entre le bas de la bulle (queue comprise) et le haut du couvre-chef. */
+/** Air entre la bulle (queue comprise) et le couvre-chef. */
 const SCENE_AIR = 8;
+/** Plancher de la réduction du minimoa, en dernier recours (168/105 pour 198/124). */
+const SCENE_MIN_SCALE = 0.85;
+
+/** Où se pose la bulle et à quelle taille est le minimoa (scène V7). */
+export interface SceneLayout {
+  petSize: number;
+  /** null : bulle à sa place (en haut à droite) ; sinon, bord gauche de la bulle, à droite du couvre-chef. */
+  bubbleLeft: number | null;
+  lines: number;
+  /** Queue retirée quand la bulle ne pointe plus vers la tête. */
+  tail: boolean;
+}
 
 /**
- * Largeur du minimoa de la scène V7 : `max` sans couvre-chef ; avec un couvre-chef qui monte plus haut que la tête, la
- * plus grande largeur qui laisse `SCENE_AIR` sous la bulle la plus haute (2 lignes) : place libre = hauteur × 0,895 −
- * bas de bulle − 8, divisée par la hauteur dessinée (toile + ce qui dépasse, mesuré dans `assets/fit`).
+ * Le minimoa garde sa taille (`max`) : c'est la bulle qui s'adapte au couvre-chef. Le rectangle réel du couvre-chef
+ * (`headwearRect`) et la bulle mesurée (`bubble`, null sans bulle) : s'ils se croisent (+ 8 pt d'air), la bulle passe à
+ * droite du chapeau (bord gauche ≥ centre + demi-largeur du chapeau + 8 pt), sur 3 lignes au plus, sans queue si elle ne
+ * pointe plus vers la tête. Le minimoa ne rapetisse qu'en dernier recours (bulle trop étroite), jamais sous 0,85 × max,
+ * et jamais sans bulle.
  */
-export function scenePetSize(i: { height: number; species: Species; outfit: Outfit | null | undefined; pose?: string; max: number }): number {
+export function sceneLayout(i: {
+  width: number;
+  height: number;
+  species: Species;
+  outfit: Outfit | null | undefined;
+  pose?: string;
+  max: number;
+  bubble: { width: number; height: number } | null;
+}): SceneLayout {
+  const full: SceneLayout = { petSize: i.max, bubbleLeft: null, lines: SCENE_SPEECH.lines, tail: true };
+  if (!i.bubble || i.width <= 0) return full;
   const pose = bodyPoseFor(i.pose ?? 'neutre');
-  const edge = outfitTopEdge(i.species, i.outfit, pose);
-  // Sans objet plus haut que la tête : la taille pleine (la tête reste sous la bulle).
-  if (edge === null || edge >= fitAnchor(i.species, 'headTop', pose).y) return i.max;
-  const line = Math.round((SCENE_SPEECH.size * 22) / 16);
-  const bubbleBottom = SCENE_SPEECH.top + 2 * SCENE_SPEECH.padV + SCENE_SPEECH.lines * line + SCENE_SPEECH.tail;
-  const free = i.height * SCENE_GROUND - bubbleBottom - SCENE_AIR;
-  // Hauteur dessinée, en part de la hauteur de la toile : du bas de la toile au plus haut de la tenue.
-  const drawn = 1 - Math.min(edge, 1);
-  return Math.max(0, Math.min(i.max, Math.floor((free / drawn) * RENDER_RATIO)));
+  const hat = headwearRect(i.species, i.outfit, pose);
+  if (!hat) return full;
+  const head = fitAnchor(i.species, 'headTop', pose);
+  const cx = i.width / 2;
+  const bubble = i.bubble;
+  const fits = (size: number): SceneLayout | null => {
+    const h = size / RENDER_RATIO;
+    const boxTop = i.height * SCENE_GROUND - h;
+    const hatTop = boxTop + hat.top * h;
+    const hatBottom = boxTop + Math.max(hat.bottom, head.y) * h;
+    const hatHalf = Math.max(cx - (cx - size / 2 + hat.left * size), cx - size / 2 + hat.right * size - cx);
+    const bRight = i.width - SCENE_SPEECH.right;
+    const bLeft = bRight - bubble.width;
+    const bBottom = SCENE_SPEECH.top + bubble.height + SCENE_SPEECH.tail;
+    const crosses = bBottom + SCENE_AIR > hatTop && SCENE_SPEECH.top < hatBottom && bLeft < cx + hatHalf + SCENE_AIR;
+    if (!crosses) return { petSize: size, bubbleLeft: null, lines: SCENE_SPEECH.lines, tail: true };
+    const left = Math.ceil(cx + hatHalf + SCENE_AIR);
+    if (bRight - left < SCENE_SPEECH.minWidth) return null;
+    // La queue (en bas à gauche) pointe encore vers la tête si la bulle commence au-dessus d'elle.
+    const headRight = cx + size * 0.3;
+    return { petSize: size, bubbleLeft: left, lines: SCENE_SPEECH.linesShifted, tail: left <= headRight };
+  };
+  const floor = Math.round(i.max * SCENE_MIN_SCALE);
+  for (let size = i.max; size >= floor; size -= 2) {
+    const ok = fits(size);
+    if (ok) return ok;
+  }
+  return { petSize: floor, bubbleLeft: Math.ceil(cx + (floor / 2) * 0.6 + SCENE_AIR), lines: SCENE_SPEECH.linesShifted, tail: false };
 }
 
 export type PetReaction = PetActorReaction;
@@ -199,14 +242,23 @@ export function PetStage({
     if (scene && speech) announce(speech);
   }, [scene, speech]);
 
+  // Scène V7 : la bulle s'adapte au couvre-chef (mesurée par une copie invisible, à sa place habituelle).
+  const [sceneWidth, setSceneWidth] = useState(0);
+  const [bubbleSize, setBubbleSize] = useState<{ speech: string; width: number; height: number } | null>(null);
+  const measured = speech && bubbleSize?.speech === speech ? bubbleSize : null;
+  const layout = scene
+    ? sceneLayout({ width: sceneWidth, height, species: pet.species, outfit: pet.outfit, pose: mood, max: petSize, bubble: measured })
+    : null;
+  const shownSize = layout?.petSize ?? petSize;
+
   const petNode = (
-    <View ref={lure?.target} collapsable={false} style={{ width: petSize, height: Math.round(petSize / 0.9) }}>
+    <View ref={lure?.target} collapsable={false} style={{ width: shownSize, height: Math.round(shownSize / 0.9) }}>
       <PetActor
         ref={actor}
         species={pet.species}
         outfit={pet.outfit}
         mood={mood}
-        size={petSize}
+        size={shownSize}
         seed={pet.id ?? pet.name}
         grabbable={grabbable}
         onGrabChange={setLifted}
@@ -227,11 +279,11 @@ export function PetStage({
     // Le minimoa est centré sur son image utile (centre à 46,5 % de la largeur du dessin), posé à 10,5 % du bas.
     return (
       <View style={[{ height: height + scene.straddle }, lifted && styles.lifted, style]}>
-        <View style={{ height }}>
+        <View style={{ height }} onLayout={(e) => setSceneWidth(e.nativeEvent.layout.width)}>
           <Panel gradient={gradient ?? speciesGradient[pet.species]} radius={radius.scene} padding="none" overflow={lifted} style={styles.fill}>
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.nightScene, night]} />
             {/* Les dessins sont centrés sur leur toile (centre utile à 50 % ± 0,4 %) : la toile centrée centre le minimoa. */}
-            <View style={[styles.petCentered, { bottom: Math.round(height * (1 - SCENE_GROUND)), marginLeft: -petSize / 2 }]} pointerEvents="box-none">
+            <View style={[styles.petCentered, { bottom: Math.round(height * (1 - SCENE_GROUND)), marginLeft: -shownSize / 2 }]} pointerEvents="box-none">
               {petNode}
             </View>
             <View style={styles.sceneName} pointerEvents="box-none">
@@ -256,13 +308,36 @@ export function PetStage({
               />
             ) : null}
             {speech ? (
-              <Appear key={speech} from="below" distance={6} duration={200} style={styles.sceneSpeech} pointerEvents="none">
-                <View style={styles.sceneBubble} accessibilityLiveRegion="polite">
+              // Copie invisible de la bulle, à sa place habituelle : sa taille réelle décide de la mise en page.
+              <View
+                pointerEvents="none"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={[styles.sceneSpeech, styles.measure]}
+                onLayout={(e) => setBubbleSize({ speech, width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+              >
+                <View style={styles.sceneBubble}>
                   <Text variant="bodyBold" size={SCENE_SPEECH.size} color={color.pure} numberOfLines={SCENE_SPEECH.lines}>
                     {speech}
                   </Text>
-                  {/* Queue de 12 × 8 en bas à gauche, vers la tête du minimoa. */}
-                  <View style={styles.sceneTail} />
+                </View>
+              </View>
+            ) : null}
+            {speech && measured ? (
+              <Appear
+                key={speech}
+                from="below"
+                distance={6}
+                duration={200}
+                style={[styles.sceneSpeech, layout?.bubbleLeft != null ? { left: layout.bubbleLeft, maxWidth: undefined } : null]}
+                pointerEvents="none"
+              >
+                <View style={styles.sceneBubble} accessibilityLiveRegion="polite">
+                  <Text variant="bodyBold" size={SCENE_SPEECH.size} color={color.pure} numberOfLines={layout?.lines ?? SCENE_SPEECH.lines}>
+                    {speech}
+                  </Text>
+                  {/* Queue de 12 × 8 en bas à gauche, vers la tête du minimoa (retirée quand elle n'y pointe plus). */}
+                  {layout?.tail === false ? null : <View style={styles.sceneTail} />}
                 </View>
               </Appear>
             ) : null}
@@ -404,7 +479,9 @@ const styles = themed(() => ({
   sceneName: { position: 'absolute', left: 16, top: 14, right: 150, alignItems: 'flex-start', zIndex: 3 },
   moodText: { marginTop: -2, lineHeight: 20 },
   sceneAction: { position: 'absolute', right: 14, top: 14, zIndex: 4, height: 44, paddingLeft: 12, paddingRight: 16, borderRadius: radius.button },
-  sceneSpeech: { position: 'absolute', right: 14, top: SCENE_SPEECH.top, maxWidth: 220, zIndex: 4 },
+  sceneSpeech: { position: 'absolute', right: SCENE_SPEECH.right, top: SCENE_SPEECH.top, maxWidth: SCENE_SPEECH.maxWidth, zIndex: 4 },
+  // Pas encore mesurée, ou copie de mesure : invisible, sans place pour VoiceOver.
+  measure: { opacity: 0 },
   sceneBubble: {
     paddingHorizontal: 12,
     paddingVertical: SCENE_SPEECH.padV,
