@@ -45,9 +45,19 @@ export interface ThemeTokens {
   readonly barreActif: string;
   /**
    * Barre d'onglets en verre (repli sans Liquid Glass : flou + remplissage translucide) : remplissage, lentille de
-   * l'onglet actif, filet d'un pixel (et sa version « Augmenter le contraste »), teinte du verre système.
+   * l'onglet actif, filet d'un pixel (et sa version « Augmenter le contraste »), teinte du verre système, encre des
+   * onglets inactifs. Seuils calculés au pire fond passé dessous (bouton encre, carte, scène corail), sans compter le
+   * flou : libellé inactif ≥ 4,5:1 (clair : fond 0,76 → 5,6:1 ; sombre : fond 0,80 → 5,1:1).
    */
-  readonly verre: { readonly fond: string; readonly lentille: string; readonly lentilleBord: string; readonly filet: string; readonly filetFort: string; readonly teinte: string };
+  readonly verre: {
+    readonly fond: string;
+    readonly lentille: string;
+    readonly lentilleBord: string;
+    readonly filet: string;
+    readonly filetFort: string;
+    readonly teinte: string;
+    readonly libelle: string;
+  };
   /** Fondu de bord sous la barre : du fond transparent au fond presque plein. */
   readonly fonduBas: readonly [string, string];
   /** Disque teinté derrière une photo floue. */
@@ -91,12 +101,13 @@ export const light: ThemeTokens = {
   barre: '#FFFFFF',
   barreActif: '#EFE8DD',
   verre: {
-    fond: 'rgba(255,255,255,0.58)',
-    lentille: 'rgba(255,255,255,0.62)',
+    fond: 'rgba(255,255,255,0.76)',
+    lentille: 'rgba(239,232,221,0.6)',
     lentilleBord: 'rgba(255,255,255,0.95)',
     filet: 'rgba(26,22,38,0.08)',
     filetFort: 'rgba(26,22,38,0.32)',
-    teinte: 'rgba(255,255,255,0.18)',
+    teinte: 'rgba(255,255,255,0.76)',
+    libelle: '#4A4455',
   },
   fonduBas: ['rgba(246,241,233,0)', 'rgba(246,241,233,0.86)'],
   disqueFlou: '#EFE8DD',
@@ -126,12 +137,13 @@ export const dark: ThemeTokens = {
   barre: '#1C1C22',
   barreActif: '#2A2A32',
   verre: {
-    fond: 'rgba(28,28,34,0.6)',
+    fond: 'rgba(28,28,34,0.8)',
     lentille: 'rgba(255,255,255,0.12)',
     lentilleBord: 'rgba(255,255,255,0.22)',
     filet: 'rgba(245,243,247,0.12)',
     filetFort: 'rgba(245,243,247,0.42)',
-    teinte: 'rgba(14,14,18,0.18)',
+    teinte: 'rgba(28,28,34,0.8)',
+    libelle: '#C4C4CC',
   },
   fonduBas: ['rgba(14,14,18,0)', 'rgba(14,14,18,0.86)'],
   disqueFlou: '#2A2A32',

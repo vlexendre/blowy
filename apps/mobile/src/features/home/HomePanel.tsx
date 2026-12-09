@@ -39,9 +39,9 @@ export function HomePanel({
   const careSize = small ? 48 : 56;
   const height = small ? 276 : 360;
   const pose = formBodyPose(pet.form);
-  // 198 pt (124 sur petit écran), chapeau ou non : la bulle s'adapte au couvre-chef (`sceneLayout` dans PetStage) ;
-  // le minimoa ne rapetisse qu'en dernier recours, jamais sous 0,85 × cette taille.
-  const petSize = small ? 124 : 198;
+  // 198 pt (150 sur petit écran), chapeau ou non : la bulle s'adapte à la tête et au couvre-chef (8 pt d'air dessous,
+  // `sceneLayout`) ; la taille est fixée une fois par tenue, jamais sous 0,85 × cette taille.
+  const petSize = small ? 150 : 198;
   return (
     <PetStage
       pet={pet}

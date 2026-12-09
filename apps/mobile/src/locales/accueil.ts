@@ -19,7 +19,7 @@ export const accueil = messages({
     wakeA11y: (pet: string): string => `Réveiller ${pet}`,
     /** Bulles à côté de la série. */
     sleepLine: 'Zzz…',
-    restLine: 'Bien joué. À demain !',
+    restLine: 'Bien joué. À\u00A0demain !',
     /** Bulle quand la séance du jour attend. */
     questionsLine: (n: number): string => `J’ai ${n} questions pour toi.`,
     /** Bloc de la séance du jour (V7-Accueil). */

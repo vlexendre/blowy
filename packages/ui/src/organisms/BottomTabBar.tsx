@@ -13,6 +13,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { useTabBarFade } from '../lib/tab-bar-fade';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { type PetPose, petImage, RENDER_RATIO } from '../assets/pets';
@@ -182,6 +183,7 @@ export function BottomTabBar<K extends string>({
   const material = useBarMaterial();
   const contrast = useIncreasedContrast();
   const scheme = theme.scheme;
+  const fade = useTabBarFade();
   // Onglet où la tête sort, figé au moment du tirage (un changement d'onglet pendant qu'elle est sortie ne la déplace pas).
   const [peekAt, setPeekAt] = useState<{ key: number; index: number }>({ key: 0, index: 0 });
   const last = useRef(activeKey);
@@ -213,7 +215,7 @@ export function BottomTabBar<K extends string>({
           show={peekAt.key}
         />
       ) : null}
-      {floating ? (
+      {floating && fade ? (
         // Fondu de bord : le contenu (carte, scène, listes) passe sous la barre et s'efface doucement.
         <LinearGradient pointerEvents="none" colors={theme.fonduBas} style={[styles.fade, { height: FADE + BAR_HEIGHT + bottom }]} />
       ) : null}

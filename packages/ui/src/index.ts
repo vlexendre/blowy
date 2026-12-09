@@ -12,3 +12,4 @@ export { alpha, color, extra, gradient, inner, onGradient, radius, SCENE_INK, ty
 export { ThemeProvider, type ThemeProviderProps, useTheme } from './lib/theme-context';
 export type * from './types';
 export { type UiStrings, UiStringsProvider, useUiStrings } from './lib/strings';
+export { useTabBarFade, useTabBarFadeOff } from './lib/tab-bar-fade';

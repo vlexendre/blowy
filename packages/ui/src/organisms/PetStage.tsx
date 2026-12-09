@@ -1,15 +1,15 @@
 import { POSTER_FROM } from '@blowy/tokens';
 import type { ObjetName } from '../assets/objets';
 import { Objet } from '../atoms/Objet';
-import type { Mood, Outfit, Species } from '@blowy/domain';
+import type { Mood } from '@blowy/domain';
 import { Image } from 'expo-image';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 
 import { type CareProp, PROP_RATIO, propImage } from '../assets/misc';
-import { type BodyPose, bodyPoseFor, type PetPose, RENDER_RATIO } from '../assets/pets';
-import { fitAnchor, headwearRect } from '../assets/fit';
+import { type BodyPose, type PetPose } from '../assets/pets';
+import { SCENE_GROUND, SCENE_SPEECH, sceneLayout } from '../assets/scene';
 import { Button } from '../atoms/Button';
 import { Chip } from '../atoms/Chip';
 import { Glyph } from '../atoms/Glyph';
@@ -26,74 +26,6 @@ import { alpha, color, type GradientName, motion, radius, shadow, speciesGradien
 import type { PetLook, TitleContent } from '../types';
 
 /** Réaction jouée par le pet : les quatre soins, plus `joy`, `no` (refus), `wave`, `surprise`. */
-/** Bulle de la scène V7 : son haut, sa marge droite, sa taille de texte, ses lignes (2, ou 3 décalée), sa queue. */
-const SCENE_SPEECH = { top: 66, right: 14, padV: 8, size: 15, lines: 2, linesShifted: 3, tail: 7, maxWidth: 220, minWidth: 120 } as const;
-/** Le minimoa de la scène est posé à 10,5 % du bas : le bas de sa toile est à 89,5 % de la hauteur. */
-const SCENE_GROUND = 0.895;
-/** Air entre la bulle (queue comprise) et le couvre-chef. */
-const SCENE_AIR = 8;
-/** Plancher de la réduction du minimoa, en dernier recours (168/105 pour 198/124). */
-const SCENE_MIN_SCALE = 0.85;
-
-/** Où se pose la bulle et à quelle taille est le minimoa (scène V7). */
-export interface SceneLayout {
-  petSize: number;
-  /** null : bulle à sa place (en haut à droite) ; sinon, bord gauche de la bulle, à droite du couvre-chef. */
-  bubbleLeft: number | null;
-  lines: number;
-  /** Queue retirée quand la bulle ne pointe plus vers la tête. */
-  tail: boolean;
-}
-
-/**
- * Le minimoa garde sa taille (`max`) : c'est la bulle qui s'adapte au couvre-chef. Le rectangle réel du couvre-chef
- * (`headwearRect`) et la bulle mesurée (`bubble`, null sans bulle) : s'ils se croisent (+ 8 pt d'air), la bulle passe à
- * droite du chapeau (bord gauche ≥ centre + demi-largeur du chapeau + 8 pt), sur 3 lignes au plus, sans queue si elle ne
- * pointe plus vers la tête. Le minimoa ne rapetisse qu'en dernier recours (bulle trop étroite), jamais sous 0,85 × max,
- * et jamais sans bulle.
- */
-export function sceneLayout(i: {
-  width: number;
-  height: number;
-  species: Species;
-  outfit: Outfit | null | undefined;
-  pose?: string;
-  max: number;
-  bubble: { width: number; height: number } | null;
-}): SceneLayout {
-  const full: SceneLayout = { petSize: i.max, bubbleLeft: null, lines: SCENE_SPEECH.lines, tail: true };
-  if (!i.bubble || i.width <= 0) return full;
-  const pose = bodyPoseFor(i.pose ?? 'neutre');
-  const hat = headwearRect(i.species, i.outfit, pose);
-  if (!hat) return full;
-  const head = fitAnchor(i.species, 'headTop', pose);
-  const cx = i.width / 2;
-  const bubble = i.bubble;
-  const fits = (size: number): SceneLayout | null => {
-    const h = size / RENDER_RATIO;
-    const boxTop = i.height * SCENE_GROUND - h;
-    const hatTop = boxTop + hat.top * h;
-    const hatBottom = boxTop + Math.max(hat.bottom, head.y) * h;
-    const hatHalf = Math.max(cx - (cx - size / 2 + hat.left * size), cx - size / 2 + hat.right * size - cx);
-    const bRight = i.width - SCENE_SPEECH.right;
-    const bLeft = bRight - bubble.width;
-    const bBottom = SCENE_SPEECH.top + bubble.height + SCENE_SPEECH.tail;
-    const crosses = bBottom + SCENE_AIR > hatTop && SCENE_SPEECH.top < hatBottom && bLeft < cx + hatHalf + SCENE_AIR;
-    if (!crosses) return { petSize: size, bubbleLeft: null, lines: SCENE_SPEECH.lines, tail: true };
-    const left = Math.ceil(cx + hatHalf + SCENE_AIR);
-    if (bRight - left < SCENE_SPEECH.minWidth) return null;
-    // La queue (en bas à gauche) pointe encore vers la tête si la bulle commence au-dessus d'elle.
-    const headRight = cx + size * 0.3;
-    return { petSize: size, bubbleLeft: left, lines: SCENE_SPEECH.linesShifted, tail: left <= headRight };
-  };
-  const floor = Math.round(i.max * SCENE_MIN_SCALE);
-  for (let size = i.max; size >= floor; size -= 2) {
-    const ok = fits(size);
-    if (ok) return ok;
-  }
-  return { petSize: floor, bubbleLeft: Math.ceil(cx + (floor / 2) * 0.6 + SCENE_AIR), lines: SCENE_SPEECH.linesShifted, tail: false };
-}
-
 export type PetReaction = PetActorReaction;
 
 export interface PetStageAction {

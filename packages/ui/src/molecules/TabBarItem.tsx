@@ -155,14 +155,14 @@ export function TabBarItem({ label, glyph, active, badge, onPress, onLongPress, 
         {sliding ? (
           <>
             <Animated.View style={ink.off}>
-              <Face glyph={glyph} label={label} ink={theme.texte2} active={false} />
+              <Face glyph={glyph} label={label} ink={theme.verre.libelle} active={false} />
             </Animated.View>
             <Animated.View style={[StyleSheet.absoluteFill, ink.on]}>
               <Face glyph={glyph} label={label} ink={theme.encre} iconInk={theme.accent} active />
             </Animated.View>
           </>
         ) : (
-          <Face glyph={glyph} label={label} ink={active ? theme.encre : theme.texte2} iconInk={active ? theme.accent : theme.texte2} active={!!active} />
+          <Face glyph={glyph} label={label} ink={active ? theme.encre : theme.verre.libelle} iconInk={active ? theme.accent : theme.verre.libelle} active={!!active} />
         )}
       </Animated.View>
       {badge && !active ? (
