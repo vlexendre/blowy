@@ -462,7 +462,9 @@ export class PlansUseCases {
     return {
       plan: { id: loaded.plan.id, title: loaded.plan.title, localDay: loaded.plan.localDay, kind: loaded.place.kind },
       feeling: mine?.feeling ?? null,
-      people: people.flatMap((p) => {
+      // Prénoms et identifiants des places confirmées : seulement tant que l'écran du lendemain est proposé (du début du
+      // plan au 7e jour après, 10 h, heure du lieu) ; ensuite la liste disparaît.
+      people: (open ? people : []).flatMap((p) => {
         const pet = ctx.pets.get(p.id);
         return pet ? [{ userId: p.id, displayName: p.displayName, avatarUrl: urlOf(p.id), pet, helloSent: sent.some((h) => h.toUser === p.id) }] : [];
       }),

@@ -8,6 +8,7 @@ import type { TastesAnswers } from '@blowy/contract';
 import { type Gender, cellOf, dayOf } from '@blowy/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PhotoCheck } from '../src/modules/moderation/photo-check';
+import { PlanJobs } from '../src/modules/plans/application/plan.jobs';
 import { ModerationJobs } from '../src/modules/moderation/moderation.jobs';
 import type { PlacesRepository } from '../src/modules/plans/ports';
 import { PLACES } from '../src/modules/plans/tokens';
@@ -215,6 +216,27 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect(db.profiles.get(p.id)?.selfieVerifiedAt).toBeTruthy();
     expect(db.profiles.get(p.id)?.selfiePendingPath ?? null).toBeNull();
     check.check = real;
+  });
+  it('revue I3 : au lendemain, prénoms des places confirmées tant que l’écran est proposé (jusqu’au 7e jour, 10 h), puis plus rien', async () => {
+    const host = await person('Maya', 'femme');
+    const guest = await person('Lina', 'femme');
+    const p = await pose(host.api, '21:45', 'Tisane et devinettes');
+    await guest.api.plans.join(p.id);
+    expect((await guest.api.plans.get(p.id)).status).toBe('confirmed');
+    const jobs = w.app.get(PlanJobs);
+    // Lendemain 11 h (Paris) : l'écran est proposé, avec le prénom de qui pose.
+    const start = Date.parse(db.plans.get(p.id)!.startsAt);
+    w.clock.advanceMinutes(Math.ceil((start - w.clock.now().getTime()) / 60_000) + 12 * 60);
+    await jobs.runDue(w.clock.now());
+    const during = await guest.api.plans.after(p.id);
+    expect(during.open).toBe(true);
+    expect(during.people.map((x) => x.displayName)).toEqual(['Maya']);
+    // 7 jours plus tard, 10 h passées : l'écran n'est plus proposé, la liste disparaît.
+    w.clock.advanceDays(7);
+    const after = await guest.api.plans.after(p.id);
+    expect(after.open).toBe(false);
+    expect(after.people).toEqual([]);
+    expect(JSON.stringify(after)).not.toContain(host.id);
   });
 });
 
