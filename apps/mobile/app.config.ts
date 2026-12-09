@@ -5,7 +5,12 @@
  */
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-const NIGHT = '#0B0A14';
+/**
+ * Fond de lancement : celui de `themes.light.fond` / `themes.dark.fond` de @blowy/tokens (recopiés : la configuration
+ * Expo est lue hors du bundle, sans les paquets du dépôt). Un test vérifie qu'ils restent égaux.
+ */
+export const SPLASH_LIGHT = '#F6F1E9';
+export const SPLASH_DARK = '#0E0E12';
 /**
  * Identité de l'app selon l'environnement, relue à chaque appel (les tests changent l'environnement).
  * `BLOWY_APP_ENV=dev` (profil EAS `dev`) : app « Minimoa Dev », branchée sur l'API et le Supabase de dev, installable à
@@ -137,8 +142,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   version: '1.1.0',
   orientation: 'portrait',
   scheme: SCHEMES,
-  userInterfaceStyle: 'dark',
-  backgroundColor: NIGHT,
+  // L'app suit le réglage clair / sombre de l'iPhone (§9.13).
+  userInterfaceStyle: 'automatic',
+  backgroundColor: SPLASH_LIGHT,
   icon: DEV ? './assets/images/icon-dev.png' : './assets/images/icon.png',
   runtimeVersion: { policy: 'appVersion' },
   ios: {
@@ -196,7 +202,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     'expo-font',
     // Pas de Face ID : rien n'est protégé par la biométrie (sinon un texte d'autorisation anglais générique est ajouté).
     ['expo-secure-store', { faceIDPermission: false }],
-    ['expo-splash-screen', { image: './assets/images/splash-pet.png', imageWidth: 220, resizeMode: 'contain', backgroundColor: NIGHT }],
+    ['expo-splash-screen', { image: './assets/images/splash-pet.png', imageWidth: 220, resizeMode: 'contain', backgroundColor: SPLASH_LIGHT, dark: { backgroundColor: SPLASH_DARK } }],
     [
       'expo-image-picker',
       {
