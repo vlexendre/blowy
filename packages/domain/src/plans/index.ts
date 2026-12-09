@@ -9,3 +9,5 @@ export * from './care-style';
 export * from './affinity';
 export * from './story';
 export * from './memories';
+export * from './places';
+export * from './stats';

@@ -951,8 +951,10 @@ export type Database = {
           reviewed_at: string | null;
           reviewed_by: string | null;
           created_at: string;
+          proposed_by: string | null;
+          note: string | null;
         },
-        'id' | 'street' | 'timezone' | 'source_ref' | 'status' | 'reviewed_at' | 'reviewed_by' | 'created_at'
+        'id' | 'street' | 'timezone' | 'source_ref' | 'status' | 'reviewed_at' | 'reviewed_by' | 'created_at' | 'proposed_by' | 'note'
       >;
       plans: Table<
         {

@@ -394,7 +394,15 @@ export class PlanPresenter {
       status: plan.status,
       my,
       seats,
-      venue: knowsVenue ? { name: place.name, kind: place.kind, street: place.street, point: { latitude: place.lat, longitude: place.lng } } : null,
+      venue: knowsVenue
+        ? {
+            name: place.name,
+            kind: place.kind,
+            street: place.street,
+            point: { latitude: place.lat, longitude: place.lng },
+            ...(place.source === 'osm' ? { attribution: plansText.in(locale).osmAttribution } : {}),
+          }
+        : null,
       why: my === 'none' ? await this.why(viewer, loaded, locale) : null,
       story: await this.story(viewer, loaded, locale),
       tour,

@@ -57,5 +57,6 @@ export const mentionsLegales: LegalPage = {
     {
       p: 'Police du site et de ses images : Allo (Josh Puckett), sous licence SIL Open Font License. Animations de la page d’accueil : bibliothèque GSAP.',
     },
+    { p: 'Lieux des plans : une partie vient d’OpenStreetMap, © les contributeurs d’OpenStreetMap, sous licence Open Database License (ODbL) ; voir openstreetmap.org/copyright. Chaque lieu est relu par notre équipe avant d’être proposé.' },
   ],
 };

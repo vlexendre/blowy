@@ -111,6 +111,7 @@ export const confidentialite: LegalPage = {
     },
     { p: 'Não perguntamos sua religião, suas opiniões políticas nem sua saúde.' },
     { p: 'A **sessão do dia** (5 perguntas, as mesmas para todo mundo): suas respostas ficam guardadas por 90 dias e depois são apagadas. Com cada resposta, anotamos só a sua cidade entre as cinco (Paris, Lyon, Marselha, Bordeaux, Lille), nada mais preciso, para calcular contagens agregadas (“Hoje em Paris, 52% responderam como você”); essas contagens nunca aparecem abaixo de 50 respostas na cidade ou de 10 respostas iguais, e nunca apontam ninguém.' },
+    { p: '**Sugerir um lugar** (nos planos): o que você sugere (nome, tipo, rua, ponto no mapa, seu recado) entra numa fila revisada pela nossa equipe; nada é sugerido a ninguém antes disso. Guardamos quem sugeriu para limitar a três sugestões por dia, sem nunca mostrar isso à equipe; o ponto é comparado com a sua zona de casa só para recusar uma casa, e nada dessa comparação é guardado. Essas informações ficam enquanto o lugar existir; se você excluir sua conta, o vínculo com você é apagado.' },
 
     { h3: 'Seu minimoa, seus hábitos e sua sequência' },
     {

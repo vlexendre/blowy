@@ -49,7 +49,13 @@ export interface PlanPlaceRecord {
   /** E-mail de la personne de l'équipe qui a relu. */
   reviewedBy: string | null;
   createdAt: string;
+  /** « Proposer un lieu » : qui l'a proposé (jamais montré à l'équipe), et son mot. */
+  proposedBy?: string | null;
+  note?: string | null;
 }
+
+/** Ce que l'équipe peut corriger d'un lieu avant de le valider. */
+export type PlacePatch = Partial<Pick<PlanPlaceRecord, 'name' | 'kind' | 'street'>>;
 
 export interface PlacesRepository {
   /**
@@ -65,6 +71,14 @@ export interface PlacesRepository {
   listByZone(zoneId: string, status: PlaceStatus, limit: number): Promise<PlanPlaceRecord[]>;
   /** Relecture : `listed` ou `retired`, avec qui et quand. Rend le nombre de lieux changés. */
   review(ids: readonly string[], status: PlaceStatus, by: string, at: string): Promise<number>;
+  /** Vue « Lieux » : lieux d'une ville dans un statut (les propositions d'abord, puis par nom), `q` sur le nom. */
+  listByCity(city: PlanCity, status: PlaceStatus, q: string | null, limit: number): Promise<PlanPlaceRecord[]>;
+  /** Nombre de lieux d'une ville par statut. */
+  countByCity(city: PlanCity): Promise<Record<PlaceStatus, number>>;
+  /** Corrige un lieu (nom, type, rue). Rend le lieu, ou null s'il n'existe pas. */
+  update(id: string, patch: PlacePatch): Promise<PlanPlaceRecord | null>;
+  /** Propositions d'une personne depuis `since` (limite par jour). */
+  countProposedSince(userId: string, since: string): Promise<number>;
 }
 
 // ── Plans ──────────────────────────────────────────────────────────────────
@@ -122,6 +136,8 @@ export interface PlansRepository {
   findMany(ids: readonly string[]): Promise<PlanRecord[]>;
   /** Plans `open` ou `confirmed` des cellules données, du jour `fromDay` au jour `toDay` compris, par heure. */
   listLive(cells: readonly string[], fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]>;
+  /** Plans de toutes les villes dont le jour est entre `fromDay` et `toDay` (compris), hors monde de revue (chiffres agrégés). */
+  listByDays(fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]>;
   /** Plans d'une zone dont le jour est entre `fromDay` et `toDay` (compris), hors retirés et hors monde de revue (« Le mois du quartier »). */
   listByZoneDays(zoneId: string, fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]>;
   /** Plans posés par une personne depuis `since` (ISO, création), du plus récent au plus ancien (quotas). */

@@ -11,6 +11,8 @@ import type {
   MyPlan,
   MyPlans,
   PlaceItem,
+  PlaceProposal,
+  PlaceProposalBody,
   PlanAfter,
   PlanAfterBody,
   PlanCard,
@@ -32,6 +34,8 @@ import {
   LIVE_PLAN_STATUSES,
   PLAN_CITIES,
   PLAN_CITY_AREAS,
+  PLACE_PROPOSALS_PER_DAY,
+  placeProposalProblem,
   PLAN_LIMITS,
   PLAN_WINDOWS,
   TASTE_QUESTION_IDS,
@@ -524,7 +528,7 @@ export class PlansUseCases {
   }
 
   // ── Lieux ──────────────────────────────────────────────────────────────────
-  async searchPlaces(userId: string, query: PlacesQuery): Promise<Places> {
+  async searchPlaces(userId: string, query: PlacesQuery, locale: Locale = 'fr'): Promise<Places> {
     this.core.assertPlansBuild();
     const viewer = await this.core.viewer(userId);
     const zone = query.near ? zoneById(query.near) : viewer.zone;
@@ -543,7 +547,53 @@ export class PlansUseCases {
         band: viewer.home ? distanceBand(distanceKm(viewer.home, { lat: p.lat, lng: p.lng })) : 'autour',
         minTable: minTable(p.kind, PLACE_HINT_HOUR),
       }));
-    return { places: items };
+    // Licence ODbL : la mention suit toute liste qui contient un lieu d'OpenStreetMap.
+    const osm = found.some((p) => p.city === city && p.source === 'osm');
+    return { places: items, ...(osm ? { attribution: plansText.in(locale).osmAttribution } : {}) };
+  }
+
+  /**
+   * « Proposer un lieu » : un lieu public qui manque, toujours `draft` (relu à la main avant d'être proposé à quiconque).
+   * Refusé tout de suite : texte qui parle d'un domicile ou d'un lieu privé, point à moins de 250 m de ma zone de domicile,
+   * hors de ma ville ; trois propositions par jour au plus. Qui propose n'est jamais montré à l'équipe.
+   */
+  async proposePlace(userId: string, body: PlaceProposalBody, locale: Locale): Promise<PlaceProposal> {
+    this.core.assertPlansBuild();
+    const viewer = await this.core.viewer(userId);
+    const t = plansText.in(locale).placeRefused;
+    const now = this.core.now();
+    if ((await this.core.places.countProposedSince(userId, new Date(now.getTime() - 86_400_000).toISOString())) >= PLACE_PROPOSALS_PER_DAY)
+      throw new DomainError('rate_limited', () => t.limit);
+    const point = { lat: body.point.latitude, lng: body.point.longitude };
+    const zone = zoneOfPoint(point);
+    const city = zone ? planCityOfZone(zone) : null;
+    const problem =
+      !zone || city !== viewer.city
+        ? 'far'
+        : placeProposalProblem({ name: body.name, street: body.street ?? null, note: body.note ?? null, point, home: viewer.home, cityCenter: PLAN_CITY_AREAS[viewer.city].center, locale });
+    if (problem || !zone || !city) throw new DomainError('content_refused', () => t[problem ?? 'far']);
+    const at = this.core.stamp();
+    const place = await this.core.places.add({
+      id: this.core.ids.uuid(),
+      zoneId: zone.id,
+      city,
+      name: body.name,
+      kind: body.kind,
+      street: body.street ?? null,
+      lat: point.lat,
+      lng: point.lng,
+      cell: cellOf(point),
+      timezone: 'Europe/Paris',
+      source: 'suggestion',
+      sourceRef: null,
+      status: 'draft',
+      reviewedAt: null,
+      reviewedBy: null,
+      createdAt: at,
+      proposedBy: userId,
+      note: body.note ?? null,
+    });
+    return { id: place.id, status: 'draft' };
   }
 
   // ── Les cinq questions ─────────────────────────────────────────────────────

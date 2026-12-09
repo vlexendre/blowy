@@ -270,6 +270,8 @@ export class MemoryDb {
     for (const [id, p] of this.ritualPhotos) if (p.userId === userId) this.ritualPhotos.delete(id);
     for (const [id, r] of this.weeklyReviews) if (r.userId === userId) this.weeklyReviews.delete(id);
     this.profilePlaces.delete(userId);
+    // `places.proposed_by` : on delete set null (le lieu reste, le lien avec la personne part).
+    for (const [id, pl] of this.planPlaces) if (pl.proposedBy === userId) this.planPlaces.set(id, { ...pl, proposedBy: null });
     removeWhere(this.visionSignals, (s) => s.userId === userId);
     this.visionProfiles.delete(userId);
     this.matchCache.delete(userId);

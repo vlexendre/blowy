@@ -17,6 +17,8 @@ import {
   PlansQuery,
   type Places,
   PlacesQuery,
+  PlaceProposalBody,
+  type PlaceProposal,
   PosePlanBody,
   type PublicPlan,
   SendPlanMessageBody,
@@ -149,8 +151,15 @@ export class PlacesTastesController {
   constructor(@Inject(PlansUseCases) private readonly plans: PlansUseCases) {}
 
   @Get('places')
-  places(@CurrentUser() user: AuthUser, @Query(new ZodPipe(PlacesQuery)) query: PlacesQuery): Promise<Places> {
-    return this.plans.searchPlaces(user.userId, query);
+  places(@CurrentUser() user: AuthUser, @Query(new ZodPipe(PlacesQuery)) query: PlacesQuery, @ReqLocale() locale: Locale): Promise<Places> {
+    return this.plans.searchPlaces(user.userId, query, locale);
+  }
+
+  @Post('places/proposals')
+  @HttpCode(200)
+  @RateLimit('write')
+  propose(@CurrentUser() user: AuthUser, @Body(new ZodPipe(PlaceProposalBody)) body: PlaceProposalBody, @ReqLocale() locale: Locale): Promise<PlaceProposal> {
+    return this.plans.proposePlace(user.userId, body, locale);
   }
 
   @Get('tastes')

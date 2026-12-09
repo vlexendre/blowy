@@ -103,6 +103,8 @@ export const PlanVenueZ = z.object({
   /** Voie sans numéro. */
   street: z.string().nullable(),
   point: LatLngZ,
+  /** « © les contributeurs d’OpenStreetMap » pour un lieu issu d'OpenStreetMap (licence ODbL), à afficher avec lui. */
+  attribution: z.string().nullable().optional(),
 });
 export type PlanVenue = z.infer<typeof PlanVenueZ>;
 
@@ -278,7 +280,27 @@ export const PlaceItemZ = z.object({
   minTable: z.union([z.literal(2), z.literal(3)]),
 });
 export type PlaceItem = z.infer<typeof PlaceItemZ>;
-export const PlacesZ = z.object({ places: z.array(PlaceItemZ) });
+export const PlacesZ = z.object({
+  places: z.array(PlaceItemZ),
+  /** « © les contributeurs d’OpenStreetMap » si un lieu de la liste en vient (licence ODbL) : à afficher sous la liste. */
+  attribution: z.string().nullable().optional(),
+});
+
+/**
+ * « Proposer un lieu » (`POST /v1/places/proposals`) : un lieu public qui manque à la liste. Toujours relu à la main
+ * avant d'être proposé à quiconque ; refusé tout de suite s'il ressemble à un domicile (texte, ou point à moins de
+ * 250 m de ta zone de domicile) ou s'il est hors de ta ville ; trois par jour au plus.
+ */
+export const PlaceProposalBody = z.object({
+  name: z.string().trim().min(2).max(80),
+  kind: PlaceKindZ,
+  street: z.string().trim().min(2).max(120).optional(),
+  point: LatLngZ,
+  note: z.string().trim().max(200).optional(),
+});
+export type PlaceProposalBody = z.infer<typeof PlaceProposalBody>;
+export const PlaceProposalZ = z.object({ id: Id, status: z.literal('draft') });
+export type PlaceProposal = z.infer<typeof PlaceProposalZ>;
 export type Places = z.infer<typeof PlacesZ>;
 
 // ── Les cinq questions ───────────────────────────────────────────────────────
@@ -401,6 +423,69 @@ export type PlanRecap = z.infer<typeof PlanRecapZ>;
 export const PlanRecapResultZ = z.object({ recap: PlanRecapZ.nullable() });
 export type PlanRecapResult = z.infer<typeof PlanRecapResultZ>;
 
+// ── Administration : « Lieux » (ADR §7) ───────────────────────────────────────
+export const PlaceStatusZ = z.enum(['draft', 'listed', 'retired']);
+export const AdminPlaceZ = z.object({
+  id: Id,
+  name: z.string(),
+  kind: PlaceKindZ,
+  street: z.string().nullable(),
+  zoneId: z.string(),
+  city: z.string(),
+  status: PlaceStatusZ,
+  /** osm · team · ambassador · suggestion (« Proposer un lieu ») ; jamais qui l'a proposé. */
+  source: z.string(),
+  sourceRef: z.string().nullable(),
+  point: LatLngZ,
+  /** Mot de la personne qui l'a proposé. */
+  note: z.string().nullable(),
+  reviewedAt: z.string().nullable(),
+  reviewedBy: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type AdminPlace = z.infer<typeof AdminPlaceZ>;
+export const AdminPlacesZ = z.object({
+  items: z.array(AdminPlaceZ),
+  counts: z.object({ draft: count, listed: count, retired: count }),
+});
+export type AdminPlaces = z.infer<typeof AdminPlacesZ>;
+export const AdminPlacesQuery = z.object({
+  city: PlanCityZ,
+  status: PlaceStatusZ.default('draft'),
+  q: z.string().trim().max(60).optional(),
+});
+export type AdminPlacesQuery = z.infer<typeof AdminPlacesQuery>;
+/** Valider (« lieu public » confirmé, obligatoire) ou refuser, par lot. */
+export const AdminPlaceReviewBody = z
+  .object({ ids: z.array(Id).min(1).max(200), decision: z.enum(['list', 'retire']), publicPlace: z.boolean().optional() })
+  .refine((b) => b.decision !== 'list' || b.publicPlace === true, { message: 'Confirme que c’est un lieu public', path: ['publicPlace'] });
+export type AdminPlaceReviewBody = z.infer<typeof AdminPlaceReviewBody>;
+export const AdminPlaceReviewResultZ = z.object({ ok: z.literal(true), changed: count });
+export const AdminPlaceEditBody = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  kind: PlaceKindZ.optional(),
+  street: z.string().trim().min(1).max(160).nullable().optional(),
+});
+export type AdminPlaceEditBody = z.infer<typeof AdminPlaceEditBody>;
+
+// ── Administration : chiffres des plans (agrégés) ────────────────────────────
+export const AdminPlanStatsQuery = z.object({ weeks: z.coerce.number().int().min(1).max(26).default(8) });
+export const AdminPlanStatsRowZ = z.object({
+  /** Lundi de la semaine. */
+  week: Day,
+  city: z.string(),
+  posed: count,
+  confirmed: count,
+  /** Part des plans finis (hors en cours) qui ont été confirmés, 0 à 1 ; null sans plan fini. */
+  confirmationRate: z.number().min(0).max(1).nullable(),
+  tookPlace: count,
+  cancelled: count,
+  notEnough: count,
+  removed: count,
+});
+export const AdminPlanStatsZ = z.object({ rows: z.array(AdminPlanStatsRowZ), totals: AdminPlanStatsRowZ.omit({ week: true, city: true }) });
+export type AdminPlanStats = z.infer<typeof AdminPlanStatsZ>;
+
 // ── Administration : « Titres à relire » (ADR §5, 4) ─────────────────────────
 export const AdminPlanTitleZ = z.object({
   id: Id,
@@ -427,6 +512,14 @@ export type AdminPlanTitleDecisionBody = z.infer<typeof AdminPlanTitleDecisionBo
 
 // ── Routes ───────────────────────────────────────────────────────────────────
 export const plansRoutes = {
+  /** POST (`PlaceProposalBody`) : « Proposer un lieu ». */
+  placeProposals: () => '/v1/places/proposals',
+  /** Administration : GET la vue « Lieux » · POST `/review` · PATCH `/:id`. */
+  adminPlaces: () => '/admin/places',
+  adminPlacesReview: () => '/admin/places/review',
+  adminPlace: (id: string) => `/admin/places/${encodeURIComponent(id)}`,
+  /** Administration : chiffres des plans par ville et par semaine. */
+  adminPlanStats: () => '/admin/plans/stats',
   /** GET : mes souvenirs (plans vécus), du plus récent au plus ancien. */
   planSouvenirs: () => '/v1/plans/souvenirs',
   /** GET (`PlanRecapQuery`) : « Le mois du quartier ». */

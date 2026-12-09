@@ -125,6 +125,8 @@ import {
   type SeanceAnswersBody,
   SeanceResultZ,
   PlanSouvenirsZ,
+  PlaceProposalZ,
+  type PlaceProposalBody,
   PlanRecapResultZ,
   MeKnownZ,
   type TastesBody,
@@ -454,6 +456,8 @@ export function createApiClient(opts: ApiClientOptions) {
       after: (id: string) => call('GET', plansRoutes.planAfter(id), PlanAfterZ),
       answerAfter: (id: string, body: PlanAfterBody) => call('POST', plansRoutes.planAfter(id), PlanAfterZ, body),
       places: (query: PlacesQuery = {}) => call('GET', plansRoutes.places() + queryString(query), PlacesZ),
+      /** « Proposer un lieu » (toujours relu par l'équipe avant d'être proposé). */
+      proposePlace: (body: PlaceProposalBody) => call('POST', plansRoutes.placeProposals(), PlaceProposalZ, body),
       tastes: () => call('GET', plansRoutes.tastes(), TastesZ),
       answerTastes: (body: TastesBody) => call('POST', plansRoutes.tastes(), TastesZ, body),
       /** Public : la page web d'un plan partagé (ni visage, ni prénom, ni lieu). */

@@ -3,10 +3,11 @@
  * `(source, source_ref)` des lieux et du code de partage, capacité et unicité d'une place (`plan_seat_take`),
  * écriture des confirmations par comparaison de `seats_version`, cascades de suppression (`MemoryDb.deleteProfile`).
  */
-import type { Day } from '@blowy/domain';
+import type { Day, PlanCity } from '@blowy/domain';
 import { type PlaceStatus, type SeatRole, type SeatStatus, foldText, isActiveSeat } from '@blowy/domain';
 import type { MemoryDb } from '../../../persistence/memory-db';
 import type {
+  PlacePatch,
   PlacesRepository,
   PlanHelloRecord,
   PlanHellosRepository,
@@ -76,6 +77,29 @@ export class MemoryPlacesRepository implements PlacesRepository {
     }
     return n;
   }
+  async listByCity(city: PlanCity, status: PlaceStatus, q: string | null, limit: number): Promise<PlanPlaceRecord[]> {
+    const needle = q ? foldText(q).trim() : '';
+    return [...this.db.planPlaces.values()]
+      .filter((p) => p.city === city && p.status === status && (!needle || foldText(p.name).includes(needle)))
+      .sort((a, b) => Number(b.source === 'suggestion') - Number(a.source === 'suggestion') || byName(a, b))
+      .slice(0, limit)
+      .map(copy);
+  }
+  async countByCity(city: PlanCity): Promise<Record<PlaceStatus, number>> {
+    const out: Record<PlaceStatus, number> = { draft: 0, listed: 0, retired: 0 };
+    for (const p of this.db.planPlaces.values()) if (p.city === city) out[p.status] += 1;
+    return out;
+  }
+  async update(id: string, patch: PlacePatch): Promise<PlanPlaceRecord | null> {
+    const p = this.db.planPlaces.get(id);
+    if (!p) return null;
+    const next = { ...p, ...patch };
+    this.db.planPlaces.set(id, next);
+    return copy(next);
+  }
+  async countProposedSince(userId: string, since: string): Promise<number> {
+    return [...this.db.planPlaces.values()].filter((p) => p.proposedBy === userId && p.createdAt >= since).length;
+  }
 }
 
 // ── Plans ──────────────────────────────────────────────────────────────────
@@ -113,6 +137,12 @@ export class MemoryPlansRepository implements PlansRepository {
     return this.all()
       .filter((p) => (p.status === 'open' || p.status === 'confirmed') && wanted.has(p.cell) && p.localDay >= fromDay && p.localDay <= toDay)
       .sort(byStart)
+      .slice(0, limit)
+      .map(copy);
+  }
+  async listByDays(fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]> {
+    return this.all()
+      .filter((p) => p.localDay >= fromDay && p.localDay <= toDay && !p.reviewWorld)
       .slice(0, limit)
       .map(copy);
   }

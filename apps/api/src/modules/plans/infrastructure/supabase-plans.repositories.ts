@@ -3,11 +3,12 @@
  * capacité et l'unicité d'une place (`plan_seat_take`), les confirmations à version égale (`plan_seats_confirm`), les
  * départs et retraits qui montent la version (`plan_seat_set`), l'unicité du code de partage et de `(source, source_ref)`.
  */
-import type { Day } from '@blowy/domain';
+import type { Day, PlanCity } from '@blowy/domain';
 import { type PlaceStatus, type SeatRole, type SeatStatus, foldText } from '@blowy/domain';
 import type { Database, Db, Json } from '../../../persistence/database.types';
 import { check, iso, isoOrNull, isUniqueViolation } from '../../../persistence/supabase';
 import {
+  type PlacePatch,
   type PlacesRepository,
   type PlanHelloRecord,
   type PlanHellosRepository,
@@ -66,6 +67,8 @@ const placeFromRow = (r: PlaceRow): PlanPlaceRecord => ({
   reviewedAt: isoOrNull(r.reviewed_at),
   reviewedBy: r.reviewed_by,
   createdAt: iso(r.created_at),
+  proposedBy: r.proposed_by ?? null,
+  note: r.note ?? null,
 });
 
 export class SupabasePlacesRepository implements PlacesRepository {
@@ -92,6 +95,8 @@ export class SupabasePlacesRepository implements PlacesRepository {
         reviewed_at: p.reviewedAt,
         reviewed_by: p.reviewedBy,
         created_at: p.createdAt,
+        proposed_by: p.proposedBy ?? null,
+        note: p.note ?? null,
       })
       .select('*')
       .maybeSingle();
@@ -140,6 +145,40 @@ export class SupabasePlacesRepository implements PlacesRepository {
     const { data, error } = await this.table.update({ status, reviewed_by: by, reviewed_at: at }).in('id', [...ids]).select('id');
     check(error, 'places.review');
     return data?.length ?? 0;
+  }
+  async listByCity(city: PlanCity, status: PlaceStatus, q: string | null, limit: number): Promise<PlanPlaceRecord[]> {
+    // Index places_city_status_idx (city, status, created_at).
+    let query = this.table.select('*').eq('city', city).eq('status', status);
+    if (q && q.trim()) query = query.ilike('name', `%${q.trim().replace(/[%_\\]/g, '')}%`);
+    const { data, error } = await query.order('created_at', { ascending: false }).limit(Math.min(limit * 3, 3000));
+    check(error, 'places.listByCity');
+    return (data ?? [])
+      .map(placeFromRow)
+      .sort((a, b) => Number(b.source === 'suggestion') - Number(a.source === 'suggestion') || a.name.localeCompare(b.name, 'fr'))
+      .slice(0, limit);
+  }
+  async countByCity(city: PlanCity): Promise<Record<PlaceStatus, number>> {
+    const out: Record<PlaceStatus, number> = { draft: 0, listed: 0, retired: 0 };
+    for (const status of ['draft', 'listed', 'retired'] as const) {
+      const { count, error } = await this.table.select('id', { count: 'exact', head: true }).eq('city', city).eq('status', status);
+      check(error, 'places.countByCity');
+      out[status] = count ?? 0;
+    }
+    return out;
+  }
+  async update(id: string, patch: PlacePatch): Promise<PlanPlaceRecord | null> {
+    const row: Partial<PlaceRow> = {};
+    if (patch.name !== undefined) row.name = patch.name;
+    if (patch.kind !== undefined) row.kind = patch.kind;
+    if (patch.street !== undefined) row.street = patch.street;
+    const { data, error } = await this.table.update(row).eq('id', id).select('*').maybeSingle();
+    check(error, 'places.update');
+    return data ? placeFromRow(data) : null;
+  }
+  async countProposedSince(userId: string, since: string): Promise<number> {
+    const { count, error } = await this.table.select('id', { count: 'exact', head: true }).eq('proposed_by', userId).gte('created_at', since);
+    check(error, 'places.countProposedSince');
+    return count ?? 0;
   }
 }
 
@@ -269,6 +308,11 @@ export class SupabasePlansRepository implements PlansRepository {
       out.push(...(data ?? []).map(planFromRow));
     }
     return out.sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id)).slice(0, limit);
+  }
+  async listByDays(fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]> {
+    const { data, error } = await this.table.select('*').gte('local_day', fromDay).lte('local_day', toDay).is('review_world', null).order('local_day').limit(limit);
+    check(error, 'plans.listByDays');
+    return (data ?? []).map(planFromRow);
   }
   async listByZoneDays(zoneId: string, fromDay: Day, toDay: Day, limit: number): Promise<PlanRecord[]> {
     // Index plans_zone_day_idx (zone_id, local_day, status).

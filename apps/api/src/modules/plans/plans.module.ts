@@ -12,6 +12,8 @@ import { ENV } from '../../shared/tokens';
 import { AiPlanTitleReviewer, MemoryPlanTitleReviewer } from './infrastructure/title-reviewers';
 import { PLAN_TITLE_REVIEWER } from './tokens';
 import { PlansAdminController } from './interface/plans-admin.controller';
+import { PlacesAdminController } from './interface/places-admin.controller';
+import { PlansAdmin } from './application/plans-admin';
 import { PlanExits } from './application/plan-exits';
 import { PlanNotices } from './application/plan-notices';
 import { PlanJobs } from './application/plan.jobs';
@@ -30,7 +32,7 @@ import { PlacesTastesController, PlanFacesController, PlansController, PublicPla
 @Global()
 @Module({
   imports: [LinksModule, CheminModule],
-  controllers: [PlansAdminController, PlansController, PlanFacesController, PlacesTastesController, PublicPlansController],
+  controllers: [PlansAdminController, PlacesAdminController, PlansController, PlanFacesController, PlacesTastesController, PublicPlansController],
   providers: [
     PlansCore,
     PlanTable,
@@ -44,6 +46,7 @@ import { PlacesTastesController, PlanFacesController, PlansController, PublicPla
     PlanMemories,
     PlanFeaturedJobs,
     PlanTitleAlerts,
+    PlansAdmin,
     {
       // Relecture des titres : l'IA (passerelle) avec les adaptateurs réels ; un relecteur réglable en mémoire.
       provide: PLAN_TITLE_REVIEWER,

@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, UseGuards } from '@nestjs/common';
-import { type AdminPlanTitles, AdminPlanTitleDecisionBody, AdminPlanTitlesQuery } from '@blowy/contract';
+import { type AdminPlanStats, AdminPlanStatsQuery, type AdminPlanTitles, AdminPlanTitleDecisionBody, AdminPlanTitlesQuery } from '@blowy/contract';
+import { PlansAdmin } from '../application/plans-admin';
 import { z } from 'zod';
 import type { AuthUser } from '../../../integrations/auth/ports';
 import { CurrentUser } from '../../../shared/auth.guard';
@@ -23,7 +24,13 @@ export class PlansAdminController {
   constructor(
     @Inject(PlanModeration) private readonly moderation: PlanModeration,
     @Inject(AUDIT_LOG) private readonly audit: AuditLogRepository,
+    @Inject(PlansAdmin) private readonly plansAdmin: PlansAdmin,
   ) {}
+
+  @Get('stats')
+  stats(@Query(new ZodPipe(AdminPlanStatsQuery)) q: z.infer<typeof AdminPlanStatsQuery>): Promise<AdminPlanStats> {
+    return this.plansAdmin.stats(q.weeks);
+  }
 
   @Get('titles')
   async titles(@Query(new ZodPipe(AdminPlanTitlesQuery)) q: z.infer<typeof AdminPlanTitlesQuery>): Promise<AdminPlanTitles> {

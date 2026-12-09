@@ -142,6 +142,22 @@ export function checkPlanTitle(raw: string, locale: Locale = 'fr', options: Plan
   return { ok: true, title };
 }
 
+/**
+ * Texte d'un lieu proposé (nom, rue, mot) : refusé s'il parle d'un domicile ou d'un lieu privé, de vente, ou s'il
+ * contient un contact, un lien ou un terme listé (mêmes listes et même rigueur que les titres). `null` : il passe.
+ */
+export function placeTextProblem(raw: string, locale: Locale = 'fr'): 'home' | 'content' | null {
+  const text = normalizePlanTitle(raw);
+  if (!text) return null;
+  if (EMOJI.test(text)) return 'content';
+  const forms = [text, singular(text)];
+  if (forms.some((f) => decideModeration('plan_title', classifyText(f, locale)).outcome !== 'allow')) return 'content';
+  const words = forms.map((f) => wordsOf(f));
+  if (words.some((w) => hits(w, LISTS.home))) return 'home';
+  if (words.some((w) => hits(w, LISTS.sale) || hits(w, LISTS.seduction))) return 'content';
+  return null;
+}
+
 // ── Relecture après coup (ADR §5, 3 à 5) ─────────────────────────────────────
 /** Réponses attendues de l'IA de relecture des titres (un mot). */
 export const PLAN_TITLE_AI_LABELS = ['OK', 'DOUBT', 'HOME', 'DRUGS', 'SEDUCTION', 'SALE', 'SEXUAL', 'MINOR', 'THREAT', 'HATE', 'SPAM'] as const;

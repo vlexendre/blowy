@@ -132,6 +132,14 @@ export const plansText = defineMessages({
     todayIn: (city: string, pct: number, question: string): string => `Aujourd’hui à ${city}, ${pct} % ont répondu comme toi à « ${question} »`,
     /** Souvenir d'un plan (`n` : places confirmées). */
     souvenir: (n: number, minimoa: string): string => `${n} inconnus, 1 table, 0 silence gênant (d’après ${minimoa}).`,
+    /** Licence ODbL : sous toute liste de lieux qui en vient. */
+    osmAttribution: '© les contributeurs d’OpenStreetMap',
+    placeRefused: {
+      home: 'Un plan se passe dans un lieu public, jamais chez quelqu’un. Propose un bar, un café, un parc…',
+      content: 'Ce lieu ne passe pas. Donne juste son nom et sa rue.',
+      far: 'Ce lieu est trop loin de ta ville.',
+      limit: 'Tu as déjà proposé trois lieux aujourd’hui. Merci ! Reviens demain.',
+    },
     known: {
       intro: 'Nino s’en sert pour composer tes tablées. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun.',
       seances: (n: number): string => (n === 0 ? 'Pas encore de séance ces 30 derniers jours.' : n === 1 ? '1 séance ces 30 derniers jours.' : `${n} séances ces 30 derniers jours.`),
@@ -268,6 +276,14 @@ export const plansText = defineMessages({
     todayIn: (city: string, pct: number, question: string): string => `Today in ${city}, ${pct}% answered like you to “${question}”`,
     /** Souvenir d'un plan (`n` : places confirmées). */
     souvenir: (n: number, minimoa: string): string => `${n} strangers, 1 table, 0 awkward silences (according to ${minimoa}).`,
+    /** Licence ODbL : sous toute liste de lieux qui en vient. */
+    osmAttribution: '© OpenStreetMap contributors',
+    placeRefused: {
+      home: 'A plan happens in a public place, never at someone’s home. Suggest a bar, a café, a park…',
+      content: 'This place doesn’t work. Just give its name and street.',
+      far: 'This place is too far from your city.',
+      limit: 'You’ve already suggested three places today. Thank you! Come back tomorrow.',
+    },
     known: {
       intro: 'Nino uses this to put your tables together. He never repeats your answers: he only says what you have in common.',
       seances: (n: number): string => (n === 0 ? 'No session in the last 30 days yet.' : n === 1 ? '1 session in the last 30 days.' : `${n} sessions in the last 30 days.`),
@@ -406,6 +422,14 @@ export const plansText = defineMessages({
     todayIn: (city: string, pct: number, question: string): string => `Hoy en ${city}, el ${pct} % respondió como tú a «${question}»`,
     /** Souvenir d'un plan (`n` : places confirmées). */
     souvenir: (n: number, minimoa: string): string => `${n} desconocidos, 1 mesa, 0 silencios incómodos (según ${minimoa}).`,
+    /** Licence ODbL : sous toute liste de lieux qui en vient. */
+    osmAttribution: '© colaboradores de OpenStreetMap',
+    placeRefused: {
+      home: 'Un plan se hace en un lugar público, nunca en casa de nadie. Propón un bar, un café, un parque…',
+      content: 'Este lugar no vale. Indica solo su nombre y su calle.',
+      far: 'Este lugar está demasiado lejos de tu ciudad.',
+      limit: 'Ya has propuesto tres lugares hoy. ¡Gracias! Vuelve mañana.',
+    },
     known: {
       intro: 'Nino lo usa para formar tus mesas. Nunca repite tus respuestas: solo dice lo que tenéis en común.',
       seances: (n: number): string => (n === 0 ? 'Aún ninguna sesión en los últimos 30 días.' : n === 1 ? '1 sesión en los últimos 30 días.' : `${n} sesiones en los últimos 30 días.`),
@@ -541,6 +565,14 @@ export const plansText = defineMessages({
     todayIn: (city: string, pct: number, question: string): string => `Hoje em ${city}, ${pct}% responderam como você a “${question}”`,
     /** Souvenir d'un plan (`n` : places confirmées). */
     souvenir: (n: number, minimoa: string): string => `${n} desconhecidos, 1 mesa, 0 silêncio constrangedor (segundo ${minimoa}).`,
+    /** Licence ODbL : sous toute liste de lieux qui en vient. */
+    osmAttribution: '© colaboradores do OpenStreetMap',
+    placeRefused: {
+      home: 'Um plano acontece num lugar público, nunca na casa de alguém. Sugira um bar, um café, um parque…',
+      content: 'Esse lugar não passa. Informe só o nome e a rua.',
+      far: 'Esse lugar está longe demais da sua cidade.',
+      limit: 'Você já sugeriu três lugares hoje. Obrigado! Volte amanhã.',
+    },
     known: {
       intro: 'Nino usa isso para montar suas mesas. Ele nunca repete suas respostas: só diz o que vocês têm em comum.',
       seances: (n: number): string => (n === 0 ? 'Nenhuma sessão nos últimos 30 dias ainda.' : n === 1 ? '1 sessão nos últimos 30 dias.' : `${n} sessões nos últimos 30 dias.`),
@@ -677,6 +709,14 @@ export const plansText = defineMessages({
     todayIn: (city: string, pct: number, question: string): string => `Vandaag in ${city} antwoordde ${pct}% zoals jij op ‘${question}’`,
     /** Souvenir d'un plan (`n` : places confirmées). */
     souvenir: (n: number, minimoa: string): string => `${n} onbekenden, 1 tafel, 0 ongemakkelijke stiltes (volgens ${minimoa}).`,
+    /** Licence ODbL : sous toute liste de lieux qui en vient. */
+    osmAttribution: '© OpenStreetMap-bijdragers',
+    placeRefused: {
+      home: 'Een plan vindt plaats op een openbare plek, nooit bij iemand thuis. Stel een bar, een café, een park voor…',
+      content: 'Deze plek kan niet. Geef alleen de naam en de straat.',
+      far: 'Deze plek ligt te ver van je stad.',
+      limit: 'Je hebt vandaag al drie plekken voorgesteld. Bedankt! Kom morgen terug.',
+    },
     known: {
       intro: 'Nino gebruikt dit om je tafels samen te stellen. Hij herhaalt nooit je antwoorden: hij zegt alleen wat jullie gemeen hebben.',
       seances: (n: number): string => (n === 0 ? 'Nog geen sessie in de afgelopen 30 dagen.' : n === 1 ? '1 sessie in de afgelopen 30 dagen.' : `${n} sessies in de afgelopen 30 dagen.`),

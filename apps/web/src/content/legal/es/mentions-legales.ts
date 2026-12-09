@@ -55,5 +55,6 @@ export const mentionsLegales: LegalPage = {
       p: 'La marca Minimoa, los minimoas, las ilustraciones, los textos, las animaciones y el software están protegidos por el derecho de propiedad intelectual. Pertenecen a {{publisher.name}} o a sus socios. Está prohibido reproducirlos o reutilizarlos sin autorización, salvo lo que permita la ley (cita breve, copia privada).',
     },
     { p: 'Fuente de la web y de sus imágenes: Allo (Josh Puckett), con licencia SIL Open Font License. Animaciones de la página de inicio: biblioteca GSAP.' },
+    { p: 'Lugares de los planes: una parte procede de OpenStreetMap, © colaboradores de OpenStreetMap, con licencia Open Database License (ODbL); ver openstreetmap.org/copyright. Nuestro equipo revisa cada lugar antes de proponerlo.' },
   ],
 };
