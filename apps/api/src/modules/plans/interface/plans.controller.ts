@@ -21,6 +21,8 @@ import {
   type PlaceProposal,
   PosePlanBody,
   type PublicPlan,
+  PlansPreviewQuery,
+  type PlansPreview,
   SendPlanMessageBody,
   type Tastes,
   TastesBody,
@@ -206,6 +208,14 @@ export class PlanFacesController {
 @Controller('v1/public/plans')
 export class PublicPlansController {
   constructor(@Inject(PlansUseCases) private readonly plans: PlansUseCases) {}
+
+  /** D8 · Aperçu avant la connexion (V7-Apercu) : déclaré avant `:code` (« preview » a la forme d'un code). */
+  @Public()
+  @Get('preview')
+  @RateLimit('lookup')
+  preview(@Query(new ZodPipe(PlansPreviewQuery)) query: PlansPreviewQuery, @ReqLocale() locale: Locale): Promise<PlansPreview> {
+    return this.plans.preview(query, locale);
+  }
 
   @Public()
   @Get(':code')

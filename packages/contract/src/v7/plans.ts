@@ -366,6 +366,28 @@ export const PublicPlanZ = z.object({
 });
 export type PublicPlan = z.infer<typeof PublicPlanZ>;
 
+/**
+ * D8 · Aperçu avant la connexion (V7-Apercu, public, sans compte) : la ville choisie (ou celle du point), sinon rien.
+ * `latitude`/`longitude` : seulement pour choisir la ville et le quartier, jamais gardés.
+ */
+export const PlansPreviewQuery = z.object({
+  city: PlanCityZ.optional(),
+  latitude: z.coerce.number().min(-90).max(90).optional(),
+  longitude: z.coerce.number().min(-180).max(180).optional(),
+});
+export type PlansPreviewQuery = z.infer<typeof PlansPreviewQuery>;
+export const PlansPreviewZ = z.object({
+  /** La ville de l'aperçu ; null hors des cinq villes (« Minimoa n’est pas encore dans ta ville »). */
+  city: z.object({ id: PlanCityZ, name: z.string() }).nullable(),
+  /** Le quartier du point, s'il est connu (« Ce soir, dans le Marais »). */
+  zone: z.object({ id: z.string(), name: z.string() }).nullable(),
+  /** Nombre réel de plans ouverts à venir de la ville montrables publiquement ; 0 : état vide honnête. */
+  count: count,
+  /** Trois au plus, les plus proches dans le temps (ceux du quartier d'abord) : ni prénom, ni visage, ni lieu. */
+  plans: z.array(PublicPlanZ).max(3),
+});
+export type PlansPreview = z.infer<typeof PlansPreviewZ>;
+
 // ── Ajouts à l'existant ──────────────────────────────────────────────────────
 /** `MeZ.plans` : ce qu'il faut pour entrer dans Plans (photo, « Tu es », questions) et les limites du moment. */
 export const MePlansZ = z.object({
@@ -567,6 +589,8 @@ export const plansRoutes = {
   places: () => '/v1/places',
   /** GET · POST (`TastesBody`) : les cinq questions et la question du jour. */
   tastes: () => '/v1/tastes',
+  /** GET (public, `PlansPreviewQuery`) : aperçu des plans avant la connexion (D8). */
+  plansPreview: () => '/v1/public/plans/preview',
   /** GET (public) : page web d'un plan partagé. */
   publicPlan: (code: string) => `/v1/public/plans/${code}`,
 } as const;

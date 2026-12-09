@@ -21,6 +21,8 @@ import type {
   PlanMessages,
   PlansHome,
   PlansQuery,
+  PlansPreview,
+  PlansPreviewQuery,
   PosePlanBody,
   PublicPlan,
   Places,
@@ -92,6 +94,8 @@ import { type LoadedPlan, type PlanViewer, PlansCore } from './plans-core';
 
 /** Plans lus pour le Quartier (une ville, une semaine). */
 const HOME_SCAN = 400;
+/** Aperçu public (D8) : trois plans au plus. */
+const PREVIEW_MAX = 3;
 /** Messages par page du chat. */
 const CHAT_PAGE = 40;
 /** Lieux rendus par une recherche. */
@@ -641,6 +645,52 @@ export class PlansUseCases {
     return this.tastes(userId, locale);
   }
 
+  // ── Aperçu public avant la connexion (D8, V7-Apercu) ───────────────────────
+  /**
+   * Les plans ouverts à venir d'une ville, pour qui n'a pas encore de compte : jamais « Entre filles » (on ne sait pas
+   * qui regarde), ni masqués, ni retirés, ni du monde de revue, ni d'une personne suspendue ou supprimée. Ni prénom, ni
+   * visage, ni lieu (`PublicPlan`, comme la page d'un plan partagé) ; un titre que l'équipe n'a pas encore relu est
+   * remplacé par un titre neutre (« Un plan dans un bar »). `count` : nombre réel, 0 si rien (état vide honnête).
+   */
+  async preview(q: PlansPreviewQuery, locale: Locale): Promise<PlansPreview> {
+    this.core.assertPlansBuild();
+    const point = q.latitude !== undefined && q.longitude !== undefined ? { lat: q.latitude, lng: q.longitude } : null;
+    const pointZone = point ? zoneOfPoint(point) : null;
+    const city = q.city ?? planCityOfZone(pointZone);
+    if (!city) return { city: null, zone: null, count: 0, plans: [] };
+    const zone = pointZone && planCityOfZone(pointZone) === city ? pointZone : null;
+    const area = PLAN_CITY_AREAS[city];
+    const today = this.core.today();
+    const now = this.core.now();
+    const rows = (await this.core.plans.listLive(cellsAround(area.center, area.radiusKm), today, addDays(today, 6), HOME_SCAN)).filter(
+      (p) =>
+        !p.reviewWorld &&
+        !p.womenOnly &&
+        !p.hiddenAt &&
+        p.hostId !== null &&
+        p.titleReview !== 'removed' &&
+        planCityOfZone(zoneById(p.zoneId)) === city &&
+        canStillSit(p.startsAt, now) &&
+        planMoment(p, now) !== null,
+    );
+    // Qui pose doit pouvoir être montré sur une page publique (Audience : ni suspendu, ni du monde de revue).
+    const hostIds = [...new Set(rows.map((p) => p.hostId as string))];
+    const [hosts, suspended] = await Promise.all([this.core.profiles.findByIds(hostIds), this.core.audience.suspendedAmong(hostIds)]);
+    const shownHosts = new Set(hosts.filter((h) => !h.reviewWorld && !suspended.has(h.id)).map((h) => h.id));
+    const plans = rows
+      .filter((p) => shownHosts.has(p.hostId as string))
+      .sort((a, b) => Number(b.zoneId === zone?.id) - Number(a.zoneId === zone?.id) || a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id));
+    const loaded = await this.core.loadMany(plans.slice(0, PREVIEW_MAX));
+    const t = plansText.in(locale);
+    const views = await Promise.all(loaded.map((l) => this.publicView(l, locale)));
+    return {
+      city: { id: city, name: cityName(CITY_LABEL[city], locale) },
+      zone: zone ? { id: zone.id, name: zoneLabel(zone, locale) } : null,
+      count: plans.length,
+      plans: views.map((v, i) => (loaded[i]!.plan.titleReview === 'ok' ? v : { ...v, title: t.previewTitle[loaded[i]!.place.kind] })),
+    };
+  }
+
   // ── Page publique d'un plan partagé ────────────────────────────────────────
   async publicPlan(code: string, locale: Locale): Promise<PublicPlan> {
     const plan = await this.core.plans.findByShareCode(code);
@@ -650,6 +700,12 @@ export class PlansUseCases {
     if (!host) throw new DomainError('not_found');
     const loaded = (await this.core.loadMany([plan]))[0];
     if (!loaded) throw new DomainError('not_found');
+    return this.publicView(loaded, locale);
+  }
+
+  /** La forme publique d'un plan (page partagée, aperçu) : ni prénom, ni visage, ni lieu ; l'espèce seule des minimoas. */
+  private async publicView(loaded: LoadedPlan, locale: Locale): Promise<PublicPlan> {
+    const { plan } = loaded;
     const now = this.core.now();
     // Minimoas des places : seulement des personnes montrables sur une page publique (Audience).
     const seatedProfiles = await this.core.profiles.findByIds(tableOf(loaded.seats).map((s) => s.userId));

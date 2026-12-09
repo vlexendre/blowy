@@ -158,6 +158,20 @@ export const plansText = defineMessages({
       far: 'Ce lieu est trop loin de ta ville.',
       limit: 'Tu as déjà proposé trois lieux aujourd’hui. Merci ! Reviens demain.',
     },
+    /** D8 · Aperçu public : titre neutre d'un plan dont le titre n'est pas encore relu par l'équipe. */
+    previewTitle: {
+      bar: 'Un plan dans un bar',
+      bistrot: 'Un plan dans un bistrot',
+      cafe: 'Un plan dans un café',
+      restaurant: 'Un plan au restaurant',
+      cafe_jeux: 'Un plan dans un café-jeux',
+      cinema: 'Un plan au cinéma',
+      musee: 'Un plan au musée',
+      marche: 'Un plan au marché',
+      parc: 'Un plan au parc',
+      place: 'Un plan sur une place',
+      balade: 'Une balade',
+    },
     known: {
       intro: 'Nino s’en sert pour composer tes tablées. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun.',
       seances: (n: number): string => (n === 0 ? 'Pas encore de séance ces 30 derniers jours.' : n === 1 ? '1 séance ces 30 derniers jours.' : `${n} séances ces 30 derniers jours.`),
@@ -318,6 +332,20 @@ export const plansText = defineMessages({
           default: return `${n} people at this table mostly give theirs cuddles. A gentle table.`;
         }
       },
+    },
+    /** D8 · Aperçu public : titre neutre d'un plan dont le titre n'est pas encore relu par l'équipe. */
+    previewTitle: {
+      bar: 'A plan at a bar',
+      bistrot: 'A plan at a bistro',
+      cafe: 'A plan at a café',
+      restaurant: 'A plan at a restaurant',
+      cafe_jeux: 'A plan at a board-game café',
+      cinema: 'A plan at the cinema',
+      musee: 'A plan at a museum',
+      marche: 'A plan at the market',
+      parc: 'A plan in the park',
+      place: 'A plan on a square',
+      balade: 'A walk',
     },
     known: {
       intro: 'Nino uses this to put your tables together. He never repeats your answers: he only says what you have in common.',
@@ -482,6 +510,20 @@ export const plansText = defineMessages({
         }
       },
     },
+    /** D8 · Aperçu public : titre neutre d'un plan dont le titre n'est pas encore relu par l'équipe. */
+    previewTitle: {
+      bar: 'Un plan en un bar',
+      bistrot: 'Un plan en un bistró',
+      cafe: 'Un plan en un café',
+      restaurant: 'Un plan en un restaurante',
+      cafe_jeux: 'Un plan en un café de juegos',
+      cinema: 'Un plan en el cine',
+      musee: 'Un plan en un museo',
+      marche: 'Un plan en el mercado',
+      parc: 'Un plan en el parque',
+      place: 'Un plan en una plaza',
+      balade: 'Un paseo',
+    },
     known: {
       intro: 'Nino lo usa para formar tus mesas. Nunca repite tus respuestas: solo dice lo que tenéis en común.',
       seances: (n: number): string => (n === 0 ? 'Aún ninguna sesión en los últimos 30 días.' : n === 1 ? '1 sesión en los últimos 30 días.' : `${n} sesiones en los últimos 30 días.`),
@@ -641,6 +683,20 @@ export const plansText = defineMessages({
           default: return `${n} pessoas desta mesa preferem os carinhos. Uma mesa fofa.`;
         }
       },
+    },
+    /** D8 · Aperçu public : titre neutre d'un plan dont le titre n'est pas encore relu par l'équipe. */
+    previewTitle: {
+      bar: 'Um plano num bar',
+      bistrot: 'Um plano num bistrô',
+      cafe: 'Um plano num café',
+      restaurant: 'Um plano num restaurante',
+      cafe_jeux: 'Um plano num café de jogos',
+      cinema: 'Um plano no cinema',
+      musee: 'Um plano num museu',
+      marche: 'Um plano na feira',
+      parc: 'Um plano no parque',
+      place: 'Um plano numa praça',
+      balade: 'Um passeio',
     },
     known: {
       intro: 'Nino usa isso para montar suas mesas. Ele nunca repete suas respostas: só diz o que vocês têm em comum.',
@@ -802,6 +858,20 @@ export const plansText = defineMessages({
           default: return `${n} mensen aan deze tafel geven hun minimoa vooral knuffels. Een lieve tafel.`;
         }
       },
+    },
+    /** D8 · Aperçu public : titre neutre d'un plan dont le titre n'est pas encore relu par l'équipe. */
+    previewTitle: {
+      bar: 'Een plan in een bar',
+      bistrot: 'Een plan in een bistro',
+      cafe: 'Een plan in een café',
+      restaurant: 'Een plan in een restaurant',
+      cafe_jeux: 'Een plan in een spelletjescafé',
+      cinema: 'Een plan in de bioscoop',
+      musee: 'Een plan in een museum',
+      marche: 'Een plan op de markt',
+      parc: 'Een plan in het park',
+      place: 'Een plan op een plein',
+      balade: 'Een wandeling',
     },
     known: {
       intro: 'Nino gebruikt dit om je tafels samen te stellen. Hij herhaalt nooit je antwoorden: hij zegt alleen wat jullie gemeen hebben.',

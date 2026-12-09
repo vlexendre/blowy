@@ -199,6 +199,59 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect(db.profiles.get(id)?.languages).toEqual([]);
   });
 
+  it('D8 aperçu public (sans compte) : vrais plans de la ville, ni prénom, ni visage, ni lieu ; titre non relu neutre ; état vide honnête', async () => {
+    const host = await person('Albane', 'femme');
+    const relu = await pose(host.api, '21:05', 'Pétanque et citronnade');
+    db.plans.set(relu.id, { ...db.plans.get(relu.id)!, titleReview: 'ok' });
+    const other = await person('Bérénice', 'femme');
+    const brut = await pose(other.api, '21:10', 'Titre pas encore relu');
+    const filles = await person('Chloé', 'femme');
+    const entre = await filles.api.plans.pose({ title: 'Entre nous ce soir', day: 'tonight', time: '21:15', placeId: BAR, capacity: 6, womenOnly: true });
+    const anon = createApiClient({ baseUrl: w.baseUrl, getClientInfo: () => ({ platform: 'ios', build: PLANS_BUILD }) });
+    const seen = await anon.plans.preview({ latitude: 48.8632, longitude: 2.3622 });
+    expect(seen.city).toMatchObject({ id: 'paris' });
+    expect(seen.zone?.id).toBe('paris-3');
+    expect(seen.plans.length).toBeLessThanOrEqual(3);
+    const all = JSON.stringify(seen);
+    for (const word of ['Albane', 'Bérénice', 'Chloé', 'Le Petit Zinc', 'rue de Bretagne', 'Entre nous ce soir', 'Titre pas encore relu', host.id, other.id, 'avatar']) expect(all).not.toContain(word);
+    expect(seen.plans.every((x) => x.pets.every((pet) => pet.name === ''))).toBe(true);
+    // Le nombre : tous les plans ouverts de la ville montrables publiquement, sans « Entre filles ».
+    const live = [...db.plans.values()].filter((x) => ['open', 'confirmed'].includes(x.status) && !x.womenOnly && !x.hiddenAt && x.titleReview !== 'removed' && x.zoneId.startsWith('paris'));
+    expect(seen.count).toBeLessThanOrEqual(live.length);
+    expect(seen.count).toBeGreaterThanOrEqual(2);
+    // Plus que trois plans à l'affiche ? Le titre relu est montré tel quel s'il est parmi eux ; sinon des titres neutres.
+    const byCity = await anon.plans.preview({ city: 'paris' });
+    expect(byCity.count).toBe(seen.count);
+    expect(byCity.plans.every((x) => x.title !== 'Titre pas encore relu' && x.title !== 'Entre nous ce soir')).toBe(true);
+    expect(entre.id).toBeTruthy();
+    expect(brut.id).toBeTruthy();
+    // Une ville sans plan : vide, sans rien inventer ; hors des cinq villes : aucune ville.
+    expect(await anon.plans.preview({ city: 'lille' })).toEqual({ city: { id: 'lille', name: 'Lille' }, zone: null, count: 0, plans: [] });
+    expect(await anon.plans.preview({ latitude: 43.6, longitude: 1.44 })).toEqual({ city: null, zone: null, count: 0, plans: [] });
+  });
+
+  it('D8 : titre relu montré, titre non relu remplacé (« Un plan dans un bar »)', async () => {
+    // Seule dans une ville vide de plans : Marseille, un lieu de passage.
+    const MARS = randomUUID();
+    await w.app.get<PlacesRepository>(PLACES).add({
+      id: MARS, zoneId: 'marseille-1', city: 'marseille', name: 'Le Comptoir du Port', kind: 'bar', street: 'quai du Port', lat: 43.2965, lng: 5.3698,
+      cell: cellOf({ lat: 43.2965, lng: 5.3698 }), timezone: 'Europe/Paris', source: 'team', sourceRef: null, status: 'listed', reviewedAt: null, reviewedBy: null,
+      createdAt: w.clock.now().toISOString(),
+    });
+    const a = await person('Dalia', 'femme');
+    db.profiles.set(a.id, { ...db.profiles.get(a.id)!, plusUntil: '2030-01-01T00:00:00.000Z' });
+    const p1 = await a.api.plans.pose({ title: 'Apéro sur le quai', day: 'tonight', time: '20:40', placeId: MARS, capacity: 6 });
+    db.plans.set(p1.id, { ...db.plans.get(p1.id)!, titleReview: 'ok' });
+    const b = await person('Elsa', 'femme');
+    db.profiles.set(b.id, { ...db.profiles.get(b.id)!, plusUntil: '2030-01-01T00:00:00.000Z' });
+    await b.api.plans.pose({ title: 'Mon titre à moi', day: 'tonight', time: '20:50', placeId: MARS, capacity: 6 });
+    const anon = createApiClient({ baseUrl: w.baseUrl, getClientInfo: () => ({ platform: 'ios', build: PLANS_BUILD }) });
+    const r = await anon.plans.preview({ city: 'marseille' });
+    expect(r.count).toBe(2);
+    expect(r.plans.map((x) => x.title)).toEqual(['Apéro sur le quai', 'Un plan dans un bar']);
+    expect(JSON.stringify(r)).not.toMatch(/Dalia|Elsa|Comptoir du Port|quai du Port/);
+  });
+
   it('revue C1 : aucune réponse des plans ne porte l’identifiant d’une place non nommée, adresses des visages comprises', async () => {
     const host = await person('Rose', 'femme');
     const guest = await person('Mila', 'femme');

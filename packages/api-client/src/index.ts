@@ -122,6 +122,8 @@ import {
   type PlansQuery,
   type PosePlanBody,
   PublicPlanZ,
+  type PlansPreviewQuery,
+  PlansPreviewZ,
   type SeanceAnswersBody,
   SeanceResultZ,
   PlanSouvenirsZ,
@@ -462,6 +464,9 @@ export function createApiClient(opts: ApiClientOptions) {
       answerTastes: (body: TastesBody) => call('POST', plansRoutes.tastes(), TastesZ, body),
       /** Public : la page web d'un plan partagé (ni visage, ni prénom, ni lieu). */
       publicPlan: (code: string) => call('GET', plansRoutes.publicPlan(code), PublicPlanZ),
+      /** D8 · Aperçu public avant la connexion : `city`, ou `latitude`/`longitude` (jamais gardés). */
+      preview: (query: PlansPreviewQuery = {}) =>
+        call('GET', plansRoutes.plansPreview() + queryString({ city: query.city, latitude: query.latitude?.toString(), longitude: query.longitude?.toString() }), PlansPreviewZ),
     },
     /** La séance du jour commune (la même pour tout le monde) et ses réponses (idempotent). */
     seance: {
