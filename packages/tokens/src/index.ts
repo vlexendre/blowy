@@ -43,6 +43,13 @@ export interface ThemeTokens {
   /** Barre d'onglets flottante et son onglet actif. */
   readonly barre: string;
   readonly barreActif: string;
+  /**
+   * Barre d'onglets en verre (repli sans Liquid Glass : flou + remplissage translucide) : remplissage, lentille de
+   * l'onglet actif, filet d'un pixel (et sa version « Augmenter le contraste »), teinte du verre système.
+   */
+  readonly verre: { readonly fond: string; readonly lentille: string; readonly lentilleBord: string; readonly filet: string; readonly filetFort: string; readonly teinte: string };
+  /** Fondu de bord sous la barre : du fond transparent au fond presque plein. */
+  readonly fonduBas: readonly [string, string];
   /** Disque teinté derrière une photo floue. */
   readonly disqueFlou: string;
   /** Voile posé derrière une feuille. */
@@ -83,6 +90,15 @@ export const light: ThemeTokens = {
   interrupteur: { on: '#1A1626', off: '#E3DACC', pastille: '#FFFFFF', pastilleOn: '#FFFFFF', bord: 'rgba(26,22,38,0.14)' },
   barre: '#FFFFFF',
   barreActif: '#EFE8DD',
+  verre: {
+    fond: 'rgba(255,255,255,0.58)',
+    lentille: 'rgba(255,255,255,0.62)',
+    lentilleBord: 'rgba(255,255,255,0.95)',
+    filet: 'rgba(26,22,38,0.08)',
+    filetFort: 'rgba(26,22,38,0.32)',
+    teinte: 'rgba(255,255,255,0.18)',
+  },
+  fonduBas: ['rgba(246,241,233,0)', 'rgba(246,241,233,0.86)'],
   disqueFlou: '#EFE8DD',
   voile: 'rgba(26,22,38,0.38)',
   danger: '#C62828',
@@ -109,6 +125,15 @@ export const dark: ThemeTokens = {
   interrupteur: { on: '#FFFFFF', off: '#3A3A44', pastille: '#F5F3F7', pastilleOn: '#0E0E12', bord: 'rgba(245,243,247,0.16)' },
   barre: '#1C1C22',
   barreActif: '#2A2A32',
+  verre: {
+    fond: 'rgba(28,28,34,0.6)',
+    lentille: 'rgba(255,255,255,0.12)',
+    lentilleBord: 'rgba(255,255,255,0.22)',
+    filet: 'rgba(245,243,247,0.12)',
+    filetFort: 'rgba(245,243,247,0.42)',
+    teinte: 'rgba(14,14,18,0.18)',
+  },
+  fonduBas: ['rgba(14,14,18,0)', 'rgba(14,14,18,0.86)'],
   disqueFlou: '#2A2A32',
   voile: 'rgba(0,0,0,0.55)',
   danger: '#FF6B6B',

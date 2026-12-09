@@ -9,7 +9,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { ease, springs, useReducedMotion } from '../lib/motion';
 import { type Indicator, useActiveInk, useIndicator } from '../motion/indicator';
-import { color, theme, themed } from '../theme';
+import { theme, themed } from '../theme';
 
 /**
  * Hauteur d'un onglet : pictogramme 24 pt et libellé 10 pt dessous (ADA 2027 §0 : quatre onglets avec libellés, 54 pt).
@@ -89,13 +89,13 @@ function NavIcon({ glyph, color: c, active }: { glyph: GlyphName; color: string;
 }
 
 /**
- * Picto + libellé d'un onglet dans une encre donnée. Le libellé tient toujours sur une ligne, sans coupe : il rétrécit
+ * Picto + libellé d'un onglet, monochromes ; l'accent ne colore que le picto de l'onglet actif (verre, iOS 26). Le libellé tient toujours sur une ligne, sans coupe : il rétrécit
  * un peu s'il le faut (écran de 320 pt, néerlandais, très grand texte) plutôt que de finir en « … ».
  */
-function Face({ glyph, label, ink, active }: { glyph: GlyphName; label: string; ink: string; active: boolean }) {
+function Face({ glyph, label, ink, iconInk = ink, active }: { glyph: GlyphName; label: string; ink: string; iconInk?: string; active: boolean }) {
   return (
     <View style={styles.face}>
-      <NavIcon glyph={glyph} color={ink} active={active} />
+      <NavIcon glyph={glyph} color={iconInk} active={active} />
       <Text
         variant="bodyHeavy"
         size={10}
@@ -155,14 +155,14 @@ export function TabBarItem({ label, glyph, active, badge, onPress, onLongPress, 
         {sliding ? (
           <>
             <Animated.View style={ink.off}>
-              <Face glyph={glyph} label={label} ink={color.mute} active={false} />
+              <Face glyph={glyph} label={label} ink={theme.texte2} active={false} />
             </Animated.View>
             <Animated.View style={[StyleSheet.absoluteFill, ink.on]}>
-              <Face glyph={glyph} label={label} ink={color.white} active />
+              <Face glyph={glyph} label={label} ink={theme.encre} iconInk={theme.accent} active />
             </Animated.View>
           </>
         ) : (
-          <Face glyph={glyph} label={label} ink={active ? color.white : color.mute} active={!!active} />
+          <Face glyph={glyph} label={label} ink={active ? theme.encre : theme.texte2} iconInk={active ? theme.accent : theme.texte2} active={!!active} />
         )}
       </Animated.View>
       {badge && !active ? (

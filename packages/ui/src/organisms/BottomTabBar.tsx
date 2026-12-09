@@ -1,7 +1,10 @@
 import type { Mood, Species } from '@blowy/domain';
+import { BlurView } from 'expo-blur';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
-import { type LayoutChangeEvent, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { type LayoutChangeEvent, Platform, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -14,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { type PetPose, petImage, RENDER_RATIO } from '../assets/pets';
 import type { GlyphName } from '../atoms/Glyph';
+import { useIncreasedContrast, useReduceTransparency } from '../lib/a11y';
 import { ease, springs, useReducedMotion } from '../lib/motion';
 import { isOverlayOpen } from '../lib/overlay';
 import { ITEM_HEIGHT, TabBarItem } from '../molecules/TabBarItem';
@@ -107,6 +111,29 @@ function TabPeek({
   );
 }
 
+/** Hauteur du fondu de bord au-dessus de la barre : le contenu qui passe dessous s'efface doucement. */
+const FADE = 28;
+
+/** Verre système (iOS 26, Liquid Glass) : lu une fois, il ne change pas pendant la vie de l'app. */
+const LIQUID_GLASS = Platform.OS === 'ios' && (() => {
+  try {
+    return isLiquidGlassAvailable();
+  } catch {
+    return false;
+  }
+})();
+
+/**
+ * Matériau de la barre : verre système (iOS 26), sinon flou du système teinté selon le thème + remplissage translucide
+ * (iOS plus ancien, web) ; opaque sur Android et avec « Réduire la transparence ».
+ */
+type Material = 'glass' | 'blur' | 'opaque';
+function useBarMaterial(): Material {
+  const reduceTransparency = useReduceTransparency();
+  if (Platform.OS === 'android' || reduceTransparency) return 'opaque';
+  return LIQUID_GLASS ? 'glass' : 'blur';
+}
+
 /** Hauteur à réserver en bas d'un écran sous la barre flottante (hors zone de sécurité). */
 export const TAB_BAR_SPACE = BAR_HEIGHT + space.lg + space.sm;
 
@@ -125,7 +152,9 @@ export function useTabBarTop(): number {
 }
 
 /**
- * Barre d'onglets : pilule blanche flottante (carte du mode en sombre), onglet actif en pilule de surface. Utilisable comme `tabBar` d'expo-router :
+ * Barre d'onglets en verre : pilule flottante en Liquid Glass sur iOS 26 (`expo-glass-effect`), sinon flou du système
+ * et remplissage translucide (`expo-blur`), opaque sur Android et avec « Réduire la transparence » ; onglet actif en
+ * lentille de verre ; le contenu passe dessous avec un fondu de bord. Utilisable comme `tabBar` d'expo-router :
  * `tabBar={(p) => <BottomTabBar items={…} activeKey={p.state.routes[p.state.index].name} onPress={(k) => p.navigation.navigate(k)} />}`.
  */
 export function BottomTabBar<K extends string>({
@@ -148,7 +177,11 @@ export function BottomTabBar<K extends string>({
   );
   const seg = items.length ? (width - 2 - PAD * 2 - GAP * (items.length - 1)) / items.length : 0;
   const indicator = useIndicator(index);
-  const pill = useIndicatorStyle(indicator, seg + GAP, 0.1);
+  // « Réduire les animations » : la lentille saute d'un onglet à l'autre, sans s'étirer (pas de morphing).
+  const pill = useIndicatorStyle(indicator, seg + GAP, reduced ? 0 : 0.1);
+  const material = useBarMaterial();
+  const contrast = useIncreasedContrast();
+  const scheme = theme.scheme;
   // Onglet où la tête sort, figé au moment du tirage (un changement d'onglet pendant qu'elle est sortie ne la déplace pas).
   const [peekAt, setPeekAt] = useState<{ key: number; index: number }>({ key: 0, index: 0 });
   const last = useRef(activeKey);
@@ -180,29 +213,46 @@ export function BottomTabBar<K extends string>({
           show={peekAt.key}
         />
       ) : null}
-      <View
-        accessibilityRole="tablist"
-        accessibilityLabel={accessibilityLabel}
-        onLayout={onLayout}
-        style={styles.bar}
-      >
-        {width > 0 ? (
-          <Animated.View pointerEvents="none" style={[styles.pill, { width: seg }, pill]} />
-        ) : null}
-        {items.map((it, i) => (
-          <TabBarItem
-            key={it.key}
-            label={it.label}
-            glyph={it.glyph}
-            badge={it.badge}
-            accessibilityLabel={it.accessibilityLabel}
-            active={it.key === activeKey}
-            indicator={width > 0 ? indicator : undefined}
-            index={i}
-            onPress={() => onPress(it.key)}
-            onLongPress={onLongPress ? () => onLongPress(it.key) : undefined}
-          />
-        ))}
+      {floating ? (
+        // Fondu de bord : le contenu (carte, scène, listes) passe sous la barre et s'efface doucement.
+        <LinearGradient pointerEvents="none" colors={theme.fonduBas} style={[styles.fade, { height: FADE + BAR_HEIGHT + bottom }]} />
+      ) : null}
+      <View style={styles.shadow}>
+        <View
+          accessibilityRole="tablist"
+          accessibilityLabel={accessibilityLabel}
+          onLayout={onLayout}
+          style={[styles.bar, material === 'opaque' ? styles.opaque : null, { borderColor: contrast ? theme.verre.filetFort : theme.verre.filet }]}
+        >
+          {material === 'glass' ? (
+            <GlassView pointerEvents="none" glassEffectStyle="regular" colorScheme={scheme} tintColor={theme.verre.teinte} style={StyleSheet.absoluteFill} />
+          ) : material === 'blur' ? (
+            <>
+              <BlurView pointerEvents="none" intensity={60} tint={scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'} style={StyleSheet.absoluteFill} />
+              <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.blurFill]} />
+            </>
+          ) : null}
+          {width > 0 ? (
+            <Animated.View pointerEvents="none" style={[styles.pill, material === 'opaque' ? styles.pillOpaque : styles.lens, contrast && material !== 'opaque' ? styles.lensStrong : null, { width: seg }, pill]}>
+              {/* Onglet actif : une lentille de verre (pas d'aplat), comme l'onglet choisi d'iOS 26. */}
+              {material === 'glass' ? <GlassView pointerEvents="none" glassEffectStyle="clear" colorScheme={scheme} style={[StyleSheet.absoluteFill, styles.lensGlass]} /> : null}
+            </Animated.View>
+          ) : null}
+          {items.map((it, i) => (
+            <TabBarItem
+              key={it.key}
+              label={it.label}
+              glyph={it.glyph}
+              badge={it.badge}
+              accessibilityLabel={it.accessibilityLabel}
+              active={it.key === activeKey}
+              indicator={width > 0 ? indicator : undefined}
+              index={i}
+              onPress={() => onPress(it.key)}
+              onLongPress={onLongPress ? () => onLongPress(it.key) : undefined}
+            />
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -212,17 +262,24 @@ const styles = themed(() => ({
   floating: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   // À 14 des bords (environ 65 pt par onglet à 320 pt, 83 à 390).
   outer: { paddingHorizontal: SIDE },
-  // Onglet actif : pilule de surface (pilule complète, décision du fondateur), libellé à l'encre.
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  // Onglet actif : pilule complète (décision du fondateur). En verre : une lentille claire cerclée d'un reflet.
   pill: {
     position: 'absolute',
     top: PAD,
     left: PAD,
     height: ITEM_HEIGHT,
     borderRadius: radius.tabBar,
-    backgroundColor: theme.barreActif,
+    overflow: 'hidden',
   },
+  pillOpaque: { backgroundColor: theme.barreActif },
+  lens: { backgroundColor: theme.verre.lentille, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.verre.lentilleBord },
+  lensStrong: { borderWidth: 1, borderColor: theme.verre.filetFort },
+  lensGlass: { borderRadius: radius.tabBar },
   peekClip: { position: 'absolute', width: PEEK, overflow: 'hidden' },
-  // Pilule blanche flottante à ombre douce (§9.13) ; en sombre, carte `#1C1C22` cerclée d'un filet.
+  // L'ombre douce de la pilule flottante (§9.13), portée par un parent : le verre, lui, est rogné à sa pilule.
+  shadow: { borderRadius: radius.tabBar, ...shadow.soft },
+  // Pilule de verre (rayon 999) : matériau dessous, filet d'un pixel (plus marqué avec « Augmenter le contraste »).
   bar: {
     flexDirection: 'row',
     gap: GAP,
@@ -230,8 +287,9 @@ const styles = themed(() => ({
     height: BAR_HEIGHT,
     borderRadius: radius.tabBar,
     borderWidth: 1,
-    borderColor: theme.scheme === 'dark' ? veil.line : 'transparent',
-    backgroundColor: theme.barre,
-    ...shadow.soft,
+    overflow: 'hidden',
   },
+  // Android, « Réduire la transparence » : la carte opaque du thème.
+  opaque: { backgroundColor: theme.barre },
+  blurFill: { backgroundColor: theme.verre.fond },
 }));
