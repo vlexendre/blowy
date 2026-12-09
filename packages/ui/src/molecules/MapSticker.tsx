@@ -7,7 +7,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { hapticFor } from '../lib/haptics';
 import { ease, fadeTo, springs, useLoop, useReducedMotion } from '../lib/motion';
-import { alpha, color, petTint, radius, space, themed } from '../theme';
+import { alpha, color, petTint, radius, space, themed, shadow } from '../theme';
 import type { PetLook } from '../types';
 
 export interface MapStickerProps {
@@ -82,7 +82,7 @@ export function MapSticker({ pet, label, selected, me, hot, onPress, accessibili
         {photo ? (
           <Image source={{ uri: photo }} blurRadius={blurred ? 2 : 0} style={{ width: size, height: size, borderRadius: size / 2 }} accessibilityIgnoresInvertColors />
         ) : (
-          <PetBadge species={pet.species} outfit={pet.outfit} size={size} background={me ? color.accent : tint} roomy style={styles.badge} />
+          <PetBadge species={pet.species} outfit={pet.outfit} size={size} background={me ? color.card : tint} roomy style={styles.badge} />
         )}
         {photo && blurred ? (
           <View style={[styles.mark, { right: -size * 0.04, bottom: -size * 0.04 }]}>
@@ -94,7 +94,7 @@ export function MapSticker({ pet, label, selected, me, hot, onPress, accessibili
       {/* La pointe de l'épingle, sous le visage (blanche, jaune pour un présenté du jour). */}
       {me ? null : <View style={[styles.tail, hot ? styles.tailHot : null]} />}
       <View style={[styles.chip, me || selected ? styles.chipOn : null]}>
-        <Text variant="bodyHeavy" size={13} color={color.scene} numberOfLines={1}>
+        <Text variant="bodyHeavy" size={13} color={me || selected ? color.dark : color.white} numberOfLines={1}>
           {label}
         </Text>
       </View>
@@ -173,19 +173,19 @@ export function MapCluster({ count, pets, onPress, accessibilityLabel }: MapClus
 const styles = themed(() => ({
   cluster: { alignItems: 'center' },
   stack: { flexDirection: 'row', alignItems: 'center' },
-  stackFace: { width: 42, height: 42, borderRadius: 21, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.white, shadowColor: color.night, shadowOpacity: 0.45, shadowRadius: 6, shadowOffset: { width: 0, height: 4 } },
-  count: { marginTop: -10, minWidth: 28, height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.white },
+  stackFace: { width: 42, height: 42, borderRadius: 21, backgroundColor: color.panel, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.panel, shadowColor: shadow.soft.shadowColor, shadowOpacity: shadow.soft.shadowOpacity, shadowRadius: 6, shadowOffset: { width: 0, height: 4 } },
+  count: { marginTop: -10, minWidth: 28, height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.panel },
   col: { alignItems: 'center', gap: space.xs },
   badge: { alignSelf: 'center' },
-  face: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.white, shadowColor: color.night, shadowOpacity: 0.45, shadowRadius: 8, shadowOffset: { width: 0, height: 6 } },
+  face: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.panel, shadowColor: shadow.soft.shadowColor, shadowOpacity: shadow.soft.shadowOpacity, shadowRadius: 8, shadowOffset: { width: 0, height: 6 } },
   faceHot: { borderWidth: 3, borderColor: color.accentSoft, shadowColor: color.accentSoft, shadowOpacity: 0.5, shadowRadius: 6 },
-  tail: { width: 12, height: 12, marginTop: -11, backgroundColor: color.white, transform: [{ rotate: '45deg' }] },
+  tail: { width: 12, height: 12, marginTop: -11, backgroundColor: color.panel, transform: [{ rotate: '45deg' }] },
   tailHot: { backgroundColor: color.accentSoft },
-  mark: { position: 'absolute', padding: 2, borderRadius: radius.pill, backgroundColor: color.white },
+  mark: { position: 'absolute', padding: 2, borderRadius: radius.pill, backgroundColor: color.panel },
   faceOn: { borderWidth: 3, borderColor: color.accent, transform: [{ scale: 1.1 }] },
-  chip: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: color.white, maxWidth: 160, transform: [{ rotate: '-3deg' }] },
+  chip: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: color.panel, maxWidth: 160, transform: [{ rotate: '-3deg' }] },
   chipOn: { backgroundColor: color.accent },
-  online: { position: 'absolute', width: 16, height: 16, borderRadius: 8, backgroundColor: color.ok, borderWidth: 3, borderColor: color.white },
+  online: { position: 'absolute', width: 16, height: 16, borderRadius: 8, backgroundColor: color.ok, borderWidth: 3, borderColor: color.panel },
   blob: { alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute' },
 }));

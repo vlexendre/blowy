@@ -115,8 +115,13 @@ export const TAB_BAR_SPACE = BAR_HEIGHT + space.lg + space.sm;
  * écart : le dernier élément d'un onglet s'arrête au-dessus de la barre, jamais dessous.
  */
 export function useTabBarSpace(): number {
+  return useTabBarTop() + space.sm;
+}
+
+/** Haut de la barre flottante, depuis le bas de l'écran (indicateur d'accueil compris). */
+export function useTabBarTop(): number {
   const insets = useSafeAreaInsets();
-  return Math.max(insets.bottom, space.lg) + BAR_HEIGHT + space.sm;
+  return Math.max(insets.bottom, space.lg) + BAR_HEIGHT;
 }
 
 /**

@@ -4,6 +4,7 @@ export {
   type BottomTabItem,
   TAB_BAR_SPACE,
   useTabBarSpace,
+  useTabBarTop,
 } from './BottomTabBar';
 export { ChatThread, type ChatThreadProps } from './ChatThread';
 export { Composer, type ComposerProps } from './Composer';

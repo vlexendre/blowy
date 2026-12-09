@@ -60,6 +60,6 @@ export function Bang({ size, mark = '!' }: { size: number; mark?: string }) {
 }
 
 const styles = themed(() => ({
-  bang: { backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.dark },
-  bangText: { fontFamily: type.h3.fontFamily, color: color.dark, includeFontPadding: false, textAlign: 'center' },
+  bang: { backgroundColor: color.pure, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.scene },
+  bangText: { fontFamily: type.h3.fontFamily, color: color.scene, includeFontPadding: false, textAlign: 'center' },
 }));

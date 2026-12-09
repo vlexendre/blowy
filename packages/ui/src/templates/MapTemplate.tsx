@@ -1,4 +1,4 @@
-import { useTabBarSpace } from '../organisms/BottomTabBar';
+import { useTabBarSpace, useTabBarTop } from '../organisms/BottomTabBar';
 import { SheetBottomInset } from '../organisms/PeopleSheet';
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useState } from 'react';
@@ -10,7 +10,7 @@ import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
 import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
-import { alpha, color, space, themed } from '../theme';
+import { alpha, color, size, space, themed } from '../theme';
 import type { TitleContent } from '../types';
 
 /**
@@ -65,9 +65,11 @@ export interface MapTemplateProps {
 export function MapTemplate({ map, title, subtitle, zone, onBack, backLabel, right, badge, bottom, sheet, sheetVisible = 0, inTabs = false }: MapTemplateProps) {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
+  const tabTop = useTabBarTop();
   const [head, setHead] = useState<number | null>(null);
   const [foot, setFoot] = useState<number | null>(null);
-  const sheetGap = inTabs ? tabSpace + space.xs : space.md + insets.bottom;
+  // Carte flottante (détail d'un lieu, d'une personne) : 12 pt au-dessus de la barre d'onglets.
+  const sheetGap = inTabs ? tabTop + size.aboveTabBar : space.md + insets.bottom;
   // La feuille compte déjà la barre d'onglets dans sa hauteur visible : le pied se pose juste au-dessus.
   const lifted = sheet && sheetVisible > 0 ? sheetVisible + space.sm : 0;
   const footGap = lifted > 0 ? lifted : sheetGap;

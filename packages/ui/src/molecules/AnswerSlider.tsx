@@ -124,7 +124,7 @@ const styles = themed(() => ({
   rail: { position: 'absolute', left: KNOB / 2, right: KNOB / 2, height: 10, borderRadius: radius.pill, backgroundColor: alpha(color.white, 0.12) },
   fill: { position: 'absolute', left: 0, height: 10, borderRadius: radius.pill, backgroundColor: color.accent },
   idle: { opacity: 0 },
-  knob: { position: 'absolute', left: 0, width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: color.white, borderWidth: 4, borderColor: color.accent },
+  knob: { position: 'absolute', left: 0, width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: color.panel, borderWidth: 4, borderColor: color.accent },
   knobIdle: { borderColor: alpha(color.white, 0.3) },
   ends: { alignItems: 'flex-start', gap: space.lg },
   end: { flex: 1, gap: 2 },

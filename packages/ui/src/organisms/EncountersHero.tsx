@@ -44,7 +44,7 @@ export function EncountersHero({ kicker, title, text, species, action }: Encount
             </Text>
             {action.plus ? (
               <LinearGradient colors={[color.coral, color.rose]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.plus}>
-                <InkProvider value={color.white}>
+                <InkProvider value={color.scene}>
                   <Text variant="bodyHeavy" size={9}>
                     {action.plus}
                   </Text>
@@ -69,7 +69,7 @@ const styles = themed(() => ({
   pet: { position: 'absolute', right: -32, bottom: -30 },
   top: { zIndex: 2 },
   kicker: { letterSpacing: 1.04, textTransform: 'uppercase' },
-  action: { height: 34, paddingHorizontal: 14, gap: 6, borderRadius: 999, backgroundColor: color.white },
+  action: { height: 34, paddingHorizontal: 14, gap: 6, borderRadius: 999, backgroundColor: color.pure },
   plus: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
   title: { marginTop: 6, zIndex: 2 },
   text: { marginTop: 4, maxWidth: 220, lineHeight: 17, zIndex: 2 },

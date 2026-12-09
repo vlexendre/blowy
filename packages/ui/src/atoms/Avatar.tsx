@@ -4,7 +4,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { hasOutfit } from '../assets/fit';
 import { type PetPose, petImage } from '../assets/pets';
-import { color, opacity, petTint, radius, size as sizes, themed } from '../theme';
+import { color, opacity, petTint, radius, size as sizes, theme, themed } from '../theme';
 import type { PetLook } from '../types';
 import { PetBadge } from './PetBadge';
 import { Text } from './Text';
@@ -51,8 +51,8 @@ export function Avatar({ size = 44, uri, name, pet, face, blurred, hidden, pose 
   const isHidden = hidden ?? face === 'hidden';
   const isBlurred = blurred ?? face === 'blurred';
   const showPet = !!pet && (isHidden || !uri);
-  // Disque du pet : `petTint` (Nino sur jaune, comme dans toutes les maquettes).
-  const bg = showPet && pet ? (discBg ?? petTint[pet.species]) : color.card;
+  // Disque du minimoa : sa couleur ; visage flou : disque teinté du thème (§9.13, `disqueFlou`).
+  const bg = blurred || (isBlurred && uri) ? theme.disqueFlou : showPet && pet ? (discBg ?? petTint[pet.species]) : color.card;
   const label = accessibilityLabel ?? name ?? pet?.name;
   const showDressed = showPet && !!pet && dressed && pose === 'face' && !blurred && hasOutfit(pet.outfit);
   const content =

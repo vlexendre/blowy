@@ -43,13 +43,14 @@ export function SpeechBubble({ text, highlight, highlightColor = color.accent, t
   const tokens = typing ? revealTokens(runs) : [];
   const words = tokens.filter((t) => t.word >= 0).length;
   const shown = useReveal(words, { enabled: typing, step: lg ? 60 : 55, delay: lg ? 360 : 300, key: text });
-  const ink = dark ? color.white : color.dark;
+  // `dark` (V6 : bulle de nuit) : carte du mode, encre du mode ; claire : blanche à l'encre des scènes, dans les deux modes.
+  const ink = dark ? color.white : color.scene;
   return (
     <View
       style={[
         styles.base,
         compact ? styles.compact : chat ? styles.chat : shadow.soft,
-        { backgroundColor: dark ? color.dark : color.white, transform: rotate ? [{ rotate: `${rotate}deg` }] : undefined },
+        { backgroundColor: dark ? color.panel : color.pure, transform: rotate ? [{ rotate: `${rotate}deg` }] : undefined },
         tail === 'left' && (flat ? styles.compactTailLeft : styles.tailLeft),
         tail === 'right' && (flat ? styles.compactTailRight : styles.tailRight),
         dark && !flat && styles.border,
