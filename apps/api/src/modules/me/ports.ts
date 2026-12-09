@@ -33,12 +33,14 @@ export interface Profile {
   genderSetAt?: string | null;
   /** Plans : photo envoyée par une build « Plans », pas encore contrôlée (le minuteur la rattrape). */
   selfiePendingPath?: string | null;
+  /** « Tu parles » (D7) : codes ISO 639-1, six au plus ; absent : aucune. */
+  languages?: string[];
 }
 
 export type ProfilePatch = Partial<
   Pick<
     Profile,
-    'displayName' | 'avatarPath' | 'welcomeSentAt' | 'gender' | 'locale' | 'discreet' | 'locationConsentAt' | 'reviewWorld' | 'avatarCheckedAt' | 'showHabits' | 'selfieVerifiedAt' | 'genderSetAt' | 'selfiePendingPath'
+    'displayName' | 'avatarPath' | 'welcomeSentAt' | 'gender' | 'locale' | 'discreet' | 'locationConsentAt' | 'reviewWorld' | 'avatarCheckedAt' | 'showHabits' | 'selfieVerifiedAt' | 'genderSetAt' | 'selfiePendingPath' | 'languages'
   >
 >;
 

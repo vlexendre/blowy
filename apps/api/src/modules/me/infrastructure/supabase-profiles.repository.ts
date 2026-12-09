@@ -22,6 +22,7 @@ interface ProfileRow {
   show_habits?: boolean;
   selfie_verified_at?: string | null;
   gender_set_at?: string | null;
+  languages?: string[];
   selfie_pending_path?: string | null;
 }
 
@@ -46,6 +47,7 @@ const fromRow = (r: ProfileRow): Profile => ({
   selfieVerifiedAt: isoOrNull(r.selfie_verified_at ?? null),
   genderSetAt: isoOrNull(r.gender_set_at ?? null),
   selfiePendingPath: r.selfie_pending_path ?? null,
+  languages: r.languages ?? [],
 });
 
 export class SupabaseProfilesRepository implements ProfilesRepository {
@@ -100,6 +102,7 @@ export class SupabaseProfilesRepository implements ProfilesRepository {
       created_at: p.createdAt,
       ...(p.reviewWorld ? { review_world: p.reviewWorld } : {}),
       ...(p.genderSetAt ? { gender_set_at: p.genderSetAt } : {}),
+      ...(p.languages && p.languages.length > 0 ? { languages: p.languages } : {}),
     });
     check(error, 'création du profil');
   }
@@ -119,6 +122,7 @@ export class SupabaseProfilesRepository implements ProfilesRepository {
     if (patch.selfieVerifiedAt !== undefined) row.selfie_verified_at = patch.selfieVerifiedAt;
     if (patch.genderSetAt !== undefined) row.gender_set_at = patch.genderSetAt;
     if (patch.selfiePendingPath !== undefined) row.selfie_pending_path = patch.selfiePendingPath;
+    if (patch.languages !== undefined) row.languages = patch.languages;
     const { data, error } = await this.table.update(row).eq('id', id).select('*').single();
     check(error, 'mise à jour du profil');
     return fromRow(data as ProfileRow);

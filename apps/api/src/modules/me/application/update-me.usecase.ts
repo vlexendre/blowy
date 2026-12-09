@@ -30,6 +30,7 @@ export class UpdateMe {
     }
     if (body.locale !== undefined) patch.locale = body.locale;
     if (body.discreet !== undefined) patch.discreet = body.discreet;
+    if (body.languages !== undefined) patch.languages = [...new Set(body.languages)];
     if (body.showHabits !== undefined) patch.showHabits = body.showHabits;
     // Le sexe ne filtre plus rien (spéc. §27) ; `seeking`, `whom`, `sensitiveConsent` d'une ancienne app sont ignorés.
     if (body.gender !== undefined) {

@@ -105,6 +105,8 @@ export const confidentialite: LegalPage = {
     { p: 'The **daily session** (5 questions, the same for everyone): your answers are kept for 90 days, then deleted. With each answer we only record your city among the five (Paris, Lyon, Marseille, Bordeaux, Lille), nothing more precise, to compute aggregate counts (“Today in Paris, 52% answered like you”); these counts are never shown below 50 answers in the city or below 10 identical answers, and never point to anyone.' },
     { p: '**Suggest a venue** (in plans): what you suggest (name, type, street, point on the map, your note) goes into a queue reviewed by our team; nothing is offered to anyone before that. We keep who suggested it to limit suggestions to three a day, without ever showing it to the team; the point is compared to your home area only to refuse a home, and only if that area comes from your actual location (without location, or with a city picked by hand, only the team’s review takes care of it); and nothing from that comparison is kept. This stays as long as the venue exists; if you delete your account, the link to you is erased.' },
 
+    { p: '**“You speak”**: the languages you say you speak, if you choose them (in the app, **Me**). For now they are only shown to you; you can change or erase them whenever you like, and they are erased with your account.' },
+
     { h3: 'Plans', id: 'plans' },
     {
       ul: [

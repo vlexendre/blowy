@@ -159,6 +159,7 @@ export class Onboard {
       ...identity,
       locale: body.locale,
       discreet: false,
+      ...(body.languages && body.languages.length > 0 ? { languages: [...new Set(body.languages)] } : {}),
       locationConsentAt: body.consents.location ? now : null,
       avatarPath: null,
       inviteCode: await this.freshCode(),

@@ -186,6 +186,19 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect((await who.api.plans.home()).plans).toBeDefined();
   });
 
+  it('D7 « Tu parles » : langues à l’inscription, lues dans Me.identity, remplacées, effacées ; format vérifié', async () => {
+    const id = randomUUID();
+    const api = app(id);
+    const me = await api.me.onboard(onboardBody({ displayName: 'Lina', gender: 'femme', tastes: TASTES, languages: ['fr', 'en', 'fr'] }));
+    expect(me.identity.languages).toEqual(['fr', 'en']);
+    expect((await api.me.update({ languages: ['es'] })).identity.languages).toEqual(['es']);
+    expect((await api.me.get()).identity.languages).toEqual(['es']);
+    expect(await errorCode(api.me.update({ languages: ['français'] }))).toBe('invalid');
+    expect(await errorCode(api.me.update({ languages: ['aa', 'bb', 'cc', 'dd', 'ee', 'ff', 'gg'] }))).toBe('invalid');
+    expect((await api.me.update({ languages: [] })).identity.languages).toEqual([]);
+    expect(db.profiles.get(id)?.languages).toEqual([]);
+  });
+
   it('revue C1 : aucune réponse des plans ne porte l’identifiant d’une place non nommée, adresses des visages comprises', async () => {
     const host = await person('Rose', 'femme');
     const guest = await person('Mila', 'femme');

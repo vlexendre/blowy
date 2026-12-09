@@ -49,6 +49,8 @@ export type Database = {
           /** Migration 20261208100000_plans : « Tu es » répondu ou changé. */
           gender_set_at: string | null;
           selfie_pending_path: string | null;
+          /** Migration 20261211101000_profiles_languages : « Tu parles » (ISO 639-1, six au plus). */
+          languages: string[];
         },
         | 'gender'
         | 'seeking'
@@ -72,6 +74,7 @@ export type Database = {
         | 'selfie_verified_at'
         | 'gender_set_at'
         | 'selfie_pending_path'
+        | 'languages'
       >;
       pets: Table<
         {
