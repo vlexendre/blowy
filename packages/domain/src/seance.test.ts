@@ -6,7 +6,7 @@ import { SEANCE_EPOCH, addDays, seanceComplete, seanceDayNumber, seanceOfDay, se
 const q = (id: string, format: CheminQuestion['format'] = 'choice'): CheminQuestion => ({
   id,
   format,
-  axis: 'social',
+  axis: 'rythme',
   direction: 1,
   minBuild: 0,
   status: 'live',
