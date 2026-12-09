@@ -185,6 +185,11 @@ export default function PlanScreen() {
             <PlanStoryCard pet={pet} title={t.plan.story} lines={plan.story} shareLabel={t.plan.shareStory} onShare={() => void story.share(t.plan.shareStoryMessage(pet.name), config.webUrl)} />
           ) : null}
           {confirmed && plan.venue ? <Button label={t.plan.route} icon="route" variant="off" onPress={openRoute} block /> : null}
+          {confirmed && plan.venue?.attribution ? (
+            <Text size={13} muted>
+              {plan.venue.attribution}
+            </Text>
+          ) : null}
           {gestureError ? <Banner tone="error" text={errorText(gestureError, t.plan.error, t.plan.errors)} onClose={() => (join.reset(), leave.reset(), cancel.reset())} /> : null}
           {shareFailed ? <Banner tone="error" text={t.plan.error} onClose={() => setShareFailed(false)} /> : null}
           <TrustLine text={t.plan.trust} />

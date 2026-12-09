@@ -7,7 +7,7 @@
  */
 import { ApiError } from '@blowy/api-client';
 import type { PlaceItem } from '@blowy/contract';
-import { PLAN_CAPACITY_MAX, PLAN_CAPACITY_MIN, PLAN_TITLE_MAX, PLAN_TITLE_MIN, type PlanDayChoice } from '@blowy/domain';
+import { PLACE_KINDS, type PlaceKind, PLAN_CAPACITY_MAX, PLAN_CAPACITY_MIN, PLAN_TITLE_MAX, PLAN_TITLE_MIN, type PlanDayChoice } from '@blowy/domain';
 import {
   Banner,
   Button,
@@ -34,7 +34,8 @@ import { useMemo, useState } from 'react';
 import { ScreenMotion } from '@/core';
 import { errorText } from '@/features/links';
 import { useMe } from '@/features/me';
-import { clampCapacity, defaultTime, parseTime, PLACE_OBJET, poseDays, poseTimes, usePlaces, usePosePlan } from '@/features/plans';
+import { currentPosition } from '@/features/map/location';
+import { clampCapacity, defaultTime, parseTime, PLACE_OBJET, poseDays, poseTimes, usePlaces, usePosePlan, useProposePlace } from '@/features/plans';
 import { openPlus } from '@/features/plus';
 import { plans as t } from '@/locales/plans';
 
@@ -51,7 +52,12 @@ export default function PoseScreen() {
   const [place, setPlace] = useState<PlaceItem | null>(null);
   const [capacity, setCapacity] = useState(PLAN_CAPACITY_MAX);
   const [womenOnly, setWomenOnly] = useState(false);
-  const [step, setStep] = useState<'form' | 'places'>('form');
+  const [step, setStep] = useState<'form' | 'places' | 'propose'>('form');
+  const propose = useProposePlace();
+  const [pName, setPName] = useState('');
+  const [pKind, setPKind] = useState<PlaceKind | null>(null);
+  const [pStreet, setPStreet] = useState('');
+  const [pNote, setPNote] = useState('');
   const [timeSheet, setTimeSheet] = useState(false);
   const [q, setQ] = useState('');
   const places = usePlaces(q);
@@ -84,6 +90,40 @@ export default function PoseScreen() {
     );
   }
 
+  // ── Proposer un lieu public (relu à la main par l'équipe) ──────────────
+  if (step === 'propose') {
+    const ready = pName.trim().length >= 2 && !!pKind;
+    const send = async () => {
+      if (!pKind) return;
+      // Le point : la position du téléphone si l'accès est donné, sinon le centre de ta zone (l'équipe le vérifie).
+      const point = (await currentPosition()) ?? me?.identity.location.zone?.center ?? null;
+      if (!point) return;
+      propose.mutate({ name: pName.trim(), kind: pKind, point, ...(pStreet.trim().length >= 2 ? { street: pStreet.trim() } : {}), ...(pNote.trim() ? { note: pNote.trim() } : {}) });
+    };
+    const limited = propose.error instanceof ApiError && propose.error.code === 'rate_limited';
+    return (
+      <ScreenMotion>
+        <ScreenTemplate
+          header={<Header backVariant="white" onBack={() => (propose.reset(), setStep('places'))} backLabel={t.poser.back} title={t.poser.proposeTitle} />}
+          footer={propose.isSuccess ? <Button label={t.poser.back} block onPress={() => (propose.reset(), setStep('places'))} /> : <Button label={t.poser.proposeSend} block variant={ready ? 'accent' : 'off'} disabled={!ready} loading={propose.isPending} onPress={() => void send()} />}
+        >
+          {propose.isSuccess ? (
+            <NoticePanel pet={me ? { species: me.pet.species, outfit: me.pet.outfit } : null} petSize={96} title={t.poser.proposeDone} text={t.poser.proposeDoneText} />
+          ) : (
+            <Stack gap={12}>
+              <TextField label={t.poser.proposeName} value={pName} onChangeText={setPName} maxLength={80} />
+              <ChipChoice label={t.poser.proposeKind} options={PLACE_KINDS.map((k) => ({ key: k, label: t.kind[k] }))} selected={pKind} onSelect={setPKind} />
+              <TextField label={t.poser.proposeStreet} value={pStreet} onChangeText={setPStreet} maxLength={120} />
+              <NoteField label={t.poser.proposeNote} value={pNote} onChangeText={setPNote} maxLength={200} />
+              <TrustLine text={t.poser.placesTrust} />
+              {propose.isError ? <Banner tone="error" text={limited ? t.poser.proposeLimit : errorText(propose.error, t.poser.error)} onClose={() => propose.reset()} /> : null}
+            </Stack>
+          )}
+        </ScreenTemplate>
+      </ScreenMotion>
+    );
+  }
+
   // ── Choisir un lieu public ──────────────────────────────────────────────
   if (step === 'places') {
     return (
@@ -108,6 +148,12 @@ export default function PoseScreen() {
             {places.data && places.data.places.length === 0 ? <Text muted>{t.poser.noPlaces}</Text> : null}
             {places.isError ? <Banner tone="error" text={t.poser.error} actionLabel={t.quartier.retry} onAction={() => void places.refetch()} /> : null}
             <TrustLine text={t.poser.placesTrust} />
+            {places.data?.attribution ? (
+              <Text size={13} muted>
+                {places.data.attribution}
+              </Text>
+            ) : null}
+            <Button label={t.poser.propose} variant="link" onPress={() => setStep('propose')} />
           </Stack>
         </ScreenTemplate>
       </ScreenMotion>

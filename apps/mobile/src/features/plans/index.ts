@@ -2,7 +2,7 @@
  * Plans (docs/adr/0001-plans.md) : le Quartier, la fiche, poser, « J’en suis », le chat du plan, le lendemain. Toute
  * donnée vient de l'API (`api.plans`) ; le temps réel (`plan_messages`, `plan_seats`) ne fait que relire.
  */
-import type { MyPlans, PlanAfterBody, ReportBody, PlanDetail, PlanMessage, PlanMessages, PlansHome, PlansQuery, PosePlanBody } from '@blowy/contract';
+import type { MyPlans, PlaceProposalBody, PlanAfterBody, ReportBody, PlanDetail, PlanMessage, PlanMessages, PlansHome, PlansQuery, PosePlanBody } from '@blowy/contract';
 import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
@@ -213,4 +213,10 @@ export function useReportPlan() {
     mutationFn: (body: ReportBody) => api.safety.report(body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: planKeys.all }),
   });
+}
+
+/** « Proposer un lieu » : relu à la main par l'équipe, il n'apparaît pas avant d'être validé. */
+export function useProposePlace() {
+  const api = useApi();
+  return useMutation({ mutationFn: (body: PlaceProposalBody) => api.plans.proposePlace(body) });
 }
