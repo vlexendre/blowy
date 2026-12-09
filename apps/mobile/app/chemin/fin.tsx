@@ -1,11 +1,11 @@
 /**
- * Fin de séance, un seul écran (V6-GFin, docs/ADA-2027.md item 1) : la série en une ligne, puis « Ta personne du jour »
- * en premier bloc (son minimoa, « Vous deux : », une amorce) avec un seul bouton jaune, « Dire bonjour » (le même geste
- * que dans les rencontres, optimiste) ; « Ce que Nino a appris » dessous. Sans personne : un message calme, sans vente,
- * et l'action utile s'il y en a une. Aux paliers 7, 30, 100, 365 jours seulement : la fête plein écran (`StreakTier`,
+ * Fin de séance, un seul écran (V7-FinSeance) : « Séance faite » et la série en haut, le titre et son objet (étoile
+ * quand une personne est présentée, nuage sinon), le minimoa et ce qu'il a retenu dans sa bulle, puis « Ta personne du
+ * jour » (son minimoa, « Vous deux : », une amorce, « Dire bonjour », optimiste). Sans personne : un message calme, sans
+ * vente, et l'action utile s'il y en a une. Les plans du soir prendront cette place avec l'API des plans. Aux paliers 7, 30, 100, 365 jours seulement : la fête plein écran (`StreakTier`,
  * moins de 3 s, coupée d'un tap), une fois par séance. Les objets gagnés attendent l'accueil.
  */
-import { Button, CheminEmptyCard, EmptyState, PersonOfDayCard, RevelationCard, ScreenTemplate, Stack, StreakRise, StreakTier } from '@blowy/ui';
+import { Button, EmptyState, PersonOfDayCard, ScreenTemplate, SeanceBar, SeanceEndHead, Stack, StreakTier } from '@blowy/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
@@ -80,16 +80,28 @@ export default function Fin() {
   return (
     <ScreenMotion>
       <ScreenTemplate
+        header={<SeanceBar step={5} total={5} onClose={home} closeLabel={chemin.seance.close} accessibilityLabel={t.doneLine(s.current)} done={t.doneLine(s.current)} />}
         footer={
           <Stack gap={4}>
-            <Button label={t.tomorrow} variant="glass" onPress={home} />
+            {!person && emptyAction ? <Button label={emptyAction.label} onPress={emptyAction.run} /> : null}
+            <Button label={t.tomorrow} variant={!person && emptyAction ? 'link' : person ? 'link' : 'accent'} onPress={home} />
             {bonusLeft ? <Button label={t.bonusNow} variant="link" onPress={() => router.replace('/chemin/seance')} /> : null}
           </Stack>
         }
       >
-        <Stack top={8} gap={14}>
-          <StreakRise count={s.current} from={entry.streakBefore} unit={t.streakUnit(s.current)} accessibilityLabel={t.streakA11y(s.current)} />
-
+        <Stack gap={12}>
+          <SeanceEndHead
+            title={(person ? person.title : t.emptyTitle).toUpperCase()}
+            objet={person ? 'etoile' : 'nuage'}
+            line={person ? null : (empty?.text ?? null)}
+            species={species}
+            bubble={result.revelation.text}
+            mascot={entry.mascot}
+            mascotMoment="cheer"
+            mascotKey={cheerKey}
+            name={pet.data?.pet.name}
+            focusTitle={!celebrating}
+          />
           {person ? (
             <PersonOfDayCard
               kicker={person.title}
@@ -104,29 +116,8 @@ export default function Fin() {
               helloDisabled={!!waveBlock && !waved}
               helloNote={waveBlock ?? (hello.wave.isError && !isWaveLimit(hello.wave.error) ? errorText(hello.wave.error, rencontres.actionError) : null)}
               onHello={() => hello.send(person.suggestion.user.id, entry.unitTitle)}
-              focusTitle={!celebrating}
             />
-          ) : (
-            <CheminEmptyCard
-              title={t.emptyTitle}
-              text={empty?.text ?? ''}
-              species={species}
-              actionLabel={emptyAction?.label ?? null}
-              onAction={emptyAction?.run}
-              focusTitle={!celebrating}
-            />
-          )}
-
-          <RevelationCard
-            tone="quiet"
-            kicker={result.revelation.title}
-            title={result.revelation.text}
-            species={species}
-            mascot={entry.mascot}
-            mascotMoment="cheer"
-            mascotKey={cheerKey}
-            name={pet.data?.pet.name}
-          />
+          ) : null}
         </Stack>
       </ScreenTemplate>
       <StreakTier

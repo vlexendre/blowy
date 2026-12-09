@@ -10,7 +10,8 @@ export function useAccessibilityFocus(active = true, delay = 500) {
   useEffect(() => {
     if (!active) return;
     const timer = setTimeout(() => {
-      if (ref.current) AccessibilityInfo.sendAccessibilityEvent(ref.current, 'focus');
+      // Le web (react-native-web) n'a pas cet appel : rien à faire.
+      if (ref.current && typeof AccessibilityInfo.sendAccessibilityEvent === 'function') AccessibilityInfo.sendAccessibilityEvent(ref.current, 'focus');
     }, delay);
     return () => clearTimeout(timer);
   }, [active, delay]);

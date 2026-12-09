@@ -1,14 +1,15 @@
 /**
- * La séance du jour (V6-GSeance, docs/CHEMIN.md) : 5 questions posées par le minimoa, en cartes illustrées ou en
- * curseur ; sa réaction à chaque réponse (texte et animation du serveur) ; « Valider », « Passer cette question »
- * (elle revient à la fin : le serveur veut une réponse à chacune). À la fin, toutes les réponses partent en une fois
+ * La séance du jour (V7-Seance, docs/CHEMIN.md) : 5 questions, une par écran, en cartes ou en curseur ; la réaction
+ * du minimoa dans sa bulle ; « Continuer » (et l'avance automatique 1,3 s après un choix, sauf avec VoiceOver ou
+ * « Réduire les animations ») ; « Je passe » en haut (la question revient à la fin : le serveur veut une réponse à
+ * chacune). À la fin, toutes les réponses partent en une fois
  * (idempotent), puis la fin de séance (`/chemin/fin`, un seul écran). Tout le contenu vient du serveur.
  */
 import { ApiError } from '@blowy/api-client';
-import { Banner, Button, EmptyState, type MascotMoment, mascotMomentFor, namedMotion, type PetActorReaction, ScreenTemplate, SeanceBar, SeanceQuestion, Skeleton, Stack } from '@blowy/ui';
+import { Banner, Button, EmptyState, type MascotMoment, mascotMomentFor, ScreenTemplate, SeanceBar, SeanceQuestion, Skeleton, Stack, useReducedMotion } from '@blowy/ui';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 
 import { ScreenMotion } from '@/core';
 import { trackChemin } from '@/features/analytics';
@@ -43,7 +44,18 @@ export default function Seance() {
   const [progress, setProgress] = useState<SeanceProgress | null>(null);
   const [draft, setDraft] = useState<AnswerPick | null>(null);
   const [reactKey, setReactKey] = useState(0);
-  const [reactWith, setReactWith] = useState<PetActorReaction | null>(null);
+  const reduced = useReducedMotion();
+  // Avance automatique 1,3 s après un choix (§9.12), sauf avec VoiceOver ou « Réduire les animations ».
+  const [screenReader, setScreenReader] = useState(false);
+  useEffect(() => {
+    void AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader);
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setScreenReader);
+    return () => sub.remove();
+  }, []);
+  const autoNext = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (autoNext.current) clearTimeout(autoNext.current);
+  }, []);
   const started = useRef<string | null>(null);
   const startedAt = useRef<number>(Date.now());
   // Minimoa animé (réglé par l'API) : il réfléchit à chaque question, réagit à chaque réponse.
@@ -144,30 +156,28 @@ export default function Seance() {
   const reaction = reactionFor(q, draft ?? undefined);
   const last = done + 1 >= total;
 
-  const pick = (next: AnswerPick) => {
-    setDraft(next);
-    setReactKey((k) => k + 1);
-    const animation = reactionFor(q, next)?.animation;
-    setReactWith(namedMotion(animation).reaction ?? 'joy');
-    setMascotMoment(mascotMomentFor(animation));
-    setMascotKey((k) => k + 1);
-  };
-  const validate = () => {
-    if (!draft || answer.isPending) return;
-    const next = answerQuestion(progress, q.id, draft);
+  const validate = (pickNow?: AnswerPick) => {
+    const chosen = pickNow ?? draft;
+    if (autoNext.current) clearTimeout(autoNext.current);
+    autoNext.current = null;
+    if (!chosen || answer.isPending) return;
+    const next = answerQuestion(progress, q.id, chosen);
     setProgress(next);
     setDraft(null);
     if (seanceDone(next)) send(next);
-    else {
-      // Transition entre deux questions (nommée par le serveur) : le minimoa la joue, rien n'attend.
-      const move = namedMotion(session.transition.animation).reaction;
-      if (move) {
-        setReactWith(move);
-        setReactKey((k) => k + 1);
-      }
-    }
+  };
+  const pick = (next: AnswerPick, auto: boolean) => {
+    setDraft(next);
+    setReactKey((k) => k + 1);
+    const animation = reactionFor(q, next)?.animation;
+    setMascotMoment(mascotMomentFor(animation));
+    setMascotKey((k) => k + 1);
+    if (autoNext.current) clearTimeout(autoNext.current);
+    autoNext.current = auto && !reduced && !screenReader ? setTimeout(() => validate(next), 1300) : null;
   };
   const skip = () => {
+    if (autoNext.current) clearTimeout(autoNext.current);
+    autoNext.current = null;
     setProgress(skipQuestion(progress));
     setDraft(null);
   };
@@ -177,19 +187,27 @@ export default function Seance() {
   return (
     <ScreenMotion>
       <ScreenTemplate
-        header={<SeanceBar step={done} total={total} onClose={close} closeLabel={t.close} accessibilityLabel={t.progress(Math.min(done + 1, total), total)} />}
+        header={
+          <SeanceBar
+            step={done}
+            total={total}
+            onClose={close}
+            closeLabel={t.close}
+            accessibilityLabel={t.progress(Math.min(done + 1, total), total)}
+            skip={canSkip(progress) && !answer.isPending ? { label: t.skip, onPress: skip, accessibilityHint: t.skipNote } : null}
+          />
+        }
         footer={
           <Stack gap={4}>
             {sendFailed ? <Banner tone="error" text={errorText(answer.error, t.sendError)} actionLabel={t.retry} onAction={() => send(progress)} /> : null}
             <Button
               label={last ? t.finish : t.validate}
-              variant={draft ? 'accent' : 'ghost'}
+              variant={draft || seanceDone(progress) ? 'accent' : 'off'}
               disabled={!draft && !seanceDone(progress)}
               loading={answer.isPending}
               accessibilityLabel={answer.isPending ? t.sending : undefined}
-              onPress={seanceDone(progress) ? () => send(progress) : validate}
+              onPress={seanceDone(progress) ? () => send(progress) : () => validate()}
             />
-            {canSkip(progress) && !answer.isPending ? <Button label={t.skip} variant="link" accessibilityHint={t.skipNote} onPress={skip} /> : null}
           </Stack>
         }
       >
@@ -200,13 +218,13 @@ export default function Seance() {
           format={q.format === 'slider' && q.slider ? 'slider' : 'choice'}
           options={q.options}
           picked={draft && 'optionId' in draft ? draft.optionId : null}
-          onPick={(optionId) => pick({ optionId })}
+          onPick={(optionId) => pick({ optionId }, true)}
           slider={
             q.slider
               ? {
                   value: sliderValue,
                   start: q.slider.start,
-                  onChange: (value) => pick({ value }),
+                  onChange: (value) => pick({ value }, false),
                   accessibilityLabel: t.sliderA11y(q.text),
                   valueText: t.sliderValue,
                 }
@@ -214,7 +232,6 @@ export default function Seance() {
           }
           reaction={reaction?.text || null}
           reactKey={reactKey}
-          reactWith={reactWith}
           note={done === 0 && !draft ? session.intro : null}
           mascot={mascot}
           mascotMoment={mascotMoment}

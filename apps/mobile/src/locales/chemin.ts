@@ -3,6 +3,8 @@
  * (Moi), la carte « on t'a dit bonjour » des chats et l'épingle de la carte. Les questions, les options, les réactions,
  * les titres des unités et la personne du jour viennent du serveur : rien de tout ça n'est ici.
  */
+import { TODO } from '@blowy/content';
+
 import { messages, plural } from './runtime';
 
 const days = (n: number) => plural(n, { one: 'jour', other: 'jours' });
@@ -19,9 +21,9 @@ export const chemin = messages({
       progress: (i: number, n: number): string => `Question ${i} sur ${n}`,
       kicker: (unit: string): string => `Ton chemin · ${unit}`,
       reviewKicker: 'Ton chemin · révision',
-      validate: 'Valider',
-      finish: 'Terminer',
-      skip: 'Passer cette question',
+      validate: 'Continuer',
+      finish: 'Continuer',
+      skip: 'Je passe',
       skipNote: 'On y reviendra à la fin.',
       sliderA11y: (q: string): string => `Ton curseur pour : ${q}`,
       sliderValue: (v: number): string => `${v} sur 100`,
@@ -35,6 +37,8 @@ export const chemin = messages({
       sending: 'Envoi de tes réponses',
     },
     fin: {
+      /** Haut de la fin de séance (V7-FinSeance) : la série à partir de 2 jours, jamais une perte. */
+      doneLine: (n: number): string => (n >= 2 ? `Séance faite · ${n} ${days(n)} d’affilée` : 'Séance faite'),
       streakUnit: (n: number): string => `${days(n)} d’affilée`,
       streakA11y: (n: number): string => `${n} ${days(n)} d’affilée`,
       hello: 'Dire bonjour',
@@ -142,9 +146,9 @@ export const chemin = messages({
       progress: (i: number, n: number): string => `Question ${i} of ${n}`,
       kicker: (unit: string): string => `Your path · ${unit}`,
       reviewKicker: 'Your path · once more',
-      validate: 'Confirm',
-      finish: 'Finish',
-      skip: 'Skip this question',
+      validate: 'Continue',
+      finish: 'Continue',
+      skip: 'Skip',
       skipNote: 'We’ll come back to it at the end.',
       sliderA11y: (q: string): string => `Your slider for: ${q}`,
       sliderValue: (v: number): string => `${v} out of 100`,
@@ -158,6 +162,7 @@ export const chemin = messages({
       sending: 'Sending your answers',
     },
     fin: {
+      doneLine: TODO,
       streakUnit: (n: number): string => `${daysEn(n)} in a row`,
       streakA11y: (n: number): string => `${n} ${daysEn(n)} in a row`,
       hello: 'Say hello',
@@ -278,6 +283,7 @@ export const chemin = messages({
       sending: 'Enviando tus respuestas',
     },
     fin: {
+      doneLine: TODO,
       streakUnit: (n: number): string => `${n === 1 ? 'día' : 'días'} seguidos`,
       streakA11y: (n: number): string => `${n} ${n === 1 ? 'día' : 'días'} seguidos`,
       hello: 'Decir hola',
@@ -397,6 +403,7 @@ export const chemin = messages({
       sending: 'Enviando suas respostas',
     },
     fin: {
+      doneLine: TODO,
       streakUnit: (n: number): string => `${n === 1 ? 'dia' : 'dias'} seguidos`,
       streakA11y: (n: number): string => `${n} ${n === 1 ? 'dia' : 'dias'} seguidos`,
       hello: 'Dizer olá',
@@ -518,6 +525,7 @@ export const chemin = messages({
       sending: 'Je antwoorden worden verstuurd',
     },
     fin: {
+      doneLine: TODO,
       streakUnit: (n: number): string => `${n === 1 ? 'dag' : 'dagen'} op rij`,
       streakA11y: (n: number): string => `${n} ${n === 1 ? 'dag' : 'dagen'} op rij`,
       hello: 'Hallo zeggen',
