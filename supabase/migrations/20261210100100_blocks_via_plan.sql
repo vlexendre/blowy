@@ -3,7 +3,8 @@
 -- une référence opaque (`ref`), jamais l'identifiant de la personne.
 --
 -- Sûre sur une base peuplée : colonnes nulles ou à défaut constant (aucune réécriture) ; clé étrangère posée `not valid`,
--- validée dans la migration suivante.
+-- validée dans la migration suivante. Index `blocks_ref_uniq` (partiel, vide à la création) : sur une base peuplée, le
+-- créer avant en `concurrently` (docs/MISE-EN-DEV-V7.md, étape 1) ; ce fichier le trouve alors et ne fait rien.
 
 set local lock_timeout = '5s';
 

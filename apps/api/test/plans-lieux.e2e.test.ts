@@ -74,6 +74,13 @@ describe('Lieux : proposer, relire, mention OpenStreetMap, chiffres', () => {
     const other = list.items.find((p) => p.name === 'Café des Arts')!;
     await admin().reviewPlaces({ ids: [other.id], decision: 'retire' });
     expect(db.planPlaces.get(other.id)?.status).toBe('retired');
+    // Chaque décision au journal de l'équipe, avec son action propre (aucune personne visée).
+    const kinds = db.auditLog.slice(-3).map((e) => e.action);
+    expect(kinds).toEqual(['place_edit', 'place_list', 'place_retire']);
+    expect(db.auditLog.at(-3)?.reason).toMatch(/nom : « Square du Temple » → « Square du Temple – Elie Wiesel »/);
+    expect(db.auditLog.at(-1)).toMatchObject({ adminEmail: ADMIN, targetUserId: null });
+    const page = await admin().audit({ action: 'place_list' });
+    expect(page.items[0]).toMatchObject({ action: 'dismiss', kind: 'place_list' });
     // Réservé à l'équipe.
     const outsider = createAdminClient({ baseUrl: w.baseUrl, getToken: () => `test:${randomUUID()}:quelquun@exemple.fr` });
     expect(await errorCode(outsider.places('paris'))).toBe('forbidden');

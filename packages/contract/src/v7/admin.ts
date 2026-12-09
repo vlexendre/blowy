@@ -87,12 +87,14 @@ export const ModerationActionKindZ = z.enum(['warn', 'suspend', 'delete', 'dismi
 export type ModerationActionKind = z.infer<typeof ModerationActionKindZ>;
 /**
  * Toutes les actions du journal, y compris celles de la file « Titres à relire » (plans) : `plan_title_ok`
- * (« C’est bon »), `plan_title_remove` (« Retirer »). Les anciens lecteurs gardent `action` (repli : `dismiss`, `delete`).
+ * (« C’est bon »), `plan_title_remove` (« Retirer »), et celles de la vue « Lieux » : `place_list` (valider),
+ * `place_retire` (refuser), `place_edit` (corriger). Les anciens lecteurs gardent `action` (repli : `dismiss`, `delete`).
  */
-export const AuditActionKindZ = z.enum(['warn', 'suspend', 'delete', 'dismiss', 'lift', 'plan_title_ok', 'plan_title_remove']);
+export const AuditActionKindZ = z.enum(['warn', 'suspend', 'delete', 'dismiss', 'lift', 'plan_title_ok', 'plan_title_remove', 'place_list', 'place_retire', 'place_edit']);
 export type AuditActionKind = z.infer<typeof AuditActionKindZ>;
 /** Repli d'une action du journal vers les valeurs que connaissent les anciens lecteurs. */
-export const legacyAuditAction = (k: AuditActionKind): ModerationActionKind => (k === 'plan_title_ok' ? 'dismiss' : k === 'plan_title_remove' ? 'delete' : k);
+export const legacyAuditAction = (k: AuditActionKind): ModerationActionKind =>
+  k === 'plan_title_remove' || k === 'place_retire' ? 'delete' : k === 'plan_title_ok' || k === 'place_list' || k === 'place_edit' ? 'dismiss' : k;
 
 export const AdminPersonZ = z.object({ id: Id, displayName: z.string() });
 export const AdminReportItemZ = z.object({

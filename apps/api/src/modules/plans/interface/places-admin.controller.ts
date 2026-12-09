@@ -27,7 +27,7 @@ export class PlacesAdminController {
   }
 
   @Patch(':id')
-  edit(@Param('id', new ZodPipe(PlaceId)) id: string, @Body(new ZodPipe(AdminPlaceEditBody)) body: AdminPlaceEditBody): Promise<AdminPlace> {
-    return this.admin.edit(id, body);
+  edit(@CurrentUser() user: AuthUser, @Param('id', new ZodPipe(PlaceId)) id: string, @Body(new ZodPipe(AdminPlaceEditBody)) body: AdminPlaceEditBody): Promise<AdminPlace> {
+    return this.admin.edit(id, body, (user.email ?? '').toLowerCase());
   }
 }
