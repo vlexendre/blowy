@@ -5,6 +5,8 @@ import { alpha, color, opacity } from '../theme';
 interface InkSet {
   ink: string;
   mute: string;
+  /** Pointillés et anneaux (places libres) ; absent : `extra.trait`. */
+  trait?: string;
 }
 
 /**
@@ -22,10 +24,12 @@ const InkContext = createContext<InkSet>({
   },
 });
 
-export function InkProvider({ value, mute, children }: { value: string; mute?: string; children?: ReactNode }) {
-  const set = useMemo(() => ({ ink: value, mute: mute ?? alpha(value, opacity.mute) }), [value, mute]);
+export function InkProvider({ value, mute, trait, children }: { value: string; mute?: string; trait?: string; children?: ReactNode }) {
+  const set = useMemo(() => ({ ink: value, mute: mute ?? alpha(value, opacity.mute), trait }), [value, mute, trait]);
   return <InkContext.Provider value={set}>{children}</InkContext.Provider>;
 }
 
 export const useInk = (): string => useContext(InkContext).ink;
 export const useMute = (): string => useContext(InkContext).mute;
+
+export const useTrait = (): string | undefined => useContext(InkContext).trait;

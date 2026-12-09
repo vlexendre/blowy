@@ -14,6 +14,7 @@ import {
   Button,
   DayTimeline,
   Greeting,
+  Objet,
   HomeTemplate,
   PetHomeSkeleton,
   PetRefresh,
@@ -136,7 +137,8 @@ export default function PetHome() {
       : null;
   // Série compacte (passe « chaleur ») : l'allumette, le nombre, la semaine en 7 points ; la feuille Série au toucher.
   const week = cm?.streak?.week ?? [];
-  const todayIdx = (new Date().getDay() + 6) % 7;
+  // Le jour de la séance (serveur), pas l'horloge du téléphone.
+  const todayIdx = cm?.day ? (new Date(`${cm.day}T12:00:00Z`).getUTCDay() + 6) % 7 : (new Date().getDay() + 6) % 7;
   const ch = plansText.chaleur;
   const streakSlot =
     streakDays >= 2 && week.length === 7 ? (
@@ -145,6 +147,7 @@ export default function PetHome() {
         week={week}
         today={todayIdx}
         accessibilityLabel={ch.streakA11y(streakDays, week.filter(Boolean).length)}
+        accessibilityHint={ch.streakHint}
         onPress={() => setSerie(true)}
       />
     ) : null;
@@ -206,6 +209,7 @@ export default function PetHome() {
               items={[
                 {
                   key: 'seance',
+                  markTop: 20,
                   state: state.seance === 'done' ? 'done' : 'current',
                   node:
                     state.seance === null ? (
@@ -243,6 +247,7 @@ export default function PetHome() {
                   ? [
                       {
                         key: 'personne',
+                        markTop: 58,
                         state: 'current' as const,
                         node: (
                           <PresentCard
@@ -270,6 +275,7 @@ export default function PetHome() {
                   ? [
                       {
                         key: 'soir',
+                      markTop: 48,
                         state: 'next' as const,
                         node: (
                           <TonightCard
@@ -333,6 +339,7 @@ export default function PetHome() {
       >
         <Stack gap={16}>
           <Stack direction="row" gap={12} align="center">
+            <Objet name="allumette" size={60} />
             <Title text={String(streakDays)} size={40} />
             <Text variant="bodyBold" size={17}>
               {ch.streakDays(streakDays)}
@@ -342,6 +349,7 @@ export default function PetHome() {
             weeks={serieWeeks}
             dayLetters={ch.letters}
             stateA11y={ch.dayState}
+            dayNames={ch.dayNames}
           />
           <Stack gap={4}>
             <Text variant="bodyBold" size={17}>

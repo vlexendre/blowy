@@ -6,11 +6,12 @@ import { PetBadge } from '../atoms/PetBadge';
 import { PetsPeek } from '../atoms/PetsPeek';
 import type { ObjetName } from '../assets/objets';
 import { InkProvider } from '../lib/ink';
+import { InsetRadius } from '../lib/inset';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { SeatFaces, type SeatFace } from '../molecules/SeatFaces';
 import { balanceTitle } from '../lib/balance';
-import { color, petTint, placePastel, radius, shadow, theme, themed } from '../theme';
+import { color, petTint, placePastel, inner, radius, shadow, theme, themed } from '../theme';
 import type { PlaceKind, Species } from '@blowy/domain';
 import type { PetLook } from '../types';
 
@@ -43,7 +44,8 @@ export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, o
   return (
     <View style={peek?.length ? styles.withPeek : null}>
       {peek?.length ? <PetsPeek species={peek} /> : null}
-      <InkProvider value={tint ? theme.pastel.encre : color.white} mute={tint ? theme.pastel.texte2 : color.mute}>
+      <InsetRadius.Provider value={inner(radius.card, 14)}>
+      <InkProvider value={tint ? theme.pastel.encre : color.white} mute={tint ? theme.pastel.texte2 : color.mute} trait={tint ? theme.pastel.trait : undefined}>
     <View style={[styles.card, tinted]}>
       {/* Un seul élément pour VoiceOver : ouvrir, l'heure et le lieu, la phrase du minimoa, la tablée. */}
       <Pressable
@@ -72,6 +74,7 @@ export function PlanFloatCard({ title, info, seats, seatsA11y, action, onOpen, o
       {action}
     </View>
       </InkProvider>
+      </InsetRadius.Provider>
       {objet ? <Objet name={objet} size={60} style={styles.objet} /> : null}
     </View>
   );
@@ -86,5 +89,5 @@ const styles = themed(() => ({
   withPeek: { marginTop: 30 },
   // L'objet du lieu déborde du coin haut droit ; le titre lui laisse sa place.
   objet: { position: 'absolute', top: -22, right: 14 },
-  titleBeside: { paddingRight: 52 },
+  titleBeside: { paddingRight: 68 },
 }));

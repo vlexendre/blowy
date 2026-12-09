@@ -41,6 +41,7 @@ export const GLYPHS = [
   'shield',
   'eye',
   'route',
+  'link',
   'minus',
 ] as const;
 export type GlyphName = (typeof GLYPHS)[number];
@@ -346,6 +347,14 @@ function draw(name: GlyphName, s: number, c: string, sw: number, filled: boolean
       return (
         <Svg width={s} height={s} viewBox="0 0 24 24">
           <Path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" stroke={c} strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case 'link':
+      // Deux maillons (« Ce qu’il en reste : 2 liens »).
+      return (
+        <Svg width={s} height={s} viewBox="0 0 24 24">
+          <Path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" stroke={c} strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" stroke={c} strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'route':

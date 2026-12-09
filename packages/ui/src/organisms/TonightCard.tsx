@@ -8,7 +8,8 @@ import { Text } from '../atoms/Text';
 import type { PlaceKind, Species } from '@blowy/domain';
 import { PetsPeek } from '../atoms/PetsPeek';
 import { InkProvider } from '../lib/ink';
-import { color, placePastel, radius, shadow, theme, themed } from '../theme';
+import { InsetRadius } from '../lib/inset';
+import { color, placePastel, inner, radius, shadow, theme, themed } from '../theme';
 
 export interface TonightCardProps {
   /** « Ce soir · 5 plans » : un lien (navigation) vers le Quartier, pas un bouton. */
@@ -34,7 +35,8 @@ export function TonightCard({ title, titleA11y, onTitle, row, action, tint, peek
           <PetsPeek species={peek} size={50} />
         </View>
       ) : null}
-      <InkProvider value={tint ? theme.pastel.encre : color.white} mute={tint ? theme.pastel.texte2 : color.mute}>
+      <InsetRadius.Provider value={inner(radius.card, 14)}>
+      <InkProvider value={tint ? theme.pastel.encre : color.white} mute={tint ? theme.pastel.texte2 : color.mute} trait={tint ? theme.pastel.trait : undefined}>
     <View style={[styles.card, tint ? { backgroundColor: placePastel(tint) } : null]}>
       <Pressable onPress={onTitle} accessibilityRole="link" accessibilityLabel={titleA11y} style={styles.head}>
         <Text variant="bodyBold" size={18} style={styles.title}>
@@ -46,6 +48,7 @@ export function TonightCard({ title, titleA11y, onTitle, row, action, tint, peek
       {action ? <Button label={action.label} onPress={action.onPress} block /> : null}
     </View>
       </InkProvider>
+      </InsetRadius.Provider>
     </View>
   );
 }

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { Glyph } from '../atoms/Glyph';
 import { Text } from '../atoms/Text';
-import { color, themed } from '../theme';
+import { color, extra, themed } from '../theme';
 
 /** Un jour de la feuille Série : fait, manqué, aujourd'hui, à venir, avant l'inscription. */
 /** `none` : jour d'avant l'inscription (pastille neutre, ni faite ni manquée). */
@@ -15,17 +15,19 @@ export interface StreakWeeksProps {
   dayLetters: readonly string[];
   /** Libellés lus par VoiceOver pour chaque état. */
   stateA11y: Record<StreakDayState, string>;
+  /** Noms complets des jours, lus par VoiceOver (« lundi »…). */
+  dayNames?: readonly string[];
 }
 
 /**
  * Feuille Série (passe « chaleur ») : une rangée de 7 disques par semaine. Fait : disque d'encre et coche ; manqué :
  * cercle pointillé ; aujourd'hui : anneau d'accent ; à venir : surface. Une forme par état, lisible sans la couleur.
  */
-export function StreakWeeks({ weeks, dayLetters, stateA11y }: StreakWeeksProps) {
+export function StreakWeeks({ weeks, dayLetters, stateA11y, dayNames }: StreakWeeksProps) {
   return (
     <View style={styles.root}>
       {weeks.map((w, wi) => (
-        <View key={w.key} style={styles.week} accessible accessibilityLabel={`${w.label} : ${w.days.map((d, i) => `${dayLetters[i] ?? ''} ${stateA11y[d]}`).join(', ')}`}>
+        <View key={w.key} style={styles.week} accessible accessibilityLabel={`${w.label} : ${w.days.map((d, i) => `${dayNames?.[i] ?? dayLetters[i] ?? ''} ${stateA11y[d]}`).join(', ')}`}>
           <Text variant="bodyBold" size={14} muted>
             {w.label}
           </Text>
@@ -59,9 +61,9 @@ const styles = themed(() => ({
   letter: { width: DISC },
   disc: { width: DISC, height: DISC, borderRadius: DISC / 2, alignItems: 'center', justifyContent: 'center' },
   done: { backgroundColor: color.accent },
-  missed: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: color.mute },
+  missed: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: extra.trait },
   today: { borderWidth: 3, borderColor: color.link },
-  future: { backgroundColor: color.card },
+  future: { borderWidth: 1.5, borderColor: extra.trait },
   // Neutre : un petit point plein sur la surface (ni coche, ni pointillé, ni anneau).
-  none: { backgroundColor: color.card, opacity: 0.5 },
+  none: { backgroundColor: color.card },
 }));

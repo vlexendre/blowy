@@ -3,7 +3,7 @@
  * « Ce qu’il en reste : n liens. », « Partager » (carte 9:16 orange, ni prénom, ni visage, ni nom de lieu), puis
  * « Tes autres souvenirs ». Données : `api.plans.souvenirs` (aucune route par souvenir : on lit la liste). Aucun jaune.
  */
-import { Banner, Button, Header, ScreenTemplate, SouvenirCard, SouvenirTiles, Stack, Text } from '@blowy/ui';
+import { Banner, Button, Header, ScreenTemplate, SouvenirCard, SouvenirTiles, Stack, Text, Glyph, color } from '@blowy/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { config, ScreenMotion } from '@/core';
@@ -32,7 +32,7 @@ export default function Souvenir() {
   const all = souvenirs.data?.items ?? [];
   const s = all.find((x) => x.planId === id);
   const others = all.filter((x) => x.planId !== id).slice(0, 2);
-  const header = <Header backVariant="white" onBack={() => goBack('/(tabs)/moi')} backLabel={common.back} title={t.souvenirTitle} />;
+  const header = <Header backVariant="white" onBack={() => goBack('/(tabs)/moi')} backLabel={common.back} title={t.souvenirTitle.toUpperCase()} />;
 
   if (!s) {
     return (
@@ -50,7 +50,12 @@ export default function Souvenir() {
       <ScreenTemplate header={header}>
         <Stack gap={16}>
           <SouvenirCard date={longDay(s.localDay)} title={s.title} pets={s.pets} line={s.line} accessibilityLabel={`${longDay(s.localDay)}. ${s.title}. ${s.line}`} />
-          <Text size={16}>{t.remains(s.links)}</Text>
+          <Stack direction="row" gap={10} align="center">
+            <Glyph name="link" size={20} color={color.mute} />
+            <Text variant="bodyBold" size={16}>
+              {t.remains(s.links)}
+            </Text>
+          </Stack>
           {/* « Partager » sous la carte (maquette), bouton blanc : pas de bouton principal sur cet écran. */}
           <Button label={t.share} variant="white" icon="share" block loading={story.busy} onPress={() => void story.share(t.shareMessage(s.title), config.webUrl)} />
           {others.length ? (

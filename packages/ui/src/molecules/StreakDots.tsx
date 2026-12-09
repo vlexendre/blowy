@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Objet } from '../atoms/Objet';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
-import { color, size, themed } from '../theme';
+import { color, extra, size, themed } from '../theme';
 
 export interface StreakDotsProps {
   /** Jours d'affilée. */
@@ -14,6 +14,8 @@ export interface StreakDotsProps {
   today: number;
   /** « 12 jours d’affilée, 3 séances cette semaine ». */
   accessibilityLabel: string;
+  /** « Voir la série » (lu après le libellé). */
+  accessibilityHint?: string;
   /** Ouvre la feuille de la série. */
   onPress?: () => void;
 }
@@ -22,7 +24,7 @@ export interface StreakDotsProps {
  * Série compacte (passe « chaleur ») : l'allumette, le nombre, sept points (fait : encre pleine ; aujourd'hui : anneau
  * d'accent ; à venir ou manqué : surface). Une forme par état, jamais une perte affichée. Cible de 44 pt.
  */
-export function StreakDots({ count, week, today, accessibilityLabel, onPress }: StreakDotsProps) {
+export function StreakDots({ count, week, today, accessibilityLabel, accessibilityHint, onPress }: StreakDotsProps) {
   const body = (
     <View style={styles.row}>
       <Objet name="allumette" size={22} shadowed={false} />
@@ -37,7 +39,7 @@ export function StreakDots({ count, week, today, accessibilityLabel, onPress }: 
     </View>
   );
   return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} scaleTo={0.96} style={styles.target}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityHint={accessibilityHint} scaleTo={0.96} style={styles.target}>
       {body}
     </Pressable>
   ) : (
@@ -55,5 +57,6 @@ const styles = themed(() => ({
   dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
   done: { backgroundColor: color.white },
   today: { borderWidth: 2, borderColor: color.link },
-  rest: { backgroundColor: color.card },
+  // À venir ou sans séance : anneau fin (forme, pas seulement la teinte).
+  rest: { borderWidth: 1.5, borderColor: extra.trait },
 }));

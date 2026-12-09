@@ -79,6 +79,8 @@ export interface ThemeTokens {
     readonly lilas: string;
     readonly encre: string;
     readonly texte2: string;
+    /** Pointillés et anneaux sur pastel (places libres, jours à venir) : ≥ 3:1 sur chaque teinte. */
+    readonly trait: string;
   };
   /** Lavis chaud du haut des écrans : opacité de la couleur de l'espèce posée sur le fond, qui s'efface vers le crème. */
   readonly lavis: number;
@@ -144,8 +146,10 @@ export const light: ThemeTokens = {
     lilas: '#E9DDF8',
     encre: '#1A1626',
     texte2: '#4E4757',
+    trait: '#6F6879',
   },
-  lavis: 0.3,
+  // 0,24 : le texte secondaire reste ≥ 4,5:1 sur le haut du lavis (4,7:1 sur corail).
+  lavis: 0.24,
   voile: 'rgba(26,22,38,0.38)',
   danger: '#C62828',
   ok: '#1E7F4F',
@@ -195,6 +199,7 @@ export const dark: ThemeTokens = {
     lilas: '#2E2440',
     encre: '#F5F3F7',
     texte2: '#CFC9D6',
+    trait: '#9C95A6',
   },
   lavis: 0.22,
   voile: 'rgba(0,0,0,0.55)',

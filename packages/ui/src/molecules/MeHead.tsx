@@ -23,7 +23,7 @@ export function MeHead({ uri, name, greeting, right }: MeHeadProps) {
       <Avatar uri={uri} name={name} face="clear" size={56} />
       <View style={styles.grow}>
         {greeting ? (
-          <Text variant="bodyBold" size={26} accessibilityRole="header">
+          <Text variant="bodyBold" size={22} accessibilityRole="header">
             {greeting}
           </Text>
         ) : (

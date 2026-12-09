@@ -101,7 +101,7 @@ export const LinkRow = memo(function LinkRow({
           <Text
             variant={unread ? 'bodyBold' : 'body'}
             size={14}
-            numberOfLines={1}
+            numberOfLines={2}
             color={unread ? color.white : extra.preview}
             style={layout.grow}
           >
@@ -132,7 +132,8 @@ export const LinkRow = memo(function LinkRow({
         <View style={[layout.row, layout.gapSm, styles.meta]}>
           {levelLabel ? <LevelPill label={levelLabel} tone={(highlight ?? unread > 0) ? 'accent' : 'glass'} size="sm" /> : null}
           {streak > 0 && streakUnit ? <StreakPill count={streak} label={streakUnit} style={styles.streak} /> : null}
-          {turnLabel ? <Chip label={turnLabel} tone="orange" size="sm" /> : null}
+          {/* « À toi » : pastille d’encre (blanche en sombre). */}
+          {turnLabel ? <Chip label={turnLabel} tone="accent" size="sm" /> : null}
 
         </View>
       </View>

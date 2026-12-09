@@ -97,7 +97,7 @@ export function TabTemplate({
               />
             ) : null}
           </View>
-          {right ? <View style={styles.right}>{right}</View> : null}
+          {right ? <View style={brand ? styles.right : styles.rightCentered}>{right}</View> : null}
         </View>
       ) : null}
       <View style={{ gap, paddingTop: top }}>{children}</View>
@@ -111,4 +111,6 @@ const styles = StyleSheet.create({
   brand: { letterSpacing: -0.36, lineHeight: 24 },
   title: { marginTop: space.xs },
   right: { marginBottom: space.sm },
+  // Sans mot-marque : centré sur la ligne du titre (« 1 non lu »).
+  rightCentered: { alignSelf: 'center' },
 });

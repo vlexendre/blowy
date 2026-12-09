@@ -40,7 +40,7 @@ export function SouvenirTiles({ title, items }: SouvenirTilesProps) {
         {items.map((s) =>
           s.tint ? (
             <View key={s.key} style={styles.tintWrap}>
-              <InkProvider value={theme.pastel.encre} mute={theme.pastel.texte2}>
+              <InkProvider value={theme.pastel.encre} mute={theme.pastel.texte2} trait={theme.pastel.trait}>
                 <Pressable onPress={s.onPress} accessibilityRole="button" accessibilityLabel={s.accessibilityLabel} style={[styles.tile, styles.tinted, { backgroundColor: placePastel(s.tint) }]}>
                   <Text variant="bodyBold" size={14} muted>
                     {s.date}

@@ -88,7 +88,7 @@ export function SouvenirCard({ ref, date, title, pets, line, story, offscreen, a
       </Panel>
       <View style={styles.appPets} pointerEvents="none">
         {pets.slice(0, 6).map((p, i) => (
-          <PetBadge key={i} species={p.species} outfit={p.outfit} size={48} background={petTint[p.species]} ring={color.pure} style={i > 0 ? styles.overlap : undefined} />
+          <PetBadge key={i} species={p.species} outfit={p.outfit} size={38} background={petTint[p.species]} ring={color.pure} style={i > 0 ? styles.overlap : undefined} />
         ))}
       </View>
       <Objet name="cotillon" size={64} style={styles.corner} />
@@ -99,8 +99,8 @@ export function SouvenirCard({ ref, date, title, pets, line, story, offscreen, a
 const styles = themed(() => ({
   app: { padding: 18, paddingTop: 34, gap: space.sm },
   appWrap: { marginTop: 24 },
-  appPets: { position: 'absolute', top: -24, left: 14, flexDirection: 'row' },
-  overlap: { marginLeft: -10 },
+  appPets: { position: 'absolute', top: -19, left: 14, flexDirection: 'row' },
+  overlap: { marginLeft: -8 },
   corner: { position: 'absolute', top: -18, right: 16 },
   story: { ...STORY_SIZE, overflow: 'hidden' },
   // Zones libres de texte des stories : 84 pt en haut, 114 pt en bas.

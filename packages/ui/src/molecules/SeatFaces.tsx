@@ -1,4 +1,5 @@
 import type { FaceVisibility } from '@blowy/domain';
+import { useTrait } from '../lib/ink';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -27,10 +28,11 @@ export interface SeatFacesProps {
 
 /** Cercle pointillé = place libre, et rien d'autre (§9.5). */
 function FreeSeat({ size }: { size: number }) {
+  const trait = useTrait() ?? extra.trait;
   const r = size / 2 - 1.5;
   return (
     <Svg width={size} height={size}>
-      <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={extra.trait} strokeWidth={2} strokeDasharray="5 5" />
+      <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={trait} strokeWidth={2} strokeDasharray="5 5" />
     </Svg>
   );
 }

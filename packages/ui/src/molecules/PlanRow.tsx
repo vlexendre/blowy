@@ -50,23 +50,25 @@ export function PlanRow({ title, info, objet, seats, seatsA11y, featured = false
         ) : null}
       </View>
       <View style={styles.body}>
-        <Text variant="bodyBold" size={17} numberOfLines={3}>
+        <Text variant="bodyBold" size={17} numberOfLines={tint ? 2 : 3}>
           {balanceTitle(title)}
         </Text>
-        <View style={styles.infoRow}>
+        <View style={[styles.infoRow, tint ? styles.infoCompact : null]}>
           <Glyph name="clock" size={15} color={tint ? theme.pastel.texte2 : color.mute} />
           {/* L'heure et le type de lieu ne sont jamais coupés : la ligne passe à la ligne s'il le faut. */}
           <Text size={15} muted style={styles.info}>
             {info}
           </Text>
+          {/* Variante teintée, compacte : les visages à droite de l'info (24 pt). */}
+          {tint ? <SeatFaces seats={seats} size={24} accessibilityLabel={seatsA11y} /> : null}
         </View>
-        <SeatFaces seats={seats} size={30} accessibilityLabel={seatsA11y} />
+        {tint ? null : <SeatFaces seats={seats} size={30} accessibilityLabel={seatsA11y} />}
       </View>
       {onPress ? <Glyph name="chevron" size={16} color={tint ? theme.pastel.texte2 : color.mute} /> : null}
     </Wrap>
   );
   return tint ? (
-    <InkProvider value={theme.pastel.encre} mute={theme.pastel.texte2}>
+    <InkProvider value={theme.pastel.encre} mute={theme.pastel.texte2} trait={theme.pastel.trait}>
       {row}
     </InkProvider>
   ) : (
@@ -90,7 +92,8 @@ function Wrap({ onPress, accessibilityLabel, style, children }: { onPress?: () =
 const styles = themed(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, minHeight: 88 },
   divider: { borderBottomWidth: 1, borderBottomColor: color.line },
-  tinted: { borderRadius: radius.card, paddingHorizontal: 14, ...shadow.card },
+  tinted: { borderRadius: radius.card, paddingHorizontal: 14, paddingVertical: 10, minHeight: 72, ...shadow.card },
+  infoCompact: { alignItems: 'center' },
   thumb: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
   star: { position: 'absolute', right: -4, top: -2 },
   check: {

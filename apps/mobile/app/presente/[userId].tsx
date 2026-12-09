@@ -5,12 +5,14 @@
  * `POST /v1/encounters/wave` ; « Pas cette fois » referme. Données : le résultat de la séance du jour (gardé sur
  * l'appareil), sinon les présentations du jour (`GET /v1/encounters`).
  */
-import type { ObjetName } from '@blowy/ui';
-import { Button, ButtonRow, Header, PresentHero, ReasonRow, RichText, ScreenTemplate, Stack, Text, Title, announce } from '@blowy/ui';
-import { useLocalSearchParams } from 'expo-router';
+import { Button, ButtonRow, Header, IconButton, PresentHero, ReasonRow, RichText, ScreenTemplate, SettingsSection, SheetTemplate, Stack, StatusLine, Text, Title, announce } from '@blowy/ui';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { ScreenMotion } from '@/core';
+import { ConfirmSheet, errorText, ReportSheet } from '@/features/links';
+import { useBlock } from '@/features/safety';
+import { options as optionsText } from '@/locales/chats';
 import { useEncounters, useWave } from '@/features/encounters';
 import { usePet } from '@/features/pet';
 import { useSeanceResults } from '@/features/seance';
@@ -20,8 +22,6 @@ import { plans } from '@/locales/plans';
 import { rencontres } from '@/locales/rencontres';
 
 const t = plans.chaleur;
-const OBJETS: readonly ObjetName[] = ['maison', 'verre', 'assiette'];
-const TINTS = ['parc', 'bar', 'cinema'] as const;
 
 export default function Presente() {
   const { userId } = useLocalSearchParams<{ userId: string }>();
@@ -30,9 +30,21 @@ export default function Presente() {
   const fromEncounters = useEncounters().data?.suggestions.find((s) => s.user.id === userId);
   const wave = useWave();
   const [sent, setSent] = useState(false);
+  const router = useRouter();
+  const block = useBlock();
+  const [sheet, setSheet] = useState<'menu' | 'report' | 'block' | null>(null);
+  const [reported, setReported] = useState(false);
   const back = () => goBack('/(tabs)/pet');
-  const header = <Header backVariant="white" onBack={back} backLabel={common.back} />;
   const s = fromSeance?.suggestion ?? fromEncounters;
+  // « … » : signaler, bloquer (les mêmes actions que la fiche d'une rencontre).
+  const header = (
+    <Header
+      backVariant="white"
+      onBack={back}
+      backLabel={common.back}
+      right={s ? <IconButton glyph="more" variant="white" label={t.safety} onPress={() => setSheet('menu')} /> : undefined}
+    />
+  );
   const petName = pet?.name ?? '';
 
   if (!s) {
@@ -55,25 +67,29 @@ export default function Presente() {
         header={header}
         wash={pet?.species}
         footer={
-          <ButtonRow
-            left={<Button label={t.notNow} variant="white" block={false} onPress={back} />}
-            right={
-              <Button
-                label={waved ? t.helloSent : t.hello}
-                block
-                disabled={waved}
-                loading={wave.isPending}
-                onPress={() =>
-                  wave.mutate(s.user.id, {
-                    onSuccess: () => {
-                      setSent(true);
-                      announce(t.helloSent);
-                    },
-                  })
-                }
-              />
-            }
-          />
+          waved ? (
+            // Envoyé : une ligne d'état, pas de bouton désactivé.
+            <StatusLine label={t.helloSentLine} />
+          ) : (
+            <ButtonRow
+              left={<Button label={t.notNow} variant="glass" block={false} onPress={back} />}
+              right={
+                <Button
+                  label={t.hello}
+                  block
+                  loading={wave.isPending}
+                  onPress={() =>
+                    wave.mutate(s.user.id, {
+                      onSuccess: () => {
+                        setSent(true);
+                        announce(t.helloSentLine);
+                      },
+                    })
+                  }
+                />
+              }
+            />
+          )
         }
       >
         <Stack gap={16}>
@@ -91,7 +107,7 @@ export default function Presente() {
           </Text>
           <Stack gap={8}>
             {reasons.map((r, i) => (
-              <ReasonRow key={r} objet={OBJETS[i % OBJETS.length] ?? 'maison'} tint={TINTS[i % TINTS.length] ?? 'parc'} kicker={kickers[i] ?? null} text={r} />
+              <ReasonRow key={r} tint="lilas" kicker={kickers[i] ?? null} text={r} />
             ))}
           </Stack>
           <RichText
@@ -101,8 +117,37 @@ export default function Presente() {
               { text: ` ${s.explanation.explore.text}`, muted: true },
             ]}
           />
-          {wave.isError ? <Text size={15} muted>{rencontres.actionError}</Text> : null}
+          {wave.isError ? <Text size={15} muted>{errorText(wave.error, rencontres.actionError)}</Text> : null}
+          {reported ? <Text size={15}>{optionsText.reportDone}</Text> : null}
         </Stack>
+        <SheetTemplate visible={sheet === 'menu'} onClose={() => setSheet(null)} title={t.safety} closeLabel={optionsText.close}>
+          <SettingsSection
+            rows={[
+              { key: 'report', title: optionsText.report(name), subtitle: optionsText.reportSub, onPress: () => setSheet('report'), chevron: true },
+              { key: 'block', title: optionsText.block(name), subtitle: optionsText.blockSub, onPress: () => setSheet('block'), destructive: true },
+            ]}
+          />
+        </SheetTemplate>
+        <ReportSheet
+          visible={sheet === 'report'}
+          onClose={() => setSheet(null)}
+          userId={s.user.id}
+          name={name}
+          onDone={() => {
+            setSheet(null);
+            setReported(true);
+          }}
+        />
+        <ConfirmSheet
+          visible={sheet === 'block'}
+          onClose={() => setSheet(null)}
+          title={optionsText.blockTitle(name)}
+          text={optionsText.blockText(name)}
+          confirmLabel={optionsText.blockConfirm}
+          loading={block.isPending}
+          error={block.isError ? errorText(block.error, optionsText.error) : null}
+          onConfirm={() => block.mutate(s.user.id, { onSuccess: () => (setSheet(null), router.replace('/(tabs)/pet')) })}
+        />
       </ScreenTemplate>
     </ScreenMotion>
   );

@@ -7,7 +7,7 @@ import { themed } from '../theme';
 export function Greeting({ text, line }: { text: string; line?: string | null }) {
   return (
     <View style={styles.root}>
-      <Text variant="bodyBold" size={26} accessibilityRole="header">
+      <Text variant="bodyBold" size={22} accessibilityRole="header">
         {text}
       </Text>
       {line ? (
