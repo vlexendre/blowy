@@ -78,6 +78,16 @@ export class SupabaseSeanceAnswersRepository implements SeanceAnswersRepository 
     for (const r of data ?? []) out.set(r.day, (out.get(r.day) ?? 0) + 1);
     return out;
   }
+  async listForUsers(userIds: readonly string[], from: Day, to: Day): Promise<SeanceAnswerRecord[]> {
+    if (userIds.length === 0) return [];
+    const { data, error } = await this.table.select('*').in('user_id', [...userIds]).gte('day', from).lte('day', to);
+    check(error, 'seance_answers.listForUsers');
+    return (data ?? []).map(answerFromRow);
+  }
+  async deleteForUser(userId: string): Promise<void> {
+    const { error } = await this.table.delete().eq('user_id', userId);
+    check(error, 'seance_answers.deleteForUser');
+  }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     // Par paquets : on lit des clés anciennes, puis on les supprime (pas de `delete … limit` côté PostgREST).
     const { data, error } = await this.table.select('user_id, day, question_id').lt('day', day).limit(limit);
@@ -129,6 +139,16 @@ export class SupabaseCareDaysRepository implements CareDaysRepository {
     const { data, error } = await this.client.from('care_days').select('*').eq('user_id', userId).gte('day', from).lte('day', to);
     check(error, 'care_days.list');
     return (data ?? []).map(({ user_id: _u, ...c }) => c);
+  }
+  async listForUsers(userIds: readonly string[], from: Day, to: Day): Promise<(CareDayCounts & { day: Day; userId: string })[]> {
+    if (userIds.length === 0) return [];
+    const { data, error } = await this.client.from('care_days').select('*').in('user_id', [...userIds]).gte('day', from).lte('day', to);
+    check(error, 'care_days.listForUsers');
+    return (data ?? []).map(({ user_id, ...c }) => ({ ...c, userId: user_id }));
+  }
+  async deleteForUser(userId: string): Promise<void> {
+    const { error } = await this.client.from('care_days').delete().eq('user_id', userId);
+    check(error, 'care_days.deleteForUser');
   }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     const { data, error } = await this.client.from('care_days').select('user_id, day').lt('day', day).limit(limit);

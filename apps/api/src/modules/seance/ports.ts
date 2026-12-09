@@ -44,6 +44,10 @@ export interface SeanceAnswersRepository {
   purgeBefore(day: Day, limit: number): Promise<number>;
   /** Nombre de réponses (« je passe » compris) par jour, du jour `from` au jour `to` compris. */
   countByDay(userId: string, from: Day, to: Day): Promise<Map<Day, number>>;
+  /** Réponses de plusieurs personnes, du jour `from` au jour `to` compris (composition des tablées). */
+  listForUsers(userIds: readonly string[], from: Day, to: Day): Promise<SeanceAnswerRecord[]>;
+  /** « Repartir de zéro » : toutes les réponses d'une personne. */
+  deleteForUser(userId: string): Promise<void>;
 }
 
 /** Série sobre (C1 bis) : une ligne par personne. */
@@ -60,4 +64,8 @@ export interface CareDaysRepository {
   list(userId: string, from: Day, to: Day): Promise<(CareDayCounts & { day: Day })[]>;
   /** Ménage à 35 jours. Rend le nombre supprimé. */
   purgeBefore(day: Day, limit: number): Promise<number>;
+  /** Comptes de plusieurs personnes, du jour `from` au jour `to` compris. */
+  listForUsers(userIds: readonly string[], from: Day, to: Day): Promise<(CareDayCounts & { day: Day; userId: string })[]>;
+  /** « Repartir de zéro ». */
+  deleteForUser(userId: string): Promise<void>;
 }

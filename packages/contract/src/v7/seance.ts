@@ -57,7 +57,29 @@ export const SeanceResultZ = z.object({
 });
 export type SeanceResult = z.infer<typeof SeanceResultZ>;
 
+/**
+ * Moi › « Ce que Nino sait de toi » (`GET /v1/me/known`, ADR C4, règle 5) : tout ce qui sert à composer les tablées, à
+ * toi seul ; `DELETE` : repartir de zéro (réponses des séances, signaux de soin, observations du jour ; les 5 goûts
+ * restent, modifiables à part).
+ */
+export const MeKnownZ = z.object({
+  /** « Nino s’en sert pour composer tes tablées… » */
+  intro: z.string(),
+  /** Les 5 goûts de sortie, une ligne chacun (vide tant qu'ils ne sont pas répondus). */
+  tastes: z.array(z.string()),
+  /** Ce que Nino a vu de tes soins (une ligne par trait connu) ; vide tant qu'il ne sait pas. */
+  care: z.array(z.string()),
+  /** Faux tant qu'il n'y a pas une semaine de soins : `careNote` le dit. */
+  careKnown: z.boolean(),
+  careNote: z.string().nullable(),
+  /** « 12 séances ces 30 derniers jours. » */
+  seances: z.string(),
+});
+export type MeKnown = z.infer<typeof MeKnownZ>;
+
 export const seanceRoutes = {
+  /** GET : ce que Nino sait de toi · DELETE : repartir de zéro. */
+  meKnown: () => '/v1/me/known',
   /** GET : la séance du jour. */
   seance: () => '/v1/seance',
   /** POST (`SeanceAnswersBody`) : les réponses du jour. */

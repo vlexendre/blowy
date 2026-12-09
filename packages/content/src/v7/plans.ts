@@ -96,6 +96,56 @@ export const plansText = defineMessages({
       drink: 'Un verre qui s’éternise : c’est ce que tu aimes.',
       activity: 'Un truc à faire : c’est ce que tu aimes.',
       early: 'Ça commence tôt, tu rentreras tôt.',
+      answers: (agreed: number, answered: number): string => `À cette table, on a répondu comme toi à ${agreed} questions sur ${answered} aujourd’hui.`,
+      answersHost: (agreed: number, answered: number): string => `Qui pose ce plan a répondu comme toi à ${agreed} questions sur ${answered} aujourd’hui.`,
+      careDaily: (n: number): string => (n === 1 ? 'Une personne de cette table passe voir son minimoa tous les jours. Comme toi.' : `${n} personnes de cette table passent voir leur minimoa tous les jours. Comme toi.`),
+      careAhead: (n: number): string => (n === 1 ? 'Une personne de cette table s’occupe de son minimoa avant qu’il ait faim. Comme toi.' : `${n} personnes de cette table s’occupent de leur minimoa avant qu’il ait faim. Comme toi.`),
+      hostKnows: 'Qui pose ce plan connaît toutes les adresses. Toi, tu viens d’arriver. Ça devrait coller.',
+      hostNew: 'Qui pose ce plan vient d’arriver. Toi, tu connais toutes les adresses. Ça devrait coller.',
+      tableListens: 'À cette table, on écoute plutôt. Toi, tu lances les sujets.',
+      tableTalks: 'Quelqu’un à cette table lance les sujets. Toi, tu écoutes d’abord.',
+    },
+    /** Histoire de la tablée (tablée confirmée) : une phrase par fait partagé ; `names` déjà joints (« Léa et Tom »). */
+    story: {
+      and: 'et',
+      complement: (name: string, other: 'par_coeur' | 'arrive'): string => (other === 'par_coeur' ? `${name} connaît toutes les adresses. Toi, tu viens d’arriver.` : `${name} vient d’arriver. Toi, tu connais toutes les adresses.`),
+      answer: (names: string, tag: string, today: boolean): string => (today ? `${names} et toi, aujourd’hui : ${tag}.` : `${names} et toi, ces derniers jours : ${tag}.`),
+      /** Soin commun : `you` vrai quand je suis du nombre (« Malo et toi, vous… »). */
+      care: (names: string, you: boolean, value: string): string => {
+        const who = you ? `${names} et toi, vous` : names;
+        const s = you ? { passe: 'passez', soccupe: 'vous occupez', prefere: 'préférez', votre: 'votre', vôtre: 'du vôtre' } : { passe: 'passent', soccupe: 's’occupent', prefere: 'préfèrent', votre: 'leur', vôtre: 'du leur' };
+        switch (value) {
+          case 'quotidien': return `${who} ${s.passe} voir ${s.votre} minimoa tous les jours. Du monde fiable, a priori.`;
+          case 'devance': return `${who} ${s.soccupe} de ${s.votre} minimoa avant qu’il ait faim. Des gens prévoyants.`;
+          case 'matin': return `${who} ${s.soccupe} ${s.vôtre} le matin. Personne ne sera pressé ce soir.`;
+          case 'journee': return `${who} ${s.soccupe} ${s.vôtre} en journée. Des gens organisés.`;
+          case 'soir': return `${who} ${s.soccupe} ${s.vôtre} le soir. Personne ne sera pressé.`;
+          case 'nourrir': return `${who} ${s.prefere} le nourrir. Il y aura de quoi grignoter.`;
+          case 'jouer': return `${who} ${s.prefere} jouer avec. Ça promet.`;
+          case 'sieste': return `${who} ${s.prefere} la sieste. Une soirée tranquille, alors.`;
+          default: return `${who} ${s.prefere} les câlins. Une tablée douce.`;
+        }
+      },
+    },
+    /** Moi › « Ce que Nino sait de toi » (`GET /v1/me/known`) : à toi seul, tout ce qui sert. */
+    known: {
+      intro: 'Nino s’en sert pour composer tes tablées. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun.',
+      seances: (n: number): string => (n === 0 ? 'Pas encore de séance ces 30 derniers jours.' : n === 1 ? '1 séance ces 30 derniers jours.' : `${n} séances ces 30 derniers jours.`),
+      notYet: 'Nino ne sait pas encore comment tu t’occupes de lui : il faut une semaine de soins.',
+      care: {
+        quotidien: 'Tu passes le voir tous les jours.',
+        a_son_heure: 'Tu passes le voir à ton rythme.',
+        nourrir: 'Tu le nourris surtout.',
+        jouer: 'Tu joues surtout avec lui.',
+        sieste: 'Tu lui fais surtout faire la sieste.',
+        calin: 'Tu lui fais surtout des câlins.',
+        un_peu_de_tout: 'Tu fais un peu de tout avec lui.',
+        matin: 'Plutôt le matin.',
+        journee: 'Plutôt en journée.',
+        soir: 'Plutôt le soir.',
+        devance: 'Tu t’en occupes avant qu’il ait faim.',
+        repond: 'Tu réponds quand il a besoin de toi.',
+      },
     },
   },
   en: {
@@ -181,6 +231,53 @@ export const plansText = defineMessages({
       drink: 'A drink that lasts forever: that’s what you like.',
       activity: 'Something to do: that’s what you like.',
       early: 'It starts early, you’ll be home early.',
+      answers: (agreed: number, answered: number): string => `At this table, people answered like you on ${agreed} of ${answered} questions today.`,
+      answersHost: (agreed: number, answered: number): string => `Whoever posted this plan answered like you on ${agreed} of ${answered} questions today.`,
+      careDaily: (n: number): string => (n === 1 ? 'Someone at this table checks on their minimoa every day. Like you.' : `${n} people at this table check on their minimoa every day. Like you.`),
+      careAhead: (n: number): string => (n === 1 ? 'Someone at this table looks after their minimoa before it gets hungry. Like you.' : `${n} people at this table look after their minimoa before it gets hungry. Like you.`),
+      hostKnows: 'Whoever posted this plan knows all the spots. You just moved here. Should be a good fit.',
+      hostNew: 'Whoever posted this plan just moved here. You know all the spots. Should be a good fit.',
+      tableListens: 'This table is more on the listening side. You get the conversation going.',
+      tableTalks: 'Someone at this table gets the conversation going. You listen first.',
+    },
+    story: {
+      and: 'and',
+      complement: (name: string, other: 'par_coeur' | 'arrive'): string => (other === 'par_coeur' ? `${name} knows all the spots. You just moved here.` : `${name} just moved here. You know all the spots.`),
+      answer: (names: string, tag: string, today: boolean): string => (today ? `${names} and you, today: ${tag}.` : `${names} and you, these past days: ${tag}.`),
+      care: (names: string, you: boolean, value: string): string => {
+        const who = you ? `${names} and you` : names;
+        const their = you ? 'your' : 'their';
+        switch (value) {
+          case 'quotidien': return `${who} check on ${their} minimoa every day. Reliable people, it seems.`;
+          case 'devance': return `${who} look after ${their} minimoa before it gets hungry. Thoughtful people.`;
+          case 'matin': return `${who} look after ${their}s in the morning. Nobody will be in a rush tonight.`;
+          case 'journee': return `${who} look after ${their}s during the day. Organised people.`;
+          case 'soir': return `${who} look after ${their}s in the evening. Nobody will be in a rush.`;
+          case 'nourrir': return `${who} mostly feed ${their}s. There will be snacks.`;
+          case 'jouer': return `${who} mostly play with ${their}s. Promising.`;
+          case 'sieste': return `${who} mostly put ${their}s down for naps. A quiet evening, then.`;
+          default: return `${who} mostly give ${their}s cuddles. A gentle table.`;
+        }
+      },
+    },
+    known: {
+      intro: 'Nino uses this to put your tables together. He never repeats your answers: he only says what you have in common.',
+      seances: (n: number): string => (n === 0 ? 'No session in the last 30 days yet.' : n === 1 ? '1 session in the last 30 days.' : `${n} sessions in the last 30 days.`),
+      notYet: 'Nino doesn’t know yet how you look after him: it takes a week of care.',
+      care: {
+        quotidien: 'You check on him every day.',
+        a_son_heure: 'You check on him at your own pace.',
+        nourrir: 'You mostly feed him.',
+        jouer: 'You mostly play with him.',
+        sieste: 'You mostly put him down for naps.',
+        calin: 'You mostly give him cuddles.',
+        un_peu_de_tout: 'You do a bit of everything with him.',
+        matin: 'Mostly in the morning.',
+        journee: 'Mostly during the day.',
+        soir: 'Mostly in the evening.',
+        devance: 'You look after him before he gets hungry.',
+        repond: 'You respond when he needs you.',
+      },
     },
   },
   es: {
@@ -266,6 +363,55 @@ export const plansText = defineMessages({
       drink: 'Una copa que se alarga: es lo que te gusta.',
       activity: 'Algo que hacer: es lo que te gusta.',
       early: 'Empieza pronto, volverás pronto.',
+      answers: (agreed: number, answered: number): string => `En esta mesa, hoy han respondido como tú a ${agreed} de ${answered} preguntas.`,
+      answersHost: (agreed: number, answered: number): string => `Quien publica este plan ha respondido hoy como tú a ${agreed} de ${answered} preguntas.`,
+      careDaily: (n: number): string => (n === 1 ? 'Una persona de esta mesa pasa a ver a su minimoa todos los días. Como tú.' : `${n} personas de esta mesa pasan a ver a su minimoa todos los días. Como tú.`),
+      careAhead: (n: number): string => (n === 1 ? 'Una persona de esta mesa cuida de su minimoa antes de que tenga hambre. Como tú.' : `${n} personas de esta mesa cuidan de su minimoa antes de que tenga hambre. Como tú.`),
+      hostKnows: 'Quien publica este plan conoce todos los sitios. Tú acabas de llegar. Debería encajar.',
+      hostNew: 'Quien publica este plan acaba de llegar. Tú conoces todos los sitios. Debería encajar.',
+      tableListens: 'En esta mesa se escucha más bien. Tú sacas los temas.',
+      tableTalks: 'Alguien en esta mesa saca los temas. Tú primero escuchas.',
+    },
+    story: {
+      and: 'y',
+      complement: (name: string, other: 'par_coeur' | 'arrive'): string => (other === 'par_coeur' ? `${name} conoce todos los sitios. Tú acabas de llegar.` : `${name} acaba de llegar. Tú conoces todos los sitios.`),
+      answer: (names: string, tag: string, today: boolean): string => (today ? `${names} y tú, hoy: ${tag}.` : `${names} y tú, estos días: ${tag}.`),
+      care: (names: string, you: boolean, value: string): string => {
+        const who = you ? `${names} y tú` : names;
+        const v = you
+          ? { pasa: 'pasáis', cuida: 'cuidáis', prefiere: 'preferís', su: 'vuestro' }
+          : { pasa: 'pasan', cuida: 'cuidan', prefiere: 'prefieren', su: 'su' };
+        switch (value) {
+          case 'quotidien': return `${who} ${v.pasa} a ver a ${v.su} minimoa todos los días. Gente fiable, en principio.`;
+          case 'devance': return `${who} ${v.cuida} de ${v.su} minimoa antes de que tenga hambre. Gente previsora.`;
+          case 'matin': return `${who} ${v.cuida} de ${v.su} minimoa por la mañana. Nadie irá con prisa esta noche.`;
+          case 'journee': return `${who} ${v.cuida} de ${v.su} minimoa durante el día. Gente organizada.`;
+          case 'soir': return `${who} ${v.cuida} de ${v.su} minimoa por la noche. Nadie irá con prisa.`;
+          case 'nourrir': return `${who} ${v.prefiere} darle de comer. Habrá algo para picar.`;
+          case 'jouer': return `${who} ${v.prefiere} jugar con él. Promete.`;
+          case 'sieste': return `${who} ${v.prefiere} la siesta. Una noche tranquila, entonces.`;
+          default: return `${who} ${v.prefiere} los mimos. Una mesa tierna.`;
+        }
+      },
+    },
+    known: {
+      intro: 'Nino lo usa para formar tus mesas. Nunca repite tus respuestas: solo dice lo que tenéis en común.',
+      seances: (n: number): string => (n === 0 ? 'Aún ninguna sesión en los últimos 30 días.' : n === 1 ? '1 sesión en los últimos 30 días.' : `${n} sesiones en los últimos 30 días.`),
+      notYet: 'Nino aún no sabe cómo lo cuidas: hace falta una semana de cuidados.',
+      care: {
+        quotidien: 'Pasas a verlo todos los días.',
+        a_son_heure: 'Pasas a verlo a tu ritmo.',
+        nourrir: 'Sobre todo le das de comer.',
+        jouer: 'Sobre todo juegas con él.',
+        sieste: 'Sobre todo lo pones a dormir la siesta.',
+        calin: 'Sobre todo le das mimos.',
+        un_peu_de_tout: 'Haces un poco de todo con él.',
+        matin: 'Más bien por la mañana.',
+        journee: 'Más bien durante el día.',
+        soir: 'Más bien por la noche.',
+        devance: 'Lo cuidas antes de que tenga hambre.',
+        repond: 'Respondes cuando te necesita.',
+      },
     },
   },
   pt: {
@@ -351,6 +497,52 @@ export const plansText = defineMessages({
       drink: 'Um drink que não acaba: é disso que você gosta.',
       activity: 'Alguma coisa para fazer: é disso que você gosta.',
       early: 'Começa cedo, você volta cedo.',
+      answers: (agreed: number, answered: number): string => `Nesta mesa, hoje responderam como você a ${agreed} de ${answered} perguntas.`,
+      answersHost: (agreed: number, answered: number): string => `Quem publicou este plano respondeu hoje como você a ${agreed} de ${answered} perguntas.`,
+      careDaily: (n: number): string => (n === 1 ? 'Uma pessoa desta mesa visita o minimoa dela todos os dias. Como você.' : `${n} pessoas desta mesa visitam o minimoa delas todos os dias. Como você.`),
+      careAhead: (n: number): string => (n === 1 ? 'Uma pessoa desta mesa cuida do minimoa dela antes de ele ter fome. Como você.' : `${n} pessoas desta mesa cuidam do minimoa delas antes de ele ter fome. Como você.`),
+      hostKnows: 'Quem publicou este plano conhece todos os lugares. Você acabou de chegar. Deve combinar.',
+      hostNew: 'Quem publicou este plano acabou de chegar. Você conhece todos os lugares. Deve combinar.',
+      tableListens: 'Nesta mesa, o pessoal mais escuta. Você puxa os assuntos.',
+      tableTalks: 'Alguém nesta mesa puxa os assuntos. Você escuta primeiro.',
+    },
+    story: {
+      and: 'e',
+      complement: (name: string, other: 'par_coeur' | 'arrive'): string => (other === 'par_coeur' ? `${name} conhece todos os lugares. Você acabou de chegar.` : `${name} acabou de chegar. Você conhece todos os lugares.`),
+      answer: (names: string, tag: string, today: boolean): string => (today ? `${names} e você, hoje: ${tag}.` : `${names} e você, nos últimos dias: ${tag}.`),
+      care: (names: string, you: boolean, value: string): string => {
+        const who = you ? `${names} e você` : names;
+        switch (value) {
+          case 'quotidien': return `${who} visitam o próprio minimoa todos os dias. Gente confiável, ao que parece.`;
+          case 'devance': return `${who} cuidam do próprio minimoa antes de ele ter fome. Gente prevenida.`;
+          case 'matin': return `${who} cuidam do próprio minimoa de manhã. Ninguém vai estar com pressa hoje à noite.`;
+          case 'journee': return `${who} cuidam do próprio minimoa durante o dia. Gente organizada.`;
+          case 'soir': return `${who} cuidam do próprio minimoa à noite. Ninguém vai estar com pressa.`;
+          case 'nourrir': return `${who} preferem dar comida para ele. Vai ter o que beliscar.`;
+          case 'jouer': return `${who} preferem brincar com ele. Promete.`;
+          case 'sieste': return `${who} preferem a soneca. Uma noite tranquila, então.`;
+          default: return `${who} preferem os carinhos. Uma mesa fofa.`;
+        }
+      },
+    },
+    known: {
+      intro: 'Nino usa isso para montar suas mesas. Ele nunca repete suas respostas: só diz o que vocês têm em comum.',
+      seances: (n: number): string => (n === 0 ? 'Nenhuma sessão nos últimos 30 dias ainda.' : n === 1 ? '1 sessão nos últimos 30 dias.' : `${n} sessões nos últimos 30 dias.`),
+      notYet: 'Nino ainda não sabe como você cuida dele: leva uma semana de cuidados.',
+      care: {
+        quotidien: 'Você visita ele todos os dias.',
+        a_son_heure: 'Você visita ele no seu ritmo.',
+        nourrir: 'Você mais dá comida para ele.',
+        jouer: 'Você mais brinca com ele.',
+        sieste: 'Você mais coloca ele para tirar uma soneca.',
+        calin: 'Você mais faz carinho nele.',
+        un_peu_de_tout: 'Você faz um pouco de tudo com ele.',
+        matin: 'Mais de manhã.',
+        journee: 'Mais durante o dia.',
+        soir: 'Mais à noite.',
+        devance: 'Você cuida dele antes de ele ter fome.',
+        repond: 'Você atende quando ele precisa de você.',
+      },
     },
   },
   nl: {
@@ -436,6 +628,53 @@ export const plansText = defineMessages({
       drink: 'Een drankje dat uitloopt: daar hou je van.',
       activity: 'Iets om te doen: daar hou je van.',
       early: 'Het begint vroeg, je bent vroeg thuis.',
+      answers: (agreed: number, answered: number): string => `Aan deze tafel antwoordde men vandaag zoals jij op ${agreed} van de ${answered} vragen.`,
+      answersHost: (agreed: number, answered: number): string => `Wie dit plan plaatste, antwoordde vandaag zoals jij op ${agreed} van de ${answered} vragen.`,
+      careDaily: (n: number): string => (n === 1 ? 'Iemand aan deze tafel kijkt elke dag naar zijn minimoa om. Net als jij.' : `${n} mensen aan deze tafel kijken elke dag naar hun minimoa om. Net als jij.`),
+      careAhead: (n: number): string => (n === 1 ? 'Iemand aan deze tafel zorgt voor zijn minimoa voordat hij honger krijgt. Net als jij.' : `${n} mensen aan deze tafel zorgen voor hun minimoa voordat hij honger krijgt. Net als jij.`),
+      hostKnows: 'Wie dit plan plaatste, kent alle adresjes. Jij woont hier net. Dat zou moeten klikken.',
+      hostNew: 'Wie dit plan plaatste, woont hier net. Jij kent alle adresjes. Dat zou moeten klikken.',
+      tableListens: 'Aan deze tafel wordt vooral geluisterd. Jij begint over iets.',
+      tableTalks: 'Iemand aan deze tafel begint over iets. Jij luistert eerst.',
+    },
+    story: {
+      and: 'en',
+      complement: (name: string, other: 'par_coeur' | 'arrive'): string => (other === 'par_coeur' ? `${name} kent alle adresjes. Jij woont hier net.` : `${name} woont hier net. Jij kent alle adresjes.`),
+      answer: (names: string, tag: string, today: boolean): string => (today ? `${names} en jij, vandaag: ${tag}.` : `${names} en jij, de afgelopen dagen: ${tag}.`),
+      care: (names: string, you: boolean, value: string): string => {
+        const who = you ? `${names} en jij` : names;
+        const hun = you ? 'jullie' : 'hun';
+        switch (value) {
+          case 'quotidien': return `${who} kijken elke dag naar ${hun} minimoa om. Betrouwbare mensen, zo te zien.`;
+          case 'devance': return `${who} zorgen voor ${hun} minimoa voordat hij honger krijgt. Vooruitziende mensen.`;
+          case 'matin': return `${who} zorgen ’s ochtends voor ${hun} minimoa. Niemand heeft vanavond haast.`;
+          case 'journee': return `${who} zorgen overdag voor ${hun} minimoa. Georganiseerde mensen.`;
+          case 'soir': return `${who} zorgen ’s avonds voor ${hun} minimoa. Niemand heeft haast.`;
+          case 'nourrir': return `${who} geven ${hun} minimoa vooral eten. Er komt wat te knabbelen.`;
+          case 'jouer': return `${who} spelen vooral met ${hun} minimoa. Dat belooft wat.`;
+          case 'sieste': return `${who} laten ${hun} minimoa vooral een dutje doen. Een rustige avond dus.`;
+          default: return `${who} geven ${hun} minimoa vooral knuffels. Een lieve tafel.`;
+        }
+      },
+    },
+    known: {
+      intro: 'Nino gebruikt dit om je tafels samen te stellen. Hij herhaalt nooit je antwoorden: hij zegt alleen wat jullie gemeen hebben.',
+      seances: (n: number): string => (n === 0 ? 'Nog geen sessie in de afgelopen 30 dagen.' : n === 1 ? '1 sessie in de afgelopen 30 dagen.' : `${n} sessies in de afgelopen 30 dagen.`),
+      notYet: 'Nino weet nog niet hoe je voor hem zorgt: daar is een week zorg voor nodig.',
+      care: {
+        quotidien: 'Je kijkt elke dag naar hem om.',
+        a_son_heure: 'Je kijkt naar hem om op je eigen tempo.',
+        nourrir: 'Je geeft hem vooral eten.',
+        jouer: 'Je speelt vooral met hem.',
+        sieste: 'Je laat hem vooral een dutje doen.',
+        calin: 'Je geeft hem vooral knuffels.',
+        un_peu_de_tout: 'Je doet van alles een beetje met hem.',
+        matin: 'Vooral ’s ochtends.',
+        journee: 'Vooral overdag.',
+        soir: 'Vooral ’s avonds.',
+        devance: 'Je zorgt voor hem voordat hij honger krijgt.',
+        repond: 'Je reageert als hij je nodig heeft.',
+      },
     },
   },
 });

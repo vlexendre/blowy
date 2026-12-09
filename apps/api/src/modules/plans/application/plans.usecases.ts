@@ -156,14 +156,21 @@ export class PlansUseCases {
     const moment = query.moment ?? 'tonight';
     const now = this.core.now();
     const { others } = await this.cityPlans(viewer, city);
-    const ranked = await this.presenter.rank(viewer, others);
+    const known = await this.presenter.known(viewer, others);
+    const ranked = await this.presenter.rank(viewer, others, known);
     const inMoment = ranked.filter((l) => planMoment(l.plan, now) === moment);
     const ctx = await this.presenter.withFaces(viewer, inMoment, await this.presenter.context(inMoment.flatMap((l) => (l.plan.hostId ? [l.plan.hostId] : []))));
     const plans = inMoment.flatMap((l) => {
       const card = this.presenter.card(viewer, l, ctx);
       return card ? [card] : [];
     });
-    await this.recordShowings(userId, plans);
+    // Le plan mis en avant : le premier de la mise en avant, s'il a une phrase vraie à dire (sinon, rien n'est mis en avant).
+    const top = inMoment[0];
+    const topCard = plans[0];
+    const line = top && topCard && topCard.id === top.plan.id ? await this.presenter.why(viewer, top, locale, known) : null;
+    const featured = line && topCard ? { plan: { ...topCard, featured: true }, line } : null;
+    await this.recordShowings(userId, plans.slice(featured ? 1 : 0));
+    if (featured) await this.recordShowings(userId, [featured.plan], true);
     const zone = city === viewer.city && viewer.zone ? viewer.zone : null;
     return {
       city,
@@ -175,8 +182,8 @@ export class PlansUseCases {
         tonight: others.filter((l) => planMoment(l.plan, now) === 'tonight').length,
         weekend: others.filter((l) => planMoment(l.plan, now) === 'weekend').length,
       },
-      featured: null,
-      plans,
+      featured,
+      plans: featured ? plans.map((p) => (p.id === featured.plan.id ? featured.plan : p)) : plans,
       ...(zone ? { neighbors: await this.neighbors(viewer, zone) } : {}),
       mine: await this.presenter.mine(viewer, await this.myLoaded(viewer), locale),
     };
@@ -639,7 +646,7 @@ export class PlansUseCases {
       const card = this.presenter.card(viewer, first, ctx);
       if (card) {
         await this.recordShowings(userId, [card]);
-        tonight = { plan: card, why: this.presenter.why(viewer, first, locale), others: tonightPlans.length - 1 };
+        tonight = { plan: card, why: await this.presenter.why(viewer, first, locale), others: tonightPlans.length - 1 };
       }
     }
     const today = this.core.today();

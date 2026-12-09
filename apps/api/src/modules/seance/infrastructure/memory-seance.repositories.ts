@@ -38,6 +38,13 @@ export class MemorySeanceAnswersRepository implements SeanceAnswersRepository {
     for (const a of this.db.seanceAnswers.values()) if (a.userId === userId && a.day >= from && a.day <= to) out.set(a.day, (out.get(a.day) ?? 0) + 1);
     return out;
   }
+  async listForUsers(userIds: readonly string[], from: Day, to: Day): Promise<SeanceAnswerRecord[]> {
+    const ids = new Set(userIds);
+    return [...this.db.seanceAnswers.values()].filter((a) => ids.has(a.userId) && a.day >= from && a.day <= to).map((a) => ({ ...a }));
+  }
+  async deleteForUser(userId: string): Promise<void> {
+    for (const [k, a] of [...this.db.seanceAnswers]) if (a.userId === userId) this.db.seanceAnswers.delete(k);
+  }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     let n = 0;
     for (const [k, a] of [...this.db.seanceAnswers]) {
@@ -73,6 +80,13 @@ export class MemoryCareDaysRepository implements CareDaysRepository {
   }
   async list(userId: string, from: Day, to: Day): Promise<(CareDayCounts & { day: Day })[]> {
     return [...this.db.careDays.values()].filter((c) => c.userId === userId && c.day >= from && c.day <= to).map(({ userId: _u, ...c }) => ({ ...c }));
+  }
+  async listForUsers(userIds: readonly string[], from: Day, to: Day): Promise<(CareDayCounts & { day: Day; userId: string })[]> {
+    const ids = new Set(userIds);
+    return [...this.db.careDays.values()].filter((c) => ids.has(c.userId) && c.day >= from && c.day <= to).map((c) => ({ ...c }));
+  }
+  async deleteForUser(userId: string): Promise<void> {
+    for (const [k, c] of [...this.db.careDays]) if (c.userId === userId) this.db.careDays.delete(k);
   }
   async purgeBefore(day: Day, limit: number): Promise<number> {
     let n = 0;

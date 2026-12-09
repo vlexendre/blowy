@@ -263,4 +263,5 @@ export interface TasteAnswersRepository {
   /** Crée ou remplace (une réponse par personne et question). */
   put(answers: readonly TasteAnswerRecord[]): Promise<void>;
   listForUser(userId: string): Promise<TasteAnswerRecord[]>;
+  listForUsers(userIds: readonly string[]): Promise<TasteAnswerRecord[]>;
 }

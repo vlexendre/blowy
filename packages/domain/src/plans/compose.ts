@@ -1,8 +1,9 @@
 /**
- * La mise en avant des plans par le minimoa (docs/adr/0001-plans.md §8 et C4), version du lot 1 : un score entier,
- * déterministe, qui range sans jamais exclure. Termes : proximité, urgence (un plan à une personne de sa confirmation ;
- * une personne protégée qui attend, montré d'abord aux personnes protégées), goûts de sortie ↔ plan. L'affinité entre
- * personnes (séances, soins) arrive avec le lot 2. Égalités : `unitFromSeed(viewer|plan|jour)`. Pur.
+ * La mise en avant des plans par le minimoa (docs/adr/0001-plans.md §8 et C4) : un score entier, déterministe, qui
+ * range sans jamais exclure. Termes : goûts de sortie ↔ plan (0 à 25), tablée (moyenne de `pairAffinity` avec les places
+ * actives × 0,4 : 0 à 40), proximité, urgence (un plan à une personne de sa confirmation ; une personne protégée qui
+ * attend, montré d'abord aux personnes protégées). Égalités : `unitFromSeed(viewer|plan|jour)`. Pur. La série n'entre
+ * nulle part.
  */
 import type { Day } from '../days';
 import { type Gender, unitFromSeed } from '../vision';
@@ -16,8 +17,10 @@ export const RANK_POINTS = {
   almost: 20,
   /** Une personne protégée attend, et qui regarde est protégée. */
   protectedWaiting: 20,
-  /** Un goût de sortie qui va avec le plan (type de lieu, heure). */
+  /** Chacun des 5 goûts de sortie qui va avec le plan (type de lieu, heure, ce qui manque à la tablée, qui pose). */
   taste: 5,
+  /** Part de l'affinité moyenne avec la tablée (0 à 100) : 0 à 40 points. */
+  tableShare: 0.4,
 } as const;
 
 /** Lieux « pour un verre » (goût `envie: verre`) ; les autres vont avec `activite`. */
@@ -39,20 +42,57 @@ export interface RankPlan {
   /** Heure de début, en minutes depuis minuit, heure du lieu. */
   localStartMinutes: number;
   minTable: MinTable;
-  seats: readonly { gender: Gender; status: SeatStatus }[];
+  seats: readonly { gender: Gender; status: SeatStatus; host?: boolean; tastes?: Readonly<Record<string, string>> }[];
+  /** Affinité moyenne (0 à 100) de qui regarde avec les places actives (`pairAffinity`) ; absente : 0 point. */
+  tableAffinity?: number;
+}
+
+/** Les goûts de sortie qui vont avec le plan (au plus 5, un par question). */
+export type TasteMatch = 'envie' | 'fin' | 'table' | 'quartier' | 'curiosite';
+
+export interface PlanTerms {
+  taste: number;
+  tastes: TasteMatch[];
+  table: number;
+  proximity: number;
+  almost: number;
+  protectedWaiting: number;
+}
+
+/** Les termes du score, un par un (le « pourquoi » dit celui qui pèse le plus). */
+export function planTerms(viewer: RankViewer, plan: RankPlan): PlanTerms {
+  const active = plan.seats.filter((s) => isActiveSeat(s.status));
+  const t = viewer.tastes;
+  const tastes: TasteMatch[] = [];
+  const drink = DRINK_KINDS.includes(plan.kind);
+  if ((t.envie === 'verre' && drink) || (t.envie === 'activite' && !drink)) tastes.push('envie');
+  const early = plan.localStartMinutes < EARLY_START_MINUTES;
+  if ((t.fin === 'tot' && early) || (t.fin === 'on_verra' && !early)) tastes.push('fin');
+  // Ce qui manque à la tablée : qui lance les sujets là où tout le monde écoute, et l'inverse.
+  const seated = active.filter((s) => s.tastes?.table);
+  if (seated.length > 0) {
+    const launchers = seated.filter((s) => s.tastes?.table === 'lance').length;
+    if ((t.table === 'lance' && launchers === 0) || (t.table === 'ecoute' && launchers > 0)) tastes.push('table');
+  }
+  const host = active.find((s) => s.host);
+  if (host?.tastes) {
+    if ((t.quartier === 'arrive' && host.tastes.quartier === 'par_coeur') || (t.quartier === 'par_coeur' && host.tastes.quartier === 'arrive')) tastes.push('quartier');
+    if (t.curiosite && host.tastes.curiosite === t.curiosite) tastes.push('curiosite');
+  }
+  return {
+    taste: tastes.length * RANK_POINTS.taste,
+    tastes,
+    table: Math.round(Math.max(0, Math.min(100, plan.tableAffinity ?? 0)) * RANK_POINTS.tableShare),
+    proximity: RANK_POINTS.proximity[plan.band],
+    almost: active.length === plan.minTable - 1 ? RANK_POINTS.almost : 0,
+    protectedWaiting: isProtected(viewer.gender) && active.filter((s) => isProtected(s.gender)).length === 1 ? RANK_POINTS.protectedWaiting : 0,
+  };
 }
 
 /** Score d'un plan pour quelqu'un (plus haut = montré d'abord). */
 export function planScore(viewer: RankViewer, plan: RankPlan): number {
-  const active = plan.seats.filter((s) => isActiveSeat(s.status));
-  let score = RANK_POINTS.proximity[plan.band];
-  if (active.length === plan.minTable - 1) score += RANK_POINTS.almost;
-  if (isProtected(viewer.gender) && active.filter((s) => isProtected(s.gender)).length === 1) score += RANK_POINTS.protectedWaiting;
-  const drink = DRINK_KINDS.includes(plan.kind);
-  if ((viewer.tastes.envie === 'verre' && drink) || (viewer.tastes.envie === 'activite' && !drink)) score += RANK_POINTS.taste;
-  const early = plan.localStartMinutes < EARLY_START_MINUTES;
-  if ((viewer.tastes.fin === 'tot' && early) || (viewer.tastes.fin === 'on_verra' && !early)) score += RANK_POINTS.taste;
-  return score;
+  const t = planTerms(viewer, plan);
+  return t.taste + t.table + t.proximity + t.almost + t.protectedWaiting;
 }
 
 /** Tous les plans reçus, rangés pour `viewer` (aucun n'est retiré). */

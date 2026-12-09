@@ -631,4 +631,10 @@ export class SupabaseTasteAnswersRepository implements TasteAnswersRepository {
     check(error, 'taste_answers.listForUser');
     return (data ?? []).map(tasteFromRow);
   }
+  async listForUsers(userIds: readonly string[]): Promise<TasteAnswerRecord[]> {
+    if (userIds.length === 0) return [];
+    const { data, error } = await this.table.select('*').in('user_id', [...userIds]);
+    check(error, 'taste_answers.listForUsers');
+    return (data ?? []).map(tasteFromRow);
+  }
 }

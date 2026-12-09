@@ -124,6 +124,7 @@ import {
   PublicPlanZ,
   type SeanceAnswersBody,
   SeanceResultZ,
+  MeKnownZ,
   type TastesBody,
   TastesZ,
   plansRoutes,
@@ -456,6 +457,10 @@ export function createApiClient(opts: ApiClientOptions) {
     seance: {
       get: () => call('GET', seanceRoutes.seance(), DailySeanceZ),
       answer: (body: SeanceAnswersBody) => call('POST', seanceRoutes.seanceAnswers(), SeanceResultZ, body),
+      /** Moi › « Ce que Nino sait de toi ». */
+      known: () => call('GET', seanceRoutes.meKnown(), MeKnownZ),
+      /** « Repartir de zéro ». */
+      forget: () => call('DELETE', seanceRoutes.meKnown(), MeKnownZ),
     },
     groups: {
       list: () => call('GET', groupRoutes.groups(), GroupsZ),

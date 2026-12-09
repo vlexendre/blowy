@@ -348,4 +348,8 @@ export class MemoryTasteAnswersRepository implements TasteAnswersRepository {
   async listForUser(userId: string): Promise<TasteAnswerRecord[]> {
     return [...this.db.tasteAnswers.values()].filter((a) => a.userId === userId).map(copy);
   }
+  async listForUsers(userIds: readonly string[]): Promise<TasteAnswerRecord[]> {
+    const ids = new Set(userIds);
+    return [...this.db.tasteAnswers.values()].filter((a) => ids.has(a.userId)).map(copy);
+  }
 }

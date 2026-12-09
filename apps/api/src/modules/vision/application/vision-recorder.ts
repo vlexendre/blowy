@@ -38,6 +38,12 @@ export class VisionRecorder implements VisionSignals, VisionReader {
     return this.refresh(userId);
   }
 
+  /** « Repartir de zéro » : les observations d'une source sont oubliées, le profil recalculé. */
+  async forget(userId: string, source: VisionSignal['source']): Promise<void> {
+    await this.store.removeSource(userId, source);
+    await this.refresh(userId);
+  }
+
   /** Profil recalculé à l'instant présent, sans l'enregistrer. */
   async current(userId: string): Promise<VisionSnapshot> {
     const signals = await this.store.listSignals(userId, SIGNAL_WINDOW);

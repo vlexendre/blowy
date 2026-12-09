@@ -7,13 +7,18 @@
  */
 import { createHmac } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { plansText } from '@blowy/content';
+import { cheminText, plansText } from '@blowy/content';
 import type { MyPlan, PlanCard, PlanDetail, PlanMessage, PlanSeat, PublicPet } from '@blowy/contract';
 import {
   type DistanceBand,
   type Locale,
   type PlanMoment,
   RANK_POINTS,
+  type RankPlan,
+  type RankViewer,
+  planTerms,
+  tableStoryFacts,
+  todayAgreement,
   chatErasesAt,
   chatOpen,
   distanceBand,
@@ -36,6 +41,7 @@ import type { Profile } from '../../me/ports';
 import { livePet, moodForShape } from '../../pets/application/pet-catch-up';
 import { toPublicPet } from '../../pets/interface/pet.presenter';
 import type { PlanMessageRecord, PlanSeatRecord } from '../ports';
+import { type KnownPerson, PlanAffinities } from '../application/plan-affinities';
 import { type LoadedPlan, type PlanViewer, PlansCore } from '../application/plans-core';
 
 /** Ce qu'il faut pour écrire des cartes : minimoas des places et de qui pose. */
@@ -75,6 +81,7 @@ export class PlanPresenter {
     @Inject(AvatarBlurs) private readonly blurs: AvatarBlurs,
     @Inject(STORAGE) private readonly storage: Storage,
     @Inject(IMAGES) private readonly images: ImageProcessor,
+    @Inject(PlanAffinities) private readonly affinities: PlanAffinities,
   ) {}
 
   /** Minimoas publics des personnes données (qui pose, places). */
@@ -155,38 +162,122 @@ export class PlanPresenter {
     return localClock(new Date(loaded.plan.startsAt), loaded.plan.timezone).weekday >= SATURDAY ? 'weekend' : 'tonight';
   }
 
-  /** Ordre de mise en avant pour `viewer` (lot 1 : goûts, proximité, urgence) ; aucun plan n'est retiré. */
-  async rank(viewer: PlanViewer, loaded: readonly LoadedPlan[]): Promise<LoadedPlan[]> {
-    const seated = [...new Set(loaded.flatMap((l) => tableOf(l.seats).map((s) => s.userId)))];
-    const profiles = await this.core.profiles.findByIds(seated);
-    const genderOf = new Map(profiles.map((p) => [p.id, p.gender]));
-    const items = loaded.map((l) => ({
+  /** Ce que sait le minimoa de `viewer` et des places actives des plans donnés (une lecture en lot). */
+  async known(viewer: PlanViewer, loaded: readonly LoadedPlan[]): Promise<Map<string, KnownPerson>> {
+    return this.affinities.load([viewer.profile.id, ...loaded.flatMap((l) => tableOf(l.seats).map((s) => s.userId))]);
+  }
+
+  /** Forme d'un plan pour le domaine (`planTerms`, `rankPlans`). */
+  private rankItem(viewer: PlanViewer, l: LoadedPlan, genderOf: ReadonlyMap<string, Profile['gender']>, known: ReadonlyMap<string, KnownPerson>): RankPlan {
+    const active = tableOf(l.seats);
+    const today = this.core.today();
+    return {
       id: l.plan.id,
-      loaded: l,
       kind: l.place.kind,
       band: this.band(viewer, l),
       localStartMinutes: localClock(new Date(l.plan.startsAt), l.plan.timezone).minutes,
       minTable: l.plan.minTable,
-      seats: tableOf(l.seats).flatMap((s) => {
+      seats: active.flatMap((s) => {
         const gender = genderOf.get(s.userId);
-        return gender ? [{ gender, status: s.status }] : [];
+        return gender ? [{ gender, status: s.status, host: s.role === 'host', tastes: known.get(s.userId)?.tastes ?? {} }] : [];
       }),
-    }));
-    return rankPlans({ userId: viewer.profile.id, gender: viewer.profile.gender, tastes: viewer.tastes }, items, this.core.today()).map((x) => x.loaded);
+      tableAffinity: this.affinities.meanAffinity(known, viewer.profile.id, active.map((s) => s.userId), today) ?? 0,
+    };
   }
 
-  /** « Pourquoi Nino te le montre » : la phrase du terme qui pèse le plus, née d'un fait (jamais un genre). */
-  why(viewer: PlanViewer, loaded: LoadedPlan, locale: Locale): string | null {
+  private rankViewer(viewer: PlanViewer): RankViewer {
+    return { userId: viewer.profile.id, gender: viewer.profile.gender, tastes: viewer.tastes };
+  }
+
+  /** Ordre de mise en avant pour `viewer` (goûts, tablée, proximité, urgence) ; aucun plan n'est retiré. */
+  async rank(viewer: PlanViewer, loaded: readonly LoadedPlan[], known?: Map<string, KnownPerson>): Promise<LoadedPlan[]> {
+    const seated = [...new Set(loaded.flatMap((l) => tableOf(l.seats).map((s) => s.userId)))];
+    const [profiles, k] = await Promise.all([this.core.profiles.findByIds(seated), known ? Promise.resolve(known) : this.known(viewer, loaded)]);
+    const genderOf = new Map(profiles.map((p) => [p.id, p.gender]));
+    const items = loaded.map((l) => ({ ...this.rankItem(viewer, l, genderOf, k), loaded: l }));
+    return rankPlans(this.rankViewer(viewer), items, this.core.today()).map((x) => x.loaded);
+  }
+
+  /**
+   * « Pourquoi Nino te le montre » : la phrase du terme qui pèse le plus, née d'un fait vrai. Avant confirmation, jamais
+   * de prénom ni de réponse : des comptes seulement ; jamais un genre (l'urgence « personne protégée » n'est pas dite).
+   */
+  async why(viewer: PlanViewer, loaded: LoadedPlan, locale: Locale, known?: Map<string, KnownPerson>): Promise<string | null> {
     const t = plansText.in(locale).why;
-    const active = tableOf(loaded.seats).length;
-    if (active === loaded.plan.minTable - 1) return t.almost;
-    const band = this.band(viewer, loaded);
-    if (RANK_POINTS.proximity[band] >= RANK_POINTS.proximity.quartier) return t.near;
-    const drink = ['bar', 'bistrot', 'cafe', 'restaurant'].includes(loaded.place.kind);
-    if (viewer.tastes.envie === 'verre' && drink) return t.drink;
-    if (viewer.tastes.envie === 'activite' && !drink) return t.activity;
-    if (viewer.tastes.fin === 'tot' && localClock(new Date(loaded.plan.startsAt), loaded.plan.timezone).minutes < 20 * 60) return t.early;
+    const k = known ?? (await this.known(viewer, [loaded]));
+    const active = tableOf(loaded.seats);
+    const profiles = await this.core.profiles.findByIds(active.map((s) => s.userId));
+    const terms = planTerms(this.rankViewer(viewer), this.rankItem(viewer, loaded, new Map(profiles.map((p) => [p.id, p.gender])), k));
+    const me = viewer.profile.id;
+    const others = active.filter((s) => s.userId !== me);
+    const mine = k.get(me);
+    const tablePhrase = (): string | null => {
+      if (!mine || others.length === 0) return null;
+      const today = this.core.today();
+      const agree = todayAgreement(mine.answers, others.map((o) => k.get(o.userId)?.answers ?? []), today);
+      if (agree.agreed >= 3) return others.length === 1 && others[0]?.role === 'host' ? t.answersHost(agree.agreed, agree.answered) : t.answers(agree.agreed, agree.answered);
+      if (mine.care.rythme === 'quotidien') {
+        const n = others.filter((o) => k.get(o.userId)?.care.rythme === 'quotidien').length;
+        if (n > 0) return t.careDaily(n);
+      }
+      if (mine.care.attention === 'devance') {
+        const n = others.filter((o) => k.get(o.userId)?.care.attention === 'devance').length;
+        if (n > 0) return t.careAhead(n);
+      }
+      return null;
+    };
+    const tastePhrase = (): string | null => {
+      if (terms.tastes.includes('quartier')) return viewer.tastes.quartier === 'arrive' ? t.hostKnows : t.hostNew;
+      if (terms.tastes.includes('table')) return viewer.tastes.table === 'lance' ? t.tableListens : t.tableTalks;
+      if (terms.tastes.includes('envie')) return viewer.tastes.envie === 'verre' ? t.drink : t.activity;
+      if (terms.tastes.includes('fin') && viewer.tastes.fin === 'tot') return t.early;
+      return null;
+    };
+    const candidates: [number, () => string | null][] = [
+      [terms.almost, () => t.almost],
+      [terms.table, tablePhrase],
+      [terms.taste, tastePhrase],
+      [terms.proximity >= RANK_POINTS.proximity.quartier ? terms.proximity : 0, () => t.near],
+    ];
+    const ordered = candidates.map((c, i) => ({ w: c[0], phrase: c[1], i })).filter((c) => c.w > 0).sort((a, b) => b.w - a.w || a.i - b.i);
+    for (const c of ordered) {
+      const phrase = c.phrase();
+      if (phrase) return phrase;
+    }
     return null;
+  }
+
+  /**
+   * L'histoire de la tablée (C4) : pour une place confirmée d'un plan confirmé, trois phrases au plus, nées de faits
+   * partagés par deux personnes au moins de la tablée confirmée. Prénoms des places confirmées seulement.
+   */
+  async story(viewer: PlanViewer, loaded: LoadedPlan, locale: Locale): Promise<string[]> {
+    const me = viewer.profile.id;
+    if (loaded.plan.status !== 'confirmed' || this.core.mySeat(loaded, me)?.status !== 'confirmed') return [];
+    const confirmed = loaded.seats.filter((s) => s.status === 'confirmed');
+    const visible = await this.core.audience.visibleIds(me, confirmed.map((s) => s.userId).filter((id) => id !== me), 'table');
+    const members = confirmed.filter((s) => s.userId === me || visible.has(s.userId));
+    if (members.length < 2) return [];
+    const today = this.core.today();
+    const [known, profiles] = await Promise.all([this.affinities.load(members.map((s) => s.userId), today), this.core.profiles.findByIds(members.map((s) => s.userId))]);
+    const storyMembers = await Promise.all(
+      members.map(async (s) => {
+        const k = known.get(s.userId);
+        return { userId: s.userId, tastes: k?.tastes ?? {}, tags: await this.affinities.tagsOf(k?.answers ?? []), care: k?.care ?? { rythme: null, geste: null, moment: null, attention: null } };
+      }),
+    );
+    const t = plansText.in(locale).story;
+    const tags = cheminText.in(locale).tags as Readonly<Record<string, string>>;
+    const nameOf = new Map(profiles.map((p) => [p.id, p.displayName]));
+    const names = (ids: readonly string[]): string => {
+      const list = ids.map((id) => nameOf.get(id) ?? '').filter(Boolean);
+      return list.length <= 1 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} ${t.and} ${list[list.length - 1]}`;
+    };
+    return tableStoryFacts(me, storyMembers, today).flatMap((f) => {
+      if (f.kind === 'complement') return [t.complement(names(f.others), f.trait)];
+      if (f.kind === 'answer') return tags[f.tag] ? [t.answer(names(f.others), tags[f.tag]!, f.today)] : [];
+      return [t.care(names(f.others), f.withViewer, f.value)];
+    });
   }
 
   card(viewer: Pick<PlanViewer, 'home'>, loaded: LoadedPlan, ctx: CardContext): PlanCard | null {
@@ -304,8 +395,8 @@ export class PlanPresenter {
       my,
       seats,
       venue: knowsVenue ? { name: place.name, kind: place.kind, street: place.street, point: { latitude: place.lat, longitude: place.lng } } : null,
-      why: my === 'none' ? this.why(viewer, loaded, locale) : null,
-      story: [],
+      why: my === 'none' ? await this.why(viewer, loaded, locale) : null,
+      story: await this.story(viewer, loaded, locale),
       tour,
       chat: confirmedSeat ? { erasesAt: chatErasesAt(plan.localDay, plan.timezone), unread } : null,
       shareUrl: plan.shareCode ? `${this.core.env.webUrl.replace(/\/$/, '')}/p/${plan.shareCode}` : null,

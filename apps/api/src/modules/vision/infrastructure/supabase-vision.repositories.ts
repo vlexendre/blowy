@@ -153,6 +153,11 @@ export class SupabaseVisionStore implements VisionStore {
     await this.addSignals(userId, signals);
   }
 
+  async removeSource(userId: string, source: VisionSignal['source']): Promise<void> {
+    const { error } = await this.client.from('vision_signals').delete().eq('user_id', userId).eq('source', source);
+    check(error, 'oubli des observations de vision');
+  }
+
   async saveSnapshot(s: VisionSnapshot): Promise<void> {
     const { error } = await this.client
       .from('vision_profiles')

@@ -5,3 +5,6 @@ export * from './safety';
 export * from './title';
 export * from './city';
 export * from './compose';
+export * from './care-style';
+export * from './affinity';
+export * from './story';
