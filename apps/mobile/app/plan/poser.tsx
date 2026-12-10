@@ -57,6 +57,7 @@ export default function PoseScreen() {
   const [pName, setPName] = useState('');
   const [pKind, setPKind] = useState<PlaceKind | null>(null);
   const [pStreet, setPStreet] = useState('');
+  const [pPostcode, setPPostcode] = useState('');
   const [pNote, setPNote] = useState('');
   const [timeSheet, setTimeSheet] = useState(false);
   const [q, setQ] = useState('');
@@ -98,7 +99,7 @@ export default function PoseScreen() {
       // Le point : la position du téléphone si l'accès est donné, sinon le centre de ta zone (l'équipe le vérifie).
       const point = (await currentPosition()) ?? me?.identity.location.zone?.center ?? null;
       if (!point) return;
-      propose.mutate({ name: pName.trim(), kind: pKind, point, ...(pStreet.trim().length >= 2 ? { street: pStreet.trim() } : {}), ...(pNote.trim() ? { note: pNote.trim() } : {}) });
+      propose.mutate({ name: pName.trim(), kind: pKind, point, ...(pStreet.trim().length >= 2 ? { street: pStreet.trim() } : {}), ...(/^\d{5}$/.test(pPostcode) ? { postcode: pPostcode } : {}), ...(pNote.trim() ? { note: pNote.trim() } : {}) });
     };
     const limited = propose.error instanceof ApiError && propose.error.code === 'rate_limited';
     return (
@@ -114,6 +115,17 @@ export default function PoseScreen() {
               <TextField label={t.poser.proposeName} value={pName} onChangeText={setPName} maxLength={80} />
               <ChipChoice label={t.poser.proposeKind} options={PLACE_KINDS.map((k) => ({ key: k, label: t.kind[k] }))} selected={pKind} onSelect={setPKind} />
               <TextField label={t.poser.proposeStreet} value={pStreet} onChangeText={setPStreet} maxLength={120} />
+              {/* Code postal (France entière) : 5 chiffres ; le refus du serveur (manquant, trop loin) s'affiche tel quel. */}
+              <TextField
+                label={t.poser.proposePostcode}
+                value={pPostcode}
+                onChangeText={(v) => setPPostcode(v.replace(/\D/g, '').slice(0, 5))}
+                keyboardType="number-pad"
+                inputMode="numeric"
+                textContentType="postalCode"
+                autoComplete="postal-code"
+                maxLength={5}
+              />
               <NoteField label={t.poser.proposeNote} value={pNote} onChangeText={setPNote} maxLength={200} />
               <TrustLine text={t.poser.placesTrust} />
               {propose.isError ? <Banner tone="error" text={limited ? t.poser.proposeLimit : errorText(propose.error, t.poser.error)} onClose={() => propose.reset()} /> : null}
