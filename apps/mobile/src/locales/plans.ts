@@ -485,6 +485,10 @@ export const plans = messages({
     },
     /** Onglet Chats (V7-Chats) : les plans en cours au-dessus des liens. */
     chats: {
+      aToiBubble: (name: string): string => `${name} t’a répondu. À toi !`,
+      aToiReply: 'Répondre',
+      aToiLead: (n: number): string => `${n} messages`,
+      aToiA11y: (name: string, unread: number, time: string, msg: string, from: string): string => [`${name}, à toi de répondre`, unread > 1 ? `${unread} messages non lus` : unread === 1 ? 'Un message non lu' : '', time ? `${time} : ${msg}` : msg, from, 'Répondre'].filter(Boolean).join('. '),
       heading: 'CHATS',
       unread: (n: number): string => `${n} ${plural(n, { one: 'non lu', other: 'non lus' })}`,
       title: 'Chats des plans',
@@ -937,6 +941,10 @@ export const plans = messages({
       done: 'Done',
     },
     chats: {
+      aToiBubble: (name: string): string => `${name} replied. Your turn!`,
+      aToiReply: 'Reply',
+      aToiLead: (n: number): string => `${n} messages`,
+      aToiA11y: (name: string, unread: number, time: string, msg: string, from: string): string => [`${name}, your turn to reply`, unread > 1 ? `${unread} unread messages` : unread === 1 ? 'One unread message' : '', time ? `${time}: ${msg}` : msg, from, 'Reply'].filter(Boolean).join('. '),
       heading: 'CHATS',
       unread: (n: number): string => `${n} unread`,
       title: 'Plan chats',
@@ -1387,6 +1395,10 @@ export const plans = messages({
       done: 'Listo',
     },
     chats: {
+      aToiBubble: (name: string): string => `${name} te ha respondido. ¡Te toca!`,
+      aToiReply: 'Responder',
+      aToiLead: (n: number): string => `${n} mensajes`,
+      aToiA11y: (name: string, unread: number, time: string, msg: string, from: string): string => [`${name}, te toca responder`, unread > 1 ? `${unread} mensajes sin leer` : unread === 1 ? 'Un mensaje sin leer' : '', time ? `${time}: ${msg}` : msg, from, 'Responder'].filter(Boolean).join('. '),
       heading: 'CHATS',
       unread: (n: number): string => `${n} sin leer`,
       title: 'Chats de los planes',
@@ -1837,6 +1849,10 @@ export const plans = messages({
       done: 'Pronto',
     },
     chats: {
+      aToiBubble: (name: string): string => `${name} te respondeu. Sua vez!`,
+      aToiReply: 'Responder',
+      aToiLead: (n: number): string => `${n} mensagens`,
+      aToiA11y: (name: string, unread: number, time: string, msg: string, from: string): string => [`${name}, sua vez de responder`, unread > 1 ? `${unread} mensagens não lidas` : unread === 1 ? 'Uma mensagem não lida' : '', time ? `${time}: ${msg}` : msg, from, 'Responder'].filter(Boolean).join('. '),
       heading: 'CHATS',
       unread: (n: number): string => `${n} ${n === 1 ? 'não lida' : 'não lidas'}`,
       title: 'Chats dos planos',
@@ -2287,6 +2303,10 @@ export const plans = messages({
       done: 'Klaar',
     },
     chats: {
+      aToiBubble: (name: string): string => `${name} heeft geantwoord. Jij bent!`,
+      aToiReply: 'Antwoorden',
+      aToiLead: (n: number): string => `${n} berichten`,
+      aToiA11y: (name: string, unread: number, time: string, msg: string, from: string): string => [`${name}, jij bent aan de beurt`, unread > 1 ? `${unread} ongelezen berichten` : unread === 1 ? 'Eén ongelezen bericht' : '', time ? `${time}: ${msg}` : msg, from, 'Antwoorden'].filter(Boolean).join('. '),
       heading: 'CHATS',
       unread: (n: number): string => `${n} ongelezen`,
       title: 'Planchats',

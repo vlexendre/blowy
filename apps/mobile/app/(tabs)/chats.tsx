@@ -6,6 +6,7 @@
  */
 
 import {
+  ATurnCard,
   Appear,
   Banner,
   EmptyState,
@@ -112,7 +113,11 @@ export default function ChatsScreen() {
                     confirmed={confirmed}
                     tint={p.place.kind}
                     onPress={() =>
-                      router.push(confirmed ? { pathname: '/plan/[id]/chat', params: { id: p.id } } : { pathname: '/plan/[id]', params: { id: p.id } })
+                      router.push(
+                        confirmed
+                          ? { pathname: '/plan/[id]/chat', params: { id: p.id } }
+                          : { pathname: '/plan/[id]', params: { id: p.id } },
+                      )
                     }
                     accessibilityLabel={plansText.chats.rowA11y(
                       p.title,
@@ -166,35 +171,77 @@ export default function ChatsScreen() {
           <LinkList>
             {list.map((l, i) => (
               <Appear key={l.id} once={`chats:${l.id}`} delay={staggerDelay(i)}>
-                <LinkRow
-                  link={l}
-                  timeLabel={l.lastMessage ? timeLabel(l.lastMessage.at, now) : undefined}
-                  emptyPreview={t.emptyPreview}
-                  mood={l.warmth === 'moment' || l.warmth === 'endormi' ? { warmth: l.warmth, label: t.mood[l.warmth] } : undefined}
-                  newLabel={isNewLink(l, now) ? t.isNew : undefined}
-                  noteLabel={
-                    l.originPlan
-                      ? plansText.chats.metAt(formatDate(`${l.originPlan.localDay}T12:00:00Z`, { weekday: 'long' }))
-                      : isNewLink(l, now)
-                        ? t.introducedBy(l.myPet.name)
+                {isMyTurn(l) && l.status === 'active' ? (
+                  // Carte « À toi » : le lien où c'est ton tour (V7-Chats, 1796901770-b105) ; les autres restent sobres.
+                  (() => {
+                    const time = l.lastMessage ? timeLabel(l.lastMessage.at, now) : '';
+                    const msg = l.lastMessage?.preview ?? t.emptyPreview;
+                    const from = l.originPlan
+                      ? plansText.chats.metAt(
+                          formatDate(`${l.originPlan.localDay}T12:00:00Z`, { weekday: 'long' }),
+                        )
+                      : t.introducedBy(l.myPet.name);
+                    return (
+                      <ATurnCard
+                        name={l.other.displayName}
+                        avatarUrl={l.other.avatarUrl}
+                        theirPet={l.other.pet}
+                        mySpecies={l.myPet.species}
+                        bubble={plansText.chats.aToiBubble(l.other.displayName)}
+                        time={time}
+                        lead={l.unread > 1 ? plansText.chats.aToiLead(l.unread) : null}
+                        message={msg}
+                        provenance={from}
+                        replyLabel={plansText.chats.aToiReply}
+                        accessibilityLabel={plansText.chats.aToiA11y(
+                          l.other.displayName,
+                          l.unread,
+                          time,
+                          msg,
+                          from,
+                        )}
+                        onPress={() => {
+                          prefetch(l.id);
+                          router.push(`/link/${l.id}`);
+                        }}
+                      />
+                    );
+                  })()
+                ) : (
+                  <LinkRow
+                    link={l}
+                    timeLabel={l.lastMessage ? timeLabel(l.lastMessage.at, now) : undefined}
+                    emptyPreview={t.emptyPreview}
+                    mood={
+                      l.warmth === 'moment' || l.warmth === 'endormi'
+                        ? { warmth: l.warmth, label: t.mood[l.warmth] }
                         : undefined
-                  }
-                  previewAuthor={
-                    l.lastMessage?.author === 'my_pet'
-                      ? `${l.myPet.name} :`
-                      : l.lastMessage?.author === 'other_pet'
-                        ? `${l.other.pet.name} :`
-                        : undefined
-                  }
-                  streak={0}
-                  streakUnit={t.streakUnit}
-                  turnLabel={isMyTurn(l) ? t.turn : undefined}
-                  highlight={isMyTurn(l)}
-                  onPress={() => {
-                    prefetch(l.id);
-                    router.push(`/link/${l.id}`);
-                  }}
-                />
+                    }
+                    newLabel={isNewLink(l, now) ? t.isNew : undefined}
+                    noteLabel={
+                      l.originPlan
+                        ? plansText.chats.metAt(
+                            formatDate(`${l.originPlan.localDay}T12:00:00Z`, { weekday: 'long' }),
+                          )
+                        : isNewLink(l, now)
+                          ? t.introducedBy(l.myPet.name)
+                          : undefined
+                    }
+                    previewAuthor={
+                      l.lastMessage?.author === 'my_pet'
+                        ? `${l.myPet.name} :`
+                        : l.lastMessage?.author === 'other_pet'
+                          ? `${l.other.pet.name} :`
+                          : undefined
+                    }
+                    streak={0}
+                    streakUnit={t.streakUnit}
+                    onPress={() => {
+                      prefetch(l.id);
+                      router.push(`/link/${l.id}`);
+                    }}
+                  />
+                )}
               </Appear>
             ))}
           </LinkList>
@@ -204,7 +251,9 @@ export default function ChatsScreen() {
         <EncounterHistory
           title={voisins.history}
           collapsible
-          entries={history.items.map((item) => historyEntry(item, (linkId) => router.push(`/link/${linkId}`)))}
+          entries={history.items.map((item) =>
+            historyEntry(item, (linkId) => router.push(`/link/${linkId}`)),
+          )}
           moreLabel={rencontresText.history.more}
           onMore={history.hasNextPage ? () => void history.fetchNextPage() : undefined}
           loadingMore={history.isFetchingNextPage}

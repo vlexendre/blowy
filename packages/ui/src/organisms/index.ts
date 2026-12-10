@@ -102,6 +102,7 @@ export { SouvenirTiles, type SouvenirTile, type SouvenirTilesProps } from './Sou
 export { NinoQuestionCard, type NinoQuestionCardProps } from './NinoQuestionCard';
 export { SouvenirCard, type SouvenirCardProps } from './SouvenirCard';
 export { RecapCard, type RecapCardProps, RecapPager, type RecapPagerProps } from './RecapCard';
+export { ATurnCard, type ATurnCardProps } from './ATurnCard';
 export { DayTimeline, type DayTimelineItem } from './DayTimeline';
 export { PresentCard, type PresentCardProps, PresentHero, type PresentHeroProps, ReasonRow, type ReasonRowProps } from './PresentCard';
 export { StreakWeeks, type StreakWeeksProps, type StreakDayState } from './StreakWeeks';

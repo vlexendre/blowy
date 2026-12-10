@@ -84,6 +84,18 @@ export interface ThemeTokens {
     /** Pointillés et anneaux sur pastel (places libres, jours à venir) : ≥ 3:1 sur chaque teinte. */
     readonly trait: string;
   };
+  /**
+   * Carte « À toi » (V7-Chats) : la scène de l'espèce du minimoa de la personne, ses deux encres et l'aplat (bulle,
+   * bouton). Contrastes calculés : encre ≥ 5,7:1 (clair, Nino au pire) et ≥ 10:1 (sombre) au pire point du dégradé ;
+   * secondaire ≥ 4,9:1 ; aplat ≥ 5,7:1 sur la scène ; texte de l'aplat 17,7:1.
+   */
+  readonly aToi: {
+    readonly scene: Readonly<Record<'nino' | 'suzie' | 'gaston' | 'pia', { readonly from: string; readonly to: string; readonly texte2: string }>>;
+    readonly encre: string;
+    readonly plein: string;
+    readonly pleinTexte: string;
+    readonly bord: string;
+  };
   /** Lavis chaud du haut des écrans : opacité de la couleur de l'espèce posée sur le fond, qui s'efface vers le crème. */
   readonly lavis: number;
   /** Voile posé derrière une feuille. */
@@ -151,6 +163,18 @@ export const light: ThemeTokens = {
     texte2: '#4E4757',
     trait: '#6F6879',
   },
+  aToi: {
+    scene: {
+      nino: { from: '#FF5A3C', to: '#FF8F6B', texte2: '#3F1A13' },
+      suzie: { from: '#FF8FC6', to: '#FFC4DF', texte2: '#4A2A3E' },
+      gaston: { from: '#FF7A2E', to: '#FFA24D', texte2: '#3F2410' },
+      pia: { from: '#A98BFF', to: '#CDBBFF', texte2: '#2E2250' },
+    },
+    encre: '#1A1626',
+    plein: '#1A1626',
+    pleinTexte: '#FFFFFF',
+    bord: 'transparent',
+  },
   // 0,24 : le texte secondaire reste ≥ 4,5:1 sur le haut du lavis (4,7:1 sur corail).
   lavis: 0.24,
   voile: 'rgba(26,22,38,0.38)',
@@ -204,6 +228,18 @@ export const dark: ThemeTokens = {
     encre: '#F5F3F7',
     texte2: '#CFC9D6',
     trait: '#9C95A6',
+  },
+  aToi: {
+    scene: {
+      nino: { from: '#5A2418', to: '#36150E', texte2: '#F2CFC6' },
+      suzie: { from: '#5A2648', to: '#36182D', texte2: '#F2C9DF' },
+      gaston: { from: '#5A3214', to: '#361E0C', texte2: '#F2DAC6' },
+      pia: { from: '#3A2A63', to: '#231938', texte2: '#D9CFF5' },
+    },
+    encre: '#F5F3F7',
+    plein: '#FFFFFF',
+    pleinTexte: '#1A1626',
+    bord: 'rgba(255,255,255,0.14)',
   },
   lavis: 0.22,
   voile: 'rgba(0,0,0,0.55)',
