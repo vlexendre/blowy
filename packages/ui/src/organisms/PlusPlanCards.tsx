@@ -7,7 +7,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { titleWidthEm } from '../atoms/Title';
 import { InkProvider } from '../lib/ink';
-import { color, gradient, radius, space, veil } from '../theme';
+import { color, gradient, radius, space, veil, themed } from '../theme';
 
 /** Une offre en carte (les prix arrivent mis en forme par l'app, depuis le magasin : jamais écrits dans le kit). */
 export interface PlusPlanCard<K extends string = string> {
@@ -18,7 +18,7 @@ export interface PlusPlanCard<K extends string = string> {
   amount: string;
   /** Période facturée, juste sous le montant (« par an »). */
   period: string;
-  /** Équivalent mensuel en petit (annuelle seulement, « 4,99 €/mois »). */
+  /** Équivalent mensuel en petit (annuelle seulement, « 5,00 €/mois »). */
   perMonth?: string | null;
   /** Pastille au-dessus de la carte (remise exacte contre douze mensualités, « Économise 67 % »). */
   badge?: string | null;
@@ -78,7 +78,7 @@ export function PlusPlanCards<K extends string>({ plans, selected, onSelect, lab
           >
             {on ? (
               <View style={styles.fill} pointerEvents="none">
-                <LinearGradient colors={gradient.violet} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+                <LinearGradient colors={gradient.accent} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
               </View>
             ) : null}
             <InkProvider value={color.white}>
@@ -118,7 +118,7 @@ export function PlusPlanCards<K extends string>({ plans, selected, onSelect, lab
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   row: { flexDirection: 'row', gap: GAP, alignItems: 'stretch' },
   // Place pour la pastille qui dépasse au-dessus de la carte annuelle.
   rowBadge: { paddingTop: 11 },
@@ -165,4 +165,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: color.accent,
   },
-});
+}));

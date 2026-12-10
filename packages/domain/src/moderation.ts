@@ -276,7 +276,7 @@ export function classifyText(raw: string, locale: Locale = 'fr'): TextVerdict {
 
 // ── Décision par surface ─────────────────────────────────────────────────────
 
-export const MODERATION_SURFACES = ['message', 'display_name', 'pet_name', 'report_note'] as const;
+export const MODERATION_SURFACES = ['message', 'display_name', 'pet_name', 'report_note', 'plan_title'] as const;
 export type ModerationSurface = (typeof MODERATION_SURFACES)[number];
 
 /**
@@ -296,7 +296,9 @@ export function decideModeration(surface: ModerationSurface, v: TextVerdict): Mo
   switch (surface) {
     case 'display_name':
     case 'pet_name':
-      // Vu par des inconnus, sans contexte : le moindre terme listé, lien ou contact est refusé.
+    case 'plan_title':
+      // Vu par des inconnus, sans contexte : le moindre terme listé, lien ou contact est refusé (titre d'un plan :
+      // mêmes règles, plus les listes propres aux plans de `plans/title.ts`).
       return category ? { outcome: 'block', category } : { outcome: 'allow', category: null };
     case 'report_note':
       // Un signalement n'est jamais refusé : la note sert seulement à prioriser.

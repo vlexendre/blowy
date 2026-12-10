@@ -11,7 +11,8 @@ export const confidentialite: LegalPage = {
       'We use your data for one thing: bringing your minimoa to life and introducing you to compatible people. **No advertising, no selling.**',
       'We do not ask what you are looking for: your minimoa creates connections, and what they become is up to you. **No data about your orientation is collected.**',
       'Your **location** is only used while the app is open, and **never stored exactly**: we only keep a point rounded to about 300 m and your area. On the map, others see a rounded and shifted position, never real-time, and **discreet mode** removes you from the map. Without location, you pick your city by hand.',
-      'A **third-party AI**, that of {{sub.ai.provider}} ({{sub.ai.location}}), is used in four places, detailed [below](#ia): reading chats if you both switch it on, your proof photos if you accept, the safety check of profile photos and of some messages, and the weekly review, sent without any name.',
+      'A **third-party AI**, that of {{sub.ai.provider}} ({{sub.ai.location}}), is used in five places, detailed [below](#ia): reading chats if you both switch it on, your proof photos if you accept, the safety check of profile photos and of some messages, the review of plan titles, and the weekly review, sent without any name.',
+      'In plans, your photo is **blurred for everyone while your seat is not confirmed**. Once your seat is confirmed, Minimoa+ members who see the plan see it clearly, without your first name, and the confirmed people at your table see it clearly with your first name. If you post the plan, your first name is visible to everyone: your photo is then clear only for your confirmed table. On the map and in introductions, it stays very blurred for everyone.',
       '**No one at Minimoa reads your conversations**, except a reported message (reported by someone or by our automatic filter) and its immediate context, read by a moderator.',
       'You can change everything in the app and [delete your account](@supprimer-mon-compte) at any time. For anything else: {{email.privacy}}.',
     ],
@@ -57,6 +58,7 @@ export const confidentialite: LegalPage = {
       ul: [
         '**Data:** the photo you choose, if you add one (it is optional), taken with the camera or picked from your gallery.',
         '**Purpose:** show you to your connections, and give people who come across you without a connection (introductions, map, waves) an idea of you. Until you’ve both said hello, they only see a **very blurred version**, made by our servers from a copy shrunk to a few pixels, in which a face cannot be recognized: it only hints at dominant colours (skin tone, hair, background). The original is never sent to them, not on the map, not in introductions, not with a wave, whether you are on the free plan or Minimoa+. Once the connection is made, your connection sees it clearly; if it is left or if one of you blocks the other, nothing more is sent to them.',
+        '**In plans:** to post a plan or take a seat, a profile photo taken on the spot in the app is required. It is automatically checked by an AI, that of our provider {{sub.ai.provider}}, to make sure it shows a single whole face and nothing inappropriate, without face recognition or comparison; a photo that is refused, or without a whole face, is erased and has to be taken again. At a table, your photo is blurred for others (a very blurred version, specific to that plan); it is clear for the confirmed people at that table once your seat and theirs are confirmed, until noon the day after the plan. **Exception: once your seat is confirmed, Minimoa+ members who see the plan see your photo clearly** (in the Neighbourhood and on the plan’s page), even without a seat there: for them, a copy re-encoded by our servers, without metadata (no place or date taken), is sent through a temporary link, without your first name or any identifier. While your seat is waiting, your photo stays blurred for everyone, Minimoa+ members included. If you post the plan, your first name is visible to everyone who sees the plan: your photo is then never clear for Minimoa+ members, only for your confirmed table. There is no setting to keep your photo blurred for Minimoa+ members once your seat is confirmed: if you don’t want that, don’t take a seat at a plan. Outside plans (map, introductions, waves), nothing changes: only the very blurred version, for everyone.',
         '**Safety check:** before it is published, the photo is downsized and sent to our AI provider, {{sub.ai.provider}}, which checks that it shows no nudity, no one who appears to be a minor, no violence, no hate and no advertising. We tell you so in the app before you choose the photo. A rejected photo is erased immediately, and the moderation team receives an automatic report, without the photo. If the check is not possible at that moment, the photo is published and checked a little later. This check cannot be turned off: it protects everyone. Without a profile photo, nothing is sent.',
         '**Legal basis:** performance of the contract to display it; our legitimate interest and our safety obligations (filtering published content) for the check.',
         '**Retention:** as long as you keep it. When you change it, the old one and its blurred version are erased. Both are erased when you delete your account.',
@@ -68,10 +70,10 @@ export const confidentialite: LegalPage = {
     {
       ul: [
         '**Data:** your gender (woman, man, non-binary, or “I’d rather not say”).',
-        '**Purpose:** wording the app’s texts correctly, and statistics without names. **It is not used to choose whom your minimoa introduces you to.**',
+        '**Purpose:** wording the app’s texts correctly, and statistics without names. **It is not used to choose whom your minimoa introduces you to.** In plans, it is also used for your safety and that of others: a woman or a non-binary person is never confirmed alone with men (her seat waits, without the reason being given); “Girls only” plans are only seen, posted and joined by women and non-binary people; and in the Neighbourhood, a plan where a woman or a non-binary person is waiting is shown a little higher to other women and non-binary people.',
         '**Legal basis:** our legitimate interest. “I’d rather not say” is always an option, and you can change your answer in the app (**Me → Settings → Who you are**).',
         '**Retention:** as long as your account exists.',
-        '**Access:** only you. It is never shown to others.',
+        '**Access:** only you; it is never displayed. But at a “Girls only” plan, people who see the plan know that those who have a seat there are women or non-binary people.',
         'We do not ask what you are looking for or whom you want to meet: your minimoa creates connections, and what they become is up to you. Answers given to these questions before November 17, 2026, and the consent that came with them, have been erased.',
       ],
     },
@@ -100,6 +102,24 @@ export const confidentialite: LegalPage = {
       ],
     },
     { p: 'We never ask for your religion, political opinions or health.' },
+    { p: 'The **daily session** (5 questions, the same for everyone): your answers are kept for 90 days, then deleted. With each answer we only record your city among the five (Paris, Lyon, Marseille, Bordeaux, Lille), nothing more precise, to compute aggregate counts (“Today in Paris, 52% answered like you”); these counts are never shown below 50 answers in the city or below 10 identical answers, and never point to anyone.' },
+    { p: '**Suggest a venue** (in plans): what you suggest (name, type, street, point on the map, your note) goes into a queue reviewed by our team; nothing is offered to anyone before that. We keep who suggested it to limit suggestions to three a day, without ever showing it to the team; the point is compared to your home area only to refuse a home, and only if that area comes from your actual location (without location, or with a city picked by hand, only the team’s review takes care of it); and nothing from that comparison is kept. This stays as long as the venue exists; if you delete your account, the link to you is erased.' },
+
+    { p: '**“You speak”**: the languages you say you speak, if you choose them (in the app, **Me**). For now they are only shown to you; you can change or erase them whenever you like, and they are erased with your account.' },
+
+    { h3: 'Plans', id: 'plans' },
+    {
+      ul: [
+        '**Data:** the plans you post (title, venue picked from a list, day and time, table size, “Girls only”), the seats you take and their state (waiting, confirmed, left), the messages in each plan’s chat, your day-after feedback (“How was it?”) and your hellos, the plans you were shown, your 5 outing tastes (the sign-up questions), your answers to the daily sessions and what Nino observes of your care (regularity, gestures, time of day).',
+        '**Purpose:** show you the plans in your city in an order that suits you, put tables together and apply their safety rules, run the plan’s chat, turn mutual hellos into connections, and show you your plan memories and “Your neighbourhood’s month”. A sentence sometimes says why a plan is for you: it only says what you have in common, never repeats your answers, and only mentions daily-session answers when at least two other people are at the table.',
+        '**Titles and chat:** a plan’s title is public. It goes through our automatic filter, is reviewed by an AI (see [below](#ia)) and then by our team, and it can be reported. Messages in a plan’s chat go through our automatic filter.',
+        '**What others see:** if you post a plan, your first name and your whole minimoa (name, look, outfit) are visible to everyone who sees the plan in the app; your photo stays blurred except for your confirmed table. If you take a seat, see [What others see](#visibilite). The exact venue is only given to confirmed people. A title reviewed by the team may be quoted in “Your neighbourhood’s month” for people in your area who can see that plan (never that of a “Girls only” plan), without your first name. Even before having an account, the app’s preview shows a few open plans in the city: the title (only if the team has reviewed it, otherwise “A plan at a bar”…), the time, the type of venue, the neighbourhood, the number of seats and the minimoas’ species; never a first name, a face, the exact venue or a “Girls only” plan. The web page of a shared plan (minimoa.app/p/…) shows the same information, for that plan only.',
+        '**Legal basis:** performance of the contract; our legitimate interest and our safety obligations for the table rules and the moderation of titles and chat.',
+        '**Retention:** a plan’s chat is erased at noon the day after the plan; unanswered hellos, after 7 days; the list of plans you were shown, after 30 days; what Nino observes of your care, after 35 days; your daily-session answers, after 90 days. The plan, its title, its seats and the day-after feedback are deleted 24 months after the day of the plan (your plan memories and “Your neighbourhood’s month” use them until then); a connection born from a plan stays, without that origin. Your 5 tastes stay as long as your account exists; you can change them in the app. If you delete your account, your seats, hellos and tastes are erased; a plan you had posted is cancelled.',
+        '**What Nino knows about you:** in the app, **Me → What Nino knows about you** shows everything used to put your tables together; **Start from scratch** immediately erases your daily-session answers and what Nino has observed of your care.',
+        '**Access:** you; people who see the plan, as described above; the moderation team for a title to review or a report.',
+      ],
+    },
 
     { h3: 'Your minimoa, habits and streak' },
     {
@@ -295,7 +315,7 @@ export const confidentialite: LegalPage = {
 
     { h2: '4. Artificial intelligence', id: 'ia' },
     {
-      p: 'Minimoa uses the AI of **{{sub.ai.provider}}** ({{sub.ai.location}}), an outside provider, in four places and nowhere else. Everything can be seen, and what can be withdrawn can be withdrawn, in the app: **Me → AI and you**.',
+      p: 'Minimoa uses the AI of **{{sub.ai.provider}}** ({{sub.ai.location}}), an outside provider, in five places and nowhere else. Everything can be seen, and what can be withdrawn can be withdrawn, in the app: **Me → AI and you**.',
     },
     {
       table: {
@@ -325,6 +345,12 @@ export const confidentialite: LegalPage = {
             'A text made of figures and general sentences, without any first name or name (not yours, not your connections’, not your minimoa’s): nothing that could identify you',
             'The review text, in the app.',
           ],
+          [
+            'Review of plan titles',
+            'Each plan title, right after it is posted (cannot be switched off)',
+            'The title only, without your first name or anything else about you',
+            'The decision: title accepted, title to be reviewed by the team, or plan removed and reported to moderation.',
+          ],
         ],
       },
     },
@@ -340,8 +366,9 @@ export const confidentialite: LegalPage = {
       ul: [
         '**People who come across you without a connection** (introductions, map, waves) see your first name, your minimoa, its style, what you have in common and one difference, a very blurred version of your profile photo if you have one (never the original), and your approximate position on the map (unless you are in discreet mode).',
         '**Your connections** also see your messages, your streak, your connection’s milestones, your old daily photos if any, and your clear profile photo if you have one (once the connection is made).',
+        '**In plans**, if you post a plan, everyone who sees it sees your first name and your whole minimoa, and your blurred photo (clear only for your confirmed table). If you take a seat, people who see the plan see your minimoa’s species (not its name or outfit) and a very blurred version of your photo, specific to that plan; once your seat is confirmed, **Minimoa+ members see it clearly**, without your first name, and the confirmed people at your table see it clearly with your first name, until noon the day after the plan. While your seat is waiting, your photo is blurred for everyone. After the plan, the people at your confirmed table see your first name under a blurred photo on the day-after screen (“How was it?”, to say hi), until 10 am on the seventh day after the plan; after that it no longer appears there. Nobody sees your gender or the reason for a wait; but at a “Girls only” plan, people know that those who have a seat there are women or non-binary people.',
         '**Visitors to your “3 words” page or your invitation** see your first name and your minimoa.',
-        'No one sees your email address, your date of birth, your gender, or your vision test answers. Your exact position is not stored anywhere. Your proof photos are seen by no human, and they are deleted within 24 hours (unless you keep them in your private memories).',
+        'No one sees your email address, your date of birth, your gender (except what a “Girls only” plan says), or your vision test answers. Your exact position is not stored anywhere. Your proof photos are seen by no human, and they are deleted within 24 hours (unless you keep them in your private memories).',
       ],
     },
 
@@ -385,6 +412,13 @@ export const confidentialite: LegalPage = {
           ['Proof and challenge photos', 'Within 24 hours, unless you keep them in your private memories (until you stop keeping them or delete your account).'],
           ['What is sent to the AI', 'Nothing is kept at Minimoa, except the answer (minimoa’s reaction, proof verdict, safety decision, review text). At the provider: {{ai.retention}}.'],
           ['A connection’s messages, streak, milestones and old daily photos', 'As long as the connection exists, that is, until either of you deletes their account.'],
+          ['Plans (title, venue, seats, day-after feedback)', '24 months after the day of the plan, then deleted; sooner if every account at the table (the host’s included) is deleted. A connection born from a plan stays, without that origin.'],
+          ['A plan’s chat', 'Erased at noon the day after the plan.'],
+          ['Unanswered hellos from a plan', '7 days.'],
+          ['Plans you were shown', '30 days.'],
+          ['What Nino observes of your care', '35 days; erased immediately with “Start from scratch”.'],
+          ['Daily-session answers', '90 days; erased immediately with “Start from scratch”.'],
+          ['Your 5 outing tastes', 'As long as your account exists; you can change them in the app.'],
           ['Purchases', 'Status as long as the account exists; transaction references up to 10 years (accounting obligations), detached from the account if it is deleted.'],
           ['Handled reports and moderation decisions', '1 year after the case is closed, longer only if the law requires it.'],
           ['Permanent ban', 'A non-reversible fingerprint of the account’s Apple or Google identifier, for 3 years, to prevent re-registration.'],
@@ -396,6 +430,7 @@ export const confidentialite: LegalPage = {
           ['Exchanges with support', '1 year after the request is closed.'],
           ['Requests to exercise your rights', '5 years, so we can prove we answered.'],
           ['Backups', 'Overwritten as they rotate at our data host: {{dataHost.backupRetention}}.'],
+          ['“Not this time” on someone introduced to you', '2 days (they are only set aside that day; they are never told).'],
         ],
       },
     },

@@ -3,7 +3,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { InkProvider } from '../lib/ink';
 import { hitSlopFor, layout } from '../lib/styles';
-import { alpha, color, radius, space, veil } from '../theme';
+import { alpha, color, gradient, radius, space, live } from '../theme';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 
@@ -24,18 +24,18 @@ export interface ChipProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const TONES: Record<ChipTone, { bg: string; ink: string }> = {
-  glass: { bg: veil.track, ink: color.white },
+const TONES: Record<ChipTone, { bg: string; ink: string }> = live(() => ({
+  glass: { bg: color.card, ink: color.white },
   accent: { bg: color.accent, ink: color.dark },
-  dark: { bg: color.dark, ink: color.white },
-  light: { bg: color.white, ink: color.dark },
-  coral: { bg: color.coral, ink: color.white },
-  rose: { bg: color.rose, ink: color.dark },
-  orange: { bg: color.orange, ink: color.dark },
-  violet: { bg: color.violet, ink: color.white },
-  // Gel de série (V6-GSerie) : bleu glacier sur fond bleu à 14 %.
-  sky: { bg: alpha(color.sky, 0.14), ink: color.sky },
-};
+  dark: { bg: color.scene, ink: color.pure },
+  light: { bg: color.panel, ink: color.white },
+  coral: { bg: color.coral, ink: color.scene },
+  rose: { bg: color.rose, ink: color.scene },
+  orange: { bg: color.orange, ink: color.scene },
+  violet: { bg: gradient.lavande[0], ink: color.scene },
+  // Gel de série (V6-GSerie) : bleu glacier, encre du mode.
+  sky: { bg: alpha(color.sky, 0.22), ink: color.white },
+}));
 
 const HEIGHT = { sm: 24, md: 30, lg: 44 } as const;
 
@@ -89,7 +89,7 @@ export function Chip({
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.pill, gap: space.xs + 2, alignSelf: 'flex-start' },
+  base: { borderRadius: radius.chip, gap: space.xs + 2, alignSelf: 'flex-start' },
   // Dans une puce bornée en largeur (`maxWidth`), le libellé se raccourcit au lieu de déborder.
   label: { flexShrink: 1 },
 });

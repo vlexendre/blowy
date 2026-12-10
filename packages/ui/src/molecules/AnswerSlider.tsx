@@ -8,7 +8,7 @@ import { Text } from '../atoms/Text';
 import { haptic } from '../lib/haptics';
 import { springs } from '../lib/motion';
 import { layout } from '../lib/styles';
-import { alpha, color, radius, space } from '../theme';
+import { color, radius, shadow, space, themed, veil } from '../theme';
 
 export interface AnswerSliderProps {
   /** Les deux bouts (libellé et emoji ou rien), de gauche à droite. */
@@ -24,7 +24,10 @@ export interface AnswerSliderProps {
   valueText: (value: number) => string;
 }
 
-const KNOB = 34;
+const KNOB = 32;
+/** Piste de 44 pt : le pouce de 32 pt y glisse à 6 pt des bords. */
+const TRACK = 44;
+const PAD = (TRACK - KNOB) / 2;
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
 /**
@@ -37,7 +40,7 @@ export function AnswerSlider({ low, high, value, start = 50, onChange, accessibi
   const pos = useSharedValue(((value ?? start) / 100) * 0);
   const from = useSharedValue(0);
   const onLayout = (e: LayoutChangeEvent) => {
-    const next = e.nativeEvent.layout.width - KNOB;
+    const next = e.nativeEvent.layout.width - KNOB - 2 * PAD;
     setWidth(next);
     w.value = next;
     pos.value = ((value ?? start) / 100) * next;
@@ -52,7 +55,7 @@ export function AnswerSlider({ low, high, value, start = 50, onChange, accessibi
     () => ({
       onBegin: (e) => {
         'worklet';
-        from.value = Math.max(0, Math.min(w.value, e.x - KNOB / 2));
+        from.value = Math.max(0, Math.min(w.value, e.x - KNOB / 2 - PAD));
         pos.value = withSpring(from.value, springs.press);
       },
       onUpdate: (e) => {
@@ -70,7 +73,6 @@ export function AnswerSlider({ low, high, value, start = 50, onChange, accessibi
   );
   const pan = usePanGesture(cfg);
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: pos.value }] }));
-  const fill = useAnimatedStyle(() => ({ width: pos.value + KNOB / 2 }));
   const shown = value ?? start;
   const nudge = (d: number) => {
     const v = clamp(shown + d);
@@ -90,7 +92,6 @@ export function AnswerSlider({ low, high, value, start = 50, onChange, accessibi
         <GestureDetector gesture={pan} touchAction="pan-y">
           <View onLayout={onLayout} style={styles.track} hitSlop={{ top: 14, bottom: 14 }}>
             <View style={styles.rail} />
-            <Animated.View style={[styles.fill, value === null ? styles.idle : null, fill]} />
             <Animated.View style={[styles.knob, value === null ? styles.knobIdle : null, knob]} />
           </View>
         </GestureDetector>
@@ -111,23 +112,25 @@ function End({ label, icon, on, right }: { label: string; icon?: string | null; 
           {icon}
         </Text>
       ) : null}
-      <Text variant={on ? 'bodyHeavy' : 'body'} size={15} muted={!on} style={right ? styles.right : null}>
+      <Text variant="bodyBold" size={15} lineBreakStrategyIOS="push-out" style={[styles.endText, right ? styles.right : null, on ? null : styles.endOff]}>
         {label}
       </Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { gap: space.md, paddingTop: space.sm },
-  track: { height: KNOB, justifyContent: 'center' },
-  rail: { position: 'absolute', left: KNOB / 2, right: KNOB / 2, height: 10, borderRadius: radius.pill, backgroundColor: alpha(color.white, 0.12) },
-  fill: { position: 'absolute', left: 0, height: 10, borderRadius: radius.pill, backgroundColor: color.accent },
-  idle: { opacity: 0 },
-  knob: { position: 'absolute', left: 0, width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: color.white, borderWidth: 4, borderColor: color.accent },
-  knobIdle: { borderColor: alpha(color.white, 0.3) },
+  track: { height: TRACK, justifyContent: 'center' },
+  // Piste : carte blanche cerclée, ombre douce (V7-Seance `.curseur`).
+  rail: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: radius.pill, backgroundColor: color.panel, borderWidth: 2, borderColor: veil.line, ...shadow.card },
+  // Pouce : rond d'encre de 32 pt (blanc en sombre), posé dans la piste.
+  knob: { position: 'absolute', left: PAD, top: PAD, width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: color.accent, ...shadow.soft },
+  knobIdle: {},
   ends: { alignItems: 'flex-start', gap: space.lg },
   end: { flex: 1, gap: 2 },
   endRight: { alignItems: 'flex-end' },
   right: { textAlign: 'right' },
-});
+  endText: { lineHeight: 20 },
+  endOff: { opacity: 0.85 },
+}));

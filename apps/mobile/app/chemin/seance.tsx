@@ -1,35 +1,22 @@
 /**
- * La séance du jour (V6-GSeance, docs/CHEMIN.md) : 5 questions posées par le minimoa, en cartes illustrées ou en
- * curseur ; sa réaction à chaque réponse (texte et animation du serveur) ; « Valider », « Passer cette question »
- * (elle revient à la fin : le serveur veut une réponse à chacune). À la fin, toutes les réponses partent en une fois
- * (idempotent), puis la fin de séance (`/chemin/fin`, un seul écran). Tout le contenu vient du serveur.
+ * La séance du jour (V7-Seance, docs/adr/0001-plans.md C2) : les 5 mêmes questions pour tout le monde
+ * (`GET /v1/seance`), une par écran, en cartes ou en curseur ; la réaction du minimoa dans sa bulle ; « Continuer » (et
+ * l'avance automatique 1,3 s après un choix, sauf avec VoiceOver ou « Réduire les animations ») ; « Je passe » en haut
+ * (la question ne compte pour rien). À la fin, toutes les réponses partent en une fois (idempotent), puis la fin de
+ * séance (`/chemin/fin?day=…`, un seul écran : le plan de ce soir). Tout le contenu vient du serveur.
  */
 import { ApiError } from '@blowy/api-client';
-import { Banner, Button, EmptyState, type MascotMoment, mascotMomentFor, namedMotion, type PetActorReaction, ScreenTemplate, SeanceBar, SeanceQuestion, Skeleton, Stack } from '@blowy/ui';
+import { Banner, Button, EmptyState, type MascotMoment, mascotMomentFor, ScreenTemplate, SeanceBar, SeanceQuestion, Skeleton, Stack, useReducedMotion } from '@blowy/ui';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 
 import { ScreenMotion } from '@/core';
 import { trackChemin } from '@/features/analytics';
-import {
-  type AnswerPick,
-  answeredCount,
-  answerQuestion,
-  answersBody,
-  canSkip,
-  currentQuestionId,
-  reactionFor,
-  type SeanceProgress,
-  seanceDone,
-  skipQuestion,
-  startSeance,
-  useAnswerSeance,
-  useCheminSession,
-} from '@/features/chemin';
+import { type AnswerPick, answerQuestion, currentQuestionId, reactionFor, type SeanceProgress, seanceDone, startSeance } from '@/features/chemin';
+import { dailyAnswersBody, handledCount, passQuestion, useAnswerDaily, useDailySeance } from '@/features/seance';
 import { errorText } from '@/features/links';
 import { usePet } from '@/features/pet';
-import { useUnlocks } from '@/features/pet';
 import { goBack } from '@/features/session';
 import { chemin } from '@/locales/chemin';
 import { common } from '@/locales/common';
@@ -37,20 +24,33 @@ import { common } from '@/locales/common';
 const t = chemin.seance;
 
 export default function Seance() {
-  const query = useCheminSession();
+  const query = useDailySeance();
   const pet = usePet();
-  const answer = useAnswerSeance();
+  const answer = useAnswerDaily();
   const [progress, setProgress] = useState<SeanceProgress | null>(null);
   const [draft, setDraft] = useState<AnswerPick | null>(null);
   const [reactKey, setReactKey] = useState(0);
-  const [reactWith, setReactWith] = useState<PetActorReaction | null>(null);
+  const reduced = useReducedMotion();
+  // Avance automatique 1,3 s après un choix (§9.12), sauf avec VoiceOver ou « Réduire les animations ».
+  const [screenReader, setScreenReader] = useState(false);
+  useEffect(() => {
+    void AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader);
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setScreenReader);
+    return () => sub.remove();
+  }, []);
+  const autoNext = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (autoNext.current) clearTimeout(autoNext.current);
+  }, []);
   const started = useRef<string | null>(null);
   const startedAt = useRef<number>(Date.now());
   // Minimoa animé (réglé par l'API) : il réfléchit à chaque question, réagit à chaque réponse.
   const [mascotMoment, setMascotMoment] = useState<MascotMoment | null>(null);
   const [mascotKey, setMascotKey] = useState(0);
-  const session = query.data?.session ?? null;
-  const mascot = query.data?.mascot ?? null;
+  const daily = query.data ?? null;
+  // Rien à servir (catalogue vide) : l'écran le dit ; séance déjà faite : la fin de séance directement.
+  const session = daily && daily.questions.length > 0 ? { id: daily.day, ...daily } : null;
+  const mascot = daily?.mascot ?? null;
   const asked = progress ? currentQuestionId(progress) : null;
   useEffect(() => {
     if (!asked) return;
@@ -66,35 +66,26 @@ export default function Seance() {
     startedAt.current = Date.now();
     setProgress(startSeance(session));
     setDraft(null);
-    if (!session.done) trackChemin('Seance Started', { unit: session.step?.unitTitle ?? null, slot: session.slot, review: session.kind === 'review' });
+    if (session.state === 'todo') trackChemin('Seance Started', { unit: session.title, slot: 'daily', review: false });
   }, [session]);
 
   const send = (p: SeanceProgress) => {
     if (!session) return;
-    answer.mutate(
-      { body: answersBody(session, p), day: session.day, slot: session.slot, unitTitle: session.step?.unitTitle ?? null, endScene: session.endScene.animation, mascot, seconds: Math.round((Date.now() - startedAt.current) / 1000) },
-      {
-        onSuccess: (res) => {
-          if (!res.alreadyRecorded && res.newItems.length > 0) useUnlocks.getState().push(res.newItems);
-          // Séance finie : un seul écran, la personne du jour d'abord (la fête d'un palier s'y joue).
-          router.replace({ pathname: '/chemin/fin', params: { id: res.sessionId } });
-        },
+    answer.mutate(dailyAnswersBody(session, p), {
+      onSuccess: (res) => {
+        if (!res.alreadyRecorded) trackChemin('Seance Completed', { unit: session.title, answers: Object.keys(p.answers).length, slot: 'daily' });
+        // Séance finie : un seul écran, le plan de ce soir.
+        router.replace({ pathname: '/chemin/fin', params: { day: res.day } });
       },
-    );
+    });
   };
 
-  // Séance déjà finie (rouverte) : le serveur rend le même résultat sans regarder les réponses.
+  // Séance déjà faite (rouverte) : le serveur rend le même résultat sans regarder les réponses.
   useEffect(() => {
-    if (!session?.done || answer.isPending || answer.isSuccess) return;
-    const q = session.questions[0];
-    const o = q?.options[0];
-    if (!q || !o) return;
-    answer.mutate(
-      { body: { sessionId: session.id, answers: [{ questionId: q.id, optionId: o.id }] }, day: session.day, slot: session.slot, unitTitle: session.step?.unitTitle ?? null, endScene: session.endScene.animation, mascot },
-      { onSuccess: (res) => router.replace({ pathname: '/chemin/fin', params: { id: res.sessionId } }) },
-    );
+    if (session?.state !== 'done' || answer.isPending || answer.isSuccess) return;
+    answer.mutate(dailyAnswersBody(session, { answers: {} }), { onSuccess: (res) => router.replace({ pathname: '/chemin/fin', params: { day: res.day } }) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session?.done, session?.id]);
+  }, [session?.state, session?.day]);
 
   // ── Chargement, erreur, rien à faire ────────────────────────────────────────
   if (!query.data || !pet.data || (session && !progress)) {
@@ -125,8 +116,8 @@ export default function Seance() {
               peek
               species={p.species}
               mood="dodo"
-              title={query.data.reason === 'nothing_left' ? t.nothingTitle : t.quotaTitle}
-              text={query.data.message ?? query.data.quota.bonusHint ?? ''}
+              title={t.nothingTitle}
+              text={t.loadErrorText}
               actionLabel={t.backHome}
               onAction={close}
             />
@@ -137,39 +128,39 @@ export default function Seance() {
   }
 
   const total = session.questions.length;
-  const done = answeredCount(progress);
+  const done = handledCount(progress);
   const id = currentQuestionId(progress);
   const q = session.questions.find((x) => x.id === id) ?? session.questions[session.questions.length - 1];
   if (!q) return null;
   const reaction = reactionFor(q, draft ?? undefined);
   const last = done + 1 >= total;
 
-  const pick = (next: AnswerPick) => {
-    setDraft(next);
-    setReactKey((k) => k + 1);
-    const animation = reactionFor(q, next)?.animation;
-    setReactWith(namedMotion(animation).reaction ?? 'joy');
-    setMascotMoment(mascotMomentFor(animation));
-    setMascotKey((k) => k + 1);
-  };
-  const validate = () => {
-    if (!draft || answer.isPending) return;
-    const next = answerQuestion(progress, q.id, draft);
+  const validate = (pickNow?: AnswerPick) => {
+    const chosen = pickNow ?? draft;
+    if (autoNext.current) clearTimeout(autoNext.current);
+    autoNext.current = null;
+    if (!chosen || answer.isPending) return;
+    const next = answerQuestion(progress, q.id, chosen);
     setProgress(next);
     setDraft(null);
     if (seanceDone(next)) send(next);
-    else {
-      // Transition entre deux questions (nommée par le serveur) : le minimoa la joue, rien n'attend.
-      const move = namedMotion(session.transition.animation).reaction;
-      if (move) {
-        setReactWith(move);
-        setReactKey((k) => k + 1);
-      }
-    }
+  };
+  const pick = (next: AnswerPick, auto: boolean) => {
+    setDraft(next);
+    setReactKey((k) => k + 1);
+    const animation = reactionFor(q, next)?.animation;
+    setMascotMoment(mascotMomentFor(animation));
+    setMascotKey((k) => k + 1);
+    if (autoNext.current) clearTimeout(autoNext.current);
+    autoNext.current = auto && !reduced && !screenReader ? setTimeout(() => validate(next), 1300) : null;
   };
   const skip = () => {
-    setProgress(skipQuestion(progress));
+    if (autoNext.current) clearTimeout(autoNext.current);
+    autoNext.current = null;
+    const next = passQuestion(progress, q.id);
+    setProgress(next);
     setDraft(null);
+    if (seanceDone(next)) send(next);
   };
   const sliderValue = draft && 'value' in draft ? draft.value : null;
   const sendFailed = answer.isError && !(answer.error instanceof ApiError && answer.error.code === 'not_found');
@@ -177,19 +168,28 @@ export default function Seance() {
   return (
     <ScreenMotion>
       <ScreenTemplate
-        header={<SeanceBar step={done} total={total} onClose={close} closeLabel={t.close} accessibilityLabel={t.progress(Math.min(done + 1, total), total)} />}
+        header={
+          <SeanceBar
+            // Question n : n segments remplis (ce que VoiceOver lit aussi).
+            step={Math.min(done + 1, total)}
+            total={total}
+            onClose={close}
+            closeLabel={t.close}
+            accessibilityLabel={t.progress(Math.min(done + 1, total), total)}
+            skip={!answer.isPending ? { label: t.skip, onPress: skip, accessibilityHint: t.skipNote } : null}
+          />
+        }
         footer={
           <Stack gap={4}>
             {sendFailed ? <Banner tone="error" text={errorText(answer.error, t.sendError)} actionLabel={t.retry} onAction={() => send(progress)} /> : null}
             <Button
               label={last ? t.finish : t.validate}
-              variant={draft ? 'accent' : 'ghost'}
+              variant={draft || seanceDone(progress) ? 'accent' : 'off'}
               disabled={!draft && !seanceDone(progress)}
               loading={answer.isPending}
               accessibilityLabel={answer.isPending ? t.sending : undefined}
-              onPress={seanceDone(progress) ? () => send(progress) : validate}
+              onPress={seanceDone(progress) ? () => send(progress) : () => validate()}
             />
-            {canSkip(progress) && !answer.isPending ? <Button label={t.skip} variant="link" accessibilityHint={t.skipNote} onPress={skip} /> : null}
           </Stack>
         }
       >
@@ -200,13 +200,13 @@ export default function Seance() {
           format={q.format === 'slider' && q.slider ? 'slider' : 'choice'}
           options={q.options}
           picked={draft && 'optionId' in draft ? draft.optionId : null}
-          onPick={(optionId) => pick({ optionId })}
+          onPick={(optionId) => pick({ optionId }, true)}
           slider={
             q.slider
               ? {
                   value: sliderValue,
                   start: q.slider.start,
-                  onChange: (value) => pick({ value }),
+                  onChange: (value) => pick({ value }, false),
                   accessibilityLabel: t.sliderA11y(q.text),
                   valueText: t.sliderValue,
                 }
@@ -214,7 +214,6 @@ export default function Seance() {
           }
           reaction={reaction?.text || null}
           reactKey={reactKey}
-          reactWith={reactWith}
           note={done === 0 && !draft ? session.intro : null}
           mascot={mascot}
           mascotMoment={mascotMoment}

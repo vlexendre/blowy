@@ -17,7 +17,7 @@ import { useOverlay } from '../lib/overlay';
 import { layout } from '../lib/styles';
 import { Burst } from '../motion/Burst';
 import { PetActor, type PetActorHandle } from '../motion/pets/PetActor';
-import { alpha, color, motion, shadow } from '../theme';
+import { alpha, color, motion, radius, shadow, speciesGradient, themed } from '../theme';
 import type { TitleContent } from '../types';
 
 export interface UnlockSheetProps {
@@ -153,9 +153,9 @@ export function UnlockSheet({ visible, itemId, itemName, pet, kicker, title, tex
             accessibilityViewIsModal
           >
             <Animated.View style={[styles.grow, panelStyle]}>
-              <Panel gradient="accent" radius={32} padding="none" style={styles.grow}>
+              <Panel gradient={speciesGradient[pet.species]} radius={radius.scene} padding="none" style={styles.grow}>
                 <View style={styles.panel}>
-                  <Chip label={kicker} tone="dark" ink={color.accent} style={styles.kicker} />
+                  <Chip label={kicker} tone="dark" style={styles.kicker} />
                   <View style={styles.stage}>
                     <PetActor
                       ref={actor}
@@ -193,11 +193,11 @@ export function UnlockSheet({ visible, itemId, itemName, pet, kicker, title, tex
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // `.wrap` : padding 0 14, écart 12, fond nuit.
   root: { flex: 1, paddingHorizontal: 14, gap: 12, backgroundColor: color.night },
   grow: { flex: 1 },
-  // `.panel` jaune : contenu calé en bas, centré, padding bas 20.
+  // Scène à la couleur du minimoa : contenu calé en bas, centré, padding bas 20.
   panel: {
     flex: 1,
     alignItems: 'center',
@@ -216,9 +216,9 @@ const styles = StyleSheet.create({
     borderRadius: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: alpha(color.white, 0.85),
+    backgroundColor: alpha(color.pure, 0.85),
     borderWidth: 3,
-    borderColor: color.white,
+    borderColor: color.pure,
     transformOrigin: '50% 100%',
   },
   burst: { position: 'absolute', top: 44, right: 38 },
@@ -226,4 +226,4 @@ const styles = StyleSheet.create({
   text: { marginTop: 6 },
   // Boutons : écart 8, 26 au-dessus du bas.
   actions: { gap: 8 },
-});
+}));

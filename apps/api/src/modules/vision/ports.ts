@@ -51,6 +51,8 @@ export interface VisionStore {
   addSignals(userId: string, signals: readonly VisionSignal[]): Promise<void>;
   /** Remplace les observations du test (test repassé). */
   replaceTest(userId: string, signals: readonly VisionSignal[]): Promise<void>;
+  /** Retire les observations d'une source (« Repartir de zéro » : `daily`). */
+  removeSource(userId: string, source: VisionSignal['source']): Promise<void>;
   saveSnapshot(snapshot: VisionSnapshot): Promise<void>;
   findSnapshot(userId: string): Promise<VisionSnapshot | null>;
   findSnapshots(userIds: readonly string[]): Promise<VisionSnapshot[]>;

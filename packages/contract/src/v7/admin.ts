@@ -85,6 +85,16 @@ export type AdminFunnel = z.infer<typeof AdminFunnelZ>;
 export const REPORT_STATUSES = ['open', 'handled'] as const;
 export const ModerationActionKindZ = z.enum(['warn', 'suspend', 'delete', 'dismiss', 'lift']);
 export type ModerationActionKind = z.infer<typeof ModerationActionKindZ>;
+/**
+ * Toutes les actions du journal, y compris celles de la file « Titres à relire » (plans) : `plan_title_ok`
+ * (« C’est bon »), `plan_title_remove` (« Retirer »), et celles de la vue « Lieux » : `place_list` (valider),
+ * `place_retire` (refuser), `place_edit` (corriger). Les anciens lecteurs gardent `action` (repli : `dismiss`, `delete`).
+ */
+export const AuditActionKindZ = z.enum(['warn', 'suspend', 'delete', 'dismiss', 'lift', 'plan_title_ok', 'plan_title_remove', 'place_list', 'place_retire', 'place_edit']);
+export type AuditActionKind = z.infer<typeof AuditActionKindZ>;
+/** Repli d'une action du journal vers les valeurs que connaissent les anciens lecteurs. */
+export const legacyAuditAction = (k: AuditActionKind): ModerationActionKind =>
+  k === 'plan_title_remove' || k === 'place_retire' ? 'delete' : k === 'plan_title_ok' || k === 'place_list' || k === 'place_edit' ? 'dismiss' : k;
 
 export const AdminPersonZ = z.object({ id: Id, displayName: z.string() });
 export const AdminReportItemZ = z.object({
@@ -104,7 +114,8 @@ export const AdminReportItemZ = z.object({
   /** Signalement dans un groupe (message, membre ou le groupe) : `GET /admin/groups/:id`, fermeture possible. */
   groupId: z.string().nullable().optional(),
   hasMessage: z.boolean(),
-  resolution: z.object({ action: ModerationActionKindZ, at: z.string(), by: z.string() }).nullable(),
+  /** `kind` : l'action exacte (dont celles de la file « Titres à relire ») ; `action` : repli pour les anciens lecteurs. */
+  resolution: z.object({ action: ModerationActionKindZ, kind: AuditActionKindZ.optional(), at: z.string(), by: z.string() }).nullable(),
   /** File de modération : urgent (mineur, menace), haut (haine, arnaque, plusieurs personnes), normal. */
   priority: z.enum(REPORT_PRIORITIES),
   /** Qui a signalé : une personne, ou le filtre automatique (message bloqué ou signalé, photo retirée). */
@@ -154,6 +165,8 @@ export const AdminAuditEntryZ = z.object({
   at: z.string(),
   adminEmail: z.string(),
   action: ModerationActionKindZ,
+  /** L'action exacte (présente depuis les actions des plans) ; absente : `action`. */
+  kind: AuditActionKindZ.optional(),
   targetUserId: z.string().nullable(),
   /** Prénom au moment de l'action (le compte peut avoir été supprimé depuis). */
   targetName: z.string().nullable(),
@@ -198,7 +211,7 @@ export const ModerationResultZ = z.object({ ok: z.literal(true), entry: AdminAud
 export const AdminAuditZ = z.object({ items: z.array(AdminAuditEntryZ), nextCursor: z.string().nullable() });
 export type AdminAudit = z.infer<typeof AdminAuditZ>;
 export const AdminAuditQuery = z.object({
-  action: ModerationActionKindZ.optional(),
+  action: AuditActionKindZ.optional(),
   q: z.string().trim().max(60).optional(),
   cursor: z.string().max(80).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(25),

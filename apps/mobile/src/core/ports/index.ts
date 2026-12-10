@@ -48,8 +48,9 @@ export interface RealtimePort {
   /**
    * Appelle `onChange` à chaque nouveau message ou changement d'un lien de la
    * personne connectée ; `resync` après une reconnexion (des événements ont pu être manqués : tout relire).
+   * `planId` : un message du chat d'un plan ou une place qui change à une tablée où la personne est confirmée.
    */
-  subscribe(onChange: (event: { linkId: string | null; resync?: boolean }) => void): () => void;
+  subscribe(onChange: (event: { linkId: string | null; planId?: string | null; resync?: boolean }) => void): () => void;
 }
 
 export interface PickedImage {

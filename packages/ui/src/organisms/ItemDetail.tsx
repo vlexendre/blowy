@@ -7,7 +7,7 @@ import { ItemImage } from '../atoms/ItemImage';
 import { ProgressBar } from '../atoms/ProgressBar';
 import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
-import { color } from '../theme';
+import { color, themed } from '../theme';
 import type { TitleContent } from '../types';
 
 export interface ItemDetailProps {
@@ -74,7 +74,7 @@ export function ItemDetail({ id, title, text, goal, note, action, secondary, clo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { gap: 12 },
   // Visuel 112 × 112, rayon 28, fond #221E3C ; écart 14.
   head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
@@ -90,4 +90,4 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 8 },
   primary: { flex: 1 },
   close: { width: 110 },
-});
+}));

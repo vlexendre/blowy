@@ -1,3 +1,4 @@
+import type { ObjetName } from '../assets/objets';
 import type { Species } from '@blowy/domain';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
@@ -17,7 +18,7 @@ import { Appear } from '../motion/Appear';
 import { PlusHero, type PlusHeroPose } from '../organisms/PlusHero';
 import { type PlusPlanCard, PlusPlanCards } from '../organisms/PlusPlanCards';
 import { TrialTimeline, type TrialStepView } from '../organisms/TrialTimeline';
-import { color, plusBackdrop, radius, space, veil } from '../theme';
+import { color, plusBackdrop, radius, space, veil, themed, live } from '../theme';
 import { SheetHandle, useSheet } from './SheetTemplate';
 
 /** Une offre telle que la feuille la montre (les prix arrivent mis en forme : jamais écrits dans le kit). */
@@ -35,6 +36,8 @@ export interface PlusOfferView<K extends string = string> extends PlusPlanCard<K
 export interface PlusPerkView {
   key: string;
   icon: IconName;
+  /** Objet réel à la place de l'icône (feuille des builds « Plans »). */
+  objet?: ObjetName;
   title: string;
   text: string;
   /** Phrase complète lue par le lecteur d'écran. */
@@ -99,7 +102,7 @@ export interface PlusTemplateProps<K extends string> {
 /** En dessous : petit écran (375 × 667 et moins) ; une seule pose, liste et frise resserrées. */
 const SHORT = 740;
 
-const STATUS_TINT = { info: color.accent, success: color.ok, error: color.danger } as const;
+const STATUS_TINT = live(() => ({ info: color.accent, success: color.ok, error: color.danger } as const));
 
 /**
  * Minimoa+ : feuille haute sur un fond doux aux couleurs de la marque. En haut la marque et la croix (active tout de
@@ -192,7 +195,7 @@ export function PlusTemplate<K extends string>({
             <View style={[styles.perks, short && styles.perksShort]}>
               {listed.slice(0, cut).map((p, i) => (
                 <Appear key={p.key} delay={160 + Math.min(i, 8) * 40} distance={8}>
-                  <PerkLine icon={p.icon} title={p.title} text={p.text} highlight={p.highlight} compact={short} accessibilityLabel={p.label} />
+                  <PerkLine icon={p.icon} objet={p.objet} title={p.title} text={p.text} highlight={p.highlight} compact={short} accessibilityLabel={p.label} />
                 </Appear>
               ))}
               {cut < listed.length && morePerksLabel ? (
@@ -301,7 +304,7 @@ function LegalLink({ label, onPress, cell }: { label: string; onPress: () => voi
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: color.night },
   rootSheet: { backgroundColor: 'transparent' },
   content: { flexGrow: 1 },
@@ -346,4 +349,4 @@ const styles = StyleSheet.create({
   secondary: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   legalItem: { minHeight: 44, justifyContent: 'center' },
   underline: { textDecorationLine: 'underline' },
-});
+}));

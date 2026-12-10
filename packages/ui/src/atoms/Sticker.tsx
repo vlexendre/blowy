@@ -1,6 +1,6 @@
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { color, radius, shadow, size as sizes, space } from '../theme';
+import { color, gradient, radius, shadow, size as sizes, space, live } from '../theme';
 import { Text } from './Text';
 
 export type StickerTone = 'accent' | 'white' | 'coral' | 'dark' | 'rose' | 'violet';
@@ -16,14 +16,14 @@ export interface StickerProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const TONES: Record<StickerTone, { bg: string; ink: string }> = {
+const TONES: Record<StickerTone, { bg: string; ink: string }> = live(() => ({
   accent: { bg: color.accent, ink: color.dark },
-  white: { bg: color.white, ink: color.dark },
-  coral: { bg: color.coral, ink: color.white },
-  dark: { bg: color.dark, ink: color.white },
-  rose: { bg: color.rose, ink: color.dark },
-  violet: { bg: color.violet, ink: color.white },
-};
+  white: { bg: color.panel, ink: color.white },
+  coral: { bg: color.coral, ink: color.scene },
+  dark: { bg: color.scene, ink: color.pure },
+  rose: { bg: color.rose, ink: color.scene },
+  violet: { bg: gradient.lavande[0], ink: color.scene },
+}));
 
 /** Étiquette autocollante inclinée, liseré blanc et ombre portée. */
 export function Sticker({ label, tone = 'accent', rotate = -4, font = 'body', size = 'md', style }: StickerProps) {
@@ -36,7 +36,7 @@ export function Sticker({ label, tone = 'accent', rotate = -4, font = 'body', si
         shadow.soft,
         {
           backgroundColor: t.bg,
-          borderColor: tone === 'white' ? color.dark : color.white,
+          borderColor: color.panel,
           transform: [{ rotate: `${rotate}deg` }],
           paddingVertical: size === 'sm' ? space.xs : space.sm - 2,
           paddingHorizontal: size === 'sm' ? space.sm + 2 : space.md,

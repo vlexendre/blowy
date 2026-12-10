@@ -8,7 +8,7 @@ import { Glyph } from '../atoms/Glyph';
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
 import { AxisBar } from '../molecules/AxisBar';
-import { color, radius, space, veil } from '../theme';
+import { color, radius, space, speciesGradient, veil, themed } from '../theme';
 
 export interface MinimoaTypeCardProps {
   /** « Ton type Minimoa ». */
@@ -20,20 +20,20 @@ export interface MinimoaTypeCardProps {
   species: Species;
 }
 
-/** Le type de minimoa en tête de Moi (V6-Moi) : un panneau jaune, le nom du type, sa phrase, le minimoa qui dépasse. */
+/** Le type de minimoa en tête de Moi (V6-Moi) : la scène du minimoa (sa couleur, encre des scènes), le nom du type, sa phrase, le minimoa qui dépasse. */
 export function MinimoaTypeCard({ kicker, name, line, species }: MinimoaTypeCardProps) {
   return (
-    <Panel gradient="accent" radius={28} padding="lg" overflow style={styles.type}>
+    <Panel gradient={speciesGradient[species]} radius={radius.scene} padding="lg" overflow style={styles.type}>
       <View style={styles.typeText}>
-        <Text variant="label" color={color.dark}>
+        <Text variant="label" color={color.scene}>
           {kicker}
         </Text>
         {name ? (
-          <Text variant="h2" size={34} color={color.dark}>
+          <Text variant="h2" size={34} color={color.scene}>
             {name}
           </Text>
         ) : null}
-        <Text variant="bodyBold" size={14} color={color.dark} numberOfLines={2}>
+        <Text variant="bodyBold" size={14} color={color.scene} numberOfLines={2}>
           {line}
         </Text>
       </View>
@@ -77,7 +77,7 @@ export function KnowsPanel({ title, level, gauges, more }: KnowsPanelProps) {
     <View style={styles.card}>
       <View>
         <Text variant="label">{title}</Text>
-        <Text variant="bodyHeavy" size={13} color={color.lime}>
+        <Text variant="bodyHeavy" size={13} color={color.ok}>
           {level}
         </Text>
       </View>
@@ -112,7 +112,7 @@ export function KnowsPanel({ title, level, gauges, more }: KnowsPanelProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   type: { minHeight: 140 },
   typeText: { maxWidth: '66%', gap: space.xs },
   typePet: { position: 'absolute', right: -4, bottom: -10 },
@@ -122,4 +122,4 @@ const styles = StyleSheet.create({
   pole: { width: '48%' },
   right: { textAlign: 'right' },
   more: { gap: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: veil.line },
-});
+}));

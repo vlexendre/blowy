@@ -64,6 +64,19 @@ export class MemoryReportsRepository implements ReportsRepository {
     return { distinct: new Set(open.map((x) => x.r.reporter)).size, minor: new Set(open.filter((x) => x.r.reason === 'mineur').map((x) => x.r.reporter)).size };
   }
 
+  async openPlanReporters(planId: string, reasons: readonly string[], since: string | null): Promise<number> {
+    const open = this.live().filter(
+      (x) => x.open && x.r.planId === planId && x.r.reporter !== null && (x.r.source ?? 'person') === 'person' && reasons.includes(x.r.reason) && (since === null || x.r.createdAt > since),
+    );
+    return new Set(open.map((x) => x.r.reporter)).size;
+  }
+
+  async openCountsForPlans(planIds: readonly string[], reasons: readonly string[]): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    for (const x of this.live()) if (x.open && x.r.planId && planIds.includes(x.r.planId) && reasons.includes(x.r.reason)) out.set(x.r.planId, (out.get(x.r.planId) ?? 0) + 1);
+    return out;
+  }
+
   async raisePriority(targetUser: string, priority: number): Promise<void> {
     for (const x of this.live()) if (x.open && x.r.targetUser === targetUser) x.r.priority = Math.max(x.r.priority ?? 0, priority);
   }

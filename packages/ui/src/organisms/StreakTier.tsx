@@ -1,5 +1,4 @@
 import type { Species } from '@blowy/domain';
-import { color } from '@blowy/tokens';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Modal, Pressable as RNPressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +11,7 @@ import { useOverlay } from '../lib/overlay';
 import { Burst } from '../motion/Burst';
 import { CountUp } from '../motion/CountUp';
 import { PopIn } from '../motion/PopIn';
-import { space } from '../theme';
+import { color, space } from '../theme';
 
 /** Durée de la fête d'un palier : sous les 3 s de la règle (docs/ADA-2027.md, grille n° 7). */
 export const STREAK_TIER_MS = 2600;
@@ -86,18 +85,18 @@ export function StreakTier({ visible, species, count, unit, line, tapLabel, acce
             <Burst kind="confetti" trigger={confetti} count={16} size={12} spread={200} seed={`palier:${count}`} style={styles.burst} />
           </View>
           <View style={styles.center}>
-            <CountUp value={count} from={Math.max(0, count - 1)} variant="hero" size={120} duration={600} color={color.dark} />
+            <CountUp value={count} from={Math.max(0, count - 1)} variant="hero" size={120} duration={600} color={color.scene} />
           </View>
-          <Text variant="h2" center color={color.dark}>
+          <Text variant="h2" center color={color.scene}>
             {unit}
           </Text>
           {line ? (
-            <Text variant="bodyBold" size={17} center color={color.dark} style={styles.line}>
+            <Text variant="bodyBold" size={17} center color={color.scene} style={styles.line}>
               {line}
             </Text>
           ) : null}
           <View style={styles.grow} />
-          <Text size={14} center color={color.dark}>
+          <Text size={14} center color={color.scene}>
             {tapLabel}
           </Text>
         </RNPressable>

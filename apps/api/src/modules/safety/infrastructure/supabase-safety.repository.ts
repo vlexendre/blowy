@@ -1,11 +1,14 @@
 import type { Db } from '../../../persistence/database.types';
-import { check, iso } from '../../../persistence/supabase';
+import { check, inChunks, iso, readAll } from '../../../persistence/supabase';
 import type { BlockRecord, BlocksRepository, ReportAlertRow, ReportRecord, ReportsRepository } from '../ports';
 
 interface BlockRow {
   blocker: string;
   blocked: string;
   created_at: string;
+  via_plan?: boolean;
+  via_plan_id?: string | null;
+  ref?: string | null;
 }
 
 export class SupabaseBlocksRepository implements BlocksRepository {
@@ -17,7 +20,7 @@ export class SupabaseBlocksRepository implements BlocksRepository {
 
   async add(b: BlockRecord): Promise<void> {
     const { error } = await this.table.upsert(
-      { blocker: b.blocker, blocked: b.blocked, created_at: b.createdAt },
+      { blocker: b.blocker, blocked: b.blocked, created_at: b.createdAt, via_plan: b.viaPlan ?? false, via_plan_id: b.viaPlanId ?? null, ref: b.ref ?? null },
       { onConflict: 'blocker,blocked', ignoreDuplicates: true },
     );
     check(error, 'blocage');
@@ -31,7 +34,7 @@ export class SupabaseBlocksRepository implements BlocksRepository {
   async listBy(blocker: string): Promise<BlockRecord[]> {
     const { data, error } = await this.table.select('*').eq('blocker', blocker).order('created_at', { ascending: false });
     check(error, 'lecture des blocages');
-    return (data as BlockRow[]).map((r) => ({ blocker: r.blocker, blocked: r.blocked, createdAt: iso(r.created_at) }));
+    return (data as BlockRow[]).map((r) => ({ blocker: r.blocker, blocked: r.blocked, createdAt: iso(r.created_at), viaPlan: r.via_plan ?? false, viaPlanId: r.via_plan_id ?? null, ref: r.ref ?? null }));
   }
 
   async blockedEitherWay(userId: string): Promise<Set<string>> {
@@ -52,6 +55,8 @@ export class SupabaseReportsRepository implements ReportsRepository {
       message_id: r.messageId ?? null,
       group_id: r.groupId ?? null,
       group_message_id: r.groupMessageId ?? null,
+      plan_id: r.planId ?? null,
+      plan_message_id: r.planMessageId ?? null,
       reason: r.reason,
       details: r.details,
       created_at: r.createdAt,
@@ -88,6 +93,26 @@ export class SupabaseReportsRepository implements ReportsRepository {
     check(error, 'lecture des signalements');
     const rows = data ?? [];
     return { distinct: new Set(rows.map((r) => r.reporter)).size, minor: new Set(rows.filter((r) => r.reason === 'mineur').map((r) => r.reporter)).size };
+  }
+
+  async openPlanReporters(planId: string, reasons: readonly string[], since: string | null): Promise<number> {
+    let q = this.client.from('reports').select('reporter').eq('plan_id', planId).is('handled_at', null).eq('source', 'person').not('reporter', 'is', null).in('reason', [...reasons]);
+    if (since) q = q.gt('created_at', since);
+    const { data, error } = await q.limit(500);
+    check(error, 'lecture des signalements d’un plan');
+    return new Set((data ?? []).map((r) => r.reporter)).size;
+  }
+
+  async openCountsForPlans(planIds: readonly string[], reasons: readonly string[]): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    for (const part of inChunks(planIds)) {
+      const rows = await readAll(
+        (a, b) => this.client.from('reports').select('id, plan_id').in('plan_id', part).in('reason', [...reasons]).is('handled_at', null).order('id').range(a, b),
+        'signalements des plans',
+      );
+      for (const r of rows) if (r.plan_id) out.set(r.plan_id, (out.get(r.plan_id) ?? 0) + 1);
+    }
+    return out;
   }
 
   async raisePriority(targetUser: string, priority: number): Promise<void> {

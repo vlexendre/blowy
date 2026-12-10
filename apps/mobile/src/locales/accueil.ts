@@ -1,12 +1,14 @@
 /**
- * Accueil (V6-GAccueil) : le panneau du minimoa, la série, l'état du moment (`maintenant` : séance, faite, membre,
- * repos, bonjour, sieste) et les étapes du chemin ; plus l'écran d'avant-demande des notifications, montré une fois
- * depuis l'accueil.
+ * Accueil (V7-Accueil) : la scène du minimoa (humeur, bulle, soins), la séance du jour et sa série ; plus l'écran
+ * d'avant-demande des notifications, montré une fois depuis l'accueil.
  */
+
 import { messages, plural } from './runtime';
 
 export const accueil = messages({
   fr: {
+    /** Salut sobre (5 h – 18 h, puis le soir), en tête d'Accueil, Quartier, Moi. */
+    greet: (evening: boolean, name: string): string => (name ? `${evening ? 'Bonsoir' : 'Bonjour'}, ${name}` : evening ? 'Bonsoir' : 'Bonjour'),
     /** Puce d'humeur du panneau (jamais de bouderie à l'écran). */
     mood: { great: 'En pleine forme', calm: 'Tranquille', content: 'Content', thrilled: 'Tout content', asleep: 'Fait la sieste' },
     wardrobe: 'Garde-robe',
@@ -18,7 +20,15 @@ export const accueil = messages({
     wakeA11y: (pet: string): string => `Réveiller ${pet}`,
     /** Bulles à côté de la série. */
     sleepLine: 'Zzz…',
-    restLine: 'Bien joué. À demain !',
+    restLine: 'Bien joué. À\u00A0demain !',
+    /** Bulle quand la séance du jour attend. */
+    questionsLine: (n: number): string => `J’ai ${n} questions pour toi.`,
+    /** Bloc de la séance du jour (V7-Accueil). */
+    seanceKicker: 'Séance du jour · 2 min',
+    seanceTitle: 'Ta séance du jour',
+    seanceLine: 'Les mêmes questions pour tout le monde.',
+    seanceDone: 'Séance faite',
+    seanceError: 'La séance du jour ne s’affiche pas pour l’instant.',
     /** Retour dans l'app (rare) : il fait coucou. */
     hello: 'Te revoilà !',
     careError: 'Ça n’a pas marché. Réessaie.',
@@ -28,34 +38,7 @@ export const accueil = messages({
     retry: 'Réessayer',
     streak: (n: number): string => `${n} ${plural(n, { one: 'jour', other: 'jours' })} d’affilée`,
     streakA11y: (n: number): string => `Ta série : ${n} ${plural(n, { one: 'jour', other: 'jours' })} d’affilée. Ouvrir la série`,
-    /** État `seance` : le bandeau violet. */
-    sessionKicker: (n: number): string => `Séance du jour · ${n} questions · 2 min`,
-    sessionNote: 'À la fin : ta personne du jour',
     start: 'Commencer',
-    /** Étapes du chemin (VoiceOver). */
-    step: {
-      done: (n: number): string => `Étape ${n}, faite`,
-      today: (n: number): string => `Étape ${n}, faite aujourd’hui`,
-      current: (n: number): string => `Commencer la séance du jour, étape ${n}`,
-      locked: (n: number): string => `Étape ${n}, à venir`,
-    },
-    pathError: 'Ton chemin ne s’affiche pas pour l’instant.',
-    /** Sous la dernière étape montrée (fin de l'univers en cours), quand d'autres univers suivent. */
-    pathMore: 'La suite se débloque au fil des séances',
-    /** États `faite` et `membre` : aucune vente. */
-    done: {
-      status: 'Séance du jour faite',
-      title: 'Ta personne du jour',
-      text: 'Demain, une nouvelle séance',
-      review: 'Revoir ta personne du jour',
-      next: 'Continuer avec l’étape suivante',
-    },
-    /** État `repos`. */
-    restTitle: 'À demain',
-    /** État `bonjour` : une carte, vers Quartier. */
-    helloFrom: (name: string, more: number): string =>
-      more > 0 ? `${name} et ${more} ${plural(more, { one: 'autre', other: 'autres' })} t’ont dit bonjour` : `${name} t’a dit bonjour`,
-    helloA11y: (text: string): string => `${text}. Répondre dans Quartier`,
     /**
      * Avant la demande de notifications du téléphone (`/pet/notifications`, une fois, App Review 4.5.4) : ce qu'elles
      * apportent, un seul bouton qui ouvre la demande du système (HIG), et ce qui se passe si on refuse.
@@ -77,6 +60,8 @@ export const accueil = messages({
     },
   },
   en: {
+    /** Salut sobre (5 h – 18 h, puis le soir), en tête d'Accueil, Quartier, Moi. */
+    greet: (evening: boolean, name: string): string => (name ? `${evening ? 'Good evening' : 'Hello'}, ${name}` : evening ? 'Good evening' : 'Hello'),
     mood: { great: 'Full of beans', calm: 'Taking it easy', content: 'Happy', thrilled: 'Delighted', asleep: 'Napping' },
     wardrobe: 'Wardrobe',
     wardrobeA11y: 'Open the wardrobe',
@@ -85,6 +70,12 @@ export const accueil = messages({
     wakeA11y: (pet: string): string => `Wake ${pet} up`,
     sleepLine: 'Zzz…',
     restLine: 'Well done. See you tomorrow!',
+    questionsLine: (n: number): string => `I have ${n} questions for you.`,
+    seanceKicker: 'Today’s session · 2 min',
+    seanceTitle: 'Today’s session',
+    seanceLine: 'The same questions for everyone.',
+    seanceDone: 'Session done',
+    seanceError: 'Today’s session can’t be shown right now.',
     hello: 'You’re back!',
     careError: 'That didn’t work. Try again.',
     loadError: 'That didn’t load.',
@@ -92,28 +83,7 @@ export const accueil = messages({
     retry: 'Try again',
     streak: (n: number): string => `${n}-day streak`,
     streakA11y: (n: number): string => `Your streak: ${n} ${n === 1 ? 'day' : 'days'} in a row. Open your streak`,
-    sessionKicker: (n: number): string => `Today’s session · ${n} questions · 2 min`,
-    sessionNote: 'At the end: your person of the day',
     start: 'Start',
-    step: {
-      done: (n: number): string => `Step ${n}, done`,
-      today: (n: number): string => `Step ${n}, done today`,
-      current: (n: number): string => `Start today’s session, step ${n}`,
-      locked: (n: number): string => `Step ${n}, coming up`,
-    },
-    pathError: 'Your path can’t be shown right now.',
-    pathMore: 'More unlocks as you do your sessions',
-    done: {
-      status: 'Today’s session done',
-      title: 'Your person of the day',
-      text: 'Tomorrow, a new session',
-      review: 'See your person of the day again',
-      next: 'Continue with the next step',
-    },
-    restTitle: 'See you tomorrow',
-    helloFrom: (name: string, more: number): string =>
-      more > 0 ? `${name} and ${more} ${more === 1 ? 'other' : 'others'} said hello` : `${name} said hello`,
-    helloA11y: (text: string): string => `${text}. Reply in Nearby`,
     notifIntro: {
       host: 'Shall I let you know when someone waves at you?',
       highlight: 'someone waves at you',
@@ -131,6 +101,8 @@ export const accueil = messages({
     },
   },
   es: {
+    /** Salut sobre (5 h – 18 h, puis le soir), en tête d'Accueil, Quartier, Moi. */
+    greet: (evening: boolean, name: string): string => (name ? `${evening ? 'Buenas noches' : 'Hola'}, ${name}` : evening ? 'Buenas noches' : 'Hola'),
     mood: { great: 'En plena forma', calm: 'Tranquilo', content: 'Contento', thrilled: 'Muy contento', asleep: 'Echando la siesta' },
     wardrobe: 'Armario',
     wardrobeA11y: 'Abrir el armario',
@@ -139,6 +111,12 @@ export const accueil = messages({
     wakeA11y: (pet: string): string => `Despertar a ${pet}`,
     sleepLine: 'Zzz…',
     restLine: 'Bien hecho. ¡Hasta mañana!',
+    questionsLine: (n: number): string => `Tengo ${n} preguntas para ti.`,
+    seanceKicker: 'Sesión del día · 2 min',
+    seanceTitle: 'Tu sesión del día',
+    seanceLine: 'Las mismas preguntas para todo el mundo.',
+    seanceDone: 'Sesión hecha',
+    seanceError: 'La sesión del día no se puede mostrar ahora mismo.',
     hello: '¡Ya volviste!',
     careError: 'No ha funcionado. Inténtalo de nuevo.',
     loadError: 'No se ha cargado.',
@@ -146,28 +124,7 @@ export const accueil = messages({
     retry: 'Reintentar',
     streak: (n: number): string => `${n} ${n === 1 ? 'día' : 'días'} seguidos`,
     streakA11y: (n: number): string => `Tu racha: ${n} ${n === 1 ? 'día' : 'días'} seguidos. Abrir la racha`,
-    sessionKicker: (n: number): string => `Sesión del día · ${n} preguntas · 2 min`,
-    sessionNote: 'Al final: tu persona del día',
     start: 'Empezar',
-    step: {
-      done: (n: number): string => `Etapa ${n}, hecha`,
-      today: (n: number): string => `Etapa ${n}, hecha hoy`,
-      current: (n: number): string => `Empezar la sesión del día, etapa ${n}`,
-      locked: (n: number): string => `Etapa ${n}, por venir`,
-    },
-    pathError: 'Tu camino no se puede mostrar ahora mismo.',
-    pathMore: 'Lo siguiente se desbloquea sesión a sesión',
-    done: {
-      status: 'Sesión del día hecha',
-      title: 'Tu persona del día',
-      text: 'Mañana, una nueva sesión',
-      review: 'Volver a ver a tu persona del día',
-      next: 'Seguir con la etapa siguiente',
-    },
-    restTitle: 'Hasta mañana',
-    helloFrom: (name: string, more: number): string =>
-      more > 0 ? `${name} y ${more} ${more === 1 ? 'persona más' : 'personas más'} te han dicho hola` : `${name} te ha dicho hola`,
-    helloA11y: (text: string): string => `${text}. Responder en Barrio`,
     notifIntro: {
       host: '¿Te aviso cuando alguien te diga hola?',
       highlight: 'alguien te diga hola',
@@ -185,6 +142,8 @@ export const accueil = messages({
     },
   },
   pt: {
+    /** Salut sobre (5 h – 18 h, puis le soir), en tête d'Accueil, Quartier, Moi. */
+    greet: (evening: boolean, name: string): string => (name ? `${evening ? 'Boa noite' : 'Bom dia'}, ${name}` : evening ? 'Boa noite' : 'Bom dia'),
     mood: { great: 'Em plena forma', calm: 'Tranquilo', content: 'Contente', thrilled: 'Todo contente', asleep: 'Tirando um cochilo' },
     wardrobe: 'Guarda-roupa',
     wardrobeA11y: 'Abrir o guarda-roupa',
@@ -193,6 +152,12 @@ export const accueil = messages({
     wakeA11y: (pet: string): string => `Acordar ${pet}`,
     sleepLine: 'Zzz…',
     restLine: 'Mandou bem. Até amanhã!',
+    questionsLine: (n: number): string => `Tenho ${n} perguntas para você.`,
+    seanceKicker: 'Sessão do dia · 2 min',
+    seanceTitle: 'Sua sessão do dia',
+    seanceLine: 'As mesmas perguntas para todo mundo.',
+    seanceDone: 'Sessão feita',
+    seanceError: 'A sessão do dia não aparece agora.',
     hello: 'Você voltou!',
     careError: 'Não deu certo. Tente de novo.',
     loadError: 'Não carregou.',
@@ -200,28 +165,7 @@ export const accueil = messages({
     retry: 'Tentar de novo',
     streak: (n: number): string => `${n} ${n === 1 ? 'dia' : 'dias'} seguidos`,
     streakA11y: (n: number): string => `Sua sequência: ${n} ${n === 1 ? 'dia' : 'dias'} seguidos. Abrir a sequência`,
-    sessionKicker: (n: number): string => `Sessão do dia · ${n} perguntas · 2 min`,
-    sessionNote: 'No final: sua pessoa do dia',
     start: 'Começar',
-    step: {
-      done: (n: number): string => `Etapa ${n}, feita`,
-      today: (n: number): string => `Etapa ${n}, feita hoje`,
-      current: (n: number): string => `Começar a sessão do dia, etapa ${n}`,
-      locked: (n: number): string => `Etapa ${n}, por vir`,
-    },
-    pathError: 'Seu caminho não pode ser exibido agora.',
-    pathMore: 'O resto se desbloqueia a cada sessão',
-    done: {
-      status: 'Sessão do dia feita',
-      title: 'Sua pessoa do dia',
-      text: 'Amanhã, uma nova sessão',
-      review: 'Rever sua pessoa do dia',
-      next: 'Continuar com a próxima etapa',
-    },
-    restTitle: 'Até amanhã',
-    helloFrom: (name: string, more: number): string =>
-      more > 0 ? `${name} e mais ${more} ${more === 1 ? 'pessoa' : 'pessoas'} te deram oi` : `${name} te deu oi`,
-    helloA11y: (text: string): string => `${text}. Responder em Bairro`,
     notifIntro: {
       host: 'Te aviso quando alguém acenar para você?',
       highlight: 'alguém acenar para você',
@@ -239,6 +183,8 @@ export const accueil = messages({
     },
   },
   nl: {
+    /** Salut sobre (5 h – 18 h, puis le soir), en tête d'Accueil, Quartier, Moi. */
+    greet: (evening: boolean, name: string): string => (name ? `${evening ? 'Goedenavond' : 'Hallo'}, ${name}` : evening ? 'Goedenavond' : 'Hallo'),
     mood: { great: 'Topfit', calm: 'Rustig', content: 'Blij', thrilled: 'Heel blij', asleep: 'Doet een dutje' },
     wardrobe: 'Garderobe',
     wardrobeA11y: 'Garderobe openen',
@@ -247,6 +193,12 @@ export const accueil = messages({
     wakeA11y: (pet: string): string => `${pet} wakker maken`,
     sleepLine: 'Zzz…',
     restLine: 'Goed gedaan. Tot morgen!',
+    questionsLine: (n: number): string => `Ik heb ${n} vragen voor je.`,
+    seanceKicker: 'Sessie van vandaag · 2 min',
+    seanceTitle: 'Je sessie van vandaag',
+    seanceLine: 'Dezelfde vragen voor iedereen.',
+    seanceDone: 'Sessie gedaan',
+    seanceError: 'De sessie van vandaag is nu niet te zien.',
     hello: 'Daar ben je weer!',
     careError: 'Dat lukte niet. Probeer het opnieuw.',
     loadError: 'Dat is niet geladen.',
@@ -254,28 +206,7 @@ export const accueil = messages({
     retry: 'Opnieuw',
     streak: (n: number): string => `${n} ${n === 1 ? 'dag' : 'dagen'} op rij`,
     streakA11y: (n: number): string => `Je reeks: ${n} ${n === 1 ? 'dag' : 'dagen'} op rij. Reeks openen`,
-    sessionKicker: (n: number): string => `Sessie van vandaag · ${n} vragen · 2 min`,
-    sessionNote: 'Aan het eind: je persoon van de dag',
     start: 'Beginnen',
-    step: {
-      done: (n: number): string => `Stap ${n}, gedaan`,
-      today: (n: number): string => `Stap ${n}, vandaag gedaan`,
-      current: (n: number): string => `De sessie van vandaag beginnen, stap ${n}`,
-      locked: (n: number): string => `Stap ${n}, komt nog`,
-    },
-    pathError: 'Je pad kan nu niet worden getoond.',
-    pathMore: 'De rest komt vrij met elke sessie',
-    done: {
-      status: 'Sessie van vandaag gedaan',
-      title: 'Je persoon van de dag',
-      text: 'Morgen een nieuwe sessie',
-      review: 'Je persoon van de dag terugzien',
-      next: 'Verder met de volgende stap',
-    },
-    restTitle: 'Tot morgen',
-    helloFrom: (name: string, more: number): string =>
-      more > 0 ? `${name} en ${more} ${more === 1 ? 'ander' : 'anderen'} zeiden hallo` : `${name} zei hallo`,
-    helloA11y: (text: string): string => `${text}. Antwoorden in Buurt`,
     notifIntro: {
       host: 'Zal ik het je laten weten als iemand naar je zwaait?',
       highlight: 'iemand naar je zwaait',

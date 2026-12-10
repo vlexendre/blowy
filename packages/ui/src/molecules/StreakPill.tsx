@@ -8,7 +8,7 @@ import { ease, springs, useReducedMotion } from '../lib/motion';
 import { layout } from '../lib/styles';
 import { CountUp } from '../motion/CountUp';
 import { useFirstTime } from '../motion/once';
-import { radius, space, veil } from '../theme';
+import { radius, space, veil, themed } from '../theme';
 
 export interface StreakPillProps {
   count: number;
@@ -77,9 +77,9 @@ function Flame({ growKey, count }: { growKey: string; count: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   flame: { transformOrigin: '50% 90%' },
   stack: { alignItems: 'center' },
   count: { marginTop: -6 },
   pill: { alignSelf: 'flex-start', height: 30, gap: space.xs, paddingHorizontal: space.md - 2, borderRadius: radius.pill, backgroundColor: veil.darkGlass },
-});
+}));

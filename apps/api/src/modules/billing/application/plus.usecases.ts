@@ -1,9 +1,10 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import type { Paywall, SubmitPurchaseBody, Subscription } from '@blowy/contract';
-import { type Locale, formatDate, formatPrice, plusPerkTextIn, plusTextIn, textOf, facturationText } from '@blowy/content';
+import { type Locale, formatDate, formatPrice, hasCents, plusPerkTextIn, plusTextIn, textOf, facturationText, plansText } from '@blowy/content';
 import {
   OFFERS,
   PLANS,
+  PLANS_PLUS_PERKS,
   PLUS_PERKS,
   TRIAL_DAYS,
   TRIAL_OFFERED,
@@ -17,6 +18,7 @@ import {
 import type { Env } from '../../../config/env';
 import type { Clock } from '../../../shared/clock';
 import { DomainError } from '../../../shared/errors';
+import { hasPlans } from '../../../shared/plans-build';
 import { CLOCK, ENV, PROFILES } from '../../../shared/tokens';
 import type { ProfilesRepository } from '../../me/ports';
 import { type Billing, BillingVerificationError, type SubscriptionRecord, type SubscriptionsRepository, type VerifiedRenewal } from '../ports';
@@ -125,7 +127,7 @@ export class GetPaywall {
   async execute(userId: string, locale: Locale = 'fr'): Promise<Paywall> {
     const plusText = plusTextIn(locale);
     const plusPerkText = plusPerkTextIn(locale);
-    const euros = (amountMinor: number): string => formatPrice(locale, amountMinor, 'EUR');
+    const euros = (amountMinor: number, keepCents = false): string => formatPrice(locale, amountMinor, 'EUR', null, { keepCents });
     const [record, trialUsed, compatible] = await Promise.all([
       this.subscriptions.latestForUser(userId),
       this.subscriptions.trialUsedBy(userId),
@@ -149,12 +151,13 @@ export class GetPaywall {
         productId: products[plan],
         period: o.period,
         billed: { amountMinor: o.amountMinor, currency: o.currency, display: billed },
-        perMonth: perMonth === null ? null : { amountMinor: perMonth, currency: o.currency, display: euros(perMonth) },
+        // « soit 5,00 € par mois » à côté de « 59,99 € » : l'équivalent garde les centimes si le prix facturé en a.
+        perMonth: perMonth === null ? null : { amountMinor: perMonth, currency: o.currency, display: euros(perMonth, hasCents(o.amountMinor)) },
         trialDays: o.trialDays,
         discountPercent: o.period === 'year' ? discount : null,
         labels: {
           price,
-          perMonth: perMonth === null ? null : plusText.perMonth(euros(perMonth)),
+          perMonth: perMonth === null ? null : plusText.perMonth(euros(perMonth, hasCents(o.amountMinor))),
           trial: o.trialDays > 0 ? plusText.trial(o.trialDays, price) : null,
           name: plusText.name[plan],
         },
@@ -167,7 +170,12 @@ export class GetPaywall {
       offers,
       defaultPlan: 'yearly',
       trial: { days: TRIAL_DAYS, reminderDay: TRIAL_REMINDER_DAY, timeline: plusText.timeline(TRIAL_REMINDER_DAY, TRIAL_DAYS), eligible: TRIAL_OFFERED && !trialUsed },
-      perks: PLUS_PERKS.map((key) => ({ key, label: plusPerkText[key] })),
+      // Builds « Plans » : les avantages d'aujourd'hui (visages des plans, autres villes…) dans `plansPerks` ; les
+      // anciennes gardent les leurs, et aucune valeur nouvelle.
+      perks: hasPlans(this.env.appVersions) ? [] : PLUS_PERKS.map((key) => ({ key, label: plusPerkText[key] })),
+      ...(hasPlans(this.env.appVersions)
+        ? { plansPerks: PLANS_PLUS_PERKS.map((key) => ({ key, label: key === 'premium_items' ? plusPerkText.premium_items : plansText.in(locale).perks[key] })) }
+        : {}),
       teaser: { compatibleNearby: count, label: count > 0 ? plusText.teaser(count) : null },
       renewalNotice: plusText.renewalNotice,
       // Pages du site dans la langue de la requête (le français, qui fait foi, est à la racine).

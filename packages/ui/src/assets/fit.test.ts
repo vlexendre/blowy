@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 // Les images des poses (require d'un .webp) ne se chargent pas hors de Metro : seul le nom de la pose sert ici.
 vi.mock('./pets', () => ({ bodyPoseFor: (p: string) => p }));
 
-import { badgeFrame, badgeFrameFitting, outfitLayers } from './fit';
+import { badgeFrame, badgeFrameFitting, outfitLayers, outfitTopEdge } from './fit';
 
 const SPECIES: Species[] = ['nino', 'suzie', 'gaston', 'pia'];
 const TALL: Outfit[] = [{ head: 'couronne' }, { head: 'sorcier' }, { head: 'lapin' }, { head: 'cornes' }, { head: 'bob' }];
@@ -27,6 +27,15 @@ describe('badgeFrameFitting (médaillons de la carte)', () => {
         expect(f.cx).toBe(base.cx);
         expect(f.side).toBeGreaterThanOrEqual(base.side);
       }
+    }
+  });
+});
+
+describe('outfitTopEdge (place du couvre-chef au-dessus de la toile)', () => {
+  it('rien sans tenue, au-dessus de la toile pour un bonnet à pompon', () => {
+    for (const sp of SPECIES) {
+      expect(outfitTopEdge(sp, null, 'joie')).toBeNull();
+      expect(outfitTopEdge(sp, { head: 'bonnet' }, 'joie')).toBeLessThan(0);
     }
   });
 });

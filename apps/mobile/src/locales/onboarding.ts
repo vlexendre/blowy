@@ -21,20 +21,24 @@ const listNl = list(' en ');
 
 export const onboarding = messages({
   fr: {
+    /** Les cinq questions (V7-Questions) : « Ta première séance · 1 sur 5 ». */
+    questions: {
+      kicker: (n: number, total: number): string => `Ta première séance · ${n} sur ${total}`,
+      next: 'Continuer',
+      reactions: { verre: 'Je garde une chaise au comptoir.', activite: 'Je sors les dés.', lance: 'Parfait, tu brises la glace.', ecoute: 'Les meilleures phrases arrivent en dernier.', par_coeur: 'Tu me feras la visite ?', arrive: 'Je te montre tout.', tout_savoir: 'Toi, tu vas te faire des amis.', sortie: 'Noté : pas de trains.', tot: 'Je te ramène tôt, promis.', on_verra: 'On ne regarde pas l’heure.' } as Record<string, string>,
+    },
     back: 'Retour',
     /** Lu sur la barre continue de l'inscription. */
     progressLabel: 'Avancement de l’inscription',
+    /** V7-Welcome : prends soin de ton minimoa, il te met à la bonne table. */
     welcome: {
       brand: 'minimoa',
-      sticker: 'Pas de swipe · pas de pub',
-      title: [{ text: 'TON\nENTREMETTEUR\nSOCIAL.\n' }, { text: 'IL TE PRÉSENTE\nDES GENS COMME TOI.', dim: true }],
+      sticker: '',
+      title: [{ text: 'PRENDS SOIN\nDE TON MINIMOA.' }],
+      subtitle: 'Ce soir, il te met à la bonne table.',
       petName: 'Nino',
-      chat: [
-        { from: 'pet', text: 'J’apprends à te connaître 👀' },
-        { from: 'me', text: 'Et après ?' },
-        { from: 'pet', text: 'Je te présente du monde. Et pourquoi pas plus…' },
-      ],
-      create: 'Créer mon minimoa',
+      chat: [{ from: 'pet', text: 'Coucou ! Un câlin ?' }],
+      create: 'C’est parti',
       login: 'J’ai déjà un compte',
     },
     craft: {
@@ -94,6 +98,10 @@ export const onboarding = messages({
       namePlaceholder: 'Prénom ou surnom',
       nameLabel: 'Comment on t’appelle',
       nameHint: 'C’est ce que verront les gens que je te présente.',
+      /** « Tu parles » (D7, §9.14 : un drapeau d’Apple par langue). */
+      speaks: 'Tu parles',
+      speaksNote: 'Pour composer des tablées où tout le monde se comprend. Jamais affiché.',
+      languages: { fr: '🇫🇷 Français', en: '🇬🇧 Anglais', es: '🇪🇸 Espagnol', it: '🇮🇹 Italien', de: '🇩🇪 Allemand', pt: '🇵🇹 Portugais', nl: '🇳🇱 Néerlandais' },
       inviteToggle: 'Un code ?',
       inviteLabel: 'Code d’invitation ou de créateur',
       invitePlaceholder: 'LEA-7K2P',
@@ -206,6 +214,10 @@ export const onboarding = messages({
       title: (name: string) => [{ text: 'TOUT EST PRÊT,\n' }, { text: `${up(name)} !`, dim: true }],
       text: (pet: string) => `${pet} est arrivé. Chaque jour, il apprend à te connaître, puis il te présente des gens près de chez toi qui te ressemblent. Des potes, et pourquoi pas plus.`,
       cta: 'On y va',
+      /** Fin de l'inscription V7 : un seul bouton. */
+      ready: (name: string): string => (name ? `Tout est prêt, ${name}.` : 'Tout est prêt.'),
+      readyLine: (pet: string): string => `${pet} t’attend. Ta séance du jour, puis les plans de ce soir.`,
+      find: (pet: string): string => `Retrouver ${pet}`,
     },
     invite: {
       title: [{ text: 'DONNE-LUI\n' }, { text: 'DES POTES', dim: true }],
@@ -236,19 +248,22 @@ export const onboarding = messages({
     },
   } as const,
   en: {
+    questions: {
+      kicker: (n: number, total: number): string => `Your first session · ${n} of ${total}`,
+      next: 'Continue',
+      reactions: { verre: 'I’ll save you a seat at the bar.', activite: 'I’m getting the dice out.', lance: 'Perfect, you break the ice.', ecoute: 'The best lines come last.', par_coeur: 'Will you show me around?', arrive: 'I’ll show you everything.', tout_savoir: 'You’re going to make friends.', sortie: 'Noted: no trains.', tot: 'I’ll get you home early, promise.', on_verra: 'Nobody’s watching the clock.' } as Record<string, string>,
+    },
     back: 'Back',
     progressLabel: 'Sign-up progress',
+    /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      sticker: 'No swiping · no ads',
-      title: [{ text: 'YOUR\nSOCIAL\nMATCHMAKER.\n' }, { text: 'IT INTRODUCES\nPEOPLE LIKE YOU.', dim: true }],
+      sticker: '',
+      title: [{ text: 'TAKE CARE\nOF YOUR MINIMOA.' }],
+      subtitle: 'Tonight, it seats you at the right table.',
       petName: 'Nino',
-      chat: [
-        { from: 'pet', text: 'I get to know you 👀' },
-        { from: 'me', text: 'And then?' },
-        { from: 'pet', text: 'I introduce you to people. Maybe more…' },
-      ],
-      create: 'Create my minimoa',
+      chat: [{ from: 'pet', text: 'Hey! A hug?' }],
+      create: 'Let’s go',
       login: 'I already have an account',
     },
     craft: {
@@ -304,6 +319,10 @@ export const onboarding = messages({
       namePlaceholder: 'First name or nickname',
       nameLabel: 'What to call you',
       nameHint: 'It’s what the people I introduce you to will see.',
+      /** « Tu parles » (D7, §9.14 : un drapeau d’Apple par langue). */
+      speaks: 'You speak',
+      speaksNote: 'So everyone at the table understands each other. Never shown.',
+      languages: { fr: '🇫🇷 French', en: '🇬🇧 English', es: '🇪🇸 Spanish', it: '🇮🇹 Italian', de: '🇩🇪 German', pt: '🇵🇹 Portuguese', nl: '🇳🇱 Dutch' },
       inviteToggle: 'Got a code?',
       inviteLabel: 'Invite or creator code',
       invitePlaceholder: 'LEA-7K2P',
@@ -411,6 +430,9 @@ export const onboarding = messages({
       title: (name: string) => [{ text: 'ALL SET,\n' }, { text: `${up(name)}!`, dim: true }],
       text: (pet: string) => `${pet} has arrived. It’ll introduce you to people near you who see life like you do.`,
       cta: 'Let’s go',
+      ready: (name: string): string => (name ? `All set, ${name}.` : 'All set.'),
+      readyLine: (pet: string): string => `${pet} is waiting for you. Today’s session, then tonight’s plans.`,
+      find: (pet: string): string => `Go to ${pet}`,
     },
     invite: {
       title: [{ text: 'GIVE IT\n' }, { text: 'SOME FRIENDS', dim: true }],
@@ -440,19 +462,22 @@ export const onboarding = messages({
     },
   },
   es: {
+    questions: {
+      kicker: (n: number, total: number): string => `Tu primera sesión · ${n} de ${total}`,
+      next: 'Continuar',
+      reactions: { verre: 'Te guardo un taburete en la barra.', activite: 'Saco los dados.', lance: 'Perfecto, tú rompes el hielo.', ecoute: 'Las mejores frases llegan al final.', par_coeur: '¿Me lo enseñas?', arrive: 'Te lo enseño todo.', tout_savoir: 'Tú vas a hacer amigos.', sortie: 'Apuntado: nada de trenes.', tot: 'Te llevo pronto a casa, prometido.', on_verra: 'Aquí nadie mira el reloj.' } as Record<string, string>,
+    },
     back: 'Atrás',
     progressLabel: 'Progreso del registro',
+    /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      sticker: 'Sin swipes · sin anuncios',
-      title: [{ text: 'TU\nCELESTINO\nSOCIAL.\n' }, { text: 'TE PRESENTA\nGENTE COMO TÚ.', dim: true }],
+      sticker: '',
+      title: [{ text: 'CUIDA\nDE TU MINIMOA.' }],
+      subtitle: 'Esta noche, te sienta en la mesa buena.',
       petName: 'Nino',
-      chat: [
-        { from: 'pet', text: 'Aprendo a conocerte 👀' },
-        { from: 'me', text: '¿Y después?' },
-        { from: 'pet', text: 'Te presento gente. Y quién sabe, algo más…' },
-      ],
-      create: 'Crear mi minimoa',
+      chat: [{ from: 'pet', text: '¡Hola! ¿Un abrazo?' }],
+      create: 'Vamos',
       login: 'Ya tengo una cuenta',
     },
     craft: {
@@ -508,6 +533,10 @@ export const onboarding = messages({
       namePlaceholder: 'Nombre o apodo',
       nameLabel: 'Cómo te llamamos',
       nameHint: 'Es lo que verá la gente que te presente.',
+      /** « Tu parles » (D7, §9.14 : un drapeau d’Apple par langue). */
+      speaks: 'Hablas',
+      speaksNote: 'Para formar mesas donde todos se entiendan. Nunca se muestra.',
+      languages: { fr: '🇫🇷 Francés', en: '🇬🇧 Inglés', es: '🇪🇸 Español', it: '🇮🇹 Italiano', de: '🇩🇪 Alemán', pt: '🇵🇹 Portugués', nl: '🇳🇱 Neerlandés' },
       inviteToggle: '¿Tienes un código?',
       inviteLabel: 'Código de invitación o de creador',
       invitePlaceholder: 'LEA-7K2P',
@@ -615,6 +644,9 @@ export const onboarding = messages({
       title: (name: string) => [{ text: '¡TODO LISTO,\n' }, { text: `${up(name)}!`, dim: true }],
       text: (pet: string) => `${pet} ya está aquí. Te presentará a gente cerca de ti que ve la vida como tú.`,
       cta: 'Vamos',
+      ready: (name: string): string => (name ? `Todo listo, ${name}.` : 'Todo listo.'),
+      readyLine: (pet: string): string => `${pet} te espera. Tu sesión del día y luego los planes de esta noche.`,
+      find: (pet: string): string => `Ir con ${pet}`,
     },
     invite: {
       title: [{ text: 'DALE\n' }, { text: 'COMPAÑÍA', dim: true }],
@@ -644,19 +676,22 @@ export const onboarding = messages({
     },
   },
   pt: {
+    questions: {
+      kicker: (n: number, total: number): string => `Sua primeira sessão · ${n} de ${total}`,
+      next: 'Continuar',
+      reactions: { verre: 'Guardo uma banqueta no balcão.', activite: 'Vou pegar os dados.', lance: 'Perfeito, você quebra o gelo.', ecoute: 'As melhores frases chegam no fim.', par_coeur: 'Você me mostra o bairro?', arrive: 'Eu te mostro tudo.', tout_savoir: 'Você vai fazer amigos.', sortie: 'Anotado: nada de trens.', tot: 'Te levo cedo para casa, prometo.', on_verra: 'Ninguém olha o relógio.' } as Record<string, string>,
+    },
     back: 'Voltar',
     progressLabel: 'Progresso do cadastro',
+    /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      sticker: 'Sem swipe · sem anúncios',
-      title: [{ text: 'SEU\nCUPIDO\nSOCIAL.\n' }, { text: 'ELE TE APRESENTA\nGENTE COMO VOCÊ.', dim: true }],
+      sticker: '',
+      title: [{ text: 'CUIDE\nDO SEU MINIMOA.' }],
+      subtitle: 'Hoje à noite, ele te coloca na mesa certa.',
       petName: 'Nino',
-      chat: [
-        { from: 'pet', text: 'Eu aprendo a te conhecer 👀' },
-        { from: 'me', text: 'E depois?' },
-        { from: 'pet', text: 'Te apresento gente. E quem sabe, algo mais…' },
-      ],
-      create: 'Criar meu minimoa',
+      chat: [{ from: 'pet', text: 'Oi! Um abraço?' }],
+      create: 'Vamos lá',
       login: 'Já tenho uma conta',
     },
     craft: {
@@ -712,6 +747,10 @@ export const onboarding = messages({
       namePlaceholder: 'Nome ou apelido',
       nameLabel: 'Como te chamar',
       nameHint: 'É o que vão ver as pessoas que eu te apresentar.',
+      /** « Tu parles » (D7, §9.14 : un drapeau d’Apple par langue). */
+      speaks: 'Você fala',
+      speaksNote: 'Para montar mesas em que todo mundo se entende. Nunca aparece.',
+      languages: { fr: '🇫🇷 Francês', en: '🇬🇧 Inglês', es: '🇪🇸 Espanhol', it: '🇮🇹 Italiano', de: '🇩🇪 Alemão', pt: '🇵🇹 Português', nl: '🇳🇱 Holandês' },
       inviteToggle: 'Tem um código?',
       inviteLabel: 'Código de convite ou de criador',
       invitePlaceholder: 'LEA-7K2P',
@@ -819,6 +858,9 @@ export const onboarding = messages({
       title: (name: string) => [{ text: 'TUDO PRONTO,\n' }, { text: `${up(name)}!`, dim: true }],
       text: (pet: string) => `${pet} chegou. Ele vai te apresentar gente perto de você que vê a vida como você.`,
       cta: 'Vamos lá',
+      ready: (name: string): string => (name ? `Tudo pronto, ${name}.` : 'Tudo pronto.'),
+      readyLine: (pet: string): string => `${pet} está te esperando. Sua sessão do dia e depois os planos de hoje à noite.`,
+      find: (pet: string): string => `Encontrar ${pet}`,
     },
     invite: {
       title: [{ text: 'ARRUME\n' }, { text: 'UMA GALERA', dim: true }],
@@ -848,19 +890,22 @@ export const onboarding = messages({
     },
   },
   nl: {
+    questions: {
+      kicker: (n: number, total: number): string => `Je eerste sessie · ${n} van ${total}`,
+      next: 'Doorgaan',
+      reactions: { verre: 'Ik houd een kruk aan de bar voor je vrij.', activite: 'Ik pak de dobbelstenen.', lance: 'Perfect, jij breekt het ijs.', ecoute: 'De beste zinnen komen als laatste.', par_coeur: 'Geef je me een rondleiding?', arrive: 'Ik laat je alles zien.', tout_savoir: 'Jij gaat vrienden maken.', sortie: 'Genoteerd: geen treinen.', tot: 'Ik breng je vroeg naar huis, beloofd.', on_verra: 'Niemand kijkt op de klok.' } as Record<string, string>,
+    },
     back: 'Terug',
     progressLabel: 'Voortgang van je aanmelding',
+    /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      sticker: 'Geen swipen · geen reclame',
-      title: [{ text: 'JE SOCIALE\nKOPPELAAR.\n' }, { text: 'HIJ STELT JE VOOR\nAAN MENSEN ZOALS JIJ.', dim: true }],
+      sticker: '',
+      title: [{ text: 'ZORG GOED\nVOOR JE MINIMOA.' }],
+      subtitle: 'Vanavond zet hij je aan de goede tafel.',
       petName: 'Nino',
-      chat: [
-        { from: 'pet', text: 'Ik leer je kennen 👀' },
-        { from: 'me', text: 'En dan?' },
-        { from: 'pet', text: 'Ik stel je voor aan mensen. En wie weet meer…' },
-      ],
-      create: 'Mijn minimoa maken',
+      chat: [{ from: 'pet', text: 'Hoi! Een knuffel?' }],
+      create: 'Aan de slag',
       login: 'Ik heb al een account',
     },
     craft: {
@@ -916,6 +961,10 @@ export const onboarding = messages({
       namePlaceholder: 'Voornaam of bijnaam',
       nameLabel: 'Hoe we je noemen',
       nameHint: 'Dat zien de mensen aan wie ik je voorstel.',
+      /** « Tu parles » (D7, §9.14 : un drapeau d’Apple par langue). */
+      speaks: 'Je spreekt',
+      speaksNote: 'Zodat iedereen aan tafel elkaar verstaat. Nooit zichtbaar.',
+      languages: { fr: '🇫🇷 Frans', en: '🇬🇧 Engels', es: '🇪🇸 Spaans', it: '🇮🇹 Italiaans', de: '🇩🇪 Duits', pt: '🇵🇹 Portugees', nl: '🇳🇱 Nederlands' },
       inviteToggle: 'Heb je een code?',
       inviteLabel: 'Uitnodigings- of makerscode',
       invitePlaceholder: 'LEA-7K2P',
@@ -1023,6 +1072,9 @@ export const onboarding = messages({
       title: (name: string) => [{ text: 'ALLES KLAAR,\n' }, { text: `${up(name)}!`, dim: true }],
       text: (pet: string) => `${pet} is er. Hij gaat je mensen in je buurt voorstellen die het leven zien zoals jij.`,
       cta: 'Daar gaan we',
+      ready: (name: string): string => (name ? `Alles klaar, ${name}.` : 'Alles klaar.'),
+      readyLine: (pet: string): string => `${pet} wacht op je. Je sessie van vandaag, daarna de plannen van vanavond.`,
+      find: (pet: string): string => `Naar ${pet}`,
     },
     invite: {
       title: [{ text: 'GEEF HEM\n' }, { text: 'VRIENDEN', dim: true }],

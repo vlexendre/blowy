@@ -4,7 +4,7 @@ import { Glyph } from '../atoms/Glyph';
 import { Icon } from '../atoms/Icon';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
-import { alpha, color, radius, size, space, veil } from '../theme';
+import { alpha, color, radius, size, space, veil, themed } from '../theme';
 
 export type StreakStripStatus = 'done' | 'joker' | 'missed' | 'today' | 'future' | 'not_yet';
 
@@ -54,7 +54,7 @@ export function StreakStrip({ count, days, onPress, accessibilityLabel }: Streak
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -71,9 +71,9 @@ const styles = StyleSheet.create({
   days: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dot: { width: DOT, height: DOT, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   done: { backgroundColor: color.accent },
-  joker: { backgroundColor: color.violet },
+  joker: { backgroundColor: color.link },
   missed: { backgroundColor: veil.line },
   today: { borderWidth: 2, borderStyle: 'dashed', borderColor: color.accent },
   future: { borderWidth: 1.5, borderColor: alpha(color.white, 0.24) },
   not_yet: { opacity: 0.6, borderWidth: 1.5, borderStyle: 'dotted', borderColor: alpha(color.white, 0.24) },
-});
+}));

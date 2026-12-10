@@ -3,6 +3,7 @@
  * paywall, achat, restauration, suite de notifications, idempotence, rappel du jour 5.
  */
 import { randomUUID } from 'node:crypto';
+import { createApiClient } from '@blowy/api-client';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { notificationText } from '@blowy/content';
 import { NOTIFIER, type Notifier } from '../src/integrations/push/notifier';
@@ -79,11 +80,20 @@ describe('Minimoa+', () => {
     const yearly = p.offers[0];
     // Espaces insécables (fines ou non) normalisées : seule la formulation compte ici.
     const plain = (o: Record<string, string | null> | undefined) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k, v?.replace(/[\u00a0\u202f]/g, ' ') ?? v]));
-    expect(plain(yearly?.labels)).toEqual({ price: '59,99 € par an', perMonth: 'soit 4,99 € par mois', trial: null, name: 'Abonnement annuel Minimoa+' });
+    expect(plain(yearly?.labels)).toEqual({ price: '59,99 € par an', perMonth: 'soit 5,00 € par mois', trial: null, name: 'Abonnement annuel Minimoa+' });
     expect(yearly?.discountPercent).toBe(67);
     expect(p.trial).toMatchObject({ days: 7, reminderDay: 5, eligible: false });
     expect(p.trial.timeline.map((s) => s.day)).toEqual([0, 5, 7]);
-    expect(p.perks.map((x) => x.key)).toContain('more_habits');
+    // Sans build connue (site, outils) : la feuille d'aujourd'hui (« Plans ») ; les avantages anciens restent aux anciennes builds.
+    expect(p.perks).toEqual([]);
+    expect(p.plansPerks?.map((x) => x.key)).toEqual(['plan_faces', 'other_cities', 'plans_daily', 'people_of_day', 'premium_items']);
+    expect(p.plansPerks?.[0]?.label).toBe('Les visages des places confirmées, nets avant d’avoir ta place');
+    // Une ancienne build : ses avantages, aucune clé nouvelle.
+    const myId = (await api.me.get()).id;
+    const old = createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${myId}`, getClientInfo: () => ({ platform: 'ios', build: 60 }) });
+    const legacy = await old.plus.paywall();
+    expect(legacy.perks.map((x) => x.key)).toContain('more_habits');
+    expect(legacy.plansPerks).toBeUndefined();
     expect(p.teaser).toEqual({ compatibleNearby: 0, label: null });
     expect(p.legal.plusTermsUrl).toMatch(/\/legal\/abonnement\/$/);
     expect(p.legal.termsUrl).not.toMatch(/\/(en|es|pt|nl)\/legal\//);

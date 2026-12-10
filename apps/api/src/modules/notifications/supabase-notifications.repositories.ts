@@ -22,8 +22,32 @@ export class SupabaseDevicesRepository implements DevicesRepository {
   async upsert(d: PushDeviceRecord): Promise<void> {
     const { error } = await this.client
       .from('push_devices')
-      .upsert({ token: d.token, user_id: d.userId, platform: d.platform, kind: d.kind, last_seen_at: d.lastSeenAt, disabled_at: null });
+      .upsert({
+        token: d.token,
+        user_id: d.userId,
+        platform: d.platform,
+        kind: d.kind,
+        last_seen_at: d.lastSeenAt,
+        disabled_at: null,
+        // Build inconnu : celui déjà noté est gardé.
+        ...(d.appBuild != null ? { app_build: d.appBuild } : {}),
+      });
     check(error, "enregistrement de l'appareil");
+  }
+
+  async pageUsersWithBuild(minBuild: { ios: number; android: number }, after: string | null, limit: number): Promise<string[]> {
+    let q = this.client
+      .from('push_devices')
+      .select('user_id')
+      .eq('kind', 'expo')
+      .is('disabled_at', null)
+      .or(`and(platform.eq.ios,app_build.gte.${Math.floor(minBuild.ios)}),and(platform.eq.android,app_build.gte.${Math.floor(minBuild.android)})`)
+      .order('user_id')
+      .limit(limit);
+    if (after) q = q.gt('user_id', after);
+    const { data, error } = await q;
+    check(error, 'appareils des builds « Plans »');
+    return [...new Set((data ?? []).map((r) => r.user_id))];
   }
 
   async forUser(userId: string): Promise<PushDeviceRecord[]> {
@@ -37,6 +61,7 @@ export class SupabaseDevicesRepository implements DevicesRepository {
       createdAt: iso(r.created_at),
       lastSeenAt: iso(r.last_seen_at),
       disabledAt: isoOrNull(r.disabled_at),
+      appBuild: r.app_build ?? null,
     }));
   }
 

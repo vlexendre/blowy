@@ -73,7 +73,7 @@ export function AgeGate({ species, title, text, note, actionLabel, onAction, loa
             />
           </Animated.View>
           <Appear delay={160} distance={10}>
-            <Title text={title} size={56} center style={styles.title} />
+            <Title text={title} size={40} center style={styles.title} />
           </Appear>
           <Appear delay={260} distance={8}>
             <Text size={15} center style={styles.text}>

@@ -306,6 +306,125 @@ export function outfitLayers(
   return { back, front };
 }
 
+/**
+ * Haut de ce que la tenue dessine (couvre-chef, oreilles, aura), en fraction de la hauteur de la toile : négatif quand
+ * il dépasse au-dessus ; null sans objet. Coins de chaque objet tournés et écrasés comme au rendu. Pour réserver la
+ * place du couvre-chef au-dessus du minimoa au lieu de le centrer à l'aveugle.
+ */
+export function outfitTopEdge(species: Species, outfit: Outfit | null | undefined, pose?: BodyPose): number | null {
+  if (!hasOutfit(outfit)) return null;
+  const { back, front } = outfitLayers(species, outfit, FRONT_ORDER, pose);
+  if (!back.length && !front.length) return null;
+  let top = Infinity;
+  for (const p of [...back, ...front]) {
+    const ox = p.left + p.originX * p.width;
+    const oy = p.top + p.originY * p.height;
+    const t = (p.rotate * Math.PI) / 180;
+    for (const [cx, cy] of [
+      [p.left, p.top],
+      [p.left + p.width, p.top],
+      [p.left, p.top + p.height],
+      [p.left + p.width, p.top + p.height],
+    ] as const) {
+      const dx = cx - ox;
+      const dy = (cy - oy) * p.scaleY;
+      top = Math.min(top, oy + dx * Math.sin(t) + dy * Math.cos(t));
+    }
+  }
+  return top / FIT_CANVAS.height;
+}
+
+/**
+ * Rectangle réel du couvre-chef (objets de l'emplacement `head`, coins tournés et écrasés comme au rendu), en fractions
+ * de la toile : bords gauche et droit (largeur), haut et bas. Null sans couvre-chef.
+ */
+export function headwearRect(species: Species, outfit: Outfit | null | undefined, pose?: BodyPose): { left: number; right: number; top: number; bottom: number } | null {
+  if (!hasOutfit(outfit)) return null;
+  const { back, front } = outfitLayers(species, outfit, ['head'], pose);
+  const items = [...back, ...front];
+  if (items.length === 0) return null;
+  let left = Infinity;
+  let right = -Infinity;
+  let top = Infinity;
+  let bottom = -Infinity;
+  for (const p of items) {
+    const ox = p.left + p.originX * p.width;
+    const oy = p.top + p.originY * p.height;
+    const t = (p.rotate * Math.PI) / 180;
+    for (const [cx, cy] of [
+      [p.left, p.top],
+      [p.left + p.width, p.top],
+      [p.left, p.top + p.height],
+      [p.left + p.width, p.top + p.height],
+    ] as const) {
+      const dx = cx - ox;
+      const dy = (cy - oy) * p.scaleY;
+      const x = ox + dx * Math.cos(t) - dy * Math.sin(t);
+      const y = oy + dx * Math.sin(t) + dy * Math.cos(t);
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  }
+  return { left: left / FIT_CANVAS.width, right: right / FIT_CANVAS.width, top: top / FIT_CANVAS.height, bottom: bottom / FIT_CANVAS.height };
+}
+
+/**
+ * Largeur réelle du couvre-chef dans une tranche horizontale de la toile (`top` → `bottom`, fractions de la hauteur) :
+ * bords gauche et droit, en fractions de la largeur. Chaque objet est un quadrilatère tourné et écrasé comme au rendu ;
+ * on ne garde que sa partie dans la tranche. Null si le couvre-chef n'y entre pas (ou sans couvre-chef).
+ */
+export function headwearSpan(
+  species: Species,
+  outfit: Outfit | null | undefined,
+  band: { top: number; bottom: number },
+  pose?: BodyPose,
+): { left: number; right: number } | null {
+  if (!hasOutfit(outfit)) return null;
+  const { back, front } = outfitLayers(species, outfit, ['head'], pose);
+  const y0 = band.top * FIT_CANVAS.height;
+  const y1 = band.bottom * FIT_CANVAS.height;
+  let left = Infinity;
+  let right = -Infinity;
+  for (const p of [...back, ...front]) {
+    const ox = p.left + p.originX * p.width;
+    const oy = p.top + p.originY * p.height;
+    const t = (p.rotate * Math.PI) / 180;
+    const corners = (
+      [
+        [p.left, p.top],
+        [p.left + p.width, p.top],
+        [p.left + p.width, p.top + p.height],
+        [p.left, p.top + p.height],
+      ] as const
+    ).map(([cx, cy]) => {
+      const dx = cx - ox;
+      const dy = (cy - oy) * p.scaleY;
+      return { x: ox + dx * Math.cos(t) - dy * Math.sin(t), y: oy + dx * Math.sin(t) + dy * Math.cos(t) };
+    });
+    // Sommets dans la tranche, et croisements des côtés avec ses deux bords.
+    for (let k = 0; k < 4; k++) {
+      const a = corners[k];
+      const b = corners[(k + 1) % 4];
+      if (!a || !b) continue;
+      if (a.y >= y0 && a.y <= y1) {
+        left = Math.min(left, a.x);
+        right = Math.max(right, a.x);
+      }
+      for (const y of [y0, y1]) {
+        if ((a.y - y) * (b.y - y) < 0) {
+          const x = a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x);
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+        }
+      }
+    }
+  }
+  if (!Number.isFinite(left)) return null;
+  return { left: left / FIT_CANVAS.width, right: right / FIT_CANVAS.width };
+}
+
 /** Vrai si la tenue contient au moins un objet dessinable. */
 export function hasOutfit(outfit: Outfit | null | undefined): outfit is Outfit {
   if (!outfit) return false;

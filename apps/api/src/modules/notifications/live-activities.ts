@@ -1,3 +1,4 @@
+import { CANONICAL_SCHEME, appLink } from '../../shared/app-link';
 /**
  * Activités en direct iOS (docs/WIDGETS.md, spéc §19) : jetons APNs et événements.
  * - Série d'un lien (`link`) : démarrée PAR PUSH avec le rappel du soir « à toi d'écrire » (jeton push-to-start),
@@ -13,7 +14,8 @@ import { auditText } from '@blowy/content';
 import { nextLocalHour } from '@blowy/domain';
 import { LIVE_ACTIVITIES, type LiveActivityPayload, type LiveActivityPusher, liveEndPayload, liveStartPayload, liveUpdatePayload, unixSeconds } from '../../integrations/push/live-activity';
 import type { Clock } from '../../shared/clock';
-import { CLOCK, PETS, PROFILES } from '../../shared/tokens';
+import { CLOCK, ENV, PETS, PROFILES } from '../../shared/tokens';
+import type { Env } from '../../config/env';
 import type { ProfilesRepository } from '../me/ports';
 import type { PetsRepository } from '../pets/ports';
 import { NotificationSettings } from './notification-settings';
@@ -40,6 +42,7 @@ export class LiveActivities {
     @Inject(NotificationSettings) private readonly settings: NotificationSettings,
     @Inject(CLOCK) private readonly clock: Clock,
     @Optional() @Inject(PROFILES) private readonly profiles: ProfilesRepository | null = null,
+    @Optional() @Inject(ENV) private readonly env: Pick<Env, 'appLinkScheme'> | null = null,
   ) {}
 
   /** Range un jeton envoyé par l'app (`POST /v1/devices` avec `kind: 'apns_live_activity'`). */
@@ -84,7 +87,7 @@ export class LiveActivities {
       const neutral = auditText.in(profile?.locale ?? 'fr').lockScreen;
       const payload = liveStartPayload({
         now,
-        attributes: { kind: 'link', pet: { name: pet?.name ?? '', species: pet?.species ?? 'nino' }, startedAt: unixSeconds(now), url: `blowy://link/${input.linkId}` },
+        attributes: { kind: 'link', pet: { name: pet?.name ?? '', species: pet?.species ?? 'nino' }, startedAt: unixSeconds(now), url: appLink(`blowy://link/${input.linkId}`, this.env?.appLinkScheme ?? CANONICAL_SCHEME) },
         state: { endsAt, streak: Math.max(0, Math.trunc(input.streak)), title: null, done: false },
         alert: { title: neutral.linkTitle, body: neutral.linkBody },
         relevance: 75,

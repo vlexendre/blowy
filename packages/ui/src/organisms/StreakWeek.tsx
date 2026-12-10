@@ -9,7 +9,7 @@ import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
 import { useFirstTime } from '../motion/once';
 import { PopIn } from '../motion/PopIn';
-import { alpha, color, radius, space, veil } from '../theme';
+import { alpha, color, radius, space, veil, themed } from '../theme';
 
 /** not_yet : avant le premier jour de la personne (neutre, ni manqué ni à venir). */
 export type StreakDayStatus = 'done' | 'joker' | 'missed' | 'today' | 'future' | 'not_yet';
@@ -84,16 +84,16 @@ export function StreakWeek({ days, runs, title, right, animateKey }: StreakWeekP
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   card: { borderRadius: radius.card, paddingHorizontal: space.md + 2, paddingVertical: space.md + 2 },
   day: { alignItems: 'center', gap: space.xs + 2, minWidth: DOT },
   dot: { width: DOT, height: DOT, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   done: { backgroundColor: color.accent },
-  joker: { backgroundColor: color.violet },
+  joker: { backgroundColor: color.link },
   missed: { backgroundColor: veil.line },
   today: { borderWidth: 2, borderStyle: 'dashed', borderColor: color.accent },
   future: { borderWidth: 1.5, borderColor: alpha(color.white, 0.24) },
   not_yet: { opacity: 0.6, borderWidth: 1.5, borderStyle: 'dotted', borderColor: alpha(color.white, 0.24) },
   text: { marginTop: space.sm + 2 },
   head: { marginBottom: space.sm + 2 },
-});
+}));

@@ -1,3 +1,4 @@
+import { seanceKey, useSeanceResults } from '@/features/seance';
 import type { Blocked, Encounters, Link, ReportBody } from '@blowy/contract';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -23,10 +24,13 @@ export function useBlock() {
         patch<Encounters>(keys.encounters, (e) => ({ ...e, incoming: e.incoming.filter((i) => i.from.id !== userId), suggestions: e.suggestions.filter((s) => s.user.id !== userId) })),
       ]),
     onError: (_e, _userId, snap) => rollback(qc, snap),
+    onSuccess: (_r, userId) => useSeanceResults.getState().drop(userId),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: keys.blocks });
       void qc.invalidateQueries({ queryKey: keys.links });
       void qc.invalidateQueries({ queryKey: keys.encounters });
+      // La personne du jour bloquée disparaît de l'accueil et de la fin de séance.
+      void qc.invalidateQueries({ queryKey: seanceKey });
     },
   });
 }

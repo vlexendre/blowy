@@ -420,6 +420,24 @@ export function moderationAlertEmail(input: { kind: 'new' | 'overdue'; reports: 
   });
 }
 
+/** Alerte de l'équipe : la file « Titres à relire » déborde (plus de 20) ou attend (plus de 2 h). Sans aucun titre. */
+export function planTitlesAlertEmail(input: { kind: 'volume' | 'late'; pending: number; hidden: number; oldestHours: number; adminUrl: string }): Email {
+  const plural = input.pending > 1 ? 's' : '';
+  const subject = input.kind === 'volume' ? `[Minimoa] ${input.pending} titre${plural} de plan à relire` : `[Minimoa] Un titre de plan attend depuis plus de 2 h`;
+  const lead =
+    input.kind === 'volume'
+      ? `${input.pending} titre${plural} en attente de relecture${input.hidden > 0 ? `, dont ${input.hidden} plan${input.hidden > 1 ? 's' : ''} masqué${input.hidden > 1 ? 's' : ''} après deux signalements` : ''}.`
+      : `Le plus ancien titre en attente a ${Math.floor(input.oldestHours)} h. Engagement : relu dans l’heure entre 16 h et 23 h pendant le lancement, dans la journée sinon.`;
+  return renderEmail('fr', subject, {
+    scene: 'pia-check',
+    eyebrow: 'Équipe de modération',
+    preheader: lead,
+    title: 'Titres à relire',
+    paragraphs: [lead, `${input.pending} en attente au total.`, 'Aucun titre dans cet e-mail : tout est dans l’administration.'],
+    cta: { label: 'Ouvrir « Titres à relire »', url: `${input.adminUrl.replace(/\/$/, '')}/#/titles` },
+  });
+}
+
 // ── Consignes de l'IA de modération (stables, en français ; réponse d'un mot) ─
 
 /** Confirmation d'un message que la règle n'a pas su trancher (lien nu). */
@@ -444,6 +462,30 @@ THREAT pour de la violence, du sang, une arme pointée ;
 HATE pour un symbole ou un geste haineux ;
 SPAM pour un texte publicitaire, un numéro, un pseudo, un code QR ou une capture d'écran de contact.
 Dans le doute, réponds OK.`;
+
+/**
+ * Photo prise sur le moment (builds « Plans », ADR 0001 §9, `V7-Verif`) : les mêmes refus que la photo de profil, plus
+ * « pas un visage entier ». Aucune reconnaissance ni comparaison : on regarde seulement s'il y a un visage entier.
+ */
+export const selfieModerationSystem = `${photoModerationSystem.replace('Dans le doute, réponds OK.', '')}NOFACE seulement si aucun des cas précédents ne s'applique et qu'on ne voit pas le visage entier d'une seule personne (visage coupé, caché, trop sombre, flou, plusieurs personnes, pas une photo d'une personne).
+Dans le doute, réponds OK.`;
+
+/** Titre d'un plan (ADR 0001 §5) : un contenu public, relu après coup ; un mot. */
+export const planTitleModerationSystem = `Tu relis les titres de plans d'une app française pour se faire des amis entre adultes (18+) : sorties à plusieurs dans un lieu public (bar, café, parc, musée…). Un titre est public, en plusieurs langues.
+Réponds par UN SEUL mot, sans rien d'autre :
+OK si le titre est acceptable (même absurde, drôle ou décalé) ;
+DOUBT si tu hésites ;
+HOME si le plan se passe chez quelqu'un ou dans un lieu privé ;
+DRUGS pour l'ivresse recherchée ou la drogue ;
+SEDUCTION pour de la drague ou un plan pour trouver un ou une partenaire ;
+SALE pour une vente, une publicité ou une soirée payante organisée ;
+SEXUAL pour un contenu sexuel ;
+MINOR pour tout ce qui vise ou implique une personne mineure ;
+THREAT pour une menace ou de la violence ;
+HATE pour de la haine envers un groupe ;
+SPAM pour une arnaque, un lien, un contact ou un pseudo d'un autre réseau.
+Dans le doute, réponds DOUBT.`;
+export const planTitleModerationPrompt = (title: string): string => `Titre :\n"""\n${title.slice(0, 120)}\n"""`;
 
 /** Message envoyé au modèle : le texte à juger, sans rien d'autre de la conversation. */
 export const moderationPrompt = (text: string): string => `Message :\n"""\n${text.slice(0, 1000)}\n"""`;

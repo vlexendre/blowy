@@ -5,7 +5,7 @@ import { Glyph, type GlyphName } from '../atoms/Glyph';
 import { RichText } from '../atoms/RichText';
 import { layout } from '../lib/styles';
 import { PopIn } from '../motion/PopIn';
-import { color, gradient, space, veil } from '../theme';
+import { color, gradient, space, veil, themed } from '../theme';
 
 export interface TrialStepView {
   /** « Aujourd’hui : », « Jour 5 : » (ponctuation comprise). */
@@ -37,7 +37,7 @@ export function TrialTimeline({ steps, compact }: TrialTimelineProps) {
     <View style={[styles.wrap, { gap }]}>
       {/* La barre relie le centre du premier pictogramme à celui du dernier. */}
       <View style={[styles.bar, { left: dot / 2 - 2, top: dot / 2, bottom: dot / 2 }]}>
-        <LinearGradient colors={[gradient.violet[0], gradient.coral[0]]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={[color.link, gradient.coral[0]]} style={StyleSheet.absoluteFill} />
       </View>
       {steps.map((s, i) => {
         const glyph = s.glyph ?? STEP_GLYPH[Math.min(i, STEP_GLYPH.length - 1)] ?? 'dot';
@@ -65,11 +65,11 @@ export function TrialTimeline({ steps, compact }: TrialTimelineProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: {},
   bar: { position: 'absolute', width: 4, borderRadius: 2, overflow: 'hidden' },
   step: { gap: space.md, alignItems: 'center' },
   dot: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   dotOn: { backgroundColor: color.accent, borderColor: color.accent },
   dotOff: { backgroundColor: color.card, borderColor: veil.off },
-});
+}));

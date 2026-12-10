@@ -6,7 +6,7 @@ import { Button } from '../atoms/Button';
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
-import { alpha, color, radius, space } from '../theme';
+import { alpha, color, radius, space, themed } from '../theme';
 import type { PetLook } from '../types';
 
 export interface HelloCardProps {
@@ -58,7 +58,7 @@ export function HelloCard({ kicker, person, line, more, replyLabel, onReply }: H
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   card: { borderRadius: radius.lg, backgroundColor: color.panel, borderWidth: 1, borderColor: alpha(color.accent, 0.6), padding: space.lg, gap: space.md },
   row: { gap: space.md },
-});
+}));

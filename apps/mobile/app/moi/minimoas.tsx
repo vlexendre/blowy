@@ -4,8 +4,7 @@
  * La phrase de confidentialité est celle de l'API, telle quelle. Changer d'avis est possible à tout moment.
  */
 import type { ChatReadingDefaultDto, LinkMinimoas } from '@blowy/contract';
-import { color } from '@blowy/tokens';
-import { Appear, Banner, Button, DotNote, EmptyState, Glyph, ListRow, SettingsSection, SettingsTemplate, Skeleton, Stack, Stagger, Text } from '@blowy/ui';
+import { Appear, Banner, Button, DotNote, EmptyState, Glyph, ListRow, SettingsSection, SettingsTemplate, Skeleton, Stack, Stagger, Text, color } from '@blowy/ui';
 import { useState } from 'react';
 
 import { ScreenMotion } from '@/core';
@@ -44,7 +43,7 @@ export default function Minimoas() {
         onPress: () => setDefault.mutate(d),
         disabled: setDefault.isPending,
         chevron: false,
-        right: list.readingDefault === d ? <Glyph name="check" size={16} color={color.accent} /> : undefined,
+        right: list.readingDefault === d ? <Glyph name="check" size={16} color={color.link} /> : undefined,
         accessibilityLabel: t.defaultA11y(t.defaults[d].title, list.readingDefault === d),
       }))}
     />

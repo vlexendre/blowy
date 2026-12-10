@@ -12,9 +12,10 @@ planificateur (Railway cron ou pg_cron) ── POST /internal/tick toutes les 5 
 
 ## Règles
 1. **Un seul écrivain** : l'API. L'app ne parle à Supabase que pour la session et pour s'abonner en temps réel aux
-   tables `messages`, `links` et `group_messages` : seules politiques RLS, lecture par les membres du lien (un garde-fou
-   n'est livré qu'à la personne concernée) ou du groupe (`group_members` : ses propres lignes, pour la politique des
-   messages ; docs/GROUPES.md). Toutes les autres tables ont la RLS sans politique (profil, vision, positions,
+   tables `messages`, `links`, `group_messages`, `plan_messages` et `plan_seats` : seules politiques RLS, lecture par
+   les membres du lien (un garde-fou n'est livré qu'à la personne concernée), du groupe (`group_members` : ses propres
+   lignes, pour la politique des messages ; docs/GROUPES.md) ou par les places confirmées d'un plan (`plan_seats` : ses
+   propres places ; docs/adr/0001-plans.md). Toutes les autres tables ont la RLS sans politique (profil, vision, positions,
    « qui tu veux rencontrer », abonnements, administration, usage de l'IA). Toute donnée affichée vient de l'API, le temps
    réel ne sert qu'à déclencher un rafraîchissement. Vérifié par `pnpm --filter @blowy/api check:schema`.
 2. **Le contrat d'abord** : `packages/contract` (Zod) décrit chaque requête et réponse. L'API valide les entrées avec,
@@ -82,7 +83,7 @@ Injection explicite partout (`@Inject(JETON)`) : pas de `emitDecoratorMetadata`,
 | `AuthVerifier`, `AuthAdmin`, `UserEmails` | Supabase Auth | jetons `test:<uuid>[:<e-mail>]` |
 | `AppleTokenClient`, `AppleTokenStore` (révocation de Sign in with Apple à la suppression, `docs/CONNEXION.md`) | `appleid.apple.com` (JWT ES256) · table `apple_tokens` ; désactivé sans clé | Apple imité · `MemoryDb` |
 | `Storage` | Supabase Storage (URL signées, lecture et écriture par l'API pour les vignettes, `list(dossier)` pour effacer tout `avatars/<personne>/` et `blurred/<personne>/`) | `/dev/uploads`, `/dev/media` |
-| `ImageProcessor` (vignette très floue des photos de profil, seule image montrée avant le lien : `AvatarBlurs`, décision 7 de `docs/ADA-2027.md`) | sharp (libvips) : réduction à 12 px, flou, JPEG 64 px ; essai au démarrage (`selfCheck`, erreur journalisée, `images` dans `GET /health`) | `MemoryImages` (petite image grise, sans un octet de la photo) |
+| `ImageProcessor` (vignette très floue des photos de profil, seule image montrée avant le lien : `AvatarBlurs`, décision 7 de `docs/ADA-2027.md`) | sharp (libvips) : réduction à 12 px, flou, JPEG 64 px ; essai au démarrage (`selfCheck`, erreur journalisée, `images` dans `GET /health`) | `MemoryImages` : une vraie photo (portraits fictifs de `apps/api/fixtures/portraits`, posés sur les personnes de démo ; photo prise en local) passe par sharp comme en production ; les octets factices des tests rendent une petite image grise, sans un octet de la photo |
 | `Mailer` | Resend | console (`outbox`) |
 | `AiGateway` → `ModelClient` | Anthropic (Haiku, Sonnet) | `MemoryModel` déterministe |
 | `Pusher` | Expo push | `MemoryPusher` (`outbox`) |
@@ -131,7 +132,10 @@ rituels (`ritual_states`, `daily_challenges`, `habits`, `habit_checks`, `ritual_
 `weekly`, `lifecycle_messages`), croissance (`groups.invite_code`, `creators`, `acquisitions`, `growth_events`,
 `growth_counters`), désir de Minimoa+ (`growth_counters` : `plus_*` par déclencheur ; `pet_items.source` = `collection` ;
 docs/DESIR.md), Ton chemin (`chemin_units`, `chemin_steps`, `chemin_questions`, `chemin_scenes`, `chemin_progress`,
-`chemin_sessions`, `chemin_answers`, `ritual_states.streak_rules` ; docs/CHEMIN.md). Compartiment privé `media` (URL signées émises par l'API).
+`chemin_sessions`, `chemin_answers`, `ritual_states.streak_rules` ; docs/CHEMIN.md), Plans (`places`, `plans`,
+`plan_seats`, `plan_messages`, `plan_hellos`, `plan_showings`, `taste_answers`, fonction `plan_seat_take`,
+`profiles.selfie_verified_at`, `profiles.gender_set_at`, `links.origin_plan_id`, `reports.plan_id`,
+`reports.plan_message_id` ; règles dans `packages/domain/src/plans`, docs/adr/0001-plans.md). Compartiment privé `media` (URL signées émises par l'API).
 Après une migration : `database.types.ts` à la main, puis `check:schema`. Mise en production : `docs/DEPLOIEMENT-V7.md`.
 
 ## Produit

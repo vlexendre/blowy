@@ -13,7 +13,7 @@ import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
 import { useFirstTime } from '../motion/once';
 import { PillSpan } from '../motion/PillSpan';
-import { alpha, color, craft, gradient, motion, radius, space, veil } from '../theme';
+import { alpha, color, craft, gradient, motion, radius, space, veil, themed, SCENE_INK } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 export interface QuizChoice<K extends string = string> {
@@ -70,23 +70,24 @@ export interface QuizStepProps<K extends string = string> {
   below?: ReactNode;
 }
 
-/** Couleurs des deux réponses de chaque question (V6-Caractere). */
-const ANSWER_LOOKS: readonly (readonly [{ colors: readonly [string, string]; ink: string }, { colors: readonly [string, string]; ink: string }])[] = [
+/** Couleurs des deux réponses de chaque question : les couleurs des minimoas, encre des scènes dessus. */
+type AnswerLook = { colors: readonly [string, string]; ink: string };
+const answerLooks = (): readonly (readonly [AnswerLook, AnswerLook])[] => [
   [
-    { colors: craft.suzie.gradient, ink: color.dark },
-    { colors: gradient.accent, ink: color.dark },
+    { colors: craft.suzie.gradient, ink: SCENE_INK },
+    { colors: craft.gaston.gradient, ink: SCENE_INK },
   ],
   [
-    { colors: gradient.violet, ink: color.white },
-    { colors: gradient.orange, ink: color.dark },
+    { colors: craft.pia.gradient, ink: SCENE_INK },
+    { colors: craft.nino.gradient, ink: SCENE_INK },
   ],
   [
-    { colors: gradient.coral, ink: color.white },
-    { colors: craft.suzie.gradient, ink: color.dark },
+    { colors: craft.nino.gradient, ink: SCENE_INK },
+    { colors: craft.suzie.gradient, ink: SCENE_INK },
   ],
   [
-    { colors: gradient.violet, ink: color.white },
-    { colors: gradient.accent, ink: color.dark },
+    { colors: craft.pia.gradient, ink: SCENE_INK },
+    { colors: craft.gaston.gradient, ink: SCENE_INK },
   ],
 ];
 
@@ -250,7 +251,8 @@ export function QuizStep<K extends string>({ kicker, title, text, choices, selec
     setAnswered(true);
     onChoose(key);
   };
-  const looks = ANSWER_LOOKS[step % ANSWER_LOOKS.length] ?? ANSWER_LOOKS[0];
+  const all = answerLooks();
+  const looks = all[step % all.length] ?? all[0];
   // La question suivante arrive de la droite ; revenir en arrière la fait arriver de la gauche.
   const prevStep = useRef(step);
   const from = step < prevStep.current ? 'left' : 'right';
@@ -325,7 +327,7 @@ export function QuizStep<K extends string>({ kicker, title, text, choices, selec
 }
 
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   card: { gap: 10, paddingTop: 10, paddingBottom: 10, paddingLeft: 6, paddingRight: 14, borderRadius: 26, borderWidth: 1, borderColor: veil.line, backgroundColor: color.panel },
   cardPet: { marginTop: -8, marginRight: -6, marginBottom: -10, marginLeft: -4 },
   cardBare: { paddingLeft: 14, paddingTop: 12, paddingBottom: 12 },
@@ -350,4 +352,4 @@ const styles = StyleSheet.create({
   choicesAfterPreview: { marginTop: 0, paddingTop: space.lg },
   peek: { alignItems: 'center', marginBottom: -40 },
   below: { paddingTop: space.lg },
-});
+}));

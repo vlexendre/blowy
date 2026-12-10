@@ -3,7 +3,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Text } from '../atoms/Text';
 import { ListRow, type ListRowProps } from '../molecules/ListRow';
-import { color, density, radius, size, space, type, veil } from '../theme';
+import { color, density, radius, size, space, type, veil, themed } from '../theme';
 
 export interface SettingsSectionProps {
   title?: string;
@@ -50,7 +50,7 @@ export function SettingsSection({ title, rows, children, footer, variant = 'grou
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   base: { gap: space.sm },
   sec: { fontFamily: type.bodyHeavy.fontFamily, letterSpacing: 13 * 0.08, paddingHorizontal: space.xs + 2 },
   group: {
@@ -64,4 +64,4 @@ const styles = StyleSheet.create({
   raised: { backgroundColor: color.card },
   plainRow: { minHeight: density.listRow, paddingHorizontal: space.xs, borderBottomColor: veil.line },
   footer: { paddingHorizontal: space.xs + 2 },
-});
+}));

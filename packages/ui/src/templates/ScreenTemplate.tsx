@@ -1,3 +1,5 @@
+import type { Species } from '@blowy/domain';
+import { WarmWash } from '../atoms/WarmWash';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { cloneElement, type ComponentProps, type ComponentRef, type ReactElement, type ReactNode, type Ref, useCallback, useEffect, useState } from 'react';
@@ -22,7 +24,7 @@ import { Text } from '../atoms/Text';
 import { InkProvider } from '../lib/ink';
 import { useReducedMotion } from '../lib/motion';
 import { ScrollLockProvider, useScrollLock } from '../lib/scroll-lock';
-import { alpha, color, type GradientName, gradient as gradients, space, veil } from '../theme';
+import { alpha, color, type GradientName, gradient as gradients, space, veil, themed } from '../theme';
 
 export interface ScreenTemplateProps {
   children?: ReactNode;
@@ -69,6 +71,8 @@ export interface ScreenTemplateProps {
    */
   compactTitle?: string;
   compactAfter?: number;
+  /** Lavis chaud du haut de l'écran, à la couleur du minimoa (passe « chaleur »). */
+  wash?: Species | null;
 }
 
 /** Hauteur de la barre du petit titre (sous la zone de sécurité). */
@@ -153,6 +157,7 @@ function ScreenBody({
   footer,
   scroll = true,
   background = 'night',
+  wash,
   padded = true,
   gutter = space.lg,
   headerStyle,
@@ -250,6 +255,7 @@ function ScreenBody({
   return (
     <View style={[styles.root, scroll ? null : { paddingTop: top }]}>
       {background !== 'night' ? <LinearGradient colors={gradients[background]} style={StyleSheet.absoluteFill} /> : null}
+      {wash && background === 'night' ? <WarmWash species={wash} /> : null}
       <InkProvider value={color.white} mute={color.mute}>
         {!scroll && header ? <View style={[pad, styles.header, headerStyle]}>{header}</View> : null}
         {keyboard ? (
@@ -279,7 +285,7 @@ function useKeyboardUp(active: boolean): boolean {
   return active && up;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: color.night },
   fill: { flex: 1 },
   grow: { flexGrow: 1 },
@@ -296,4 +302,4 @@ const styles = StyleSheet.create({
   refreshRow: { flexDirection: 'row', gap: 5, alignItems: 'center' },
   refreshDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.accent },
   headerFade: { position: 'absolute', left: 0, right: 0, top: 0, height: 14 },
-});
+}));

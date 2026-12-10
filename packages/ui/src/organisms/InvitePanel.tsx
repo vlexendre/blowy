@@ -12,7 +12,7 @@ import { ease, springs, useReducedMotion } from '../lib/motion';
 import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
 import { DrawnCheck } from '../motion/DrawnCheck';
-import { color, gradient, radius, space } from '../theme';
+import { color, gradient, radius, space, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 export interface InvitePanelProps {
@@ -46,7 +46,7 @@ export function InvitePanel({ title, text, pet, url, copyLabel, copied, copiedLa
   const urlSize = url && room ? Math.max(URL_MIN_SIZE, Math.min(URL_SIZE, Math.floor(room / (url.length * URL_EM)))) : URL_SIZE;
   return (
     <Panel gradient="violet" radius={32} padding="none" style={styles.panel}>
-      <Title text={title} size={58} />
+      <Title text={title} size={40} />
       {/* Le texte et le minimoa côte à côte, au-dessus du lien : le minimoa ne passe jamais sous l'adresse ni sous les boutons. */}
       <View style={[layout.row, styles.intro]}>
         <Text variant="bodyBold" size={15} style={[layout.grow, styles.text]}>
@@ -64,9 +64,9 @@ export function InvitePanel({ title, text, pet, url, copyLabel, copied, copiedLa
         <Appear key="link" distance={8} duration={200}>
           <View style={[layout.row, styles.link]}>
             <View style={layout.grow} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
-              <Text variant="bodyHeavy" size={urlSize} color={color.dark} numberOfLines={1} ellipsizeMode="middle" adjustsFontSizeToFit minimumFontScale={0.8}>
+              <Text variant="bodyHeavy" size={urlSize} color={color.white} numberOfLines={1} ellipsizeMode="middle" adjustsFontSizeToFit minimumFontScale={0.8}>
                 {url.slice(0, cut)}
-                <Text variant="bodyHeavy" size={urlSize} color={gradient.violet[0]}>
+                <Text variant="bodyHeavy" size={urlSize} color={color.link}>
                   {url.slice(cut)}
                 </Text>
               </Text>
@@ -116,7 +116,7 @@ const URL_SIZE = 17;
 const URL_MIN_SIZE = 12;
 const URL_EM = 0.64;
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   feet: { transformOrigin: '50% 90%' },
   panel: { paddingTop: 22, paddingHorizontal: 20, paddingBottom: 20 },
   intro: { marginTop: 2, gap: space.sm },
@@ -129,11 +129,11 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingLeft: space.lg,
     paddingRight: LINK_INSET,
-    borderRadius: radius.pill,
-    backgroundColor: color.white,
+    borderRadius: radius.field,
+    backgroundColor: color.card,
   },
   linkGap: { marginTop: space.md },
   // Centré dans la pilule, même marge en haut, en bas et à droite ; jamais rétréci par une adresse longue.
   copy: { height: LINK_HEIGHT - 2 * LINK_INSET, alignSelf: 'center', flexShrink: 0 },
   share: { marginTop: 10 },
-});
+}));

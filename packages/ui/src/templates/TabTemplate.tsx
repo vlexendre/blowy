@@ -1,3 +1,4 @@
+import type { Species } from '@blowy/domain';
 import type { ReactElement, ReactNode } from 'react';
 import type { ScreenTemplateProps } from './ScreenTemplate';
 import type { RefreshControlProps } from 'react-native';
@@ -12,6 +13,8 @@ import type { TitleContent } from '../types';
 import { ScreenTemplate } from './ScreenTemplate';
 
 export interface TabTemplateProps {
+  /** Lavis chaud du haut (couleur du minimoa). */
+  wash?: Species | null;
   /** Mot-marque au-dessus du titre (« minimoa »), suivi du point jaune. */
   brand?: string;
   /** Grand titre (« CHATS · 5 ») ; peut être omis si le contenu commence par un panneau. */
@@ -34,8 +37,8 @@ export interface TabTemplateProps {
   bottomExtra?: number;
 }
 
-/** Grand titre d'onglet (64 dans V6 ; 56 depuis la passe « densité »). */
-const TAB_TITLE = 56;
+/** Titre d'onglet : 24 px rendus (§9.12 ; 64 dans V6, 56 à la passe « densité »). */
+const TAB_TITLE = 40;
 
 /** Texte brut d'un titre (segments joints) pour le petit titre de la barre du haut. */
 const plain = (t: TitleContent): string => (typeof t === 'string' ? t : t.map((s) => s.text).join(''));
@@ -46,6 +49,7 @@ const plain = (t: TitleContent): string => (typeof t === 'string' ? t : t.map((s
  * grand titre sort de l'écran, un petit titre apparaît en haut. En bas, le dernier élément s'arrête au-dessus de la barre d'onglets.
  */
 export function TabTemplate({
+  wash,
   brand,
   title,
   right,
@@ -62,6 +66,7 @@ export function TabTemplate({
   const barSpace = useTabBarSpace();
   return (
     <ScreenTemplate
+      wash={wash}
       scroll={scroll}
       edges={['top']}
       bottomSpace={barSpace + bottomExtra}
@@ -92,7 +97,7 @@ export function TabTemplate({
               />
             ) : null}
           </View>
-          {right ? <View style={styles.right}>{right}</View> : null}
+          {right ? <View style={brand ? styles.right : styles.rightCentered}>{right}</View> : null}
         </View>
       ) : null}
       <View style={{ gap, paddingTop: top }}>{children}</View>
@@ -106,4 +111,6 @@ const styles = StyleSheet.create({
   brand: { letterSpacing: -0.36, lineHeight: 24 },
   title: { marginTop: space.xs },
   right: { marginBottom: space.sm },
+  // Sans mot-marque : centré sur la ligne du titre (« 1 non lu »).
+  rightCentered: { alignSelf: 'center' },
 });

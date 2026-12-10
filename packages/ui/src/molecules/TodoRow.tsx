@@ -5,7 +5,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Chip, type ChipTone } from '../atoms/Chip';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
-import { color, type GradientName, gradient as gradients, space, veil } from '../theme';
+import { color, type GradientName, gradient as gradients, space, veil, themed } from '../theme';
 
 export interface TodoRowProps {
   title: string;
@@ -58,7 +58,7 @@ export function TodoRow({ title, subtitle, tile, tileGradient = 'violet', chip, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -74,4 +74,4 @@ const styles = StyleSheet.create({
   tile: { width: 44, height: 44, borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, minWidth: 0 },
   faint: { backgroundColor: veil.line },
-});
+}));

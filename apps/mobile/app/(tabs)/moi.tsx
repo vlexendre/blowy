@@ -1,58 +1,48 @@
 /**
- * Onglet Moi (V6-Moi) : qui tu es (en-tête), puis d'après `GET /v1/profil` (docs/CHEMIN.md) ton type Minimoa, trois
- * chiffres (jours d'affilée, réponses, liens) et « Ce que Nino sait de toi » (niveau, jauges, les floues grisées, lien
- * vers Ton chemin) ; puis le lien « 3 mots », Minimoa+ (ses avantages réels), la liste courte menant aux réglages.
+ * Onglet Moi (V7-Moi) : ta photo et ton prénom (roue → réglages) ; « La question de Nino » quand l'API en pose une ;
+ * « Ce que Nino sait de toi » (`api.seance.known` : tes réponses, ta façon de t'occuper de lui ; « Modifier » ;
+ * « Tout effacer » après une confirmation destructive) ; « Tes souvenirs » (`api.plans.souvenirs`) ; puis une
+ * liste courte : « Le mois du quartier » (seulement si l'API en rend un), le mode discret, Minimoa+. Ni type, ni
+ * compteurs, ni jauges, ni « 3 mots » (§3.14). Aucun jaune.
  */
-import { color, space } from '@blowy/tokens';
-import {
-  Appear,
-  Banner,
-  EncountersHeader,
-  IconButton,
-  KnowsPanel,
-  MinimoaTypeCard,
-  PlusBanner,
-  SettingsSection,
-  Skeleton,
-  Stagger,
-  StatLine,
-  TabTemplate,
-  WordsShareCard,
-} from '@blowy/ui';
+import { space } from '@blowy/tokens';
+import { Appear, Banner, IconButton, KnownCard, MeHead, NinoQuestionCard, SettingsSection, Skeleton, SouvenirTiles, Stagger, TabTemplate, announce, color } from '@blowy/ui';
 import { router } from 'expo-router';
-import { RefreshControl, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, RefreshControl, View } from 'react-native';
 
-import { tabs } from '@/locales/chats';
-import { ScreenMotion, usePorts, wordsUrl } from '@/core';
-import { useLinks } from '@/features/links';
-import { displayUrl, useCopyShare, useMe } from '@/features/me';
-import { openPlus, plusPerksLine, usePlusPerks, useSubscription } from '@/features/plus';
+import { ScreenMotion } from '@/core';
+import { useMe } from '@/features/me';
 import { useDiscreet } from '@/features/map';
-import { useLivePet } from '@/features/pet';
+import { PLACE_OBJET, useAnswerTastes, useForgetKnown, useKnown, useRecap, useSouvenirs, useTastes } from '@/features/plans';
+import { openPlus } from '@/features/plus';
 import { common } from '@/locales/common';
 import { moi } from '@/locales/moi';
-import { croissance } from '@/locales/croissance';
-import { useTrackShare } from '@/features/growth';
-import { knowsStep, profilGauges, useCheminMap, useProfil } from '@/features/chemin';
-import { chemin } from '@/locales/chemin';
+import { plans } from '@/locales/plans';
+import { accueil } from '@/locales/accueil';
+import { isEvening } from '@/features/home';
+import { formatDate } from '@/locales/runtime';
 
-const t = moi.tab;
-const DAY_MS = 86_400_000;
+const t = plans.moi;
+
+/** « Jeu. 4 mars » : un seul `formatDate`, première lettre en capitale. */
+function shortDay(day: string): string {
+  const s = formatDate(`${day}T12:00:00Z`, { weekday: 'short', day: 'numeric', month: 'short' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 
 export default function Moi() {
   const me = useMe();
-  const pet = useLivePet();
-  const links = useLinks();
-  const words = useCopyShare();
-  const track = useTrackShare();
-  const { purchases } = usePorts();
+  const known = useKnown();
+  const tastes = useTastes();
+  const answer = useAnswerTastes();
+  const forget = useForgetKnown();
+  const souvenirs = useSouvenirs();
+  const recap = useRecap();
   const discreet = useDiscreet();
-  const subscription = useSubscription(!!me.data?.plus);
-  // Les avantages viennent de la même source que la feuille Minimoa+ (jamais une autre liste ici).
-  const perks = usePlusPerks(me.data?.pet.name ?? '');
-  const profil = useProfil();
-  const path = useCheminMap();
-  const c = chemin.moi;
+  // La question du jour : « Passer » la range pour cette visite ; répondue, « Noté. » reste jusqu'au prochain retour.
+  const [skipped, setSkipped] = useState<string | null>(null);
+  const [answered, setAnswered] = useState<string | null>(null);
 
   const refresh = (
     <RefreshControl
@@ -60,10 +50,10 @@ export default function Moi() {
       tintColor={color.white}
       onRefresh={() => {
         void me.refetch();
-        void pet.refetch();
-        void links.refetch();
-        void profil.refetch();
-        void path.refetch();
+        void known.refetch();
+        void tastes.refetch();
+        void souvenirs.refetch();
+        void recap.refetch();
       }}
     />
   );
@@ -71,22 +61,14 @@ export default function Moi() {
   if (!me.data) {
     return (
       <ScreenMotion>
-        <TabTemplate gutter={12} gap={8} top={6}>
+        <TabTemplate gutter={16} gap={8} top={6}>
           {me.isError ? (
-            <Appear key="error">
-              <Banner
-                tone="error"
-                title={common.errorTitle}
-                text={t.errorText}
-                actionLabel={common.retry}
-                onAction={() => void me.refetch()}
-              />
-            </Appear>
+            <Banner tone="error" title={common.errorTitle} text={moi.tab.errorText} actionLabel={common.retry} onAction={() => void me.refetch()} />
           ) : (
             <View style={{ gap: space.md }} accessibilityLabel={common.loading}>
-              <Skeleton height={100} radius="lg" />
-              <Skeleton height={124} radius="lg" />
               <Skeleton height={56} radius="lg" />
+              <Skeleton height={200} radius="lg" />
+              <Skeleton height={112} radius="lg" />
             </View>
           )}
         </TabTemplate>
@@ -96,130 +78,106 @@ export default function Moi() {
 
   const m = me.data;
   const petName = m.pet.name;
-  const wordsLink = wordsUrl(m.wordsCode);
-  const wordsCount = pet.data?.wordsCount ?? 0;
-  const linkList = links.data ?? [];
-  const days = Math.max(1, Math.floor((Date.now() - Date.parse(m.pet.bornAt)) / DAY_MS) + 1);
-  const pr = profil.data;
-  const streakNow = path.data?.streak.current ?? 0;
-  // Trois chiffres, même à zéro (V6-Moi) : jours d'affilée, réponses dans Ton chemin, liens.
-  const stats = [
-    { key: 'streak', value: streakNow, label: c.stats.streak(streakNow), color: color.orange },
-    { key: 'answers', value: pr?.answers ?? 0, label: c.stats.answers(pr?.answers ?? 0) },
-    { key: 'links', value: linkList.length, label: c.stats.links(linkList.length), color: color.accent },
-  ];
-  const member = m.plus;
+  const daily = tastes.data?.daily ?? null;
+  const showQuestion = daily && skipped !== daily.id;
+  const k = known.data;
+  const items = souvenirs.data?.items.slice(0, 3) ?? [];
+  const month = recap.data?.recap;
 
-  // Les blocs arrivent en cascade à la première visite seulement (l'onglet reste monté) ; les chiffres défilent.
+  const confirmReset = () =>
+    Alert.alert(t.resetTitle, t.resetText(petName), [
+      { text: t.cancel, style: 'cancel' },
+      {
+        text: t.resetConfirm,
+        style: 'destructive',
+        onPress: () => forget.mutate(undefined, { onSuccess: () => announce(t.resetDone) }),
+      },
+    ]);
+
   return (
     <ScreenMotion>
-      <TabTemplate refreshControl={refresh} gutter={12} gap={8} top={6}>
-        <Stagger onceKey="moi" step={55}>
-          <EncountersHeader
-            key="hero"
-            title={tabs.moi}
-            right={
-              <IconButton
-                label={t.rows.settings.title}
-                glyph="gear"
-                onPress={() => router.push('/moi/reglages')}
-              />
-            }
+      <TabTemplate refreshControl={refresh} gutter={16} gap={20} top={6} wash={m.pet.species}>
+        <Stagger onceKey="moi-v7" step={55}>
+          <MeHead
+            key="head"
+            uri={m.avatarUrl}
+            name={m.displayName}
+            greeting={accueil.greet(isEvening(), m.displayName)}
+            right={<IconButton label={t.settings} glyph="gear" onPress={() => router.push('/moi/reglages')} />}
           />
 
-          {pr ? (
-            <MinimoaTypeCard
-              key="type"
-              kicker={c.typeKicker}
-              name={pr.type?.name ?? null}
-              line={pr.type?.line ?? pr.typeHint ?? ''}
-              species={m.pet.species}
+          {showQuestion ? (
+            <NinoQuestionCard
+              key="question"
+              pet={m.pet}
+              kicker={t.question(petName)}
+              question={daily.text}
+              choices={daily.choices.map((c) => ({ key: c.id, label: c.label }))}
+              onChoose={(choice) =>
+                answer.mutate({ answers: [{ questionId: daily.id, choice }] }, { onSuccess: () => (setAnswered(daily.id), announce(t.noted)) })
+              }
+              skipLabel={t.skip}
+              onSkip={() => setSkipped(daily.id)}
+              done={answered === daily.id ? t.noted : null}
+              busy={answer.isPending}
             />
           ) : null}
 
-          <StatLine key="stats" items={stats} />
+          {k ? (
+            <KnownCard
+              key="known"
+              title={t.knownTitle(petName)}
+              sections={[
+                { key: 'tastes', label: t.answers, chips: k.tastes, empty: t.answersEmpty, actionLabel: t.edit, onAction: () => router.push('/moi/gouts') },
+                // Les soins : seulement quand Nino sait (une semaine de soins), sinon la phrase de l'API.
+                { key: 'care', label: t.care, chips: k.careKnown ? k.care : [], empty: k.careNote },
+              ]}
+              note={k.intro}
+              resetLabel={k.tastes.length || k.care.length ? t.reset : undefined}
+              onReset={confirmReset}
+              resetDisabled={forget.isPending}
+            />
+          ) : known.isPending ? (
+            <Skeleton key="known" height={200} radius="lg" />
+          ) : null}
 
-          {pr ? (
-            <KnowsPanel
-              key="knows"
-              title={pr.title}
-              level={c.knowsLevel(pr.knows.label, knowsStep(pr.knows.level))}
-              gauges={profilGauges(pr).map((g) => ({
-                key: g.axis,
-                name: g.name,
-                low: g.lowLabel,
-                high: g.highLabel,
-                value: g.value,
-                confidence: g.confidence,
-                foggy: g.foggy,
-                label: g.foggy ? c.foggy(g.name) : g.name,
-                accessibilityLabel: g.foggy ? c.gaugeFoggyA11y(g.name) : c.gaugeA11y(g.name, g.line),
+          {items.length ? (
+            <SouvenirTiles
+              key="souvenirs"
+              title={t.souvenirs}
+              items={items.map((s) => ({
+                key: s.planId,
+                objet: PLACE_OBJET[s.kind],
+                kind: plans.kind[s.kind],
+                date: shortDay(s.localDay),
+                tint: s.kind,
+                title: s.title,
+                onPress: () => router.push({ pathname: '/moi/souvenir/[id]', params: { id: s.planId } }),
+                accessibilityLabel: t.souvenirA11y(plans.kind[s.kind], shortDay(s.localDay), s.title),
               }))}
-              more={{
-                title: c.path,
-                text: path.data ? c.pathText(path.data.stepsDone, path.data.stepsTotal) : (pr.typeHint ?? ''),
-                onPress: () => router.navigate('/(tabs)/pet'),
-              }}
             />
-          ) : profil.isPending ? (
-            <Skeleton key="knows" height={220} radius="lg" />
           ) : null}
-
-          <WordsShareCard
-            key="words"
-            title={t.wordsTitle}
-            badge={wordsCount > 0 ? t.wordsCount(wordsCount) : t.wordsBadge}
-            badgeOn={wordsCount > 0}
-            text={t.wordsLead(petName)}
-            // Des mots sont arrivés : ton résultat et la carte à partager en story (dès 3 votes).
-            moreLabel={wordsCount > 0 ? croissance.words.more : undefined}
-            onMore={() => router.push('/mots')}
-            shareLabel={t.wordsShareCta}
-            onShare={() => {
-              track('words');
-              void words.share(t.wordsMessage(wordsLink), wordsLink);
-            }}
-            copyLabel={`${t.copy} ${displayUrl(wordsLink)}`}
-            copiedLabel={t.copied}
-            copied={words.copied}
-            onCopy={() => void words.copy(wordsLink)}
-          />
-
-          <PlusBanner
-            key="plus"
-            // Pas de prix ici : le montant facturé se lit sur la feuille Minimoa+ (règle Apple 3.1.2, spéc §13).
-            title={t.plusTitle}
-            // Membre : l'état de l'abonnement (essai jusqu'au…, se renouvelle le…) tel que l'API le formule ; sinon deux
-            // des avantages montrés sur la feuille Minimoa+.
-            text={member && subscription.data ? subscription.data.summary : plusPerksLine(perks, 2)}
-            ctaLabel={member ? undefined : purchases.available ? t.plusCta : t.plusSoonCta}
-            onPress={() => openPlus('generic')}
-          />
 
           <SettingsSection
             key="rows"
-            variant="plain"
             rows={[
+              // « Le mois du quartier » : seulement si l'API en rend un (20 plans au moins dans le mois).
+              ...(month ? [{ key: 'recap', title: t.recapRow(month.monthLabel), chevron: true, onPress: () => router.push('/moi/recap') }] : []),
               {
                 key: 'discreet',
-                title: t.rows.discreet.title,
-                subtitle: t.rows.discreet.subtitle(m.identity.discreet),
+                title: moi.tab.rows.discreet.title,
+                subtitle: t.discreet(petName, m.identity.discreet),
                 switchValue: m.identity.discreet,
                 onSwitchChange: (on: boolean) => discreet.mutate(on),
                 disabled: discreet.isPending,
               },
-              { key: 'ia', ...t.rows.ia, onPress: () => router.push('/moi/ia') },
+              { key: 'plus', title: t.plus, subtitle: m.plus ? t.plusMember : undefined, chevron: true, onPress: () => openPlus('generic') },
             ]}
           />
         </Stagger>
-        {discreet.isError ? (
-          <Banner
-            tone="error"
-            text={t.discreetError}
-            onClose={() => discreet.reset()}
-            closeLabel={common.close}
-          />
-        ) : null}
+        {discreet.isError ? <Banner tone="error" text={moi.tab.discreetError} onClose={() => discreet.reset()} closeLabel={common.close} /> : null}
+        {forget.isError ? <Banner tone="error" text={t.resetError} onClose={() => forget.reset()} closeLabel={common.close} /> : null}
+        {answer.isError ? <Appear key="answer-error"><Banner tone="error" text={t.tastesError} onClose={() => answer.reset()} closeLabel={common.close} /></Appear> : null}
       </TabTemplate>
     </ScreenMotion>
   );

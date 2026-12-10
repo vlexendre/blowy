@@ -27,12 +27,20 @@ export interface Profile {
   avatarCheckedAt?: string | null;
   /** « Montrer mes habitudes » (spéc §25) ; absent : activé. */
   showHabits?: boolean;
+  /** Plans (ADR 0001 §9) : photo prise sur le moment et contrôlée (verdict `ok`) ; null : ni poser, ni s'asseoir. */
+  selfieVerifiedAt?: string | null;
+  /** Plans : « Tu es » répondu (inscription ou changement). */
+  genderSetAt?: string | null;
+  /** Plans : photo envoyée par une build « Plans », pas encore contrôlée (le minuteur la rattrape). */
+  selfiePendingPath?: string | null;
+  /** « Tu parles » (D7) : codes ISO 639-1, six au plus ; absent : aucune. */
+  languages?: string[];
 }
 
 export type ProfilePatch = Partial<
   Pick<
     Profile,
-    'displayName' | 'avatarPath' | 'welcomeSentAt' | 'gender' | 'locale' | 'discreet' | 'locationConsentAt' | 'reviewWorld' | 'avatarCheckedAt' | 'showHabits'
+    'displayName' | 'avatarPath' | 'welcomeSentAt' | 'gender' | 'locale' | 'discreet' | 'locationConsentAt' | 'reviewWorld' | 'avatarCheckedAt' | 'showHabits' | 'selfieVerifiedAt' | 'genderSetAt' | 'selfiePendingPath' | 'languages'
   >
 >;
 

@@ -5,7 +5,7 @@ import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
 import { useAnimatedNumber } from '../lib/motion';
 import { layout } from '../lib/styles';
 import { PillSpan } from '../motion/PillSpan';
-import { color, motion, radius } from '../theme';
+import { color, motion, radius, themed } from '../theme';
 
 export interface ProgressLineProps {
   /** Avancement de 0 à 1. */
@@ -43,6 +43,6 @@ export function ProgressLine({ value, from, accessibilityLabel, style }: Progres
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   line: { height: LINE, borderRadius: radius.pill, backgroundColor: color.card },
-});
+}));

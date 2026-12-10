@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '../molecules/Banner';
-import { color, radius, space } from '../theme';
+import { color, radius, space, themed } from '../theme';
 
 export interface UpdateBannerProps {
   title: string;
@@ -30,7 +30,7 @@ export function UpdateBanner({ title, text, actionLabel, onAction, onClose, clos
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { position: 'absolute', left: space.md, right: space.md },
   backdrop: {
     backgroundColor: color.night,
@@ -41,4 +41,4 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 6,
   },
-});
+}));

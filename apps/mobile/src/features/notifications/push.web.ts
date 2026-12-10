@@ -3,6 +3,7 @@ export type PushPermission = 'granted' | 'undetermined' | 'denied' | 'unsupporte
 
 export function setForegroundHandler(_isOpen?: (data: unknown) => boolean): void {}
 export const MUTE_CATEGORY = 'minimoa_mute';
+export const MUTE_PLAN_CATEGORY = 'minimoa_mute_plan';
 export const MUTE_ACTION = 'mute';
 export async function registerMuteCategory(_buttonTitle: string): Promise<void> {}
 export const REPLY_ACTION = 'reply';

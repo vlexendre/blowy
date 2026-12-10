@@ -1,0 +1,15 @@
+{
+  "version": 0.6,
+  "generator": "fixture écrite à la main (format Overpass), pas une extraction réelle",
+  "elements": [
+    { "type": "node", "id": 101, "lat": 48.8634, "lon": 2.3627, "tags": { "amenity": "pub", "name": "Le Progrès", "addr:street": "Rue de Bretagne" } },
+    { "type": "node", "id": 102, "lat": 48.8622, "lon": 2.3628, "tags": { "amenity": "cafe", "cafe": "board_game", "name": "Le Dé à Coudre" } },
+    { "type": "way", "id": 201, "center": { "lat": 48.8645, "lon": 2.3605 }, "tags": { "leisure": "park", "name": "Square du Temple" } },
+    { "type": "node", "id": 103, "lat": 48.8611, "lon": 2.3649, "tags": { "amenity": "restaurant", "name": "L'Ami Louis" } },
+    { "type": "node", "id": 104, "lat": 48.8611, "lon": 2.3649, "tags": { "amenity": "bar", "name": "Club des membres", "access": "private" } },
+    { "type": "node", "id": 105, "lat": 48.8611, "lon": 2.3649, "tags": { "shop": "bakery", "name": "Boulangerie" } },
+    { "type": "node", "id": 106, "lat": 48.8611, "lon": 2.3649, "tags": { "amenity": "cafe" } },
+    { "type": "node", "id": 107, "lat": 45.764, "lon": 4.8357, "tags": { "amenity": "bar", "name": "Un bar de Lyon" } },
+    { "type": "node", "id": 101, "lat": 48.8634, "lon": 2.3627, "tags": { "amenity": "pub", "name": "Le Progrès" } }
+  ]
+}

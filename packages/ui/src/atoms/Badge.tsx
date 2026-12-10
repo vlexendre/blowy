@@ -1,7 +1,7 @@
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { PopIn } from '../motion/PopIn';
-import { color, extra, radius, space } from '../theme';
+import { color, extra, radius, space, themed } from '../theme';
 import { Text } from './Text';
 
 export interface BadgeProps {
@@ -21,8 +21,8 @@ export interface BadgeProps {
 /** Pastille de compteur (non lus, demandes). Rien n'est rendu à 0. Elle fait « pop » à l'arrivée et à chaque changement. */
 export function Badge({ count, max = 99, tone = 'heart', size = 'md', popOnMount = false, accessibilityLabel, style }: BadgeProps) {
   if (count <= 0) return null;
-  const bg = tone === 'heart' ? extra.heart : tone === 'light' ? color.white : color.accent;
-  const ink = tone === 'heart' ? color.white : color.dark;
+  const bg = tone === 'heart' ? extra.heart : tone === 'light' ? color.panel : color.accent;
+  const ink = tone === 'heart' ? color.pure : tone === 'light' ? color.white : color.dark;
   const tab = size === 'tab';
   return (
     <PopIn trigger={count} onMount={popOnMount} style={style}>
@@ -40,9 +40,9 @@ export function Badge({ count, max = 99, tone = 'heart', size = 'md', popOnMount
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   base: { minWidth: 18, height: 18, paddingHorizontal: space.xs + 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   // `.pastille` : 20 pt, cerclée du fond de la barre (2 pt) pour se détacher du pictogramme.
   tab: { minWidth: 20, height: 20, paddingHorizontal: 5, borderWidth: 2, borderColor: color.panel },
   text: { letterSpacing: 0 },
-});
+}));

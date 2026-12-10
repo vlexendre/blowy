@@ -3,7 +3,7 @@
  * avertissement), par langue. Les montants et les dates arrivent déjà mis en forme (`formatPrice`, `formatDate`).
  * L'interface d'administration (apps/admin) est interne : elle reste en français et n'est pas ici.
  */
-import type { Locale, PlusPerk } from '@blowy/domain';
+import type { LegacyPlusPerk, Locale } from '@blowy/domain';
 import { type Translation, defineMessages, formatDate, formatPrice } from '../i18n/core';
 import { emailChromeText } from '../email/chrome';
 import { renderEmail } from '../email/layout';
@@ -29,7 +29,7 @@ const fr = {
     detailed_review: 'Le bilan détaillé du dimanche',
     free_rename: 'Renommer ton minimoa quand tu veux',
     premium_items: 'Tous les objets premium de la garde-robe',
-  } as Record<PlusPerk, string>,
+  } as Record<LegacyPlusPerk, string>,
   plus: {
     name: { yearly: 'Abonnement annuel Minimoa+', monthly: 'Abonnement mensuel Minimoa+', weekly: 'Abonnement hebdomadaire Minimoa+' },
     price: { year: (amount: string) => `${amount} par an`, month: (amount: string) => `${amount} par mois`, week: (amount: string) => `${amount} par semaine` },
@@ -345,7 +345,7 @@ const nl: Translation<typeof fr> = {
 export const facturationText = defineMessages({ fr, en, es, pt, nl });
 
 /** Avantages de Minimoa+ dans une langue. */
-export const plusPerkTextIn = (locale: Locale): Readonly<Record<PlusPerk, string>> => facturationText.in(locale).perks;
+export const plusPerkTextIn = (locale: Locale): Readonly<Record<LegacyPlusPerk, string>> => facturationText.in(locale).perks;
 /** Textes du paywall et de l'abonnement dans une langue. */
 export const plusTextIn = (locale: Locale) => facturationText.in(locale).plus;
 

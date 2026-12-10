@@ -39,6 +39,8 @@ import { Audience } from './modules/safety/application/audience';
 import { AvatarBlurs } from './modules/me/application/avatar-blurs';
 import { retentionProviders } from './modules/retention/infrastructure/providers';
 import { groupsRepositories } from './modules/groups/infrastructure/providers';
+import { plansRepositories } from './modules/plans/infrastructure/providers';
+import { seanceRepositories } from './modules/seance/infrastructure/providers';
 import { fideliteProviders } from './modules/fidelite/infrastructure/providers';
 import { progressionProviders } from './modules/progression/infrastructure/providers';
 import { growthProviders } from './modules/growth/infrastructure/providers';
@@ -99,6 +101,9 @@ export class CoreModule {
       ...adminProviders(env.adapters),
       ...retentionProviders(env.adapters),
       ...groupsRepositories(env.adapters),
+      // Plans (docs/adr/0001-plans.md) et séance du jour commune (Correction C2).
+      ...plansRepositories(env.adapters),
+      ...seanceRepositories(env.adapters),
       ...fideliteProviders(env.adapters),
       // Progression : étincelles, ligue, trophées (lecture des compteurs existants).
       ...progressionProviders(env.adapters),

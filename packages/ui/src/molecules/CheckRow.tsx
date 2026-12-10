@@ -7,7 +7,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { springs, useReducedMotion } from '../lib/motion';
 import { layout } from '../lib/styles';
-import { alpha, color, radius, space } from '../theme';
+import { alpha, color, radius, space, themed } from '../theme';
 
 export interface CheckRowProps {
   checked: boolean;
@@ -55,11 +55,11 @@ export function CheckRow({ checked, onChange, label, detail }: CheckRowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   row: { gap: space.md, alignItems: 'center', minHeight: 56, paddingHorizontal: 14, paddingVertical: space.md, borderRadius: radius.md, backgroundColor: color.panel, borderWidth: 1, borderColor: alpha(color.white, 0.08) },
   texts: { gap: space.xs },
   rowOn: { borderColor: alpha(color.accent, 0.6) },
   box: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: alpha(color.white, 0.4), alignItems: 'center', justifyContent: 'center' },
   boxOn: { borderColor: color.accent },
   fill: { position: 'absolute', top: -2, left: -2, right: -2, bottom: -2, borderRadius: 8, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center' },
-});
+}));

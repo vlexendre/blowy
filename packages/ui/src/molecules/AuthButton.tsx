@@ -4,7 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Loader } from '../atoms/Loader';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
-import { color, extra, radius } from '../theme';
+import { color, extra, radius, themed } from '../theme';
 
 export interface AuthButtonProps {
   provider: 'apple' | 'google';
@@ -60,8 +60,8 @@ export function AuthButton({ provider, label, onPress, loading, disabled }: Auth
   );
 }
 
-const styles = StyleSheet.create({
-  button: { height: 56, borderRadius: radius.pill, backgroundColor: color.white, justifyContent: 'center' },
+const styles = themed(() => ({
+  button: { height: 56, borderRadius: radius.button, backgroundColor: color.white, justifyContent: 'center' },
   inner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   dim: { opacity: 0.75 },
-});
+}));

@@ -1,9 +1,9 @@
-import { color } from '@blowy/tokens';
-import { BottomTabBar, type BottomTabItem } from '@blowy/ui';
+import { BottomTabBar, type BottomTabItem, color } from '@blowy/ui';
 import { Redirect, Tabs, useIsFocused } from 'expo-router';
 
 import { useEncounters } from '@/features/encounters';
 import { totalUnread, useLinks } from '@/features/links';
+import { useMe } from '@/features/me';
 import { usePet } from '@/features/pet';
 import { useGate } from '@/features/session';
 import { useWidgetSync } from '@/features/widgets';
@@ -31,31 +31,31 @@ export default function TabsLayout() {
   const links = useLinks();
   const encounters = useEncounters();
   const pet = usePet().data?.pet;
+  const me = useMe(gate === 'ready').data;
   // Faux quand un écran est poussé par-dessus les onglets (lien, garde-robe…) : aucun pet décoratif alors.
   const focused = useIsFocused();
   const hellos = encounters.data?.incoming.length ?? 0;
   const unread = totalUnread(links.data);
   const items: BottomTabItem<TabKey>[] = [
     { key: 'pet', label: tabs.pet, glyph: 'minimoa' },
-    {
-      key: 'quartier',
-      label: tabs.quartier,
-      glyph: 'pin',
-      badge: hellos,
-      accessibilityLabel: hellos > 0 ? tabs.badgeA11y.quartier(tabs.quartier, hellos) : undefined,
-    },
+    { key: 'quartier', label: tabs.quartier, glyph: 'pin' },
     {
       key: 'chats',
       label: tabs.chats,
       glyph: 'chat',
-      badge: unread,
-      accessibilityLabel: unread > 0 ? tabs.badgeA11y.chats(tabs.chats, unread) : undefined,
+      // Les coucous reçus vivent en tête de Chats (cœur 1:1) : ils comptent avec les messages non lus.
+      badge: unread + hellos,
+      accessibilityLabel: unread + hellos > 0 ? tabs.badgeA11y.chats(tabs.chats, unread + hellos) : undefined,
     },
     { key: 'moi', label: tabs.moi, glyph: 'person' },
   ];
   // Session expirée ou fermée pendant qu'on est dans les onglets : retour à l'accueil.
   if (gate === 'signedOut') return <Redirect href="/(onboarding)/welcome" />;
   if (gate === 'needsOnboarding') return <Redirect href="/" />;
+  // Photo retirée (rattrapage du minuteur sans visage entier : plus de photo, jamais « contrôlée »), ou compte d'avant
+  // les plans sans photo : retour à la photo prise sur le moment (V7-Verif). Une photo en attente de contrôle (photo
+  // présente, pas encore contrôlée) laisse passer : la carte se voit, s'asseoir attend le contrôle.
+  if (me && me.plans && !me.plans.photoVerifiedAt && !me.avatarUrl) return <Redirect href={{ pathname: '/verif', params: { next: '/(tabs)/quartier' } }} />;
   return (
     <>
       <Tabs

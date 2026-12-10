@@ -10,6 +10,7 @@ import { AnswerEncounter } from '../application/answer-encounter.usecase';
 import { ListEncounterHistory } from '../application/list-encounter-history.usecase';
 import { ListEncounters } from '../application/list-encounters.usecase';
 import { Wave } from '../application/wave.usecase';
+import { SkipEncounter } from '../application/skip-encounter.usecase';
 import { encounterProfiles, toEncounterHistoryDto, toEncountersDto } from './encounters.presenter';
 import { AvatarBlurs } from '../../me/application/avatar-blurs';
 import type { Locale } from '@blowy/content';
@@ -25,6 +26,7 @@ export class EncountersController {
     @Inject(ListEncounters) private readonly listEncounters: ListEncounters,
     @Inject(ListEncounterHistory) private readonly listHistory: ListEncounterHistory,
     @Inject(Wave) private readonly wave: Wave,
+    @Inject(SkipEncounter) private readonly skip: SkipEncounter,
     @Inject(AnswerEncounter) private readonly answer: AnswerEncounter,
     @Inject(LinkPresenter) private readonly links: LinkPresenter,
     @Inject(HabitSharing) private readonly sharing: HabitSharing,
@@ -63,6 +65,14 @@ export class EncountersController {
   @Post('wave')
   async waveAt(@CurrentUser() user: AuthUser, @Body(new ZodPipe(WaveBody)) body: z.infer<typeof WaveBody>): Promise<{ ok: true }> {
     await this.wave.execute(user.userId, body.userId);
+    return { ok: true };
+  }
+
+  /** « Pas cette fois » (builds « Plans ») : écartée des présentations du jour et de la personne du jour, sans rien dire. */
+  @RateLimit('write')
+  @Post('skip')
+  async skipToday(@CurrentUser() user: AuthUser, @Body(new ZodPipe(WaveBody)) body: z.infer<typeof WaveBody>): Promise<{ ok: true }> {
+    await this.skip.execute(user.userId, body.userId);
     return { ok: true };
   }
 

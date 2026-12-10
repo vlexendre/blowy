@@ -1,7 +1,7 @@
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Avatar, type AvatarProps } from '../atoms/Avatar';
-import { color, radius, size } from '../theme';
+import { color, radius, size, themed } from '../theme';
 
 export interface AvatarPairProps {
   /** Avatar de devant à gauche (souvent ton pet). */
@@ -28,7 +28,7 @@ export function AvatarPair({ first, second, size: side = 42, accessibilityLabel,
 
 const RING = 4;
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   row: { flexDirection: 'row', alignItems: 'center' },
   ring: { padding: RING - size.ring, borderRadius: radius.pill, backgroundColor: color.night },
-});
+}));

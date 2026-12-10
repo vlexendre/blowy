@@ -11,7 +11,8 @@ export const confidentialite: LegalPage = {
       'We gebruiken je gegevens voor één ding: je minimoa tot leven brengen en je voorstellen aan mensen die bij je passen. **Geen reclame, geen doorverkoop.**',
       'We vragen niet wat je zoekt: je minimoa legt banden, en wat ze worden is aan jullie. **We verzamelen geen gegevens over je geaardheid.**',
       'Je **locatie** wordt alleen gebruikt als de app open is, en **nooit exact opgeslagen**: we bewaren alleen een punt afgerond op ongeveer 300 m en je gebied. Op de kaart zien anderen een afgeronde en verschoven positie, nooit live, en de **discrete modus** haalt je van de kaart. Zonder locatie kies je zelf je stad.',
-      'Een **externe AI**, die van {{sub.ai.provider}} ({{sub.ai.location}}), wordt op vier plekken gebruikt, [hieronder](#ia) uitgelegd: het meelezen van chats als jullie het allebei aanzetten, je bewijsfoto’s als je dat accepteert, de veiligheidscontrole van profielfoto’s en van sommige berichten, en het weekoverzicht, verstuurd zonder enige naam.',
+      'Een **externe AI**, die van {{sub.ai.provider}} ({{sub.ai.location}}), wordt op vijf plekken gebruikt, [hieronder](#ia) uitgelegd: het meelezen van chats als jullie het allebei aanzetten, je bewijsfoto’s als je dat accepteert, de veiligheidscontrole van profielfoto’s en van sommige berichten, het nakijken van de titels van plannen, en het weekoverzicht, verstuurd zonder enige naam.',
+      'In plannen is je foto **wazig voor iedereen zolang je plek niet bevestigd is**. Zodra je plek bevestigd is, zien Minimoa+-leden die het plan zien hem scherp, zonder je voornaam, en zien de bevestigde mensen aan je tafel hem scherp met je voornaam. Plaats jij het plan, dan is je voornaam voor iedereen zichtbaar: je foto is dan alleen scherp voor je bevestigde tafel. Op de kaart en in voorstellingen blijft hij heel wazig voor iedereen.',
       '**Niemand bij Minimoa leest je gesprekken**, behalve een gemeld bericht (gemeld door iemand of door ons automatische filter) en de directe context ervan, gelezen door een moderator.',
       'Je kunt alles in de app aanpassen en je [account verwijderen](@supprimer-mon-compte) wanneer je wilt. Voor de rest: {{email.privacy}}.',
     ],
@@ -57,6 +58,7 @@ export const confidentialite: LegalPage = {
       ul: [
         '**Gegevens:** de foto die je kiest, als je er een toevoegt (dat is optioneel), gemaakt met de camera of gekozen uit je galerij.',
         '**Doel:** je laten zien aan je banden, en mensen die je tegenkomen zonder band (voorstellingen, kaart, zwaaien) een idee van je geven. Tot jullie elkaar allebei gedag hebben gezegd, zien zij alleen een **heel wazige versie**, gemaakt door onze servers uit een kopie van een paar pixels, waarop je geen gezicht kunt herkennen: hij laat alleen overheersende kleuren raden (huidtint, haar, achtergrond). Het origineel wordt nooit naar hen gestuurd, niet op de kaart, niet in voorstellingen en niet bij een zwaai, gratis of met Minimoa+. Zodra de band er is, ziet je band hem scherp; als de band verlaten wordt of een van jullie de ander blokkeert, wordt niets meer gestuurd.',
+        '**In plannen:** om een plan te plaatsen of aan te schuiven is een profielfoto verplicht die op dat moment in de app is genomen. Een AI, die van onze dienstverlener {{sub.ai.provider}}, controleert die automatisch op één volledig gezicht en niets ongepasts, zonder gezichtsherkenning of vergelijking van gezichten; een geweigerde foto, of een foto zonder volledig gezicht, wordt verwijderd en moet opnieuw. Aan een tafel is je foto wazig voor anderen (een heel wazige versie, eigen aan dat plan); hij is scherp voor de bevestigde mensen aan die tafel zodra jouw plek en de hunne bevestigd zijn, tot de middag na het plan. **Uitzondering: zodra je plek bevestigd is, zien Minimoa+-leden die het plan zien je foto scherp** (in de Buurt en op de pagina van het plan), ook zonder er zelf een plek te hebben: voor hen wordt via een tijdelijke link een kopie verstuurd die onze servers opnieuw hebben gecodeerd, zonder metadata (geen plaats of opnamedatum), zonder je voornaam en zonder enige identificatie. Zolang je plek wacht, blijft je foto wazig voor iedereen, Minimoa+-leden inbegrepen. Plaats jij het plan, dan is je voornaam zichtbaar voor iedereen die het plan ziet: je foto is dan nooit scherp voor Minimoa+-leden, alleen voor je bevestigde tafel. Er is geen instelling om je foto wazig te houden voor Minimoa+-leden zodra je plek bevestigd is: wil je dat niet, ga dan niet aan een plan zitten. Buiten plannen (kaart, voorstellingen, zwaaien) verandert er niets: alleen de heel wazige versie, voor iedereen.',
         '**Veiligheidscontrole:** voordat de foto wordt gepubliceerd, wordt hij verkleind en naar onze AI-provider {{sub.ai.provider}} gestuurd, die controleert dat er geen naaktheid, niemand die minderjarig lijkt, geen geweld, geen haat en geen reclame op staat. Dat zeggen we je in de app voordat je de foto kiest. Een afgekeurde foto wordt direct gewist, en het moderatieteam krijgt een automatische melding, zonder de foto. Is de controle op dat moment niet mogelijk, dan wordt de foto gepubliceerd en iets later gecontroleerd. Deze controle kan niet worden uitgezet: ze beschermt iedereen. Zonder profielfoto wordt er niets verstuurd.',
         '**Rechtsgrond:** uitvoering van de overeenkomst om hem te tonen; ons gerechtvaardigd belang en onze veiligheidsverplichtingen (gepubliceerde inhoud filteren) voor de controle.',
         '**Bewaartermijn:** zolang je hem houdt. Als je hem vervangt, worden de oude en zijn wazige versie gewist. Beide worden gewist als je je account verwijdert.',
@@ -68,10 +70,10 @@ export const confidentialite: LegalPage = {
     {
       ul: [
         '**Gegevens:** je geslacht (vrouw, man, non-binair of “zeg ik liever niet”).',
-        '**Doel:** de teksten van de app goed formuleren, en statistieken zonder namen. **Het wordt niet gebruikt om te kiezen aan wie je minimoa je voorstelt.**',
+        '**Doel:** de teksten van de app goed formuleren, en statistieken zonder namen. **Het wordt niet gebruikt om te kiezen aan wie je minimoa je voorstelt.** In plannen dient het ook voor jouw veiligheid en die van anderen: een vrouw of een non-binair persoon wordt nooit alleen tegenover mannen bevestigd (haar plek wacht, zonder dat de reden wordt genoemd); “Alleen meiden”-plannen worden alleen gezien, geplaatst en bezocht door vrouwen en non-binaire mensen; en in de Buurt wordt een plan waar een vrouw of een non-binair persoon wacht iets hoger getoond aan andere vrouwen en non-binaire mensen.',
         '**Rechtsgrond:** ons gerechtvaardigd belang. “Zeg ik liever niet” kan altijd, en je kunt je antwoord in de app wijzigen (**Ik → Instellingen → Wie je bent**).',
         '**Bewaartermijn:** zolang je account bestaat.',
-        '**Toegang:** alleen jij. Het wordt nooit aan anderen getoond.',
+        '**Toegang:** alleen jij; het wordt nooit getoond. Maar bij een “Alleen meiden”-plan weten de mensen die het plan zien dat wie er een plek heeft een vrouw of een non-binair persoon is.',
         'We vragen niet wat je zoekt of wie je wilt ontmoeten: je minimoa legt banden, en wat ze worden is aan jullie. Antwoorden op die vragen van vóór 17 november 2026, en de toestemming die erbij hoorde, zijn gewist.',
       ],
     },
@@ -100,6 +102,24 @@ export const confidentialite: LegalPage = {
       ],
     },
     { p: 'We vragen nooit naar je religie, je politieke opvattingen of je gezondheid.' },
+    { p: 'De **sessie van de dag** (5 vragen, voor iedereen dezelfde): je antwoorden worden 90 dagen bewaard en daarna verwijderd. Bij elk antwoord noteren we alleen je stad uit de vijf (Parijs, Lyon, Marseille, Bordeaux, Lille), niets preciezers, om totalen te berekenen (‘Vandaag in Parijs antwoordde 52% zoals jij’); die totalen worden nooit getoond onder 50 antwoorden in de stad of onder 10 gelijke antwoorden, en wijzen nooit iemand aan.' },
+    { p: '**Een plek voorstellen** (in plannen): wat je voorstelt (naam, type, straat, punt op de kaart, je opmerking) komt in een wachtrij die ons team controleert; niets wordt eerder aan iemand voorgesteld. We bewaren wie het voorstelde om het op drie voorstellen per dag te houden, zonder dat ooit aan het team te tonen; het punt wordt alleen met je thuiszone vergeleken om een woning te weigeren, en alleen als die zone uit je echte locatie komt (zonder locatie, of met een met de hand gekozen stad, zorgt alleen de controle door het team ervoor); en van die vergelijking wordt niets bewaard. Dit blijft zolang de plek bestaat; als je je account verwijdert, wordt de koppeling met jou gewist.' },
+
+    { p: '**„Je spreekt”**: de talen die je zegt te spreken, als je ze kiest (in de app, **Ik**). Voorlopig zie alleen jij ze; je wijzigt of wist ze wanneer je wilt, en ze worden gewist met je account.' },
+
+    { h3: 'Plannen', id: 'plans' },
+    {
+      ul: [
+        '**Gegevens:** de plannen die je plaatst (titel, plek gekozen uit een lijst, dag en tijd, grootte van de tafel, “Alleen meiden”), de plekken die je inneemt en hun stand (wachtend, bevestigd, verlaten), de berichten in de chat van elk plan, je mening van de dag erna (‘Hoe was het?’) en je gedagjes, de plannen die je zijn getoond, je 5 uitgaanssmaken (de vragen bij het aanmelden), je antwoorden op de sessies van de dag en wat Nino ziet van je verzorging (regelmaat, gebaren, moment van de dag).',
+        '**Doel:** je de plannen in je stad tonen in een volgorde die bij je past, tafels samenstellen en hun veiligheidsregels toepassen, de chat van het plan laten werken, wederzijdse gedagjes omzetten in banden, en je je herinneringen aan plannen en “De maand van de buurt” tonen. Soms zegt een zin waarom een plan iets voor jou is: die zegt alleen wat jullie gemeen hebben, herhaalt nooit je antwoorden, en noemt antwoorden op de sessies pas vanaf twee andere mensen aan tafel.',
+        '**Titels en chat:** de titel van een plan is openbaar. Hij gaat door ons automatische filter, wordt nagekeken door een AI (zie [hieronder](#ia)) en daarna door ons team, en kan gemeld worden. Berichten in de chat van een plan gaan door ons automatische filter.',
+        '**Wat anderen zien:** plaats je een plan, dan zijn je voornaam en je hele minimoa (naam, uiterlijk, outfit) zichtbaar voor iedereen die het plan in de app ziet; je foto blijft wazig, behalve voor je bevestigde tafel. Schuif je aan, zie dan [Wat anderen zien](#visibilite). De exacte plek wordt alleen aan bevestigde mensen gegeven. Een titel die het team heeft nagekeken, kan genoemd worden in “De maand van de buurt” van mensen in je zone die dat plan kunnen zien (nooit die van een “Alleen meiden”-plan), zonder je voornaam. Zelfs zonder account toont de voorvertoning van de app een paar open plannen in de stad: de titel (alleen als het team hem heeft nagekeken, anders “Een plan in een bar”…), het moment, het soort plek, de buurt, het aantal plekken en de soort van de minimoa’s; nooit een voornaam, een gezicht, de exacte plek of een “Alleen meiden”-plan. De webpagina van een gedeeld plan (minimoa.app/p/…) toont dezelfde gegevens, alleen voor dat plan.',
+        '**Rechtsgrond:** uitvoering van de overeenkomst; ons gerechtvaardigd belang en onze veiligheidsverplichtingen voor de tafelregels en de moderatie van titels en chat.',
+        '**Bewaartermijn:** de chat van een plan wordt gewist om 12 uur op de dag na het plan; onbeantwoorde gedagjes na 7 dagen; de lijst met plannen die je zijn getoond na 30 dagen; wat Nino ziet van je verzorging na 35 dagen; je antwoorden op de sessies na 90 dagen. Het plan, de titel, de plekken en de meningen van de dag erna worden 24 maanden na de dag van het plan verwijderd (je herinneringen aan plannen en “De maand van de buurt” gebruiken ze tot dan); een band die uit een plan is ontstaan blijft, zonder die herkomst. Je 5 smaken blijven zolang je account bestaat; je wijzigt ze in de app. Verwijder je je account, dan worden je plekken, gedagjes en smaken gewist; een plan dat je had geplaatst wordt geannuleerd.',
+        '**Wat Nino over je weet:** in de app toont **Ik → Wat Nino over je weet** alles wat dient om je tafels samen te stellen; **Opnieuw beginnen** wist meteen je antwoorden op de sessies en wat Nino van je verzorging heeft gezien.',
+        '**Toegang:** jij; de mensen die het plan zien, zoals hierboven beschreven; het moderatieteam voor een titel om na te kijken of een melding.',
+      ],
+    },
 
     { h3: 'Je minimoa, je gewoontes en je reeks' },
     {
@@ -295,7 +315,7 @@ export const confidentialite: LegalPage = {
 
     { h2: '4. Kunstmatige intelligentie', id: 'ia' },
     {
-      p: 'Minimoa gebruikt de AI van **{{sub.ai.provider}}** ({{sub.ai.location}}), een externe dienstverlener, op vier plekken en nergens anders. Alles is te zien, en wat ingetrokken kan worden, trek je in, in de app: **Ik → De AI en jij**.',
+      p: 'Minimoa gebruikt de AI van **{{sub.ai.provider}}** ({{sub.ai.location}}), een externe dienstverlener, op vijf plekken en nergens anders. Alles is te zien, en wat ingetrokken kan worden, trek je in, in de app: **Ik → De AI en jij**.',
     },
     {
       table: {
@@ -325,6 +345,12 @@ export const confidentialite: LegalPage = {
             'Een tekst met cijfers en algemene zinnen, zonder enige voornaam of naam (niet de jouwe, niet die van je banden, niet die van je minimoa): niets waarmee je te identificeren bent',
             'De tekst van het overzicht, in de app.',
           ],
+          [
+            'Nakijken van titels van plannen',
+            'Elke titel van een plan, vlak na het plaatsen (kan niet uit)',
+            'Alleen de titel, zonder je voornaam of iets anders over jou',
+            'De beslissing: titel goedgekeurd, titel na te kijken door het team, of plan verwijderd en gemeld aan de moderatie.',
+          ],
         ],
       },
     },
@@ -340,8 +366,9 @@ export const confidentialite: LegalPage = {
       ul: [
         '**Mensen die je tegenkomen zonder band** (voorstellingen, kaart, zwaaien) zien je voornaam, je minimoa, zijn stijl, wat jullie gemeen hebben en één verschil, een heel wazige versie van je profielfoto als je er een hebt (nooit het origineel), en je geschatte positie op de kaart (behalve in de discrete modus).',
         '**Je banden** zien daarnaast jullie berichten, jullie reeks, de mijlpalen van jullie band, jullie oude foto’s van de dag als die er zijn, en je scherpe profielfoto als je er een hebt (zodra de band er is).',
+        '**In plannen**: plaats je een plan, dan ziet iedereen die het ziet je voornaam en je hele minimoa, en je wazige foto (alleen scherp voor je bevestigde tafel). Schuif je aan, dan zien mensen die het plan zien de soort van je minimoa (niet zijn naam of outfit) en een heel wazige versie van je foto, eigen aan dat plan; zodra je plek bevestigd is, **zien Minimoa+-leden hem scherp**, zonder je voornaam, en zien de bevestigde mensen aan je tafel hem scherp met je voornaam, tot de middag na het plan. Zolang je plek wacht, is je foto wazig voor iedereen. Na het plan zien de mensen van je bevestigde tafel je voornaam onder een wazige foto in het scherm van de dag erna (‘Hoe was het?’, om elkaar gedag te zeggen), tot 10 uur op de zevende dag na het plan; daarna staat hij er niet meer. Niemand ziet je geslacht of de reden van een wachttijd; maar bij een “Alleen meiden”-plan weet men dat wie er een plek heeft een vrouw of een non-binair persoon is.',
         '**Bezoekers van je “3 woorden”-pagina of je uitnodiging** zien je voornaam en je minimoa.',
-        'Niemand ziet je e-mailadres, je geboortedatum, je geslacht, of je antwoorden op de kijk-test. Je exacte positie wordt nergens opgeslagen. Je bewijsfoto’s worden door geen mens gezien, en binnen 24 uur gewist (tenzij je ze in je privéherinneringen bewaart).',
+        'Niemand ziet je e-mailadres, je geboortedatum, je geslacht (behalve wat een “Alleen meiden”-plan zegt), of je antwoorden op de kijk-test. Je exacte positie wordt nergens opgeslagen. Je bewijsfoto’s worden door geen mens gezien, en binnen 24 uur gewist (tenzij je ze in je privéherinneringen bewaart).',
       ],
     },
 
@@ -385,6 +412,13 @@ export const confidentialite: LegalPage = {
           ['Bewijs- en uitdagingsfoto’s', 'Binnen 24 uur, tenzij je ze in je privéherinneringen bewaart (tot je ze niet meer bewaart of je account verwijdert).'],
           ['Wat naar de AI wordt gestuurd', 'Minimoa bewaart niets, behalve het antwoord (reactie van de minimoa, oordeel over een bewijs, veiligheidsbeslissing, tekst van het overzicht). Bij de dienstverlener: {{ai.retention}}.'],
           ['Berichten, reeks, mijlpalen en oude foto’s van de dag van een band', 'Zolang de band bestaat, dus tot een van jullie zijn account verwijdert.'],
+          ['Plannen (titel, plek, plekken aan tafel, meningen van de dag erna)', '24 maanden na de dag van het plan, daarna verwijderd; eerder als alle accounts aan tafel (dat van wie het plaatste inbegrepen) verwijderd zijn. Een band die uit een plan is ontstaan blijft, zonder die herkomst.'],
+          ['De chat van een plan', 'Gewist om 12 uur op de dag na het plan.'],
+          ['Onbeantwoorde gedagjes van een plan', '7 dagen.'],
+          ['Plannen die je zijn getoond', '30 dagen.'],
+          ['Wat Nino ziet van je verzorging', '35 dagen; meteen gewist met “Opnieuw beginnen”.'],
+          ['Antwoorden op de sessies van de dag', '90 dagen; meteen gewist met “Opnieuw beginnen”.'],
+          ['Je 5 uitgaanssmaken', 'Zolang je account bestaat; je wijzigt ze in de app.'],
           ['Aankopen', 'Status zolang het account bestaat; transactiereferenties tot 10 jaar (boekhoudkundige verplichtingen), losgekoppeld van het account als het wordt verwijderd.'],
           ['Behandelde meldingen en moderatiebeslissingen', '1 jaar na het sluiten van het dossier, alleen langer als de wet dat vereist.'],
           ['Definitieve uitsluiting', 'Een niet-omkeerbare vingerafdruk van de Apple- of Google-identificatie van het account, gedurende 3 jaar, om een nieuwe aanmelding te voorkomen.'],
@@ -396,6 +430,7 @@ export const confidentialite: LegalPage = {
           ['Contact met de klantenservice', '1 jaar na het sluiten van het verzoek.'],
           ['Verzoeken om je rechten uit te oefenen', '5 jaar, zodat we kunnen aantonen dat we hebben geantwoord.'],
           ['Back-ups', 'Overschreven naarmate ze roteren bij onze gegevenshost: {{dataHost.backupRetention}}.'],
+          ['„Deze keer niet” bij iemand die je is voorgesteld', '2 dagen (diegene wordt alleen die dag overgeslagen en hoort er niets van).'],
         ],
       },
     },

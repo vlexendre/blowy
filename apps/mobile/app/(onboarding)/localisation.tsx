@@ -13,7 +13,7 @@ import { Platform } from 'react-native';
 
 import { ScreenMotion, useSession } from '@/core';
 import { askLocationPermission } from '@/features/map/location';
-import { progressAt, useDraft, useDraftGate, useStep } from '@/features/onboarding';
+import { progressAt, readPosition, useDraft, useDraftGate, useStep } from '@/features/onboarding';
 import { goBack } from '@/features/session';
 import { chemin } from '@/locales/chemin';
 import { common } from '@/locales/common';
@@ -42,9 +42,13 @@ function LocalisationStep() {
     setAsking(true);
     const answer = await askLocationPermission();
     useDraft.getState().set({ locationAnswer: Platform.OS === 'web' && answer.status !== 'granted' ? 'unavailable' : answer.status === 'granted' ? 'granted' : 'denied' });
+    // Position accordée, pas encore de compte : l'aperçu des plans de ce soir (V7-Apercu), le point ne servant qu'à
+    // trouver la ville et le quartier (jamais gardé). Refusée : la connexion directement (rien d'inventé).
+    const point = answer.status === 'granted' && !session ? await readPosition() : null;
+    if (point) useDraft.getState().set({ location: point });
     setAsking(false);
     // Déjà connecté (compte sans minimoa) : pas besoin de repasser par la connexion.
-    router.push(session ? '/(onboarding)/preparation' : '/(onboarding)/connexion');
+    router.push(session ? '/(onboarding)/preparation' : point ? '/(onboarding)/apercu' : '/(onboarding)/connexion');
   };
 
   return (

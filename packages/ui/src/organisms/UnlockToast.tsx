@@ -7,7 +7,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Sticker } from '../atoms/Sticker';
 import { Text } from '../atoms/Text';
 import { hitSlopFor, layout } from '../lib/styles';
-import { color, radius, shadow, space, veil } from '../theme';
+import { color, radius, shadow, space, veil, themed } from '../theme';
 import { useUiStrings } from '../lib/strings';
 
 export interface UnlockToastProps {
@@ -39,18 +39,18 @@ export function UnlockToast({ visible, itemId, name, kicker, text, onPress, onCl
         </View>
         <View style={[layout.grow, layout.gapXs]}>
           <Sticker label={kicker} tone="coral" size="sm" rotate={-4} />
-          <Text variant="h3" size={20} color={color.dark} numberOfLines={1}>
+          <Text variant="h3" size={20} numberOfLines={1}>
             {name}
           </Text>
           {text ? (
-            <Text variant="small" color={color.dark} numberOfLines={1}>
+            <Text variant="small" muted numberOfLines={1}>
               {text}
             </Text>
           ) : null}
         </View>
         {onClose ? (
           <Pressable onPress={onClose} accessibilityLabel={closeLabel ?? uiStrings.close} hitSlop={hitSlopFor(28)} style={styles.close}>
-            <Glyph name="close" size={14} color={color.dark} />
+            <Glyph name="close" size={14} color={color.white} />
           </Pressable>
         ) : null}
       </Pressable>
@@ -58,9 +58,9 @@ export function UnlockToast({ visible, itemId, name, kicker, text, onPress, onCl
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: { borderRadius: radius.lg },
-  card: { gap: space.md, padding: space.md, borderRadius: radius.lg, backgroundColor: color.accent, borderWidth: 3, borderColor: color.white },
-  art: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: color.white },
-  close: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: veil.darkGlass },
-});
+const styles = themed(() => ({
+  wrap: { borderRadius: radius.card },
+  card: { gap: space.md, padding: space.md, borderRadius: radius.card, backgroundColor: color.panel, ...shadow.soft },
+  art: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: color.card },
+  close: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: color.card },
+}));

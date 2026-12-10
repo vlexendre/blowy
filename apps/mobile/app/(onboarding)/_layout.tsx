@@ -1,4 +1,4 @@
-import { color } from '@blowy/tokens';
+import { color } from '@blowy/ui';
 import { Stack } from 'expo-router';
 
 /** Parcours d'inscription : une pile sans en-tête (chaque écran a son propre retour). */

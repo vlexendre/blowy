@@ -58,6 +58,17 @@ export const HTTP_STATUS: Record<ErrorCode, number> = {
   content_refused: 422,
   wave_limit: 429,
   app_update_required: 426,
+  // Plans (ADR 0001) : codes du contrat, servis à partir du lot 1.
+  title_refused: 422,
+  plan_limit: 429,
+  place_unlisted: 422,
+  plan_too_late: 422,
+  photo_required: 403,
+  plan_full: 409,
+  join_limit: 429,
+  plan_chat_closed: 409,
+  profile_incomplete: 403,
+  selfie_retry: 422,
   internal: 500,
 };
 

@@ -1,3 +1,4 @@
+import { PlanExits } from '../../plans/application/plan-exits';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type {
   AdminAudit,
@@ -11,6 +12,7 @@ import type {
   AdminSuspensions,
   ModerationActionBody,
 } from '@blowy/contract';
+import { legacyAuditAction } from '@blowy/contract';
 import { moderationTextIn } from '@blowy/content';
 import { priorityOfRank } from '@blowy/domain';
 import { Notifier as MailNotifier } from '../../../integrations/mailer/notifier';
@@ -36,7 +38,8 @@ const PHOTO_URL_SECONDS = 300;
 
 const hoursBetween = (from: string, to: string): number => Math.round(((Date.parse(to) - Date.parse(from)) / 3_600_000) * 10) / 10;
 
-export const presentAudit = (e: AuditRecord): AdminAuditEntry => ({ ...e });
+/** `action` : repli pour les anciens lecteurs ; `kind` : l'action exacte. */
+export const presentAudit = (e: AuditRecord): AdminAuditEntry => ({ ...e, action: legacyAuditAction(e.action), kind: e.action });
 
 /**
  * Modération : signalements à traiter (le plus ancien d'abord), contexte limité au message signalé et à ses voisins
@@ -58,6 +61,7 @@ export class Moderation {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(Bans) private readonly bans: Bans,
     @Inject(GROUP_MESSAGES) private readonly groupMessages: GroupMessagesRepository,
+    @Inject(PlanExits) private readonly planExits: PlanExits,
   ) {}
 
   async list(query: AdminReportsQuery): Promise<AdminReports> {
@@ -145,6 +149,8 @@ export class Moderation {
         until = body.days ? new Date(now.getTime() + body.days * 86_400_000).toISOString() : null;
         await this.suspensions.put({ userId: body.targetUserId, since: at, until, reason: body.reason, byEmail: adminEmail });
         this.gate.invalidate(body.targetUserId);
+        // Plans (ADR §6) : ses places sont retirées, ses plans annulés, sans notification vers lui.
+        await this.planExits.onSuspended(body.targetUserId);
         break;
       }
       case 'lift': {
@@ -238,7 +244,7 @@ export class Moderation {
         linkId: r.linkId,
         groupId: r.groupId ?? null,
         hasMessage: r.messageId !== null || (r.groupMessageId ?? null) !== null,
-        resolution: r.handledAt && r.resolution && r.handledBy ? { action: r.resolution, at: r.handledAt, by: r.handledBy } : null,
+        resolution: r.handledAt && r.resolution && r.handledBy ? { action: legacyAuditAction(r.resolution), kind: r.resolution, at: r.handledAt, by: r.handledBy } : null,
         priority: priorityOfRank(r.priority),
         source: r.source,
         category: r.category,

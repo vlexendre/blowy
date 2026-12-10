@@ -1,4 +1,4 @@
-import { color } from '@blowy/tokens';
+import { color } from '@blowy/ui';
 import { Stack } from 'expo-router';
 
 /** Un lien profond vers les options ou le signalement garde le lien en dessous. */

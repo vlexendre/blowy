@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 /** Variables d'environnement validées au démarrage : l'API refuse de démarrer si elles sont incohérentes. */
 import { z } from 'zod';
 import { type PlateformeEnv, loadPlateformeEnv } from './plateforme.env';
@@ -7,6 +8,7 @@ import { type AuditEnv, loadAuditEnv } from './audit.env';
 import { type AppVersionsEnv, loadAppVersionsEnv } from './app-versions.env';
 import { type MascotsEnv, loadMascotsEnv } from './mascots.env';
 import { hostsOf, isProductionHost, namesProductionSupabase } from './production-targets';
+import { defaultAppLinkScheme } from '../shared/app-link';
 
 /**
  * Environnement de l'API (docs/ENVIRONNEMENTS.md) :
@@ -50,6 +52,16 @@ const EnvSchema = z
      * sans rien effacer, `on` efface, `off` ne fait rien.
      */
     MEDIA_SWEEP: z.preprocess(emptyToUndefined, z.enum(['dry', 'on', 'off']).default('dry')),
+    /**
+     * Plans : secret de la clé opaque d'une place (`PlanSeat.key`, HMAC-SHA256). Absent : dérivé de la clé de service
+     * Supabase (jamais commitée), ou valeur locale en mode mémoire.
+     */
+    PLAN_SEAT_KEY_SECRET: optionalString,
+    /**
+     * Schéma des liens profonds envoyés à l'app (notifications, activités en direct ; `shared/app-link.ts`). Défaut :
+     * `blowy` (production, local), `minimoa-dev` en `staging` (« Minimoa Dev »).
+     */
+    APP_LINK_SCHEME: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z][a-z0-9+.-]{1,30}$/).optional()),
   })
   .superRefine((env, ctx) => {
     if (env.BLOWY_ENV === 'production' && env.BLOWY_ADAPTERS === 'memory') {
@@ -105,6 +117,8 @@ export interface Env {
   /** Destinataires permis hors production (null : pas de filtre ; toujours null en production). */
   mailAllowList: MailAllowList | null;
   webUrl: string;
+  /** Schéma des liens profonds vers l'app (`APP_LINK_SCHEME`, défaut selon l'environnement). */
+  appLinkScheme: string;
   corsOrigins: string[];
   /** IA, push et minuteur (chantier « plateforme »). */
   plateforme: PlateformeEnv;
@@ -118,6 +132,8 @@ export interface Env {
   appVersions: AppVersionsEnv;
   /** Minimoas animés (Masko) par espèce : docs/MOTION.md. */
   mascots: MascotsEnv;
+  /** Secret HMAC de la clé opaque d'une place de plan (`PLAN_SEAT_KEY_SECRET`). */
+  planSeatKeySecret: string;
   /** Semis au démarrage (démo locale en mémoire seulement) ; null sinon. */
   seed: SeedBootEnv | null;
   /** Ménage des photos de profil orphelines : `dry` (compte seulement), `on` (efface), `off`. */
@@ -152,6 +168,7 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     adapters: e.BLOWY_ADAPTERS,
     demo,
     port: e.PORT,
+    appLinkScheme: e.APP_LINK_SCHEME ?? defaultAppLinkScheme(e.BLOWY_ENV),
     apiUrl: (e.API_URL ?? `http://localhost:${e.PORT}`).replace(/\/$/, ''),
     supabase: e.SUPABASE_URL && e.SUPABASE_SERVICE_ROLE_KEY ? { url: e.SUPABASE_URL, serviceRoleKey: e.SUPABASE_SERVICE_ROLE_KEY } : null,
     resendApiKey: e.RESEND_API_KEY ?? null,
@@ -172,5 +189,8 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
         ? { cities: e.BLOWY_SEED_CITIES.split(','), perCity: e.BLOWY_SEED_PER_CITY ?? null, seed: e.BLOWY_SEED ?? 1, adoptNewcomers: e.BLOWY_SEED_ADOPT === '1', source }
         : null,
     mediaSweep: e.MEDIA_SWEEP,
+    planSeatKeySecret:
+      e.PLAN_SEAT_KEY_SECRET ??
+      (e.SUPABASE_SERVICE_ROLE_KEY ? createHmac('sha256', e.SUPABASE_SERVICE_ROLE_KEY).update('minimoa/plan-seat-key').digest('hex') : 'local-plan-seat-key'),
   };
 }

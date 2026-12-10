@@ -56,12 +56,17 @@ export const LocationStatusZ = z.object({
 export type LocationStatus = z.infer<typeof LocationStatusZ>;
 
 /** Le bloc « qui tu es » de `Me` : vu seulement par la personne. */
+/** « Tu parles » (D7) : langues parlées, codes ISO 639-1 (deux lettres minuscules), six au plus (doublons retirés par l'API). */
+export const SpokenLanguagesZ = z.array(z.string().regex(/^[a-z]{2}$/)).max(6);
+
 export const IdentityZ = z.object({
   gender: GenderZ,
   locale: LocaleZ,
   /** Mode discret : la personne n'apparaît sur la carte de personne (elle reste proposée en rencontre). */
   discreet: z.boolean(),
   location: LocationStatusZ,
+  /** « Tu parles » (D7), montrées à la personne seule ; absent d'une ancienne API. */
+  languages: z.array(z.string()).optional(),
 });
 export type Identity = z.infer<typeof IdentityZ>;
 
@@ -80,6 +85,8 @@ export const OnboardIdentityFields = {
   location: LatLngZ.optional(),
   /** Réponses au test de vision, passé avant la connexion. */
   visionAnswers: z.array(VisionAnswerZ).max(24).default([]),
+  /** « Tu parles » (D7). */
+  languages: SpokenLanguagesZ.optional(),
 };
 
 /** Champs « qui tu es » modifiables (ajoutés à UpdateMeBody). `seeking`, `whom`, `sensitiveConsent` d'une ancienne app : ignorés. */
@@ -87,6 +94,8 @@ export const UpdateIdentityFields = {
   gender: GenderZ.optional(),
   locale: LocaleZ.optional(),
   discreet: z.boolean().optional(),
+  /** « Tu parles » (D7) : remplace la liste ; `[]` l'efface. */
+  languages: SpokenLanguagesZ.optional(),
 };
 
 /** Position relevée à l'ouverture de l'app. `consent: true` la première fois (accord horodaté). */

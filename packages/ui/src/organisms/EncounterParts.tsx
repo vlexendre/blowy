@@ -10,7 +10,7 @@ import { Title } from '../atoms/Title';
 import { InkProvider } from '../lib/ink';
 import { ease, springs, useReducedMotion } from '../lib/motion';
 import { layout } from '../lib/styles';
-import { alpha, color, speciesColor, veil } from '../theme';
+import { alpha, color, speciesColor, veil, themed } from '../theme';
 import type { PersonLook } from '../types';
 import { useUiStrings } from '../lib/strings';
 
@@ -152,7 +152,7 @@ export function PetSays({ label, labelColor, text, lines }: { label?: string; la
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   frame: { borderRadius: 22, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 14, gap: 10, backgroundColor: color.panel, overflow: 'hidden' },
   head: { gap: 10 },
   open: { gap: 10 },
@@ -164,4 +164,4 @@ const styles = StyleSheet.create({
   who: { marginLeft: 4, marginBottom: 3 },
   bubble: { alignSelf: 'flex-start', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 20, borderBottomLeftRadius: 6, backgroundColor: color.card, borderWidth: 1, borderColor: veil.glass },
   bubbleText: { lineHeight: 20 },
-});
+}));

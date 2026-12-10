@@ -14,8 +14,12 @@ import {
   formatDate as formatDateIn,
   formatNumber as formatNumberIn,
   formatPrice as formatPriceIn,
+  hasCents,
   plural as pluralIn,
+  type PriceOptions,
 } from '@blowy/content';
+
+export { hasCents };
 
 let current: Locale = SOURCE_LOCALE;
 /** Étiquette complète de l'appareil (« fr-BE », « en-US ») pour les formats de nombres et de dates. */
@@ -80,6 +84,6 @@ export const upperFirst = (s: string): string => (s ? s.charAt(0).toLocaleUpperC
 export const plural = (n: number, forms: { one: string; other: string }): string => pluralIn(current, n, forms);
 export const formatNumber = (n: number, opts?: Intl.NumberFormatOptions): string => formatNumberIn(current, n, opts, deviceTag);
 /** Prix à partir de centimes, dans la langue et la région de l'appareil (« 4,99 € », « €4.99 »). */
-export const formatPrice = (amountMinor: number, currency: string): string => formatPriceIn(current, amountMinor, currency, deviceTag);
+export const formatPrice = (amountMinor: number, currency: string, options?: PriceOptions): string => formatPriceIn(current, amountMinor, currency, deviceTag, options);
 export const formatDate = (date: Date | string, opts?: Intl.DateTimeFormatOptions): string =>
   formatDateIn(current, date, { timeZone: undefined, ...opts }, deviceTag);

@@ -3,6 +3,7 @@
  * (Moi), la carte « on t'a dit bonjour » des chats et l'épingle de la carte. Les questions, les options, les réactions,
  * les titres des unités et la personne du jour viennent du serveur : rien de tout ça n'est ici.
  */
+
 import { messages, plural } from './runtime';
 
 const days = (n: number) => plural(n, { one: 'jour', other: 'jours' });
@@ -19,10 +20,10 @@ export const chemin = messages({
       progress: (i: number, n: number): string => `Question ${i} sur ${n}`,
       kicker: (unit: string): string => `Ton chemin · ${unit}`,
       reviewKicker: 'Ton chemin · révision',
-      validate: 'Valider',
-      finish: 'Terminer',
-      skip: 'Passer cette question',
-      skipNote: 'On y reviendra à la fin.',
+      validate: 'Continuer',
+      finish: 'Continuer',
+      skip: 'Je passe',
+      skipNote: 'Elle ne comptera pour rien.',
       sliderA11y: (q: string): string => `Ton curseur pour : ${q}`,
       sliderValue: (v: number): string => `${v} sur 100`,
       sendError: 'Tes réponses ne sont pas parties. Elles sont gardées : réessaie.',
@@ -35,11 +36,13 @@ export const chemin = messages({
       sending: 'Envoi de tes réponses',
     },
     fin: {
+      /** Haut de la fin de séance (V7-FinSeance) : la série à partir de 2 jours, jamais une perte. */
+      doneLine: (n: number): string => (n >= 2 ? `Séance faite · ${n} ${days(n)} d’affilée` : 'Séance faite'),
       streakUnit: (n: number): string => `${days(n)} d’affilée`,
       streakA11y: (n: number): string => `${n} ${days(n)} d’affilée`,
       hello: 'Dire bonjour',
       helloDone: 'Bonjour envoyé',
-      opener: (text: string): string => `Pour dire bonjour : ${text}`,
+      opener: (text: string): string => `Pour dire bonjour : « ${text} »`,
       invite: 'Inviter un pote',
       location: 'Choisir ma zone',
       tap: 'Touche pour continuer',
@@ -142,10 +145,10 @@ export const chemin = messages({
       progress: (i: number, n: number): string => `Question ${i} of ${n}`,
       kicker: (unit: string): string => `Your path · ${unit}`,
       reviewKicker: 'Your path · once more',
-      validate: 'Confirm',
-      finish: 'Finish',
-      skip: 'Skip this question',
-      skipNote: 'We’ll come back to it at the end.',
+      validate: 'Continue',
+      finish: 'Continue',
+      skip: 'Skip',
+      skipNote: 'It won’t count for anything.',
       sliderA11y: (q: string): string => `Your slider for: ${q}`,
       sliderValue: (v: number): string => `${v} out of 100`,
       sendError: 'Your answers didn’t go through. They’re saved: try again.',
@@ -158,6 +161,7 @@ export const chemin = messages({
       sending: 'Sending your answers',
     },
     fin: {
+      doneLine: (n: number): string => (n >= 2 ? `Session done · ${n} days in a row` : 'Session done'),
       streakUnit: (n: number): string => `${daysEn(n)} in a row`,
       streakA11y: (n: number): string => `${n} ${daysEn(n)} in a row`,
       hello: 'Say hello',
@@ -265,7 +269,7 @@ export const chemin = messages({
       validate: 'Confirmar',
       finish: 'Terminar',
       skip: 'Saltar esta pregunta',
-      skipNote: 'Volveremos a ella al final.',
+      skipNote: 'No contará para nada.',
       sliderA11y: (q: string): string => `Tu cursor para: ${q}`,
       sliderValue: (v: number): string => `${v} de 100`,
       sendError: 'Tus respuestas no se han enviado. Están guardadas: vuelve a intentarlo.',
@@ -278,6 +282,7 @@ export const chemin = messages({
       sending: 'Enviando tus respuestas',
     },
     fin: {
+      doneLine: (n: number): string => (n >= 2 ? `Sesión hecha · ${n} días seguidos` : 'Sesión hecha'),
       streakUnit: (n: number): string => `${n === 1 ? 'día' : 'días'} seguidos`,
       streakA11y: (n: number): string => `${n} ${n === 1 ? 'día' : 'días'} seguidos`,
       hello: 'Decir hola',
@@ -384,7 +389,7 @@ export const chemin = messages({
       validate: 'Confirmar',
       finish: 'Terminar',
       skip: 'Pular esta pergunta',
-      skipNote: 'A gente volta nela no final.',
+      skipNote: 'Ela não vai contar para nada.',
       sliderA11y: (q: string): string => `Seu cursor para: ${q}`,
       sliderValue: (v: number): string => `${v} de 100`,
       sendError: 'Suas respostas não foram enviadas. Elas estão salvas: tente de novo.',
@@ -397,6 +402,7 @@ export const chemin = messages({
       sending: 'Enviando suas respostas',
     },
     fin: {
+      doneLine: (n: number): string => (n >= 2 ? `Sessão feita · ${n} dias seguidos` : 'Sessão feita'),
       streakUnit: (n: number): string => `${n === 1 ? 'dia' : 'dias'} seguidos`,
       streakA11y: (n: number): string => `${n} ${n === 1 ? 'dia' : 'dias'} seguidos`,
       hello: 'Dizer olá',
@@ -505,7 +511,7 @@ export const chemin = messages({
       validate: 'Bevestigen',
       finish: 'Afronden',
       skip: 'Deze vraag overslaan',
-      skipNote: 'We komen er aan het eind op terug.',
+      skipNote: 'Die telt nergens voor mee.',
       sliderA11y: (q: string): string => `Je schuif voor: ${q}`,
       sliderValue: (v: number): string => `${v} van 100`,
       sendError: 'Je antwoorden zijn niet verstuurd. Ze zijn bewaard: probeer het opnieuw.',
@@ -518,6 +524,7 @@ export const chemin = messages({
       sending: 'Je antwoorden worden verstuurd',
     },
     fin: {
+      doneLine: (n: number): string => (n >= 2 ? `Sessie gedaan · ${n} dagen op rij` : 'Sessie gedaan'),
       streakUnit: (n: number): string => `${n === 1 ? 'dag' : 'dagen'} op rij`,
       streakA11y: (n: number): string => `${n} ${n === 1 ? 'dag' : 'dagen'} op rij`,
       hello: 'Hallo zeggen',

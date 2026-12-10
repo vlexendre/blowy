@@ -4,7 +4,8 @@
  */
 import { careLabel, itemLabel, needLabel, slotLabel, statGoalLabel } from '@/locales/content';
 import { CARE_ACTIONS, type ItemSlot, ITEMS, type Needs, type Outfit, type Species } from '@blowy/domain';
-import { color, radius, space } from '@blowy/tokens';
+import { color } from '@blowy/ui';
+import { radius, space } from '@blowy/tokens';
 import {
   Appear,
   BottomTabBar,
@@ -507,7 +508,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
   stage: { height: 260, alignItems: 'center', justifyContent: 'flex-end', borderRadius: radius.lg, backgroundColor: color.panel },
   cascade: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, minHeight: 48 },
-  block: { width: 56, height: 40, borderRadius: radius.md, backgroundColor: color.violet },
+  block: { width: 56, height: 40, borderRadius: radius.md, backgroundColor: color.link },
   burstCell: { alignItems: 'center' },
   burstOrigin: { position: 'absolute', left: '50%', top: 0 },
   hostBurst: { alignSelf: 'flex-start' },

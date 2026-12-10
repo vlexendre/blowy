@@ -41,6 +41,11 @@ export const ACTIONS: Record<string, string> = {
   delete: 'Suppression',
   dismiss: 'Classé sans suite',
   lift: 'Suspension levée',
+  plan_title_ok: 'Titre de plan validé',
+  plan_title_remove: 'Plan retiré',
+  place_list: 'Lieu validé',
+  place_retire: 'Lieu refusé',
+  place_edit: 'Lieu corrigé',
 };
 
 export const FEATURES: Record<string, string> = {

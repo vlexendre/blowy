@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { color } from '../theme';
+import { color, themed } from '../theme';
 
 /** Silhouette de remplacement quand il n'y a pas encore de photo (celle des maquettes). */
 const PLACEHOLDER = require('../../assets/misc/portrait.webp') as number;
@@ -34,7 +34,7 @@ export function PortraitTile({ uri, width, height, radius = 22, blurred, accessi
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   base: { overflow: 'hidden', backgroundColor: color.card, flexShrink: 0 },
   fill: { width: '100%', height: '100%' },
-});
+}));

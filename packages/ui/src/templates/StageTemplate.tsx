@@ -9,7 +9,7 @@ import { InkProvider } from '../lib/ink';
 import { layout } from '../lib/styles';
 import { ProgressLine } from '../molecules/ProgressLine';
 import { Appear } from '../motion/Appear';
-import { color, space } from '../theme';
+import { color, space, themed } from '../theme';
 import { useUiStrings } from '../lib/strings';
 
 export interface StageTemplateProps {
@@ -107,7 +107,7 @@ export function StageTemplate({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: color.night, overflow: 'hidden' },
   column: { flex: 1, paddingHorizontal: GUTTER },
   header: { gap: space.md, minHeight: 40 },
@@ -116,4 +116,4 @@ const styles = StyleSheet.create({
   center: { justifyContent: 'center' },
   hint: { marginTop: space.lg, minHeight: 44, paddingHorizontal: space.lg, justifyContent: 'center' },
   footer: { paddingTop: space.md, gap: space.sm },
-});
+}));

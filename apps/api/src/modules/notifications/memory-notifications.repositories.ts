@@ -19,7 +19,19 @@ export class MemoryDevicesRepository implements DevicesRepository {
 
   async upsert(device: PushDeviceRecord): Promise<void> {
     const existing = this.db.pushDevices.get(device.token);
-    this.db.pushDevices.set(device.token, { ...device, createdAt: existing?.createdAt ?? device.createdAt, disabledAt: null });
+    this.db.pushDevices.set(device.token, {
+      ...device,
+      appBuild: device.appBuild ?? (existing?.userId === device.userId ? existing.appBuild : null) ?? null,
+      createdAt: existing?.createdAt ?? device.createdAt,
+      disabledAt: null,
+    });
+  }
+
+  async pageUsersWithBuild(minBuild: { ios: number; android: number }, after: string | null, limit: number): Promise<string[]> {
+    const ids = [...this.db.pushDevices.values()]
+      .filter((d) => d.kind === 'expo' && d.disabledAt === null && d.appBuild != null && d.appBuild >= minBuild[d.platform] && (after === null || d.userId > after))
+      .map((d) => d.userId);
+    return [...new Set(ids)].sort().slice(0, limit);
   }
 
   async forUser(userId: string): Promise<PushDeviceRecord[]> {

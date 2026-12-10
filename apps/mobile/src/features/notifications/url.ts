@@ -35,13 +35,16 @@ const SHORT: readonly [RegExp, (id: string) => string][] = [
   [new RegExp(`^quartier/(${ID})/?$`), (c) => `/quartier/${c.toUpperCase()}`],
   [new RegExp(`^r/(${ID})/?$`), (id) => `/rencontre/${id}`],
   [new RegExp(`^l/(${ID})/?$`), (id) => `/link/${id}`],
+  // Plan partagé (`/p/<code>`, V7-PlanWeb) : sa page publique dans l'app.
+  [new RegExp(`^p/(${ID})/?$`), (c) => `/p/${c}`],
   [/^plus\/?$/, () => '/moi/blowy-plus'],
   // Carte et Rencontres réunies dans l'onglet Quartier (ADA 2027) : les anciens liens (notifications, widgets) y mènent.
   [/^carte\/?$/, () => '/quartier'],
-  [/^rencontres\/?$/, () => '/quartier'],
+  // Coucous reçus et présentations du jour : en tête de l'onglet Chats (cœur 1:1).
+  [/^rencontres\/?$/, () => '/chats'],
   [/^quartier\/?$/, () => '/quartier'],
   // Rappel du matin de Ton chemin (docs/CHEMIN.md) : l'accueil, ouvert sur la séance du jour.
-  [/^chemin\/?$/, () => '/pet?chemin=1'],
+  [/^chemin\/?$/, () => '/chemin/seance'],
 ];
 
 /**
@@ -119,7 +122,7 @@ export const pathFromPushUrl = appPathFromUrl;
 export function needsAccount(path: string): boolean {
   const p = path.split('?')[0] ?? '';
   // `/quartier` seul est l'onglet ; `/quartier/<code>` (inscription « Ouvre ton quartier ») gère la session lui-même.
-  return /^\/(mots|rencontre|link|moi|pet|chats|chemin)(\/|$)/.test(p) || /^\/quartier\/?$/.test(p);
+  return /^\/(mots|rencontre|link|moi|pet|chats|chemin|plan)(\/|$)/.test(p) || /^\/quartier\/?$/.test(p);
 }
 
 /**

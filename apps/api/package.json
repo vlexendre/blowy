@@ -11,7 +11,8 @@
     "test": "vitest run",
     "check:schema": "node scripts/check-schema.mjs",
     "seed:test": "tsx src/demo/seed/cli.ts",
-    "chemin:seed": "tsx src/modules/chemin/seed/cli.ts"
+    "chemin:seed": "tsx src/modules/chemin/seed/cli.ts",
+    "places:import": "tsx scripts/import-places.ts"
   },
   "dependencies": {
     "@blowy/content": "workspace:*",

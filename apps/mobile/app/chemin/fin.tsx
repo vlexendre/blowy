@@ -1,144 +1,160 @@
 /**
- * Fin de séance, un seul écran (V6-GFin, docs/ADA-2027.md item 1) : la série en une ligne, puis « Ta personne du jour »
- * en premier bloc (son minimoa, « Vous deux : », une amorce) avec un seul bouton jaune, « Dire bonjour » (le même geste
- * que dans les rencontres, optimiste) ; « Ce que Nino a appris » dessous. Sans personne : un message calme, sans vente,
- * et l'action utile s'il y en a une. Aux paliers 7, 30, 100, 365 jours seulement : la fête plein écran (`StreakTier`,
- * moins de 3 s, coupée d'un tap), une fois par séance. Les objets gagnés attendent l'accueil.
+ * Fin de séance, un seul écran (V7-FinSeance) : « Séance faite » et la série en haut ; « Ta personne du jour »
+ * (`SeanceResult.people`, « Faire signe ») en premier ; puis ce que le minimoa a trouvé
+ * pour ce soir (`SeanceResult`) : mon plan confirmé (« Ce soir, tu sors » → le chat), le plan qu'il tend (« Ce soir, pour
+ * toi », sa phrase, « J’en suis » en une touche), ou rien (« Rien ce soir, pour l’instant », « Poser le premier plan »).
+ * Ce qu'il a retenu de tes réponses parle dans sa bulle. Aucune vente, aucun palier fêté.
  */
-import { Button, CheminEmptyCard, EmptyState, PersonOfDayCard, RevelationCard, ScreenTemplate, Stack, StreakRise, StreakTier } from '@blowy/ui';
+import { Banner, Button, NoticePanel, PlanFloatCard, PresentCard, ScreenTemplate, SeanceBar, SeanceEndHead, Stack, Text, announce } from '@blowy/ui';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
 
 import { ScreenMotion } from '@/core';
-import { trackChemin } from '@/features/analytics';
-import { milestoneToCelebrate, useCheminResults, useHelloFromChemin } from '@/features/chemin';
-import { isWaveLimit, useShareInvite, useWaveBlock } from '@/features/encounters';
 import { errorText } from '@/features/links';
 import { usePet } from '@/features/pet';
-import { celebration } from '@/locales/celebration';
+import { cardFaces, PLACE_OBJET, planInfo, useJoinPlan } from '@/features/plans';
+import { useDailySeance, useSeanceResults, useSetAside, visiblePeople } from '@/features/seance';
+import { useBlocks } from '@/features/safety';
 import { chemin } from '@/locales/chemin';
-import { chats } from '@/locales/chats';
-import { rencontres } from '@/locales/rencontres';
-
-const t = chemin.fin;
-const tier = celebration.tier;
+import { plans as t } from '@/locales/plans';
 
 export default function Fin() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
-  const entry = useCheminResults((s) => (id ? s.results[id] : undefined));
-  const pet = usePet();
-  const hello = useHelloFromChemin(id ?? null);
-  const waveBlock = useWaveBlock(hello.wave.error);
-  const invite = useShareInvite(rencontres.shareMessage);
-  // Palier à fêter : décidé une fois à l'arrivée (revenir sur cet écran ne rejoue pas la fête).
-  const [milestone, setMilestone] = useState(() => (entry && !entry.celebrated ? milestoneToCelebrate(entry.result) : null));
-  // Minimoa animé : il applaudit à l'arrivée.
-  const [cheerKey, setCheerKey] = useState(0);
-  const shown = useRef(false);
+  const { day } = useLocalSearchParams<{ day?: string }>();
+  const stored = useSeanceResults((s) => (day ? s.results[day] : undefined));
+  const seance = useDailySeance().data;
+  // Relisible toute la journée (D11) : la fin de séance que l'API garde une fois la séance faite, sinon celle d'ici.
+  const result = (seance?.state === 'done' && (!day || seance.day === day) ? seance.result : undefined) ?? stored;
+  const pet = usePet().data?.pet;
+  const join = useJoinPlan();
+  const setAside = useSetAside();
+  const blocked = new Set((useBlocks().data ?? []).map((b) => b.userId));
   const home = () => router.dismissTo('/(tabs)/pet');
+  const streak = seance?.streak?.current ?? 0;
+  const header = <SeanceBar step={5} total={5} onClose={home} closeLabel={t.fin.close} accessibilityLabel={chemin.fin.doneLine(streak)} done={chemin.fin.doneLine(streak)} />;
+  const species = pet?.species ?? 'nino';
 
-  const result = entry?.result;
-  const person = result?.person ?? null;
-  useEffect(() => {
-    if (!result || shown.current) return;
-    shown.current = true;
-    if (person) trackChemin('Person Of Day Shown', { unit: entry?.unitTitle ?? null });
-    setCheerKey((n) => n + 1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result]);
-  const endTier = () => {
-    if (id) useCheminResults.getState().markCelebrated(id);
-    setMilestone(null);
-  };
-
-  const species = pet.data?.pet.species ?? 'nino';
   if (!result) {
-    // Résultat perdu (app relancée) : la séance est enregistrée côté serveur ; l'accueil montre la suite.
+    // Résultat perdu (app relancée) : la séance est enregistrée côté serveur ; le Quartier montre la suite.
     return (
       <ScreenMotion>
-        <ScreenTemplate>
-          <Stack top={48}>
-            <EmptyState peek species={species} mood="joie" title={chemin.home.doneKicker} text={t.missing} actionLabel={chemin.seance.backHome} onAction={home} />
+        <ScreenTemplate header={header}>
+          <NoticePanel
+            pet={pet ? { species: pet.species, outfit: pet.outfit } : { species }}
+            petSize={96}
+            title={t.fin.recorded}
+            text={t.fin.missing}
+            actionLabel={t.fin.toQuartier}
+            onAction={() => router.replace('/(tabs)/quartier')}
+          />
+        </ScreenTemplate>
+      </ScreenMotion>
+    );
+  }
+
+  const open = (id: string) => router.replace({ pathname: '/plan/[id]', params: { id } });
+  const mine = result.mine;
+  // « Ta personne du jour » en premier, avant le plan de ce soir (cœur 1:1) ; vide : la raison de l'API.
+  const ch = t.chaleur;
+  const shownPeople = visiblePeople(result.people, result.day, setAside, blocked);
+  const petName = pet?.name ?? '';
+  const people = shownPeople.length ? (
+    <Stack gap={10}>
+      {shownPeople.map((p) => (
+        <PresentCard
+          key={p.suggestion.user.id}
+          kicker={ch.presentKicker}
+          title={ch.presentTitle(petName, p.suggestion.user.displayName)}
+          line={p.together.points[0] ?? p.line}
+          person={p.suggestion.user}
+          onPress={() => router.push({ pathname: '/presente/[userId]', params: { userId: p.suggestion.user.id } })}
+          accessibilityLabel={ch.presentA11y(petName, p.suggestion.user.displayName, p.together.points[0] ?? p.line)}
+        />
+      ))}
+    </Stack>
+  ) : !result.people?.length && result.peopleEmpty ? (
+    <Stack gap={4}>
+      <Text variant="bodyBold" size={18} accessibilityRole="header">
+        {result.peopleEmpty.title}
+      </Text>
+      <Text size={15} muted>
+        {result.peopleEmpty.text}
+      </Text>
+    </Stack>
+  ) : null;
+  const peekOf = (c: { faces?: readonly { pet: { species: (typeof species) } }[] }) => (c.faces ?? []).map((f) => f.pet.species).slice(0, 3);
+  const tonight = result.tonight;
+  const head = (title: string, objet: 'etoile' | 'nuage' | 'cotillon', line: string | null, bubble: string | null) => (
+    <SeanceEndHead title={title.toUpperCase()} objet={objet} line={line} species={species} outfit={pet?.outfit ?? null} bubble={bubble} name={pet?.name} focusTitle />
+  );
+
+  if (mine) {
+    return (
+      <ScreenMotion>
+        <ScreenTemplate
+          wash={species}
+          header={header}
+          footer={
+            mine.status === 'confirmed' ? (
+              <Button label={t.fin.openChat} block onPress={() => router.replace({ pathname: '/plan/[id]/chat', params: { id: mine.id } })} />
+            ) : (
+              <Button label={t.fin.seePlan} block onPress={() => open(mine.id)} />
+            )
+          }
+        >
+          <Stack gap={12}>
+            {people}
+            {head(t.fin.youGo, 'cotillon', null, result.learned)}
+            <PlanFloatCard tint={mine.place.kind} objet={PLACE_OBJET[mine.place.kind]} peek={peekOf(mine)} title={mine.title} info={planInfo(mine)} seats={cardFaces(mine)} seatsA11y={t.seatsA11y(mine.seatsTaken, mine.capacity)} onOpen={() => open(mine.id)} openA11y={t.quartier.openPlan(mine.title)} />
           </Stack>
         </ScreenTemplate>
       </ScreenMotion>
     );
   }
 
-  const s = result.streak;
-  const bonusLeft = result.quota.nextSlot === 1;
-  const waved = person?.suggestion.waved ?? false;
-  const empty = result.empty;
-  const emptyAction =
-    empty?.reason === 'first_here'
-      ? { label: invite.copied ? chats.copied : t.invite, run: () => void invite.share() }
-      : empty?.reason === 'no_location'
-        ? { label: t.location, run: () => router.push('/moi/position') }
-        : null;
-  const celebrating = milestone !== null;
+  if (tonight) {
+    const p = tonight.plan;
+    return (
+      <ScreenMotion>
+        <ScreenTemplate
+          wash={species}
+          header={header}
+          footer={
+            <Stack gap={4}>
+              <Button
+                label={t.fin.join}
+                block
+                loading={join.isPending}
+                onPress={() =>
+                  join.mutate(p.id, {
+                    onSuccess: (d) => {
+                      announce(t.plan.joinedA11y(d.title));
+                      open(d.id);
+                    },
+                  })
+                }
+              />
+              {join.isError ? <Banner tone="error" text={errorText(join.error, t.plan.error, t.plan.errors)} onClose={() => join.reset()} /> : null}
+              {tonight.others > 0 ? <Button label={t.fin.others(tonight.others)} variant="link" onPress={() => router.replace('/(tabs)/quartier')} /> : null}
+            </Stack>
+          }
+        >
+          <Stack gap={12}>
+            {people}
+            {head(t.fin.forYou, 'etoile', result.todayIn?.line ?? null, tonight.why ?? result.learned)}
+            <PlanFloatCard tint={p.place.kind} objet={PLACE_OBJET[p.place.kind]} peek={peekOf(p)} title={p.title} info={planInfo(p)} seats={cardFaces(p)} seatsA11y={t.seatsA11y(p.seatsTaken, p.capacity)} onOpen={() => open(p.id)} openA11y={t.quartier.openPlan(p.title)} />
+          </Stack>
+        </ScreenTemplate>
+      </ScreenMotion>
+    );
+  }
 
   return (
     <ScreenMotion>
-      <ScreenTemplate
-        footer={
-          <Stack gap={4}>
-            <Button label={t.tomorrow} variant="glass" onPress={home} />
-            {bonusLeft ? <Button label={t.bonusNow} variant="link" onPress={() => router.replace('/chemin/seance')} /> : null}
-          </Stack>
-        }
-      >
-        <Stack top={8} gap={14}>
-          <StreakRise count={s.current} from={entry.streakBefore} unit={t.streakUnit(s.current)} accessibilityLabel={t.streakA11y(s.current)} />
-
-          {person ? (
-            <PersonOfDayCard
-              kicker={person.title}
-              person={{ name: person.suggestion.user.displayName, pet: person.suggestion.user.pet, face: person.suggestion.user.face, avatarUrl: person.suggestion.user.avatarUrl }}
-              line={person.line}
-              togetherTitle={person.together.title}
-              points={person.together.points}
-              opener={person.opener.text ? t.opener(person.opener.text) : null}
-              helloLabel={waved ? t.helloDone : t.hello}
-              helloDone={waved}
-              helloLoading={hello.wave.isPending}
-              helloDisabled={!!waveBlock && !waved}
-              helloNote={waveBlock ?? (hello.wave.isError && !isWaveLimit(hello.wave.error) ? errorText(hello.wave.error, rencontres.actionError) : null)}
-              onHello={() => hello.send(person.suggestion.user.id, entry.unitTitle)}
-              focusTitle={!celebrating}
-            />
-          ) : (
-            <CheminEmptyCard
-              title={t.emptyTitle}
-              text={empty?.text ?? ''}
-              species={species}
-              actionLabel={emptyAction?.label ?? null}
-              onAction={emptyAction?.run}
-              focusTitle={!celebrating}
-            />
-          )}
-
-          <RevelationCard
-            tone="quiet"
-            kicker={result.revelation.title}
-            title={result.revelation.text}
-            species={species}
-            mascot={entry.mascot}
-            mascotMoment="cheer"
-            mascotKey={cheerKey}
-            name={pet.data?.pet.name}
-          />
+      <ScreenTemplate wash={species} header={header} footer={<Button label={t.fin.poseFirst} block onPress={() => router.replace('/plan/poser')} />}>
+        <Stack gap={12}>
+          {people}
+          {head(t.fin.nothing, 'nuage', result.todayIn?.line ?? t.fin.nothingLine(pet?.name ?? ''), result.learned)}
         </Stack>
       </ScreenTemplate>
-      <StreakTier
-        visible={celebrating}
-        species={species}
-        count={milestone ?? s.current}
-        unit={tier.unit(milestone ?? s.current)}
-        line={tier.lines[(milestone ?? 0) % tier.lines.length] ?? null}
-        tapLabel={t.tap}
-        accessibilityLabel={tier.a11y(milestone ?? s.current)}
-        onDone={endTier}
-      />
     </ScreenMotion>
   );
 }

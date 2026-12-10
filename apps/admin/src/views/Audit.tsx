@@ -1,4 +1,4 @@
-import type { AdminAudit, ModerationActionKind } from '@blowy/contract';
+import type { AdminAudit, AuditActionKind } from '@blowy/contract';
 import { useEffect, useState } from 'react';
 import { errorText, useApi, useDebounced } from '../data';
 import { ACTIONS, fmtDateTime } from '../format';
@@ -6,7 +6,7 @@ import { Empty, ErrorBox, TableSkeleton } from '../ui';
 
 export function Audit() {
   const api = useApi();
-  const [action, setAction] = useState<'' | ModerationActionKind>('');
+  const [action, setAction] = useState<'' | AuditActionKind>('');
   const [q, setQ] = useState('');
   const query = useDebounced(q);
   const [data, setData] = useState<AdminAudit | null>(null);
@@ -48,7 +48,7 @@ export function Audit() {
         <label className="sr-only" htmlFor="act">
           Type d’action
         </label>
-        <select id="act" className="input" value={action} onChange={(e) => setAction(e.target.value as '' | ModerationActionKind)}>
+        <select id="act" className="input" value={action} onChange={(e) => setAction(e.target.value as '' | AuditActionKind)}>
           <option value="">Toutes les actions</option>
           {Object.entries(ACTIONS).map(([k, v]) => (
             <option key={k} value={k}>
@@ -84,7 +84,7 @@ export function Audit() {
                   <tr key={e.id}>
                     <td style={{ whiteSpace: 'nowrap' }}>{fmtDateTime(e.at)}</td>
                     <td>
-                      <span className={`badge${e.action === 'delete' ? ' late' : e.action === 'suspend' ? ' warn' : ''}`}>{ACTIONS[e.action]}</span>
+                      <span className={`badge${(e.kind ?? e.action) === 'delete' || e.kind === 'plan_title_remove' ? ' late' : e.action === 'suspend' ? ' warn' : ''}`}>{ACTIONS[e.kind ?? e.action]}</span>
                       {e.until && <div className="muted small">jusqu’au {fmtDateTime(e.until)}</div>}
                     </td>
                     <td>

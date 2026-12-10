@@ -11,7 +11,7 @@
  * « à vérifier » ; le minuteur la vérifie plus tard (`ModerationJobs`).
  */
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { photoModerationPrompt, photoModerationSystem } from '@blowy/content';
+import { photoModerationPrompt, photoModerationSystem, selfieModerationSystem } from '@blowy/content';
 import { type AiModerationLabel, parseAiModeration } from '@blowy/domain';
 import { AI_GATEWAY, type AiGateway } from '../../integrations/ai/ai-gateway';
 import type { ProofImages } from '../rituels/ports';
@@ -19,7 +19,8 @@ import type { ProofImages } from '../rituels/ports';
 export const PHOTO_IMAGES = Symbol('PHOTO_IMAGES');
 
 /** ok : publiée · rejected : à retirer (`label`) · unchecked : IA indisponible, à revoir plus tard · unreadable : image illisible. */
-export type PhotoVerdict = { kind: 'ok' } | { kind: 'rejected'; label: AiModerationLabel } | { kind: 'unchecked' } | { kind: 'unreadable' };
+/** `noface` : photo prise sur le moment (builds « Plans ») sans visage entier : à refaire, sans signalement. */
+export type PhotoVerdict = { kind: 'ok' } | { kind: 'rejected'; label: AiModerationLabel } | { kind: 'unchecked' } | { kind: 'unreadable' } | { kind: 'noface' };
 
 @Injectable()
 export class PhotoCheck {
@@ -30,12 +31,15 @@ export class PhotoCheck {
     @Inject(PHOTO_IMAGES) private readonly images: ProofImages,
   ) {}
 
-  async check(userId: string, path: string, locale: string): Promise<PhotoVerdict> {
+  /** `selfie` : photo prise sur le moment par une build « Plans » : on vérifie aussi qu'il y a un visage entier. */
+  async check(userId: string, path: string, locale: string, selfie = false): Promise<PhotoVerdict> {
     try {
       const image = await this.images.read512(path);
       if (!image) return { kind: 'unreadable' };
-      const result = await this.ai.complete({ feature: 'moderation', userId, system: photoModerationSystem, prompt: photoModerationPrompt, image, maxTokens: 4, tier: 'small', locale });
+      const system = selfie ? selfieModerationSystem : photoModerationSystem;
+      const result = await this.ai.complete({ feature: 'moderation', userId, system, prompt: photoModerationPrompt, image, maxTokens: 4, tier: 'small', locale });
       if (!result.ok) return { kind: 'unchecked' };
+      if (selfie && /^\W*NOFACE\b/i.test(result.text.trim())) return { kind: 'noface' };
       const parsed = parseAiModeration(result.text);
       // Réponse illisible : on garde la photo (comme « OK »), la modération humaine reste possible par signalement.
       if (!parsed || parsed.label === 'OK') return { kind: 'ok' };

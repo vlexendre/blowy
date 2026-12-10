@@ -9,7 +9,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { measureInWindow, type Rect } from '../motion/MotionHost';
 import { PetActor, type PetActorHandle, type PetActorReaction } from '../motion/pets/PetActor';
-import { alpha, color, type GradientName, speciesGradient } from '../theme';
+import { alpha, color, type GradientName, speciesGradient, themed } from '../theme';
 import { useUiStrings } from '../lib/strings';
 
 /** Commandes de l'aperçu pour les vols d'objets (garde-robe → pet). */
@@ -135,7 +135,7 @@ export function OutfitPreview({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // `.panel.row` : 178 de haut, padding 0 14, écart 6.
   panel: { height: HEIGHT },
   inner: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 6 },
@@ -149,10 +149,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: alpha(color.dark, 0.28),
+    backgroundColor: alpha(color.scene, 0.28),
     borderWidth: 2,
     borderColor: 'transparent',
   },
   boxOn: { borderColor: alpha(color.white, 0.75) },
   plus: { opacity: 0.6 },
-});
+}));

@@ -35,11 +35,11 @@ export const OFFERS: Readonly<Record<Plan, Offer>> = Object.freeze({
 });
 
 /**
- * Équivalent mensuel d'une offre annuelle, en centimes, arrondi au centime inférieur (59,99 € par an → 4,99 € par
- * mois). Seule l'annuelle en affiche un : pour les autres, le montant facturé de la période (jamais de « soit … par
+ * Équivalent mensuel d'une offre annuelle, en centimes, arrondi au centime le plus proche (59,99 € par an → 5,00 € par
+ * mois : 499,9 centimes ; l'arrondi vers le bas affichait 4,99 €, un prix qui n'existe pas). Seule l'annuelle en affiche un : pour les autres, le montant facturé de la période (jamais de « soit … par
  * mois » sous l'hebdomadaire, qui inviterait à une comparaison trompeuse).
  */
-export const monthlyEquivalentMinor = (offer: Offer): number => (offer.period === 'year' ? Math.floor(offer.amountMinor / 12) : offer.amountMinor);
+export const monthlyEquivalentMinor = (offer: Offer): number => (offer.period === 'year' ? Math.round(offer.amountMinor / 12) : offer.amountMinor);
 
 /**
  * Remise réelle de l'annuel par rapport à douze mensualités, en pour cent entier (59,99 contre 179,88 → 67).

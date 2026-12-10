@@ -1,5 +1,5 @@
 import type { Day } from '@blowy/domain';
-import type { ModerationActionKind } from '@blowy/contract';
+import type { AuditActionKind, ModerationActionKind } from '@blowy/contract';
 import type { Database, Db } from '../../../persistence/database.types';
 import { check, iso, isoOrNull } from '../../../persistence/supabase';
 import type {
@@ -32,12 +32,14 @@ const reportFromRow = (r: ReportRow): AdminReportRow => ({
   messageId: r.message_id,
   groupId: r.group_id ?? null,
   groupMessageId: r.group_message_id ?? null,
+  planId: r.plan_id ?? null,
+  planMessageId: r.plan_message_id ?? null,
   reason: r.reason,
   details: r.details,
   createdAt: iso(r.created_at),
   handledAt: isoOrNull(r.handled_at),
   handledBy: r.handled_by,
-  resolution: r.resolution as ModerationActionKind | null,
+  resolution: r.resolution as AuditActionKind | null,
   priority: r.priority ?? 0,
   source: r.source === 'filter' ? 'filter' : 'person',
   category: r.category ?? null,
@@ -63,8 +65,12 @@ export class SupabaseSuspensionsRepository implements SuspensionsRepository {
     check(error, 'levée de la suspension');
   }
   async listActive(now: string, cursor: string | null, limit: number): Promise<SuspensionRecord[]> {
-    let q = this.table.select('*').or(`until.is.null,until.gt.${now}`).order('since', { ascending: false }).limit(limit);
-    if (cursor) q = q.lt('since', cursor);
+    let q = this.table.select('*').or(`until.is.null,until.gt.${now}`).order('since', { ascending: false }).order('user_id').limit(limit);
+    if (cursor) {
+      // Curseur stable `since|userId` (aucune suspension sautée à `since` égal) ; `since` seul : ancien format.
+      const [since, after] = cursor.split('|');
+      q = after === undefined ? q.lt('since', cursor) : q.or(`since.lt.${since},and(since.eq.${since},user_id.gt.${after})`);
+    }
     const { data, error } = await q;
     check(error, 'lecture des suspensions');
     return (data ?? []).map((d) => ({ userId: d.user_id, since: iso(d.since), until: isoOrNull(d.until), reason: d.reason, byEmail: d.by_email }));
@@ -87,7 +93,7 @@ const auditFromRow = (r: AuditRow): AuditRecord => ({
   id: String(r.id),
   at: iso(r.at),
   adminEmail: r.admin_email,
-  action: r.action as ModerationActionKind,
+  action: r.action as AuditActionKind,
   targetUserId: r.target_user_id,
   targetName: r.target_name,
   reportId: r.report_id === null ? null : String(r.report_id),
@@ -194,6 +200,18 @@ export class SupabaseModerationRepository implements ModerationRepository {
     q = input.reportId !== null ? q.eq('id', Number(input.reportId)) : q.eq('target_user', input.targetUserId);
     const { error } = await q;
     check(error, 'traitement du signalement');
+  }
+
+  async resolvePlan(input: { planId: string; hostId: string; reasons: readonly string[]; at: string; by: string; resolution: 'plan_title_ok' | 'plan_title_remove' }): Promise<number> {
+    const { data, error } = await this.reports
+      .update({ handled_at: input.at, handled_by: input.by, resolution: input.resolution })
+      .eq('plan_id', input.planId)
+      .eq('target_user', input.hostId)
+      .in('reason', [...input.reasons])
+      .is('handled_at', null)
+      .select('id');
+    check(error, 'clôture des signalements d’un plan');
+    return data?.length ?? 0;
   }
 
   async context(linkId: string, messageId: string, around: number): Promise<ContextMessage[]> {

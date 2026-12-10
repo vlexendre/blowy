@@ -9,7 +9,7 @@ import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
 import { Pulse } from '../motion/PopIn';
 import { Stagger } from '../motion/Appear';
-import { color, radius, space, veil } from '../theme';
+import { color, radius, space, veil, themed } from '../theme';
 
 export interface Milestone {
   /** Palier (3, 7, 14, 30, 60, 100). */
@@ -77,7 +77,7 @@ export function MilestoneTrack({ title, hint, milestones, onceKey }: MilestoneTr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   medal: { width: 18, height: 25 },
   card: { borderRadius: radius.card, paddingHorizontal: space.md + 2, paddingVertical: space.md + 2, gap: space.md },
@@ -88,4 +88,4 @@ const styles = StyleSheet.create({
   next: { width: 54, height: 54, backgroundColor: color.accent },
   locked: { opacity: 0.45 },
   check: { position: 'absolute', right: -4, bottom: -4, width: 18, height: 18, borderRadius: 9, backgroundColor: color.ok, alignItems: 'center', justifyContent: 'center' },
-});
+}));

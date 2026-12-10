@@ -1,6 +1,6 @@
 import { type Gauges, ITEM_SLOTS, type Needs, type Outfit, type PetEventKind, type Species, knownOutfit } from '@blowy/domain';
 import type { Db } from '../../../persistence/database.types';
-import { check, iso } from '../../../persistence/supabase';
+import { check, inChunks, iso } from '../../../persistence/supabase';
 import type { PetEventRecord, PetRecord, PetsRepository } from '../ports';
 
 interface PetRow {
@@ -69,10 +69,13 @@ export class SupabasePetsRepository implements PetsRepository {
   }
 
   async findByOwners(ownerIds: readonly string[]): Promise<PetRecord[]> {
-    if (ownerIds.length === 0) return [];
-    const { data, error } = await this.client.from('pets').select('*').in('owner_id', [...ownerIds]);
-    check(error, 'lecture des pets');
-    return (data as PetRow[]).map(fromRow);
+    const out: PetRecord[] = [];
+    for (const part of inChunks(ownerIds)) {
+      const { data, error } = await this.client.from('pets').select('*').in('owner_id', part);
+      check(error, 'lecture des pets');
+      out.push(...(data as PetRow[]).map(fromRow));
+    }
+    return out;
   }
 
   async create(pet: PetRecord): Promise<void> {

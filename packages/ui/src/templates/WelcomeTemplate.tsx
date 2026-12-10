@@ -11,6 +11,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { Title } from '../atoms/Title';
 import { MessageBubble } from '../molecules/MessageBubble';
+import { SpeechBubble } from '../molecules/SpeechBubble';
 import { InkProvider } from '../lib/ink';
 import { hapticFor } from '../lib/haptics';
 import { ease, springs, useReducedMotion } from '../lib/motion';
@@ -19,15 +20,17 @@ import { Appear } from '../motion/Appear';
 import { Burst } from '../motion/Burst';
 import { Pulse } from '../motion/PopIn';
 import { TypingDots } from '../motion/TypingDots';
-import { alpha, color, gradient, motion, radius, shadow, size, space, veil } from '../theme';
+import { alpha, color, craft, motion, radius, SCENE_INK, shadow, size, space, veil, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 export interface WelcomeTemplateProps {
   /** Marque (« minimoa ») : le point jaune est ajouté. */
   brand: string;
-  /** Puce à droite de la marque (« pas de swipe · pas de pub »). */
+  /** Puce à droite de la marque (« pas de swipe · pas de pub ») ; vide : pas de puce (V7-Welcome). */
   tagline: string;
   title: TitleContent;
+  /** Sous-ligne sous le titre, en corps de texte (V7-Welcome : « Ce soir, il te met à la bonne table. »). */
+  subtitle?: string;
   /** Aperçu de conversation : le pet parle, la personne répond. */
   chat: readonly { from: 'pet' | 'me'; text: string }[];
   pet: PetLook;
@@ -67,9 +70,9 @@ const BUST_BOTTOM = '50% 84%';
 function TypingBubble({ pet }: { pet: PetLook }) {
   return (
     <View style={styles.typingRow}>
-      <Avatar size={30} pet={pet} hidden bg={color.accent} />
+      <Avatar size={30} pet={pet} hidden bg={color.pure} />
       <View>
-        <Text variant="bodyHeavy" size={11} color={color.dark} style={styles.typingName}>
+        <Text variant="bodyHeavy" size={11} color={color.scene} style={styles.typingName}>
           {pet.name}
         </Text>
         <View style={styles.typingBubble}>
@@ -81,12 +84,12 @@ function TypingBubble({ pet }: { pet: PetLook }) {
 }
 
 /**
- * Écran d'accueil (V6-Welcome) : grand panneau jaune, promesse, aperçu de chat avec le pet, puis les deux actions.
+ * Écran d'accueil (V6-Welcome) : grande scène à la couleur du minimoa (encre des scènes dessus), promesse, aperçu de chat avec le pet, puis les deux actions.
  * Mouvement : le panneau se pose, le pet passe la tête par la droite et salue, puis le chat s'écrit message par
  * message (« … » avant ceux du pet) ; à la fin, le bouton respire une fois. Le pet se touche (étincelles) et s'attrape.
  * Rien n'attend : les boutons répondent tout de suite. Animations réduites : tout est là, en fondu.
  */
-export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel, onPrimary, secondaryLabel, onSecondary }: WelcomeTemplateProps) {
+export function WelcomeTemplate({ brand, tagline, title, subtitle, chat, pet, primaryLabel, onPrimary, secondaryLabel, onSecondary }: WelcomeTemplateProps) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const reduced = useReducedMotion();
@@ -144,29 +147,37 @@ export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel
   return (
     <View style={styles.root}>
       <Appear from="none" scale={0.96} duration={320} style={[styles.panel, { height: panelBottom - space.xs - 2 }]}>
-        <LinearGradient colors={gradient.accent} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={craft[pet.species].gradient} style={StyleSheet.absoluteFill} />
         <View style={[styles.disc, styles.discLight]} />
         <View style={[styles.disc, styles.discDark, { top: 300 - 44 + insets.top }]} />
       </Appear>
 
-      <InkProvider value={color.dark}>
-        <Appear from="above" distance={10} delay={80} style={[layout.rowBetween, styles.top, { paddingTop: insets.top + 10 }]}>
+      <InkProvider value={color.scene}>
+        <Appear from="above" distance={10} delay={80} style={[layout.rowBetween, styles.top, { paddingTop: subtitle ? Math.max(insets.top, 0) + 24 : insets.top + 10 }]}>
           <View style={styles.brand}>
-            <Text variant="bodyHeavy" size={26} color={color.white} style={styles.brandText}>
+            <Text variant="bodyHeavy" size={26} color={color.pure} style={styles.brandText}>
               {brand}
-              <Text variant="bodyHeavy" size={26} color={color.accent}>
+              <Text variant="bodyHeavy" size={26} color={color.coral}>
                 .
               </Text>
             </Text>
           </View>
-          <View style={styles.tagline}>
-            <Text variant="bodyHeavy" size={12} style={styles.taglineText}>
-              {tagline}
-            </Text>
-          </View>
+          {tagline ? (
+            <View style={styles.tagline}>
+              <Text variant="bodyHeavy" size={12} style={styles.taglineText}>
+                {tagline}
+              </Text>
+            </View>
+          ) : null}
         </Appear>
         <Appear delay={160} distance={16} style={styles.title}>
-          <Title text={title} size={58} />
+          <Title text={title} size={subtitle ? 26 : 58} />
+          {/* V7 : la sous-ligne est séparée du titre, en encre des scènes pleine (jamais estompée). */}
+          {subtitle ? (
+            <Text variant="bodyBold" size={17} color={SCENE_INK} style={styles.subtitle}>
+              {subtitle}
+            </Text>
+          ) : null}
         </Appear>
       </InkProvider>
 
@@ -175,7 +186,7 @@ export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel
         <View pointerEvents="box-none" style={[styles.pet, { top: panelBottom - PET_FROM_BOTTOM - CLIP_TOP }]}>
           <Animated.View style={[styles.petPivot, peek]}>
             <Pressable onPress={touch} haptic={false} scaleTo={1} accessibilityRole="image" accessibilityLabel={pet.name}>
-              <PetImage species={pet.species} mood="salut" size={PET_WIDTH} animation="breathe" style={shadow.lift} />
+              <PetImage species={pet.species} mood="salut" size={PET_WIDTH} animation="breathe" style={subtitle ? undefined : shadow.lift} />
             </Pressable>
           </Animated.View>
           <Burst kind="sparkles" trigger={hearts} seed={`welcome:${hearts % 3}`} count={hearts % 2 ? 3 : 4} spread={150} size={34} style={styles.hearts} />
@@ -185,14 +196,18 @@ export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel
       {chat.map((m, i) =>
         i < shown || typing === i ? (
           <View key={i} pointerEvents="none" style={[styles.chat, { top: chatTop(i), width: chatWidth(i) }]}>
-            {i < shown ? (
+            {i < shown && chat.length === 1 ? (
+              <Appear key="msg" from="below" distance={8} scale={0.92} duration={200}>
+                <SpeechBubble text={m.text} tone="light" tail="left" />
+              </Appear>
+            ) : i < shown ? (
               <Appear key="msg" from={m.from === 'me' ? 'right' : 'below'} distance={m.from === 'me' ? 18 : 8} scale={0.92} duration={200}>
                 <MessageBubble
                   message={{ author: m.from === 'pet' ? 'my_pet' : 'me', kind: 'text', body: m.text, mediaUrl: null }}
                   pet={m.from === 'pet' ? pet : undefined}
                   name={m.from === 'pet' ? pet.name : undefined}
-                  nameColor={color.dark}
-                  avatarBg={color.accent}
+                  nameColor={color.scene}
+                  avatarBg={color.pure}
                 />
               </Appear>
             ) : (
@@ -209,7 +224,7 @@ export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel
           <Button label={primaryLabel} onPress={onPrimary} iconRight="arrow" />
         </Pulse>
         <Pressable onPress={onSecondary} accessibilityLabel={secondaryLabel} style={styles.secondary}>
-          <Text variant="bodyBold" size={15} color={color.mute}>
+          <Text variant="bodyBold" size={15} color={color.mute} style={styles.underline}>
             {secondaryLabel}
           </Text>
         </Pressable>
@@ -218,26 +233,28 @@ export function WelcomeTemplate({ brand, tagline, title, chat, pet, primaryLabel
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: color.night },
-  panel: { position: 'absolute', left: space.xs + 2, right: space.xs + 2, top: space.xs + 2, borderRadius: radius.xl + 4, overflow: 'hidden' },
+  panel: { position: 'absolute', left: space.xs + 2, right: space.xs + 2, top: space.xs + 2, borderRadius: radius.scene, overflow: 'hidden' },
   disc: { position: 'absolute', borderRadius: radius.pill },
-  discLight: { width: 420, height: 420, right: -170, bottom: -150, backgroundColor: alpha(color.white, 0.28) },
-  discDark: { width: 180, height: 180, left: -70, backgroundColor: alpha(color.dark, 0.06) },
+  discLight: { width: 420, height: 420, right: -170, bottom: -150, backgroundColor: alpha(color.pure, 0.22) },
+  discDark: { width: 180, height: 180, left: -70, backgroundColor: alpha(color.scene, 0.06) },
   top: { paddingHorizontal: space.xl, zIndex: 2 },
-  brand: { height: 42, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: color.dark, justifyContent: 'center' },
+  brand: { height: 42, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: color.scene, justifyContent: 'center' },
   brandText: { lineHeight: 30, letterSpacing: -1.04 },
-  tagline: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: alpha(color.dark, 0.1) },
+  tagline: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: alpha(color.scene, 0.1) },
   taglineText: { lineHeight: 16 },
   title: { marginTop: 22, marginHorizontal: space.xl, zIndex: 2 },
-  petClip: { position: 'absolute', left: CLIP_TOP, right: CLIP_TOP, top: CLIP_TOP, borderRadius: radius.xl + 4, overflow: 'hidden', zIndex: 2 },
+  subtitle: { marginTop: 10 },
+  petClip: { position: 'absolute', left: CLIP_TOP, right: CLIP_TOP, top: CLIP_TOP, borderRadius: radius.scene, overflow: 'hidden', zIndex: 2 },
   pet: { position: 'absolute', right: -92 + CLIP_TOP, transform: [{ rotate: '-6deg' }] },
   petPivot: { transformOrigin: BUST_BOTTOM },
   hearts: { position: 'absolute', left: 150, top: 90 },
   typingRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   typingName: { marginBottom: 3, marginLeft: space.xs },
-  typingBubble: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 20, borderBottomLeftRadius: 6, backgroundColor: color.card, borderWidth: 1, borderColor: veil.glass },
+  typingBubble: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 20, borderBottomLeftRadius: 6, backgroundColor: color.panel, borderWidth: 1, borderColor: veil.glass },
   chat: { position: 'absolute', left: space.lg, zIndex: 3 },
   actions: { position: 'absolute', left: 18, right: 18, gap: space.xs, zIndex: 4 },
   secondary: { height: 48, alignItems: 'center', justifyContent: 'center' },
-});
+  underline: { textDecorationLine: 'underline' },
+}));

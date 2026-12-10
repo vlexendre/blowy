@@ -1,329 +1,376 @@
 /**
- * Onglet Quartier (docs/ADA-2027.md, décision 8) : l'ancienne Carte et les anciennes Rencontres réunies. La carte de ta
- * zone (épingles fixes et arrondies du serveur, groupes, chargement par zone, mode discret ; Minimoa+ : toute la carte
- * et « Changer de ville »), avec une feuille à crans « Aujourd'hui · 3 personnes » : les bonjours reçus et les personnes
- * présentées aujourd'hui. Toucher une épingle ou une ligne ouvre la même fiche (`NeighborFiche`), fermable.
- * Sans position : la liste seule, avec une seule action (« Activer », ou « Choisir ma ville » si l'accès est refusé).
- * VoiceOver : la vue en liste (l'alternative à la carte, toutes les épingles comprises) s'ouvre d'elle-même, et la
- * pilule « Liste » la propose à tous. Distance toujours en bandes (« dans ton quartier »), jamais au mètre ; photos
- * cachées pour tout le monde jusqu'au lien noué (décision 7). « Déjà croisés » vit maintenant en bas des Chats.
+ * Onglet Quartier (V7-Quartier, docs/adr/0001-plans.md) : les plans de ta zone, ce soir ou ce week-end, sur la carte
+ * ou en liste. En haut, trois pilules : ta zone (feuille des villes ; les autres avec Minimoa+), l'autre moment,
+ * « Liste ». La carte du plan choisi flotte seule à 12 pt au-dessus de la barre d'onglets, avec un seul bouton
+ * (« J’en suis ») ; « Poser un plan » flotte au-dessus. Sans position : « Activer » (refusé : choisir sa ville) ; hors
+ * des cinq villes : la plus proche ; rien : « Poser le premier plan ». Les épingles sont posées sur des points décalés
+ * par le serveur, jamais sur le lieu ; aucune distance exacte. VoiceOver : la liste s'ouvre d'elle-même.
  */
-import { entitlements } from '@blowy/domain';
-import { color } from '@blowy/tokens';
+import { ApiError } from '@blowy/api-client';
+import type { PlanCard } from '@blowy/contract';
+import { PLAN_CITIES, type PlanCity } from '@blowy/domain';
 import {
+  Greeting,
+  announce,
   Banner,
   Button,
-  ChoiceGrid,
-  MapPlusStrip,
-  MapTemplate,
-  MapZoneBar,
-  PeopleSheet,
-  PillToggle,
-  ScreenTemplate,
+  ListRow,
+  MapPill,
+  NoticePanel,
+  StatusLine,
+  PlanFloatCard,
+  PlanRow,
+  QuartierTemplate,
   SheetTemplate,
   Skeleton,
   Stack,
-  Sticker,
-  TabTemplate,
   Text,
-  useFirstTime,
 } from '@blowy/ui';
-import { useMemo, useState } from 'react';
-import { Platform, RefreshControl } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { RefreshControl } from 'react-native';
 
 import { ScreenMotion } from '@/core';
-import { useCheminResults } from '@/features/chemin';
-import { isWaveLimit, useLiveEncounters, useWave, useWaveBlock } from '@/features/encounters';
 import { errorText } from '@/features/links';
-import { AreaSheet, CITIES, useCity, useDiscreet, useFreshPosition } from '@/features/map';
-import { MapLayer } from '@/features/map/MapLayer';
+import { AreaSheet, CITIES, useArea, useFreshPosition } from '@/features/map';
 import { useMe } from '@/features/me';
+import { cardFaces, livePlans, mapPlans, PLACE_OBJET, planInfo, quartierState, useJoinPlan, usePlansHome } from '@/features/plans';
+import { PlanMapLayer } from '@/features/plans/PlanMapLayer';
 import { openPlus } from '@/features/plus';
-import { NeighborFiche, QuartierList, quartierPeople, useQuartierMap, useScreenReader } from '@/features/quartier';
-import { chats as chatsText } from '@/locales/chats';
-import { chemin } from '@/locales/chemin';
-import { formatNumber } from '@/locales/runtime';
-import { carte as t, rencontres as listText } from '@/locales/rencontres';
-import { voisins as v } from '@/locales/voisins';
+import { useScreenReader } from '@/features/plans/useScreenReader';
+import { plans as t } from '@/locales/plans';
+import { accueil } from '@/locales/accueil';
+import { isEvening } from '@/features/home';
 
 export default function QuartierScreen() {
+  const router = useRouter();
   const me = useMe();
   const m = me.data;
   const location = useFreshPosition(m);
-  const q = useQuartierMap(m);
-  const data = q.map.data;
-  const encounters = useLiveEncounters();
-  const wave = useWave();
-  // Trop de coucous (plafond du jour, coucous en attente) : « Saluer » désactivé, la fiche dit pourquoi.
-  const waveBlock = useWaveBlock(wave.error);
-  const discreet = useDiscreet();
-  const city = useCity();
+  const area = useArea();
   const reader = useScreenReader();
+  const [moment, setMoment] = useState<'tonight' | 'weekend'>('tonight');
+  const [city, setCity] = useState<PlanCity | undefined>(undefined);
   const [listChoice, setListChoice] = useState<boolean | null>(null);
-  const listView = listChoice ?? reader;
   const [selected, setSelected] = useState<string | null>(null);
   const [citySheet, setCitySheet] = useState(false);
   const [areaSheet, setAreaSheet] = useState(false);
-  const [sheetVisible, setSheetVisible] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  const land = useFirstTime('carte:land');
+  const hasZone = !!m?.identity.location.zone;
+  const home = usePlansHome({ moment, ...(city ? { city } : {}) }, !!m && hasZone);
+  const join = useJoinPlan();
+  const h = home.data;
+  const listView = listChoice ?? reader;
+  const pet = m?.pet;
 
-  const plus = !!m && entitlements(m.plus).mapEverywhere;
-  const petName = m?.pet.name ?? chatsText.yourPet;
-  // La personne du jour de la séance d'abord ; la distance se mesure depuis ton quartier.
-  const lastResult = useCheminResults((x) => (x.last ? x.results[x.last]?.result : undefined));
-  const dayPerson = lastResult?.person?.suggestion.user.id ?? null;
-  const from = m?.identity.location.zone?.center ?? q.zone?.center ?? null;
-  const people = useMemo(
-    () => quartierPeople({ encounters: encounters.data, pins: q.pins, from, dayPerson }),
-    [encounters.data, q.pins, from, dayPerson],
-  );
-  const current = selected ? (people.byId.get(selected) ?? null) : null;
-  const select = (id: string) => setSelected((s) => (s === id ? null : id));
-  const fiche = current ? <NeighborFiche person={current} plus={plus} wave={wave} waveBlock={waveBlock} onClose={() => setSelected(null)} /> : null;
-  const sheetTitle = v.sheetTitle(people.today.length);
+  const pins = useMemo(() => (h ? mapPlans(h) : []), [h]);
+  const mineIds = useMemo(() => new Map(livePlans(h?.mine ?? []).map((p) => [p.id, p.my])), [h]);
+  // Le plan choisi : celui qu'on a touché, sinon celui que le minimoa met en avant, sinon le premier.
+  const current: PlanCard | null = (selected ? pins.find((p) => p.id === selected) : null) ?? (h?.featured ? pins.find((p) => p.id === h.featured?.plan.id) : undefined) ?? pins[0] ?? null;
+  useEffect(() => {
+    if (selected && !pins.some((p) => p.id === selected)) setSelected(null);
+  }, [pins, selected]);
 
-  const banners = (
-    <>
-      {m?.identity.discreet && !listView ? <Banner tone="info" text={t.discreetOn} /> : null}
-      {discreet.isError ? <Banner tone="error" text={listText.actionError} onClose={() => discreet.reset()} /> : null}
-      {wave.isError && !isWaveLimit(wave.error) ? <Banner tone="error" text={errorText(wave.error, listText.actionError)} onClose={() => wave.reset()} /> : null}
-    </>
+  const openPlan = (id: string) => router.push({ pathname: '/plan/[id]', params: { id } });
+  const pose = () => router.push('/plan/poser');
+  const refresh = async () => {
+    setRefreshing(true);
+    await home.refetch();
+    setRefreshing(false);
+  };
+  // Relu au retour sur l'onglet seulement si la liste a plus de 30 s (limite de l'API : 60 lectures par minute).
+  useFocusEffect(
+    useCallback(() => {
+      if (home.dataUpdatedAt && Date.now() - home.dataUpdatedAt > 30_000 && !home.isFetching) void home.refetch();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [home.dataUpdatedAt]),
   );
 
   // ── Chargement, erreur ──────────────────────────────────────────────────
-  if (!m || !data) {
-    const failed = me.isError || q.map.isError;
+  if (!m || (hasZone && !h)) {
+    const failed = me.isError || home.isError;
     return (
       <ScreenMotion>
-        <ScreenTemplate>
-          {failed ? (
-            <Banner
-              tone="error"
-              title={t.loadError}
-              text={v.loadErrorText}
-              actionLabel={t.retry}
-              onAction={() => void Promise.all([me.refetch(), q.map.refetch()])}
+        <QuartierTemplate
+          map={null}
+          pills={null}
+          list={
+            failed ? (
+              home.error instanceof ApiError && home.error.code === 'rate_limited' ? (
+                // Trop de relectures : on le dit, sans bouton pour insister ; le prochain retour sur l'écran relit.
+                <Banner tone="info" text={t.quartier.slowDown} />
+              ) : (
+                <Banner tone="error" title={t.quartier.loadError} text={t.quartier.loadErrorText} actionLabel={t.quartier.retry} onAction={() => void Promise.all([me.refetch(), home.refetch()])} />
+              )
+            ) : (
+              <Stack gap={12}>
+                <Skeleton height={48} width="70%" radius="md" />
+                <Skeleton height={88} radius="lg" />
+                <Skeleton height={88} radius="lg" />
+              </Stack>
+            )
+          }
+        />
+      </ScreenMotion>
+    );
+  }
+
+  const ownCity = !city;
+  const state = h ? quartierState(h, hasZone, ownCity) : 'noLocation';
+  const center = m.identity.location.zone?.center ?? { latitude: 48.86, longitude: 2.35 };
+  const radiusKm = m.identity.location.zone?.radiusKm ?? 1.5;
+  const otherMoment = moment === 'tonight' ? 'weekend' : 'tonight';
+  const momentLabel = moment === 'tonight' ? t.tonight : t.weekend;
+
+  // ── Sans position ───────────────────────────────────────────────────────
+  if (state === 'noLocation') {
+    const denied = location.permission?.status === 'denied' && !location.permission.canAskAgain;
+    const failed = location.result === 'denied' || denied;
+    return (
+      <ScreenMotion>
+        <QuartierTemplate
+          map={<PlanMapLayer center={center} radiusKm={radiusKm} pins={[]} decorOnly />}
+          pills={null}
+          panel={
+            <NoticePanel
+              pet={pet ? { species: pet.species, outfit: pet.outfit } : null}
+              title={t.quartier.noLocationTitle(pet?.name ?? '')}
+              text={failed ? t.quartier.deniedText : t.quartier.noLocationText}
+              actionLabel={failed ? t.quartier.chooseCity : t.quartier.enable}
+              loading={location.sending}
+              onAction={failed ? () => setAreaSheet(true) : () => void location.enable().catch(() => undefined)}
             />
-          ) : (
-            <Stack top={6}>
-              <Skeleton height={56} width="70%" radius="md" />
-              <Skeleton height={420} radius="xl" />
-            </Stack>
-          )}
-        </ScreenTemplate>
+          }
+        />
+        <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} current={m.identity.location.manualArea?.label ?? null} />
       </ScreenMotion>
     );
   }
 
-  const zone = q.zone;
-  const noLocation = data.status === 'no_location' || !data.center || !zone;
-  const refresh = async () => {
-    setRefreshing(true);
-    await Promise.all([encounters.refetch(), q.map.refetch(), me.refetch()]);
-    setRefreshing(false);
-  };
-  const listToggle = (
-    <PillToggle label={v.list} value={listView} onValueChange={(on) => (setListChoice(on), setSelected(null))} accessibilityLabel={v.listA11y(listView)} />
-  );
-
-  // ── La liste seule : sans position (une seule action), ou vue en liste (VoiceOver) ─────────────────────────
-  if (noLocation || listView || !zone) {
-    const denied = (location.permission?.status === 'denied' && !location.permission.canAskAgain) || location.result === 'denied';
-    const web = Platform.OS === 'web';
-    const place = noLocation ? (
-      <Banner
-        tone="info"
-        title={listText.noLocation.title}
-        text={
-          location.result === 'unavailable'
-            ? listText.noLocation.unavailable
-            : denied
-              ? web
-                ? listText.noLocation.deniedWeb
-                : listText.noLocation.denied
-              : listText.noLocation.text(petName)
-        }
-        // Une seule action : activer ; refusée, choisir sa ville à la main (gratuit, App Review 5.1.1(iv)).
-        actionLabel={denied ? v.chooseCity : v.activate}
-        onAction={denied ? () => setAreaSheet(true) : () => void location.enable()}
-        actionBelow
-      />
-    ) : null;
+  // ── Hors des cinq villes : la plus proche ───────────────────────────────
+  if (state === 'outside') {
     return (
       <ScreenMotion>
-        <TabTemplate
-          title={v.title}
-          right={noLocation ? undefined : listToggle}
-          gutter={12}
-          gap={10}
-          top={6}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.mute} />}
-        >
-          <QuartierList
-            me={m}
-            people={people}
-            showAround={!noLocation}
-            selected={selected}
-            fiche={fiche}
-            onSelect={select}
-            waveBlock={waveBlock}
-            header={
-              <>
-                {place}
-                {noLocation ? null : <Text size={15} muted>{`${sheetTitle} · ${v.sheetNote}`}</Text>}
-                {banners}
-              </>
-            }
-          />
-        </TabTemplate>
-        <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} />
+        <QuartierTemplate
+          map={<PlanMapLayer center={center} radiusKm={radiusKm} pins={[]} decorOnly />}
+          pills={null}
+          panel={
+            <Stack gap={4}>
+              <Text variant="bodyBold" size={22} accessibilityRole="header">
+                {t.quartier.outsideTitle}
+              </Text>
+              <Text size={16} muted>
+                {t.quartier.outsideText}
+              </Text>
+              {PLAN_CITIES.map((id, i) => {
+                const c = CITIES.find((x) => x.id === id);
+                return (
+                  <ListRow
+                    key={id}
+                    title={t.cities[id]}
+                    chevron
+                    divider={i > 0}
+                    disabled={area.isPending}
+                    onPress={() => c && area.mutate({ label: t.cities[id], latitude: c.latitude, longitude: c.longitude })}
+                  />
+                );
+              })}
+              {area.isError ? <Banner tone="error" text={errorText(area.error, t.quartier.cityError)} /> : null}
+            </Stack>
+          }
+        />
       </ScreenMotion>
     );
   }
 
-  // ── La carte et sa feuille ────────────────────────────────────────────────
-  const km = formatNumber(zone.radiusKm, { maximumFractionDigits: 1 });
-  const chosen = m.identity.location.chosenCity;
-  const cityActive = m.identity.location.chosenCityActive && !!chosen;
-  const manual = m.identity.location.manualArea?.label ?? null;
-  // Où l'on est : ta zone, la ville choisie (Minimoa+), ou ailleurs (Minimoa+ a déplacé la carte).
-  const panned = plus && !!q.at;
-  const recenter = () => {
-    setSelected(null);
-    q.recenter();
-  };
-  const backHome = () => city.clear.mutate(undefined, { onSuccess: recenter });
-  const privacy = chemin.carte.privacy;
-  const zoneBar = panned ? (
-    <MapZoneBar label={t.zoneAway} away note={privacy} actionLabel={t.recenter} actionA11y={t.recenterA11y} onAction={recenter} />
-  ) : cityActive && chosen ? (
-    <MapZoneBar label={t.zoneCity(chosen.label, km)} away note={privacy} actionLabel={t.cityBack} onAction={backHome} actionLoading={city.clear.isPending} />
-  ) : (
-    <MapZoneBar label={manual ? t.zoneHomeNamed(manual, km) : t.zoneHome(km)} note={privacy} />
+  if (!h) return null;
+  const mineOf = (id: string) => mineIds.get(id) ?? null;
+
+  const pills = (
+    <>
+      <MapPill label={h.zone.name} chevron onPress={() => setCitySheet(true)} accessibilityLabel={t.quartier.zoneA11y(h.zone.name)} />
+    </>
   );
-  // Les silhouettes et leur nombre viennent du serveur : rien à zéro.
-  const beyond = data.beyond.count > 0 ? data.beyond : null;
-  // Minimoa+ : un seul bouton (revenir à sa zone se fait depuis la pilule de zone, en haut). Gratuit : la proposition
-  // de la carte, que la liste ne montre que si elle n'en a pas déjà une, et jamais quand elle est vide.
-  const footer = plus ? <Button label={t.city} variant="glass" size="md" onPress={() => setCitySheet(true)} /> : undefined;
-  const plusOffer = plus ? undefined : beyond ? (
-    <MapPlusStrip title={t.plusFar(beyond.count)} text={t.plusFarText(beyond.strong)} ctaLabel={t.plusCta} onPress={() => openPlus('far_away')} />
-  ) : (
-    <MapPlusStrip title={t.plusTitle} text={t.plusText} ctaLabel={t.plusCta} onPress={() => openPlus('map')} />
+  const pillsEnd = (
+    <>
+      <MapPill
+        label={t.weekend}
+        quiet={moment === 'tonight'}
+        selected={moment === 'weekend'}
+        onPress={() => setMoment(otherMoment)}
+        accessibilityLabel={t.quartier.momentA11y(moment === 'weekend' ? t.tonight : t.weekend)}
+      />
+      <MapPill
+        label={t.quartier.list}
+        glyph="list"
+        selected={listView}
+        onPress={() => setListChoice(!listView)}
+        accessibilityLabel={listView ? t.quartier.mapA11y : t.quartier.listA11y}
+      />
+    </>
   );
+  const fab = <Button label={t.quartier.pose} icon="plus" onPress={pose} />;
+
+  // ── La carte du plan choisi ─────────────────────────────────────────────
+  const card = current
+    ? (() => {
+        const my = mineOf(current.id);
+        const info = planInfo(current);
+        const action =
+          my === 'host' || my === 'pending' || my === 'confirmed' ? (
+            // Un statut, pas un bouton : la carte entière ouvre la fiche.
+            <StatusLine label={my === 'host' ? t.quartier.yours : my === 'confirmed' ? t.quartier.confirmed : t.quartier.joined} />
+          ) : (
+            <Button
+              label={t.quartier.join}
+              block
+              loading={join.isPending && join.variables === current.id}
+              onPress={() =>
+                join.mutate(current.id, {
+                  onSuccess: (plan) => {
+                    announce(t.plan.joinedA11y(plan.title));
+                    openPlan(plan.id);
+                  },
+                  onError: (e) => {
+                    if (e instanceof ApiError && e.code === 'photo_required') router.push({ pathname: '/verif', params: { next: '/quartier' } });
+                  },
+                })
+              }
+            />
+          );
+        return (
+          <Stack gap={8}>
+            {/*
+              Un seul bloc flotte en plus de la carte du plan (« Poser un plan », maquette V7-Quartier) : la phrase du
+              minimoa vit dans la carte ; la photo manquante se demande à « J’en suis » (photo_required → /verif).
+              Seule une erreur d'action, passagère, s'ajoute.
+            */}
+            {join.isError ? <Banner tone="error" text={errorText(join.error, t.quartier.joinError, t.plan.errors)} onClose={() => join.reset()} /> : null}
+            <PlanFloatCard
+              title={current.title}
+              info={info}
+              seats={cardFaces(current)}
+              seatsA11y={t.seatsA11y(current.seatsTaken, current.capacity)}
+              action={action}
+              onOpen={() => openPlan(current.id)}
+              openA11y={t.quartier.openPlan(current.title)}
+              says={h?.featured && h.featured.plan.id === current.id && pet ? { pet, line: h.featured.line } : undefined}
+              tint={current.place.kind}
+              objet={PLACE_OBJET[current.place.kind]}
+            />
+          </Stack>
+        );
+      })()
+    : null;
+
+  // ── Vue liste ───────────────────────────────────────────────────────────
+  const list = listView ? (
+    <Stack gap={4}>
+      <Text variant="bodyBold" size={18} accessibilityRole="header">
+        {t.quartier.section(momentLabel, pins.length)}
+      </Text>
+      {pins.length === 0 ? (
+        <Text size={16} muted>
+          {moment === 'tonight' ? t.quartier.empty : t.quartier.emptyWeekend}
+        </Text>
+      ) : null}
+      {pins.map((p, i) => (
+        <PlanRow
+          key={p.id}
+          title={p.title}
+          info={planInfo(p)}
+          objet={PLACE_OBJET[p.place.kind]}
+          seats={cardFaces(p)}
+          seatsA11y={t.seatsA11y(p.seatsTaken, p.capacity)}
+          featured={p.featured}
+          divider={i < pins.length - 1}
+          onPress={() => openPlan(p.id)}
+          accessibilityLabel={t.quartier.pinA11y(p.title, planInfo(p), p.featured)}
+        />
+      ))}
+      {pins.length === 0 ? <Button label={t.quartier.poseFirst} variant="link" onPress={pose} /> : null}
+    </Stack>
+  ) : undefined;
+
+  const empty = state === 'empty' || pins.length === 0;
+  const mine = m.identity.location.chosenCity ? null : h.cities.find((c) => c.mine);
 
   return (
     <ScreenMotion>
-      <MapTemplate
-        title={v.title}
-        zone={zoneBar}
-        backLabel={t.back}
-        inTabs
-        right={
-          <Stack direction="row" gap={8} align="center">
-            {listToggle}
-            <PillToggle
-              label={t.discreet}
-              value={m.identity.discreet}
-              onValueChange={(on) => discreet.mutate(on)}
-              accessibilityLabel={t.discreetA11y(m.identity.discreet)}
-              disabled={discreet.isPending}
-            />
-          </Stack>
-        }
-        map={(frame) => (
-          <MapLayer
-            center={zone.center}
-            radiusKm={zone.radiusKm}
-            free={!plus}
-            onRegionChange={plus ? q.onRegionChange : undefined}
-            land={land}
-            insetTop={frame.top}
-            insetBottom={frame.bottom}
-            safeTop={frame.safeTop}
-            safeBottom={frame.safeBottom}
-            measured={frame.measured}
-            focusKey={q.focus}
-            clusterA11y={t.cluster}
-            onClusterPress={plus ? undefined : () => openPlus('map')}
-            me={{ pet: m.pet, label: t.me, accessibilityLabel: t.meA11y(m.pet.name) }}
-            // Toi : au centre de ta zone, même quand Minimoa+ regarde ailleurs (sauf ville choisie : tu y es « sans bouger »).
-            mePosition={cityActive ? undefined : (m.identity.location.zone?.center ?? undefined)}
-            blurred={beyond?.blurred ?? []}
-            pins={q.pins.map((p) => {
-              const n = people.byId.get(p.user.id);
-              const band = n?.band ? chemin.carte.band[n.band] : '';
-              const hot = !!n?.presented;
-              return {
-                key: p.user.id,
-                position: p.position,
-                pet: p.user.pet,
-                label: band ? chemin.carte.pin(p.user.displayName, band) : p.user.displayName,
-                hot,
-                // Sur la carte, le serveur n'envoie que la vignette très floue (`face: 'blurred'`, décision 7), ou rien
-                // (`hidden`) : l'épingle montre alors le minimoa. Pastille verte s'il est venu aujourd'hui.
-                photo: p.user.face === 'hidden' ? null : p.user.avatarUrl,
-                blurred: p.user.face === 'blurred',
-                online: p.activeToday ?? false,
-                accessibilityLabel: hot ? chemin.carte.pinA11yHot(p.user.displayName, band) : t.pinA11y(p.user.pet.name, p.user.displayName),
-                selected: p.user.id === selected,
-                onPress: () => select(p.user.id),
-              };
-            })}
-          />
-        )}
-        badge={beyond && !current ? <Sticker label={beyond.label} tone="white" rotate={-2} font="body" /> : undefined}
-        bottom={fiche ?? undefined}
-        sheet={
-          <PeopleSheet
-            title={sheetTitle}
-            subtitle={v.sheetNote}
-            hidden={!!current}
-            expandA11y={v.expandA11y}
-            collapseA11y={v.collapseA11y}
-            onVisibleChange={setSheetVisible}
-          >
-            <QuartierList me={m} people={people} onSelect={select} waveBlock={waveBlock} header={banners} footer={footer} plusOffer={plusOffer} />
-          </PeopleSheet>
-        }
-        sheetVisible={current ? 0 : sheetVisible}
-      />
-
-      {/* Minimoa+ : changer de ville sans bouger. */}
-      <SheetTemplate
-        visible={citySheet}
-        onClose={() => setCitySheet(false)}
-        title={t.cityTitle}
-        closeLabel={t.back}
-        scroll
-        footer={
-          cityActive ? (
-            <Button
-              label={t.cityBack}
-              variant="ghost"
-              onPress={() => city.clear.mutate(undefined, { onSuccess: () => (recenter(), setCitySheet(false)) })}
-              loading={city.clear.isPending}
+      <QuartierTemplate
+        wash={pet?.species}
+        greeting={<Greeting text={accueil.greet(isEvening(), m.displayName)} line={t.quartier.greetLine(pins.length, moment === 'weekend') || null} />}
+        pills={pills}
+        pillsEnd={pillsEnd}
+        list={list}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}
+        fab={empty && !listView ? undefined : fab}
+        card={listView || empty ? undefined : card}
+        panel={
+          !listView && empty ? (
+            <NoticePanel
+              title={moment === 'tonight' ? t.quartier.empty : t.quartier.emptyWeekend}
+              text={h.neighbors ? t.quartier.neighbors(pet?.name ?? '', h.neighbors) : undefined}
+              actionLabel={t.quartier.poseFirst}
+              onAction={pose}
             />
           ) : undefined
         }
-      >
-        <Text size={15} muted>
-          {t.cityText}
+        map={(frame) => (
+          <PlanMapLayer
+            center={center}
+            radiusKm={radiusKm}
+            meLabel={ownCity ? t.quartier.me : null}
+            insetTop={frame.top}
+            insetBottom={frame.bottom}
+            moreLabel={t.quartier.moreInList}
+            onMore={() => setListChoice(true)}
+            pins={pins.map((p) => ({
+              key: p.id,
+              position: p.spot,
+              title: p.title,
+              info: planInfo(p),
+              hostPet: p.hostPet,
+              featured: p.featured,
+              selected: current?.id === p.id,
+              onPress: () => setSelected(p.id),
+              accessibilityLabel: t.quartier.pinA11y(p.title, planInfo(p), p.featured),
+            }))}
+          />
+        )}
+      />
+      <SheetTemplate visible={citySheet} onClose={() => setCitySheet(false)} title={t.quartier.citiesTitle} closeLabel={t.quartier.close}>
+        {h.cities
+          .filter((c) => c.mine)
+          .map((c) => (
+            <ListRow
+              key={c.id}
+              title={`${t.cities[c.id]} · ${mine && c.id === mine.id && ownCity ? h.zone.name : t.cities[c.id]}`}
+              right={<Text muted>{t.quartier.free}</Text>}
+              onPress={() => {
+                setCity(undefined);
+                setCitySheet(false);
+              }}
+            />
+          ))}
+        <Text variant="bodyBold" size={15} muted>
+          {t.quartier.withPlus}
         </Text>
-        <ChoiceGrid
-          items={CITIES.map((c) => ({ key: c.id, label: t.cities[c.id] }))}
-          selected={cityActive && chosen ? (CITIES.find((c) => t.cities[c.id] === chosen.label)?.id ?? null) : null}
-          onSelect={(id) => {
-            const c = CITIES.find((x) => x.id === id);
-            if (!c) return;
-            city.choose.mutate(
-              { label: t.cities[c.id], latitude: c.latitude, longitude: c.longitude },
-              { onSuccess: () => (recenter(), setCitySheet(false)) },
-            );
-          }}
-        />
-        {city.choose.isError ? <Banner tone="error" text={t.cityError} /> : null}
+        {h.cities
+          .filter((c) => !c.mine)
+          .map((c, i) => (
+            <ListRow
+              key={c.id}
+              title={t.cities[c.id]}
+              chevron
+              divider={i > 0}
+              onPress={() => {
+                setCitySheet(false);
+                if (c.open) setCity(c.id);
+                else openPlus('change_city');
+              }}
+            />
+          ))}
       </SheetTemplate>
     </ScreenMotion>
   );

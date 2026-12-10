@@ -13,6 +13,9 @@ import { Growth } from './views/Growth';
 import { Minimoas } from './views/Minimoas';
 import { Moderation } from './views/Moderation';
 import { Overview } from './views/Overview';
+import { PlanTitles } from './views/PlanTitles';
+import { Places } from './views/Places';
+import { PlanStats } from './views/PlanStats';
 import { Quartiers } from './views/Quartiers';
 
 const ROUTES = [
@@ -24,6 +27,9 @@ const ROUTES = [
   ['quartiers', 'Quartiers'],
   ['chemin', 'Ton chemin'],
   ['moderation', 'Modération'],
+  ['titles', 'Titres à relire'],
+  ['places', 'Lieux'],
+  ['plan-stats', 'Plans'],
   ['audit', 'Journal'],
   ['costs', 'Coûts IA'],
 ] as const;
@@ -119,7 +125,7 @@ function Shell({ email }: { email: string }) {
           ))}
         </nav>
         <div className="side-foot">
-          <p className="side-note">Lecture seule, sauf la modération. Aucune conversation n’est lisible ici, sauf le message signalé et son contexte.</p>
+          <p className="side-note">Lecture seule, sauf la modération, les titres à relire et les lieux. Aucune conversation n’est lisible ici, sauf le message signalé et son contexte.</p>
           <span>{email}</span>
           <button type="button" className="btn" onClick={() => auth.signOut()}>
             Se déconnecter
@@ -135,6 +141,9 @@ function Shell({ email }: { email: string }) {
         {route === 'chemin' && <Chemin />}
         {route === 'quartiers' && <Quartiers />}
         {route === 'moderation' && <Moderation onCountsChange={refreshCounts} />}
+        {route === 'titles' && <PlanTitles />}
+        {route === 'places' && <Places />}
+        {route === 'plan-stats' && <PlanStats />}
         {route === 'audit' && <Audit />}
         {route === 'costs' && <Costs />}
       </main>
@@ -152,6 +161,9 @@ const ICONS: Record<string, string> = {
   quartiers: 'M12 21s-6-5.4-6-10.5a6 6 0 0 1 12 0C18 15.6 12 21 12 21zM12 8.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z',
   chemin: 'M3.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M15.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M8.5 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5',
   moderation: 'M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6z',
+  titles: 'M5 6h14M5 12h10M5 18h7M17 15l2 2 3-4',
+  places: 'M12 21s-6-5.4-6-10.5a6 6 0 0 1 12 0C18 15.6 12 21 12 21zM9.5 10.5h5',
+  'plan-stats': 'M5 19V11M10 19V6M15 19v-5M20 19V9',
   audit: 'M7 4h10v16H7zM10 8h4M10 12h4M10 16h2',
   costs: 'M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 7.5V12l3 2',
 };

@@ -9,8 +9,8 @@
  */
 import { ApiError } from '@blowy/api-client';
 import type { Paywall, PaywallOffer, PlanDto, Subscription } from '@blowy/contract';
-import { ITEMS, type ItemSlot, OFFERS, type Outfit, PLUS_PERKS, PLUS_TRIGGERS, type PlusPerk, collectionOfItem, type PlusTrigger, type Species, yearlyDiscountPercent } from '@blowy/domain';
-import { type IconName, PlusTemplate, type PlusHeroPose, type PlusOfferView, type PlusPerkView, SheetTemplate } from '@blowy/ui';
+import { ITEMS, type ItemSlot, OFFERS, type Outfit, PLUS_PERKS, PLUS_TRIGGERS, type PlansPlusPerk, type PlusPerk, collectionOfItem, monthlyEquivalentMinor, type PlusTrigger, type Species, yearlyDiscountPercent } from '@blowy/domain';
+import { type IconName, type ObjetName, PlusPlansTemplate, type PlusOfferTile, type PlusPlansPerk, PlusTemplate, type PlusHeroPose, type PlusOfferView, type PlusPerkView, SheetTemplate } from '@blowy/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -21,7 +21,7 @@ import { openLegal } from '@/features/me/links';
 import { itemLabel } from '@/locales/content';
 import { common } from '@/locales/common';
 import { plus as t } from '@/locales/plus';
-import { formatDate, formatPrice } from '@/locales/runtime';
+import { formatDate, formatPrice, hasCents } from '@/locales/runtime';
 import { noteReviewPurchase } from '@/features/review';
 
 // ── Ouvrir la feuille depuis n'importe où ────────────────────────────────────
@@ -228,7 +228,7 @@ function offerPrices(
 ): { amount: string; price: string; perMonth: string | null; perMonthShort: string | null } | null {
   if (store) {
     const perMonth =
-      o.period === 'year' && store.price !== null && store.currency ? formatPrice(Math.round((store.price * 100) / 12), store.currency) : null;
+      o.period === 'year' && store.price !== null && store.currency ? formatPrice(Math.round((store.price * 100) / 12), store.currency, { keepCents: hasCents(Math.round(store.price * 100)) }) : null;
     return {
       amount: store.displayPrice,
       price: t.price[o.period](store.displayPrice),
@@ -263,6 +263,14 @@ const TEASER_SPECIES: readonly Species[] = ['suzie', 'gaston', 'pia'];
 /** Ordre des lignes d'avantages (après celui de la raison). */
 const PERK_ORDER = SHOWN_PERKS;
 /** Icône 3D de chaque avantage. */
+/** Objets réels des avantages des builds « Plans » (§9.16). */
+const PLANS_PERK_OBJET: Record<PlansPlusPerk, ObjetName> = {
+  plan_faces: 'lunettes',
+  plans_daily: 'calendrier',
+  other_cities: 'cle-or',
+  people_of_day: 'etoile',
+  premium_items: 'cintre',
+};
 const PERK_ICON: Partial<Record<PlusPerk, IconName>> = {
   more_encounters: 'coeurs',
   map_everywhere: 'balle',
@@ -352,6 +360,15 @@ export function PlusOffer({ pet, reason = 'generic', item, member = false, onClo
       return { key, icon: PERK_ICON[key] ?? 'etoiles', title: t.colon(title), text, label: key === 'streak_jokers' ? undefined : data?.perks.find((p) => p.key === key)?.label, highlight: key === highlight };
     })
     .sort((a, b) => Number(!!b.highlight) - Number(!!a.highlight) || PERK_ORDER.indexOf(a.key as PlusPerk) - PERK_ORDER.indexOf(b.key as PlusPerk));
+  // Builds « Plans » : les avantages d'aujourd'hui viennent de l'API (`plansPerks`), chacun avec son objet réel.
+  const plansPerks: PlusPerkView[] | null = data?.plansPerks?.length
+    ? data.plansPerks.map((p) =>
+        // Les visages : le texte de l'app, jamais plus large que ce que fait le serveur (places confirmées seulement).
+        p.key === 'plan_faces'
+          ? { key: p.key, icon: 'etoiles' as const, objet: PLANS_PERK_OBJET[p.key], title: t.planFaces.title, text: t.planFaces.text, label: t.planFaces.title }
+          : { key: p.key, icon: 'etoiles' as const, objet: PLANS_PERK_OBJET[p.key], title: p.label, text: '', label: p.label },
+      )
+    : null;
   const short = t.perks(pet.name) as Partial<Record<PlusPerk, readonly string[]>>;
   const poses: PlusHeroPose[] = HERO.map((h) => ({
     key: h.perk,
@@ -446,6 +463,105 @@ export function PlusOffer({ pet, reason = 'generic', item, member = false, onClo
     void Linking.openURL(sub?.manageUrl ?? 'https://apps.apple.com/account/subscriptions');
   };
 
+  // ── Builds « Plans » : feuille V7-Plus ─────────────────────────────────────
+  // Deux offres (l'hebdomadaire n'est plus proposée aux nouveaux, ADR §13), prix du magasin ; hors iPhone (mode local),
+  // prix du domaine (`OFFERS`). Équivalent mensuel et remise calculés par le domaine, au centime près (« soit 5,00 € »).
+  const plansSheet = !!data?.plansPerks?.length;
+  const anyTrial = sellable && offers.some((o) => {
+    const s = byId.get(o.productId);
+    return (s?.trialDays ?? 0) > 0 && (s?.introEligible ?? false) && (data?.trial.eligible ?? false);
+  });
+  const tiles: (PlusOfferTile<PlanDto> & { productId: string; renewal: string })[] =
+    !plansSheet || storeLoading || storeDown
+      ? []
+      : offers
+          .filter((o) => o.period === 'year' || o.period === 'month')
+          .flatMap((o) => {
+            const s = byId.get(o.productId);
+            if (sellable && (!s || s.price === null || !s.currency)) return [];
+            const amountMinor = s && s.price !== null ? Math.round(s.price * 100) : OFFERS[o.plan].amountMinor;
+            const currency = s?.currency ?? OFFERS[o.plan].currency;
+            const amount = s?.displayPrice ?? formatPrice(amountMinor, currency, { keepCents: hasCents(amountMinor) });
+            const year = o.period === 'year';
+            const line = year ? t.plans.perMonth(formatPrice(monthlyEquivalentMinor({ ...OFFERS.yearly, amountMinor }), currency, { keepCents: true })) : t.plans.billedMonthly;
+            const pct = year ? (sellable ? discount : yearlyDiscountPercent()) : null;
+            const badge = pct ? t.plans.badge(pct) : null;
+            const name = year ? t.plans.yearly : t.plans.monthly;
+            return [{ key: o.plan, productId: o.productId, name, amount, line, badge, renewal: year ? t.plans.renewal.year(amount) : t.plans.renewal.month(amount), accessibilityLabel: t.plans.offerA11y(name, amount, line, badge) }];
+          });
+  if (plansSheet && !anyTrial) {
+    const chosenTile = tiles.find((x) => x.key === plan) ?? tiles.find((x) => x.key === data?.defaultPlan) ?? tiles[0];
+    const buyTile = () => {
+      if (!chosenTile) return;
+      setStatus(null);
+      buy.mutate(chosenTile.productId, {
+        onSuccess: (r) => {
+          if (r.status === 'pending') setStatus({ tone: 'info', text: t.status.pending });
+          if (r.status === 'purchased') setStatus({ tone: 'success', text: t.status.welcome(pet.name) });
+        },
+        onError: (e) => setStatus({ tone: 'error', text: e instanceof PlusActivationError ? t.status.activation : t.status.failed }),
+      });
+    };
+    const order: readonly PlansPlusPerk[] = ['plan_faces', 'plans_daily', 'other_cities'];
+    const served = new Set(data.plansPerks?.map((p) => p.key));
+    const plansList: PlusPlansPerk[] = order
+      .filter((k) => served.has(k))
+      .map((k) => {
+        const [title, text] = t.plans.perks[k as keyof typeof t.plans.perks];
+        return { key: k, objet: PLANS_PERK_OBJET[k], title, text };
+      });
+    return (
+      <SheetTemplate asScreen bare visible onClose={onClose} closeLabel={common.close}>
+        <PlusPlansTemplate
+          onClose={onClose}
+          closeLabel={common.close}
+          title={t.plans.title}
+          headline={t.plansHeadline}
+          species={pet.species}
+          outfit={pet.outfit ?? null}
+          perks={plansList}
+          offers={isMember ? undefined : tiles}
+          selected={chosenTile?.key}
+          onSelect={(k) => {
+            setPlan(k);
+            setStatus(null);
+          }}
+          offersLabel={t.offersLabel}
+          renewal={chosenTile ? { strong: chosenTile.renewal, rest: t.plans.renewalRest } : null}
+          // Hors iPhone (rien à vendre ici) : pas de bouton désactivé, la ligne d'état le dit.
+          ctaLabel={unavailable ? t.cta.retry : !sellable ? undefined : t.plans.subscribe}
+          onCta={unavailable ? retry : sellable && chosenTile && !buy.isPending ? buyTile : undefined}
+          ctaDisabled={unavailable ? paywall.isFetching || store.isFetching : !sellable || !chosenTile}
+          ctaLoading={buy.isPending || paywall.isLoading || storeLoading}
+          status={
+            status ??
+            (paywall.isError
+              ? { tone: 'error', text: t.status.loadError }
+              : storeDown
+                ? { tone: 'error', text: storeEmpty ? t.status.noOffers : t.status.pricesError }
+                : !sellable && data
+                  ? { tone: 'info', text: t.status.unavailable }
+                  : null)
+          }
+          devNote={purchases.simulated && !isMember ? t.status.simulated : null}
+          member={
+            isMember
+              ? { title: t.member.title, summary: sub?.summary ?? t.member.fallback, manageLabel: sub?.store === 'apple' || purchases.available ? t.member.manage : undefined, onManage: () => void manage() }
+              : null
+          }
+          freeNote={t.plans.free}
+          restoreLabel={t.plans.restore}
+          onRestore={purchases.available ? doRestore : undefined}
+          restoreLoading={restore.isPending}
+          links={[
+            { label: t.links.terms, onPress: openLegal('conditions') },
+            { label: t.links.privacy, onPress: openLegal('confidentialite') },
+          ]}
+        />
+      </SheetTemplate>
+    );
+  }
+
   const teaserCount = data?.teaser.compatibleNearby ?? 0;
   return (
     <SheetTemplate asScreen bare visible onClose={onClose} closeLabel={common.close}>
@@ -453,12 +569,12 @@ export function PlusOffer({ pet, reason = 'generic', item, member = false, onClo
         onClose={onClose}
         closeLabel={common.close}
         brand={t.brand}
-        headline={headlineFor(reason, pet.name, item, data?.collection ? formatDate(new Date(`${data.collection.until}T12:00:00Z`), { day: 'numeric', month: 'long' }) : null)}
+        headline={plansPerks && (reason === 'generic' || reason === 'map' || reason === 'change_city' || isGenericHeadline(reason)) ? t.plansHeadline : headlineFor(reason, pet.name, item, data?.collection ? formatDate(new Date(`${data.collection.until}T12:00:00Z`), { day: 'numeric', month: 'long' }) : null)}
         pet={{ species: pet.species, name: pet.name }}
         poses={poses}
         floatingItems={floatingFor(item)}
         teaser={teaserCount > 0 && data?.teaser.label ? { label: data.teaser.label, species: TEASER_SPECIES } : null}
-        perks={perks}
+        perks={plansPerks ?? perks}
         heroPerks={HERO.map((h) => h.perk)}
         morePerksLabel={t.morePerks}
         offers={views}

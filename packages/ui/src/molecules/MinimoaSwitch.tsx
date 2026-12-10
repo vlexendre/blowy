@@ -7,7 +7,7 @@ import { Glyph } from '../atoms/Glyph';
 import { Pressable } from '../atoms/Pressable';
 import { hitSlopFor } from '../lib/styles';
 import { springs, useReducedMotion } from '../lib/motion';
-import { color, petTint, veil } from '../theme';
+import { color, petTint, veil, themed } from '../theme';
 import type { PetLook } from '../types';
 
 export interface MinimoaSwitchProps {
@@ -64,7 +64,7 @@ export function MinimoaSwitch({ pet, on, onToggle, accessibilityLabel, disabled,
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   base: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, backgroundColor: veil.track },
   mute: {
     position: 'absolute',
@@ -79,4 +79,4 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: color.night,
   },
-});
+}));

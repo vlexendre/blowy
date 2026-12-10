@@ -69,6 +69,13 @@ export class MemoryVisionStore implements VisionStore {
     await this.addSignals(userId, signals);
   }
 
+  async removeSource(userId: string, source: VisionSignal['source']): Promise<void> {
+    for (let i = this.db.visionSignals.length - 1; i >= 0; i--) {
+      const s = this.db.visionSignals[i];
+      if (s && s.userId === userId && s.source === source) this.db.visionSignals.splice(i, 1);
+    }
+  }
+
   async saveSnapshot(snapshot: VisionSnapshot): Promise<void> {
     this.db.visionProfiles.set(snapshot.userId, structuredClone(snapshot));
   }

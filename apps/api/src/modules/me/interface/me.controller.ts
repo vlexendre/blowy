@@ -51,8 +51,8 @@ export class MeController {
   }
 
   @Post('onboard')
-  async create(@CurrentUser() user: AuthUser, @Body(new ZodPipe(OnboardBody)) body: z.infer<typeof OnboardBody>): Promise<Me> {
-    await this.onboard.execute({ userId: user.userId, email: user.email, body });
+  async create(@CurrentUser() user: AuthUser, @Body(new ZodPipe(OnboardBody)) body: z.infer<typeof OnboardBody>, @Body('gender') sentGender?: unknown): Promise<Me> {
+    await this.onboard.execute({ userId: user.userId, email: user.email, body, genderSent: sentGender !== undefined });
     return this.me(user.userId);
   }
 

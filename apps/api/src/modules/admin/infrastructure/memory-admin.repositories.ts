@@ -47,8 +47,14 @@ export class MemorySuspensionsRepository implements SuspensionsRepository {
   async listActive(now: string, cursor: string | null, limit: number): Promise<SuspensionRecord[]> {
     return [...this.db.suspensions.values()]
       .filter((s) => s.until === null || ms(s.until) > ms(now))
-      .sort((a, b) => ms(b.since) - ms(a.since))
-      .filter((s) => cursor === null || ms(s.since) < ms(cursor))
+      .sort((a, b) => ms(b.since) - ms(a.since) || a.userId.localeCompare(b.userId))
+      .filter((s) => {
+        if (cursor === null) return true;
+        // Curseur stable `since|userId` (aucune suspension sautée à `since` égal) ; `since` seul : ancien format.
+        const [since, after] = cursor.split('|');
+        if (after === undefined) return ms(s.since) < ms(since ?? cursor);
+        return ms(s.since) < ms(since ?? '') || (ms(s.since) === ms(since ?? '') && s.userId > after);
+      })
       .slice(0, limit)
       .map((s) => ({ ...s }));
   }
@@ -100,6 +106,8 @@ export class MemoryModerationRepository implements ModerationRepository {
         messageId: r.messageId ?? null,
         groupId: r.groupId ?? null,
         groupMessageId: r.groupMessageId ?? null,
+        planId: r.planId ?? null,
+        planMessageId: r.planMessageId ?? null,
         reason: r.reason,
         details: r.details,
         createdAt: r.createdAt,
@@ -157,6 +165,16 @@ export class MemoryModerationRepository implements ModerationRepository {
       const match = input.reportId !== null ? r.id === input.reportId : r.targetUser === input.targetUserId;
       if (match) this.db.reportReviews.set(r.id, { handledAt: input.at, handledBy: input.by, resolution: input.resolution });
     }
+  }
+
+  async resolvePlan(input: { planId: string; hostId: string; reasons: readonly string[]; at: string; by: string; resolution: 'plan_title_ok' | 'plan_title_remove' }): Promise<number> {
+    let n = 0;
+    for (const r of this.rows()) {
+      if (r.handledAt !== null || r.planId !== input.planId || r.targetUser !== input.hostId || !input.reasons.includes(r.reason)) continue;
+      this.db.reportReviews.set(r.id, { handledAt: input.at, handledBy: input.by, resolution: input.resolution });
+      n += 1;
+    }
+    return n;
   }
 
   async context(linkId: string, messageId: string, around: number): Promise<ContextMessage[]> {

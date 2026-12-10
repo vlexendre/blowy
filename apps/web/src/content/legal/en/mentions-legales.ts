@@ -55,5 +55,6 @@ export const mentionsLegales: LegalPage = {
       p: 'The Minimoa brand, the minimoas, illustrations, texts, animations and software are protected by intellectual property law. They belong to {{publisher.name}} or its partners. Copying or reusing them without permission is forbidden, except where the law allows it (short quotation, private copy).',
     },
     { p: 'Website font, also used in its images: Allo (Josh Puckett), under the SIL Open Font License. Home page animations: the GSAP library.' },
+    { p: 'Plan venues: some come from OpenStreetMap, © OpenStreetMap contributors, under the Open Database License (ODbL); see openstreetmap.org/copyright. Every venue is reviewed by our team before it is offered.' },
   ],
 };

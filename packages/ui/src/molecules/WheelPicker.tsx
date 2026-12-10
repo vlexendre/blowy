@@ -6,7 +6,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { hapticFor } from '../lib/haptics';
 import { useReducedMotion } from '../lib/motion';
-import { color, radius } from '../theme';
+import { color, radius, themed } from '../theme';
 
 /** Hauteur d'une ligne et nombre de lignes visibles (la choisie au milieu). */
 export const WHEEL_ROW = 40;
@@ -150,11 +150,11 @@ export function WheelPicker({ children }: WheelPickerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   frame: { height: WHEEL_ROW * VISIBLE, justifyContent: 'center' },
   band: { position: 'absolute', left: 0, right: 0, top: PAD, height: WHEEL_ROW, borderRadius: radius.md - 4, backgroundColor: color.card },
   columns: { flexDirection: 'row', height: WHEEL_ROW * VISIBLE },
   column: { height: WHEEL_ROW * VISIBLE },
   content: { paddingVertical: PAD },
   row: { height: WHEEL_ROW, justifyContent: 'center', paddingHorizontal: 6 },
-});
+}));

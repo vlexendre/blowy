@@ -3,7 +3,7 @@ import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { ease, fadeTo, useReducedMotion } from '../lib/motion';
-import { color, motion, radius, toggle } from '../theme';
+import { motion, radius, shadow, toggle, themed } from '../theme';
 import { Pressable } from './Pressable';
 
 export interface ToggleProps {
@@ -27,10 +27,10 @@ const KNOB_SPRING = { damping: 13, stiffness: 260, mass: 0.7 } as const;
 const EDGE = 1.5;
 
 /**
- * Interrupteur, un seul style dans l'app (ADA-2027, relecture finale) : piste 52 × 32, violet allumé (`toggle.on`),
- * éteinte sombre (`toggle.off`) avec un contour intérieur de 1,5 pt (`toggle.edge`), pastille blanche. Jamais jaune :
- * le jaune est réservé à l'action principale de l'écran. La pastille file en ressort et s'étire dans sa course ; le
- * violet arrive en fondu, le contour s'efface. Animations réduites : fondus seuls, pastille posée.
+ * Interrupteur, un seul style dans l'app : piste 52 × 32 allumée à l'encre (blanche en sombre, §9.13), éteinte claire
+ * avec un contour intérieur de 1,5 pt (l'état ne tient pas à la seule teinte : la pastille change aussi de côté).
+ * La pastille file en ressort et s'étire dans sa course ; la piste allumée arrive en fondu, le contour s'efface.
+ * Animations réduites : fondus seuls, pastille posée.
  */
 export function Toggle({ value, onValueChange, accessibilityLabel, disabled, style }: ToggleProps) {
   const reduced = useReducedMotion();
@@ -77,15 +77,18 @@ export function Toggle({ value, onValueChange, accessibilityLabel, disabled, sty
     >
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.edge, ring]} />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.lit, lit]} />
-      <Animated.View style={[styles.knob, knob]} />
+      <Animated.View style={[styles.knob, knob]}>
+        <Animated.View style={[StyleSheet.absoluteFill, styles.knobOn, lit]} />
+      </Animated.View>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   track: { width: W, height: H, borderRadius: radius.pill, flexShrink: 0, backgroundColor: toggle.off },
   edge: { borderRadius: radius.pill, borderWidth: EDGE, borderColor: toggle.edge },
   lit: { borderRadius: radius.pill, backgroundColor: toggle.on },
-  knob: { position: 'absolute', top: INSET, left: INSET, width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: color.white },
+  knob: { position: 'absolute', top: INSET, left: INSET, width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: toggle.knob, ...shadow.card },
+  knobOn: { borderRadius: KNOB / 2, backgroundColor: toggle.knobOn },
   disabled: { opacity: 0.5 },
-});
+}));

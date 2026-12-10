@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } fro
 import { Text } from '../atoms/Text';
 import { fadeTo, springs, useReducedMotion } from '../lib/motion';
 import { layout } from '../lib/styles';
-import { color, motion, space, veil } from '../theme';
+import { color, motion, space, veil, themed } from '../theme';
 
 export interface AxisCompareProps {
   /** Nom de l'axe (« Foyer »). */
@@ -92,7 +92,7 @@ function Marker({ side, nudge, hollow, fill, index }: { side: AxisSide | AxisLea
   return <Animated.View style={[styles.dot, hollow ? styles.hollow : { backgroundColor: fill }, animated]} />;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   row: { gap: space.md, paddingVertical: 9 },
   divider: { borderTopWidth: 1, borderTopColor: veil.line },
   text: { gap: 2 },
@@ -100,4 +100,4 @@ const styles = StyleSheet.create({
   line: { height: 2, borderRadius: 1, backgroundColor: veil.off },
   dot: { position: 'absolute', left: 0, top: 4, width: DOT, height: DOT, borderRadius: DOT / 2 },
   hollow: { borderWidth: 3, borderColor: color.white, backgroundColor: color.night },
-});
+}));

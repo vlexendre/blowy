@@ -1,5 +1,5 @@
 import type { Day, Shape } from '@blowy/domain';
-import type { ModerationActionKind } from '@blowy/contract';
+import type { AuditActionKind, ModerationActionKind } from '@blowy/contract';
 
 // ── Suspensions et journal ────────────────────────────────────────────────
 
@@ -16,7 +16,10 @@ export interface SuspensionsRepository {
   find(userId: string): Promise<SuspensionRecord | null>;
   put(record: SuspensionRecord): Promise<void>;
   remove(userId: string): Promise<void>;
-  /** Suspensions en cours à `now`, de la plus récente à la plus ancienne. */
+  /**
+   * Suspensions en cours à `now`, de la plus récente à la plus ancienne (puis par personne). `cursor` : `since` de la
+   * dernière lue (ancien format), ou `since|userId` (curseur stable).
+   */
   listActive(now: string, cursor: string | null, limit: number): Promise<SuspensionRecord[]>;
   /** Parmi ces personnes, celles dont la suspension court à `now` (une requête). */
   activeAmong(userIds: readonly string[], now: string): Promise<Set<string>>;
@@ -26,7 +29,7 @@ export interface AuditRecord {
   id: string;
   at: string;
   adminEmail: string;
-  action: ModerationActionKind;
+  action: AuditActionKind;
   targetUserId: string | null;
   targetName: string | null;
   reportId: string | null;
@@ -35,7 +38,7 @@ export interface AuditRecord {
 }
 
 export interface AuditFilter {
-  action?: ModerationActionKind;
+  action?: AuditActionKind;
   /** Recherche sur le prénom recopié, l'adresse de l'admin ou le motif. */
   q?: string;
   targetUserId?: string;
@@ -58,12 +61,15 @@ export interface AdminReportRow {
   /** Signalement dans un groupe (spéc §26) : le groupe et le message signalé. */
   groupId?: string | null;
   groupMessageId?: string | null;
+  /** Plans : le plan signalé, et le message de son chat. */
+  planId?: string | null;
+  planMessageId?: string | null;
   reason: string;
   details: string | null;
   createdAt: string;
   handledAt: string | null;
   handledBy: string | null;
-  resolution: ModerationActionKind | null;
+  resolution: AuditActionKind | null;
   /** 0 normal · 1 haut · 2 urgent ; la file des ouverts commence par les plus prioritaires. */
   priority: number;
   source: 'person' | 'filter';
@@ -99,6 +105,12 @@ export interface ModerationRepository {
   countsByTarget(userIds: readonly string[]): Promise<Map<string, { open: number; total: number }>>;
   /** Marque traités le signalement donné (ou, sans id, tous ceux ouverts sur la personne). */
   resolve(input: { reportId: string | null; targetUserId: string; at: string; by: string; resolution: ModerationActionKind }): Promise<void>;
+  /**
+   * Clôt les signalements ouverts d'un plan qui portent sur son titre ou son lieu (`reasons`) et visent qui pose
+   * (`hostId`) : un signalement d'une autre nature (harcèlement, mineur…) ou visant une autre personne reste ouvert.
+   * Rend leur nombre.
+   */
+  resolvePlan(input: { planId: string; hostId: string; reasons: readonly string[]; at: string; by: string; resolution: 'plan_title_ok' | 'plan_title_remove' }): Promise<number>;
   /** Le message signalé et au plus `around` messages avant et après, dans son lien. */
   context(linkId: string, messageId: string, around: number): Promise<ContextMessage[]>;
   /** Prénoms (profils) correspondant à une recherche, pour filtrer. */

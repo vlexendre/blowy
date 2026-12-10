@@ -5,7 +5,7 @@ import { InkProvider } from '../lib/ink';
 import { highlightRuns, normalizeRuns, revealTokens } from '../lib/runs';
 import { useReveal } from '../motion/reveal';
 import { TypingDots } from '../motion/TypingDots';
-import { color, radius, shadow, space, veil } from '../theme';
+import { color, radius, shadow, space, veil, themed } from '../theme';
 
 export interface SpeechBubbleProps {
   text: string;
@@ -43,13 +43,14 @@ export function SpeechBubble({ text, highlight, highlightColor = color.accent, t
   const tokens = typing ? revealTokens(runs) : [];
   const words = tokens.filter((t) => t.word >= 0).length;
   const shown = useReveal(words, { enabled: typing, step: lg ? 60 : 55, delay: lg ? 360 : 300, key: text });
-  const ink = dark ? color.white : color.dark;
+  // `dark` (V6 : bulle de nuit) : carte du mode, encre du mode ; claire : blanche à l'encre des scènes, dans les deux modes.
+  const ink = dark ? color.white : color.scene;
   return (
     <View
       style={[
         styles.base,
         compact ? styles.compact : chat ? styles.chat : shadow.soft,
-        { backgroundColor: dark ? color.dark : color.white, transform: rotate ? [{ rotate: `${rotate}deg` }] : undefined },
+        { backgroundColor: dark ? color.panel : color.pure, transform: rotate ? [{ rotate: `${rotate}deg` }] : undefined },
         tail === 'left' && (flat ? styles.compactTailLeft : styles.tailLeft),
         tail === 'right' && (flat ? styles.compactTailRight : styles.tailRight),
         dark && !flat && styles.border,
@@ -85,7 +86,7 @@ export function SpeechBubble({ text, highlight, highlightColor = color.accent, t
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   dots: { position: 'absolute', left: space.md + 2, top: 0, bottom: 0 },
   base: { alignSelf: 'flex-start', maxWidth: 260, paddingHorizontal: space.md + 2, paddingVertical: space.sm + 2, borderRadius: radius.md + 2 },
   tailLeft: { borderBottomLeftRadius: space.xs },
@@ -97,4 +98,4 @@ const styles = StyleSheet.create({
   compactTailRight: { borderBottomRightRadius: 6 },
   lg: { maxWidth: '100%', paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.lg - 6 },
   lgText: { lineHeight: 24 },
-});
+}));

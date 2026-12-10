@@ -8,7 +8,7 @@ import { hapticFor } from '../lib/haptics';
 import { ease, fadeTo, springs, useLoop, useReducedMotion } from '../lib/motion';
 import { DrawnCheck } from '../motion/DrawnCheck';
 import { PopIn, Shake } from '../motion/PopIn';
-import { color, motion, radius, size, space, type } from '../theme';
+import { color, motion, radius, size, space, type, themed } from '../theme';
 
 export interface OtpInputProps {
   value: string;
@@ -187,7 +187,7 @@ function Cell({ index, toCenter, ch, active, error, success, caret }: CellProps)
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { gap: space.sm },
   row: { flexDirection: 'row', gap: space.sm, justifyContent: 'space-between' },
   cell: {
@@ -209,4 +209,4 @@ const styles = StyleSheet.create({
   checkBox: { position: 'absolute', top: 0, left: 0, right: 0, height: CELL_H, alignItems: 'center', justifyContent: 'center' },
   checkDisc: { width: CHECK_DISC, height: CHECK_DISC, borderRadius: CHECK_DISC / 2, backgroundColor: color.ok, alignItems: 'center', justifyContent: 'center' },
   hidden: { position: 'absolute', top: 0, left: 0, right: 0, height: CELL_H, opacity: 0, color: 'transparent', ...type.body },
-});
+}));

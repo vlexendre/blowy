@@ -28,9 +28,7 @@ import {
   cheminQuota,
   dayOf,
   deliverableAnimation,
-  isMatchable,
   knowsLevelOf,
-  pickPersonOfDay,
   pickSession,
   revelationOf,
   sessionSparks,
@@ -51,8 +49,6 @@ import { seedOf } from '../../../shared/seed';
 import type { Env } from '../../../config/env';
 import { CLOCK, ENCOUNTERS, ENV, IDS, PETS, PROFILES } from '../../../shared/tokens';
 import type { EncountersRepository } from '../../encounters/ports';
-import { ListEncounters } from '../../encounters/application/list-encounters.usecase';
-import { toEncountersDto } from '../../encounters/interface/encounters.presenter';
 import { ACQUISITIONS, type AcquisitionsRepository } from '../../growth/ports';
 import { hasPlus } from '../../me/application/plus';
 import type { Profile, ProfilesRepository } from '../../me/ports';
@@ -66,8 +62,6 @@ import { DAILY_CHALLENGES, RITUAL_STATES } from '../../rituels/tokens';
 import { RitualsContext } from '../../rituels/application/rituals-context';
 import { StreakService } from '../../rituels/application/streak.service';
 import { VisionRecorder } from '../../vision/application/vision-recorder';
-import type { PlacesRepository } from '../../vision/ports';
-import { PLACES } from '../../vision/tokens';
 import {
   type CheminAnswerRecord,
   type CheminAnswersRepository,
@@ -81,8 +75,8 @@ import {
   inLocale,
 } from '../ports';
 import { CHEMIN_ANSWERS, CHEMIN_PROGRESS, CHEMIN_SESSIONS } from '../tokens';
-import { CheminContentService, type LiveContent, toDomainQuestion } from './chemin-content';
-import { AvatarBlurs } from '../../me/application/avatar-blurs';
+import { CheminContentService, type LiveContent, renderCheminQuestion, toDomainQuestion } from './chemin-content';
+import { PersonOfDayService } from './person-of-day';
 
 const sessionError = (l: Locale): string => cheminText.in(l).errors.session;
 const answersError = (l: Locale): string => cheminText.in(l).errors.answers;
@@ -131,11 +125,9 @@ export class CheminService {
     @Inject(DAILY_CHALLENGES) private readonly daily: DailyChallengesRepository,
     @Inject(ENCOUNTERS) private readonly encounters: EncountersRepository,
     @Inject(ACQUISITIONS) private readonly acquisitions: AcquisitionsRepository,
-    @Inject(PLACES) private readonly places: PlacesRepository,
-    @Inject(ListEncounters) private readonly listEncounters: ListEncounters,
     @Inject(ENV) private readonly env: Env,
     @Inject(ProgressionService) private readonly progression: ProgressionService,
-    @Inject(AvatarBlurs) private readonly blurs: AvatarBlurs,
+    @Inject(PersonOfDayService) private readonly people: PersonOfDayService,
   ) {}
 
   // ── Entrée : avancement, bonus du jour, règles de la série ─────────────────
@@ -443,32 +435,7 @@ export class CheminService {
     locale: Locale,
     caps: ClientCapabilities,
   ): CheminQuestionDto {
-    const texts = inLocale(q.texts, locale);
-    const domain = toDomainQuestion(q);
-    const options = domain.options.map((o) => {
-      const raw = q.options.find((x) => x.id === o.id);
-      const ot = raw ? inLocale(raw.texts, locale) : { label: o.id, reaction: '' };
-      return {
-        id: o.id,
-        label: ot.label,
-        icon: o.icon,
-        reaction: { text: ot.reaction, animation: deliverableAnimation(o, caps) },
-      };
-    });
-    const slider =
-      format === 'slider' && options.length >= 2
-        ? {
-            min: 0 as const,
-            max: 100 as const,
-            start: 50,
-            reactions: {
-              low: options[0]!.reaction,
-              mid: { text: texts.mid ?? options[0]!.reaction.text, animation: null },
-              high: options[1]!.reaction,
-            },
-          }
-        : null;
-    return { id: q.id, format, text: texts.text, review, options: options.slice(0, 6), slider };
+    return renderCheminQuestion(q, format, review, locale, caps);
   }
 
   // ── Réponses ───────────────────────────────────────────────────────────────
@@ -634,7 +601,7 @@ export class CheminService {
     return result;
   }
 
-  // ── Ta personne du jour ────────────────────────────────────────────────────
+  // ── Ta personne du jour (règle commune : `PersonOfDayService`) ───────────────
   private async personOfDay(
     userId: string,
     locale: Locale,
@@ -643,62 +610,16 @@ export class CheminService {
     live: LiveContent,
     vision: VisionProfile,
   ): Promise<Pick<CheminResult, 'person' | 'empty'>> {
-    const t = cheminText.in(locale);
-    const r = await this.listEncounters.execute(userId, { record: false });
-    const fresh = r.suggestions.filter((s) => !s.waved);
-    const pool = (fresh.length > 0 ? fresh : r.suggestions).slice(0, 20);
-    if (pool.length === 0) {
-      const reason = !isMatchable(vision)
-        ? 'not_ready'
-        : (await this.places.find(userId))
-          ? 'first_here'
-          : 'no_location';
-      return {
-        person: null,
-        empty: { reason, title: t.empty[reason].title, text: t.empty[reason].text(minimoa) },
-      };
-    }
-    const theirs = await this.answers.latestFor(
-      pool.map((s) => s.profile.id),
-      session.map((s) => s.question.id),
-    );
-    const byUser = new Map<string, Map<string, Pick<CheminAnswerInput, 'optionId' | 'value'>>>();
-    for (const a of theirs)
-      byUser.set(
-        a.userId,
-        (byUser.get(a.userId) ?? new Map()).set(a.questionId, { optionId: a.optionId, value: a.value }),
-      );
-    const pick = pickPersonOfDay(
+    const { people, empty } = await this.people.pick({
+      userId,
+      locale,
+      minimoa,
       session,
-      pool.map((s) => ({
-        id: s.profile.id,
-        compatibility: s.compatibility,
-        answers: byUser.get(s.profile.id) ?? new Map(),
-      })),
-    );
-    const chosen = pool.find((s) => s.profile.id === pick?.id) ?? pool[0]!;
-    // La personne du jour : sa vignette très floue (jamais la photo d'origine avant le lien), ou son minimoa.
-    const faces = await this.blurs.urls([chosen.profile]);
-    const suggestion = toEncountersDto({ ...r, incoming: [], suggestions: [chosen] }, locale, faces).suggestions[0]!;
-    // « Vous deux : » d'abord les traits partagés de la séance, complétés par les points communs de la vision.
-    const points = (pick?.tags ?? []).flatMap((tag) => (t.tags[tag] ? [t.tags[tag]!] : []));
-    for (const c of suggestion.explanation.common) if (points.length < 2) points.push(c.text);
-    const openerQ = pick?.openerQuestionId ? live.questions.get(pick.openerQuestionId) : undefined;
-    const opener = openerQ ? inLocale(openerQ.texts, locale).opener : '';
-    const line =
-      t.person.line[seedOf('chemin-person', userId, chosen.profile.id) % t.person.line.length] ??
-      t.person.line[0]!;
-    return {
-      person: {
-        suggestion,
-        title: t.person.title,
-        line: line(minimoa, chosen.profile.displayName),
-        together: { title: t.person.together, points: points.slice(0, 3) },
-        opener: opener
-          ? { text: opener, questionId: openerQ?.id ?? null }
-          : { text: t.person.openerFallback, questionId: null },
-      },
-      empty: null,
-    };
+      live,
+      vision,
+      count: 1,
+      answersOf: (ids, questionIds) => this.answers.latestFor(ids, questionIds),
+    });
+    return { person: people[0] ?? null, empty };
   }
 }

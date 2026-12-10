@@ -29,6 +29,8 @@ export interface PushDeviceRecord {
   createdAt: string;
   lastSeenAt: string;
   disabledAt: string | null;
+  /** Build de l'app au dernier enregistrement ; null ou absent : inconnu (traité comme une ancienne build). */
+  appBuild?: number | null;
 }
 
 export interface DevicesRepository {
@@ -37,6 +39,11 @@ export interface DevicesRepository {
   /** Appareils actifs d'une personne. */
   forUser(userId: string): Promise<PushDeviceRecord[]>;
   remove(token: string, userId: string): Promise<void>;
+  /**
+   * Personnes (identifiants croissants après `after`) ayant un appareil Expo actif d'une build au moins égale à celle
+   * donnée pour sa plateforme (builds « Plans ») ; une personne peut revenir deux fois (deux appareils).
+   */
+  pageUsersWithBuild(minBuild: { ios: number; android: number }, after: string | null, limit: number): Promise<string[]>;
   /** Jetons refusés par le service (DeviceNotRegistered) : plus aucun envoi. */
   disable(tokens: readonly string[], at: string): Promise<void>;
 }

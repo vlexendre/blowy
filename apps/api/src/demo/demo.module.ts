@@ -1,4 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
+import { DemoPortraits } from './demo-portraits';
 import { EncountersModule } from '../modules/encounters/encounters.module';
 import { LinksModule } from '../modules/links/links.module';
 import type { OnboardedHook } from '../modules/me/ports';
@@ -9,6 +10,7 @@ import { ONBOARDED_HOOK } from '../shared/tokens';
 import { DemoWorld } from './demo-world';
 import { DevDemoLinksController, LinksDemo } from './links-demo';
 import { PlateformeDemo } from './plateforme-demo';
+import { PlansDemo } from './plans-demo';
 import { RituelsDemo } from './rituels-demo';
 import { ReviewWorld } from '../review/review-world';
 import { GroupsModule } from '../modules/groups/groups.module';
@@ -48,6 +50,8 @@ export class DemoModule {
         DemoWorld,
         RituelsDemo,
         PlateformeDemo,
+        PlansDemo,
+        DemoPortraits,
         LinksDemo,
         GroupesDemo,
         SeedBoot,

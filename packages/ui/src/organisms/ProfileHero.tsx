@@ -8,7 +8,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { Title, titleWidthEm } from '../atoms/Title';
 import { PopIn } from '../motion/PopIn';
-import { alpha, color, radius, space } from '../theme';
+import { alpha, color, radius, space, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 export interface ProfileHeroProps {
@@ -73,7 +73,7 @@ export function ProfileHero({ title, caption, photoUri, pet, accessibilityLabel,
       </View>
       {onPress ? (
         <View style={styles.more} pointerEvents="none">
-          <Glyph name="chevron" size={16} color={color.dark} />
+          <Glyph name="chevron" size={16} color={color.scene} />
         </View>
       ) : null}
     </Panel>
@@ -86,12 +86,12 @@ export function ProfileHero({ title, caption, photoUri, pet, accessibilityLabel,
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   panel: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md + 2, paddingHorizontal: space.md + 2 },
   face: { width: AVATAR + 8, height: AVATAR + 8, alignItems: 'center', justifyContent: 'center' },
   // La pastille du minimoa déborde un peu du coin bas-droit de la photo.
   badge: { position: 'absolute', right: -4, bottom: -2 },
   texts: { flex: 1, minWidth: 0 },
   caption: { marginTop: 4, opacity: 0.75 },
-  more: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(color.dark, 0.08) },
-});
+  more: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(color.scene, 0.08) },
+}));

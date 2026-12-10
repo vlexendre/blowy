@@ -4,14 +4,16 @@
  */
 import type { Gender } from '@blowy/contract';
 import { GENDERS } from '@blowy/domain';
-import { Appear, Banner, Button, Radio, SettingsSection, SettingsTemplate, Skeleton, Stack, Stagger, Text } from '@blowy/ui';
+import { Appear, Banner, Button, ChipChoice, Radio, SettingsSection, SettingsTemplate, Skeleton, Stack, Stagger, Text } from '@blowy/ui';
 import { useEffect, useState } from 'react';
 
 import { ScreenMotion } from '@/core';
 import { useMe, useUpdateMe } from '@/features/me';
+import { SPOKEN_LANGUAGES as SPOKEN } from '@/features/onboarding';
 import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
 import { moi } from '@/locales/moi';
+import { onboarding } from '@/locales/onboarding';
 
 const t = moi.identite;
 
@@ -19,6 +21,7 @@ export default function Identite() {
   const me = useMe();
   const update = useUpdateMe();
   const [gender, setGender] = useState<Gender>('non_dit');
+  const [langs, setLangs] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
   const back = () => goBack('/moi/reglages');
 
@@ -26,6 +29,10 @@ export default function Identite() {
   useEffect(() => {
     if (id) setGender(id.gender);
   }, [id?.gender]); // eslint-disable-line react-hooks/exhaustive-deps
+  const serverLangs = (id?.languages ?? []).join(',');
+  useEffect(() => {
+    setLangs(serverLangs ? serverLangs.split(',') : []);
+  }, [serverLangs]);
 
   if (!id) {
     return (
@@ -44,10 +51,12 @@ export default function Identite() {
     );
   }
 
-  const dirty = gender !== id.gender;
+  const langsDirty = langs.join(',') !== serverLangs;
+  const dirty = gender !== id.gender || langsDirty;
   const save = () => {
     setSaved(false);
-    update.mutate({ gender }, { onSuccess: () => setSaved(true) });
+    // « Tu parles » (D7) : la liste remplace l'ancienne ; [] l'efface.
+    update.mutate({ gender, ...(langsDirty ? { languages: langs } : {}) }, { onSuccess: () => setSaved(true) });
   };
 
   const rows = GENDERS.map((k) => {
@@ -78,6 +87,18 @@ export default function Identite() {
             {t.intro}
           </Text>
           <SettingsSection key="gender" title={t.genderTitle} rows={rows} />
+          <ChipChoice
+            key="langs"
+            label={onboarding.toi.speaks}
+            options={SPOKEN.map((k) => ({ key: k, label: onboarding.toi.languages[k] }))}
+            selected={null}
+            many={langs}
+            onSelect={(k) => {
+              setSaved(false);
+              setLangs((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k].slice(0, 6)));
+            }}
+            note={onboarding.toi.speaksNote}
+          />
         </Stagger>
         {update.isError ? <Banner tone="error" text={t.error} actionLabel={common.retry} onAction={save} /> : null}
         {saved && !update.isPending ? (

@@ -9,7 +9,7 @@ export const abonnement: LegalPage = {
   summary: {
     title: 'Em resumo',
     items: [
-      '**€ 59,99 por ano** (ou seja, € 4,99 por mês), **€ 14,99 por mês** ou **€ 2,99 por semana**. Sem teste grátis: você paga na compra.',
+      '**€ 59,99 por ano** (ou seja, € 5,00 por mês), **€ 14,99 por mês** ou **€ 2,99 por semana**. Sem teste grátis: você paga na compra.',
       'A assinatura **é renovada automaticamente** enquanto você não cancelar.',
       'O Minimoa+ é comprado no iPhone: quem te cobra é a **Apple**, e é nos ajustes do seu iPhone que você cancela.',
       'Apagar o app ou excluir sua conta **não cancela** a assinatura.',
@@ -38,7 +38,7 @@ export const abonnement: LegalPage = {
       table: {
         head: ['Plano', 'Preço', 'Teste grátis'],
         rows: [
-          ['Anual', '€ 59,99 por ano, ou seja, € 4,99 por mês', 'Sem teste grátis'],
+          ['Anual', '€ 59,99 por ano, ou seja, € 5,00 por mês', 'Sem teste grátis'],
           ['Mensal', '€ 14,99 por mês', 'Sem teste grátis'],
           ['Semanal', '€ 2,99 por semana', 'Sem teste grátis'],
         ],

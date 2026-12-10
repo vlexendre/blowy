@@ -4,7 +4,9 @@ import type { Clock } from '../../../shared/clock';
 import { EXTENSIONS, type Storage, type UploadTicket, isFresh } from '../../../integrations/storage/ports';
 import { DomainError, errorText } from '../../../shared/errors';
 import type { Ids } from '../../../shared/ids';
-import { CLOCK, IDS, PROFILES, STORAGE } from '../../../shared/tokens';
+import type { Env } from '../../../config/env';
+import { hasPlans } from '../../../shared/plans-build';
+import { CLOCK, ENV, IDS, PROFILES, STORAGE } from '../../../shared/tokens';
 import type { ProfilesRepository } from '../ports';
 import { AvatarModeration } from '../../moderation/avatar-moderation';
 import { AvatarBlurs, avatarFoldersOf, blurPathOf } from './avatar-blurs';
@@ -31,6 +33,7 @@ export class Avatar {
     @Inject(AvatarModeration) private readonly moderation: AvatarModeration,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(AvatarBlurs) private readonly blurs: AvatarBlurs,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async ticket(userId: string, contentType: string): Promise<UploadTicket> {
@@ -46,11 +49,24 @@ export class Avatar {
     if (!avatarPattern(userId).test(path)) throw new DomainError('forbidden', errorText('photoNotYours'));
     if (!(await this.storage.exists(path))) throw new DomainError('invalid', errorText('photoNotArrived'));
     if (profile.avatarPath === path) return;
-    const outcome = await this.moderation.review(profile, path);
+    const plans = hasPlans(this.env.appVersions);
+    const outcome = await this.moderation.review(profile, path, plans);
     if (outcome === 'rejected') throw new DomainError('content_refused', (l) => refusedText(l, 'photo', null));
+    // `V7-Verif`, état `refus` : « Réessaie avec plus de lumière, visage entier. » La photo d'avant reste.
+    if (outcome === 'retry') throw new DomainError('selfie_retry');
     // Le profil d'abord : la vignette se relit contre lui (`AvatarBlurs.make`). D'ici qu'elle existe, les personnes sans
     // lien voient le minimoa (`hidden`), jamais l'original.
-    await this.profiles.update(userId, { avatarPath: path, avatarCheckedAt: outcome === 'ok' ? this.clock.now().toISOString() : null });
+    // Plans (ADR 0001 §9) : seule une photo envoyée par une build « Plans » (prise sur le moment) et au verdict `ok`
+    // (pas `unreadable`) est « contrôlée ». Pas encore lue (IA indisponible) : elle attend, et le minuteur de modération
+    // la rattrape (`selfiePendingPath`). Toute autre nouvelle photo retire la vérification.
+    const now = this.clock.now().toISOString();
+    const checked = outcome === 'ok' || outcome === 'unreadable';
+    await this.profiles.update(userId, {
+      avatarPath: path,
+      avatarCheckedAt: checked ? now : null,
+      selfieVerifiedAt: outcome === 'ok' && plans ? now : null,
+      selfiePendingPath: outcome === 'unchecked' && plans ? path : null,
+    });
     await this.blurs.makeQuietly(path);
     await this.sweep(userId, path, profile.avatarPath);
   }

@@ -8,7 +8,7 @@ import { Glyph } from '../atoms/Glyph';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { ListRow } from '../molecules/ListRow';
-import { color, size, space, type, veil } from '../theme';
+import { color, size, space, type, veil, themed } from '../theme';
 import type { PersonLook } from '../types';
 
 /** Issue d'une rencontre passée (compatible avec `EncounterHistoryItem.outcome`). */
@@ -99,7 +99,7 @@ export function EncounterHistory({ title, entries, moreLabel, onMore, loadingMor
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   base: { gap: space.sm + 2, marginTop: space.md },
   toggle: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: space.sm, paddingRight: space.xs + 2 },
   toggleText: { flex: 1 },
@@ -113,4 +113,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: 2,
   },
-});
+}));

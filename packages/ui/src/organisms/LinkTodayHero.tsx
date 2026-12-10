@@ -13,7 +13,7 @@ import { hapticFor } from '../lib/haptics';
 import { ease, springs, useReducedMotion } from '../lib/motion';
 import { layout } from '../lib/styles';
 import { useBurst } from '../motion/MotionHost';
-import { type GradientName, color, opacity, radius, space, veil } from '../theme';
+import { type GradientName, color, opacity, radius, space, veil, themed } from '../theme';
 import type { PersonLook, PetLook, TitleContent } from '../types';
 
 export interface LinkTodaySide {
@@ -141,7 +141,7 @@ function Side({ label, wrote, wroteLabel, waitingLabel, avatar }: { label: strin
 }
 
 // Même famille que la carte du jour de V6-Aujourdhui : `.panel` rayon 32, 16 16 14.
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   panel: { borderRadius: 26, paddingTop: 14, paddingHorizontal: 14, paddingBottom: space.md },
   top: { gap: space.sm },
   head: { gap: space.xs },
@@ -153,4 +153,4 @@ const styles = StyleSheet.create({
   waiting: { opacity: opacity.mute },
   tick: { marginLeft: 'auto', width: 20, height: 20, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: color.dark },
   cta: { marginTop: space.md },
-});
+}));

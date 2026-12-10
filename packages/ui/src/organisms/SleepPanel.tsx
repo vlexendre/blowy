@@ -19,7 +19,7 @@ import { ease, fadeTo, springs, useLoop, useReducedMotion } from '../lib/motion'
 import { Appear } from '../motion/Appear';
 import { Shake, type ShakeHandle } from '../motion/PopIn';
 import { layout } from '../lib/styles';
-import { color, extra, motion, space, veil } from '../theme';
+import { color, extra, motion, space, veil, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 import { useUiStrings } from '../lib/strings';
 
@@ -88,7 +88,7 @@ export function SleepPanel({
           <LinkMoodIcon warmth="endormi" size={20} style={styles.moon} />
         </View>
         <Appear delay={60}>
-          <Title text={title} size={76} style={styles.title} />
+          <Title text={title} size={40} style={styles.title} />
         </Appear>
         {text ? (
           <Appear delay={120}>
@@ -177,7 +177,7 @@ function SleepingPet({ species, waking }: { species: Species; waking: boolean })
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, minHeight: 640, paddingHorizontal: 18 },
   head: { gap: 10 },
   back: { backgroundColor: veil.track },
@@ -200,4 +200,4 @@ const styles = StyleSheet.create({
   },
   bubbleText: { lineHeight: 18 },
   actions: { marginTop: 'auto', gap: 10 },
-});
+}));

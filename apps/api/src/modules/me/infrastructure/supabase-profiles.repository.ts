@@ -1,5 +1,5 @@
 import type { Db } from '../../../persistence/database.types';
-import { check, iso, isoOrNull } from '../../../persistence/supabase';
+import { check, inChunks, iso, isoOrNull } from '../../../persistence/supabase';
 import type { Gender, Locale } from '@blowy/domain';
 import type { Profile, ProfilePatch, ProfilesRepository } from '../ports';
 
@@ -20,6 +20,10 @@ interface ProfileRow {
   review_world?: string | null;
   avatar_checked_at?: string | null;
   show_habits?: boolean;
+  selfie_verified_at?: string | null;
+  gender_set_at?: string | null;
+  languages?: string[];
+  selfie_pending_path?: string | null;
 }
 
 const fromRow = (r: ProfileRow): Profile => ({
@@ -40,6 +44,10 @@ const fromRow = (r: ProfileRow): Profile => ({
   reviewWorld: r.review_world ?? null,
   avatarCheckedAt: isoOrNull(r.avatar_checked_at ?? null),
   showHabits: r.show_habits ?? true,
+  selfieVerifiedAt: isoOrNull(r.selfie_verified_at ?? null),
+  genderSetAt: isoOrNull(r.gender_set_at ?? null),
+  selfiePendingPath: r.selfie_pending_path ?? null,
+  languages: r.languages ?? [],
 });
 
 export class SupabaseProfilesRepository implements ProfilesRepository {
@@ -54,10 +62,13 @@ export class SupabaseProfilesRepository implements ProfilesRepository {
   }
 
   async findByIds(ids: readonly string[]): Promise<Profile[]> {
-    if (ids.length === 0) return [];
-    const { data, error } = await this.table.select('*').in('id', [...ids]);
-    check(error, 'lecture des profils');
-    return (data as ProfileRow[]).map(fromRow);
+    const out: Profile[] = [];
+    for (const part of inChunks(ids)) {
+      const { data, error } = await this.table.select('*').in('id', part);
+      check(error, 'lecture des profils');
+      out.push(...(data as ProfileRow[]).map(fromRow));
+    }
+    return out;
   }
 
   async findByInviteCode(code: string): Promise<Profile | null> {
@@ -90,6 +101,8 @@ export class SupabaseProfilesRepository implements ProfilesRepository {
       welcome_sent_at: p.welcomeSentAt,
       created_at: p.createdAt,
       ...(p.reviewWorld ? { review_world: p.reviewWorld } : {}),
+      ...(p.genderSetAt ? { gender_set_at: p.genderSetAt } : {}),
+      ...(p.languages && p.languages.length > 0 ? { languages: p.languages } : {}),
     });
     check(error, 'création du profil');
   }
@@ -106,6 +119,10 @@ export class SupabaseProfilesRepository implements ProfilesRepository {
     if (patch.reviewWorld !== undefined) row.review_world = patch.reviewWorld;
     if (patch.avatarCheckedAt !== undefined) row.avatar_checked_at = patch.avatarCheckedAt;
     if (patch.showHabits !== undefined) row.show_habits = patch.showHabits;
+    if (patch.selfieVerifiedAt !== undefined) row.selfie_verified_at = patch.selfieVerifiedAt;
+    if (patch.genderSetAt !== undefined) row.gender_set_at = patch.genderSetAt;
+    if (patch.selfiePendingPath !== undefined) row.selfie_pending_path = patch.selfiePendingPath;
+    if (patch.languages !== undefined) row.languages = patch.languages;
     const { data, error } = await this.table.update(row).eq('id', id).select('*').single();
     check(error, 'mise à jour du profil');
     return fromRow(data as ProfileRow);

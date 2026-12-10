@@ -19,7 +19,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { fadeTo, springs, useReducedMotion } from '../lib/motion';
 import { TypingDots } from '../motion/TypingDots';
-import { alpha, color, motion, petTint, radius, space, veil, gradient } from '../theme';
+import { alpha, color, craft, motion, petTint, radius, shadow, space, veil, themed } from '../theme';
 import type { MessageLook, MessageStatus, PersonLook, PetLook, PetRoleLook } from '../types';
 
 export interface MessageBubbleProps {
@@ -141,7 +141,7 @@ export const MessageBubble = memo(function MessageBubble({
       accessible
       accessibilityLabel={typingLabel}
     >
-      <TypingDots color={isPet ? petInk : color.dark} size={7} />
+      <TypingDots color={isPet ? petInk : color.white} size={7} />
     </View>
   ) : kind === 'photo' && mediaUrl ? (
     <Pressable
@@ -186,7 +186,7 @@ export const MessageBubble = memo(function MessageBubble({
       <Text
         variant={isPet && role !== 'guard' ? 'bodyBold' : 'body'}
         size={15}
-        color={isPet ? petInk : color.dark}
+        color={isPet ? petInk : mine ? color.dark : color.white}
         style={styles.bodyText}
       >
         {body ?? ''}
@@ -222,7 +222,7 @@ export const MessageBubble = memo(function MessageBubble({
             <Avatar size={AVATAR} pet={pet} hidden bg={avatarBg ?? petTint[pet.species]} />
           ) : person && hiddenFace ? (
             <LinearGradient
-              colors={[color.rose, color.violet]}
+              colors={[color.rose, color.coral]}
               start={{ x: 0.18, y: 0.05 }}
               end={{ x: 0.82, y: 0.95 }}
               style={styles.hiddenFace}
@@ -313,15 +313,16 @@ function SendState({
 }
 
 /** Dégradé plein de chaque minimoa (V6-GChat : Nino jaune, Suzie rose, Gaston orange, Pia violette). */
+/** Dégradé de la bulle de chaque minimoa : sa couleur (encre des scènes dessus). */
 const PET_WASH = {
-  nino: gradient.accent,
-  suzie: gradient.rose,
-  gaston: gradient.orange,
-  pia: gradient.violet,
+  nino: craft.nino.gradient,
+  suzie: craft.suzie.gradient,
+  gaston: craft.gaston.gradient,
+  pia: craft.pia.gradient,
 } as const;
 
 /**
- * Bulle d'un minimoa (V6-GChat) : pleine, dans le dégradé du minimoa, texte sombre (blanc sur Pia). La relance garde un
+ * Bulle d'un minimoa (V6-GChat) : pleine, dans le dégradé du minimoa, encre des scènes. La relance garde un
  * bord pointillé ; le garde-fou reste nuit calme avec un cadenas (visible par toi seul).
  */
 function roleLook(
@@ -329,7 +330,7 @@ function roleLook(
   tint: string,
   species: keyof typeof PET_WASH,
 ): { bubble: object; wash?: readonly [string, string]; ink: string } {
-  const ink = species === 'pia' ? color.white : color.dark;
+  const ink = color.scene;
   if (role === 'guard')
     return {
       bubble: { borderColor: veil.glassStrong, backgroundColor: color.panel, paddingLeft: space.md + 18 },
@@ -339,7 +340,7 @@ function roleLook(
   if (role === 'nudge')
     return {
       bubble: {
-        borderColor: color.white,
+        borderColor: color.scene,
         borderWidth: 1.5,
         borderStyle: 'dashed',
         backgroundColor: 'transparent',
@@ -403,7 +404,7 @@ function useEntrance(enter: MessageBubbleProps['enter'], typing: boolean) {
   };
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -419,7 +420,7 @@ const styles = StyleSheet.create({
   who: { marginBottom: 3, marginLeft: space.xs },
   bubble: { paddingHorizontal: space.md + 1, paddingVertical: space.sm + 1, borderRadius: 20 },
   bodyText: { lineHeight: 20 },
-  other: { backgroundColor: color.white, borderBottomLeftRadius: 6 },
+  other: { backgroundColor: color.panel, borderBottomLeftRadius: 6, ...shadow.card },
   mine: { backgroundColor: color.accent, borderBottomRightRadius: 6 },
   petBubble: {
     backgroundColor: color.card,
@@ -471,4 +472,4 @@ const styles = StyleSheet.create({
   // Sans `flexShrink`, sur iPhone, le texte d'une rangée garde sa largeur d'une ligne et déborde de la pastille.
   pillText: { flexShrink: 1 },
   eventPill: { backgroundColor: veil.glass, borderWidth: 1, borderColor: veil.glassStrong },
-});
+}));

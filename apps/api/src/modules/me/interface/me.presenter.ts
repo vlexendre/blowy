@@ -1,8 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Me } from '@blowy/contract';
 import { MEDIA_URL_SECONDS, type Storage } from '../../../integrations/storage/ports';
+import type { Env } from '../../../config/env';
 import type { Clock } from '../../../shared/clock';
-import { CLOCK, STORAGE } from '../../../shared/tokens';
+import { hasPlans } from '../../../shared/plans-build';
+import { CLOCK, ENV, STORAGE } from '../../../shared/tokens';
+import { PlansUseCases } from '../../plans/application/plans.usecases';
 import { toPetDto } from '../../pets/interface/pet.presenter';
 import type { MeResult } from '../application/get-me.usecase';
 import { hasPlus } from '../application/plus';
@@ -13,6 +16,8 @@ export class MePresenter {
   constructor(
     @Inject(STORAGE) private readonly storage: Storage,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(ENV) private readonly env: Env,
+    @Inject(PlansUseCases) private readonly plans: PlansUseCases,
   ) {}
 
   async present({ profile, pet, place, visionTestDone }: MeResult): Promise<Me> {
@@ -28,6 +33,8 @@ export class MePresenter {
       visionTestDone,
       pet: toPetDto(pet),
       showHabits: profile.showHabits !== false,
+      // Plans (ADR 0001 §2) : seulement pour les builds « Plans » ; les anciennes ne reçoivent aucune forme nouvelle.
+      ...(hasPlans(this.env.appVersions) ? { plans: await this.plans.mePlans(profile, plus) } : {}),
     };
   }
 }

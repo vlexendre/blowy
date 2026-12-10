@@ -91,7 +91,7 @@ export function OnboardingTemplate({
   backLabel,
   kicker,
   title,
-  titleSize = 60,
+  titleSize = 40,
   titlePet,
   text,
   children,

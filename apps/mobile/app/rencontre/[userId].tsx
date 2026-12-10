@@ -1,4 +1,3 @@
-import { color } from '@blowy/tokens';
 import type { Person } from '@blowy/contract';
 import {
   Banner,
@@ -23,6 +22,7 @@ import {
   useRipple,
   useRippleAnchor,
   useTypingPause,
+  color,
 } from '@blowy/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';

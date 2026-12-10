@@ -16,6 +16,8 @@ import {
 import { MEDIA_URL_SECONDS, type Storage } from '../../../integrations/storage/ports';
 import { type Clock, todayOf } from '../../../shared/clock';
 import { CLOCK, LINK_READS, MESSAGES, PAST_PHOTOS, PETS, PROFILES, STORAGE } from '../../../shared/tokens';
+import type { PlansRepository } from '../../plans/ports';
+import { PLANS } from '../../plans/tokens';
 import { toPerson } from '../../me/interface/person.presenter';
 import type { ProfilesRepository } from '../../me/ports';
 import { livePet } from '../../pets/application/pet-catch-up';
@@ -75,6 +77,7 @@ export class LinkPresenter {
     @Inject(STORAGE) private readonly storage: Storage,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(Audience) private readonly audience: Audience,
+    @Inject(PLANS) private readonly plans: PlansRepository,
   ) {}
 
   /** Lien ouvert pour `viewerId` : ni rangé, ni bloqué dans un sens ou dans l'autre. */
@@ -92,11 +95,15 @@ export class LinkPresenter {
     const now = this.clock.now();
     const today = todayOf(this.clock);
     const otherIds = links.map((l) => (l.userA === viewerId ? l.userB : l.userA));
-    const [profiles, pets, blocked] = await Promise.all([
+    const originIds = [...new Set(links.flatMap((l) => (l.originPlanId ? [l.originPlanId] : [])))];
+    const [profiles, pets, blocked, origins] = await Promise.all([
       this.profiles.findByIds(otherIds),
       this.pets.findByOwners([viewerId, ...otherIds]),
       this.audience.blockedPartners(viewerId),
+      originIds.length > 0 ? this.plans.findMany(originIds) : Promise.resolve([]),
     ]);
+    // « Rencontrés au plan de jeudi » : le jour seulement (ni titre ni lieu).
+    const dayOfPlan = new Map(origins.map((p) => [p.id, p.localDay]));
     const profileById = new Map(profiles.map((p) => [p.id, p]));
     const petByOwner = new Map(pets.map((p) => [p.ownerId, livePet(p, now)]));
 
@@ -156,6 +163,7 @@ export class LinkPresenter {
             theirPhotoUrl: null,
           },
           createdAt: link.createdAt,
+          ...(link.originPlanId && dayOfPlan.has(link.originPlanId) ? { originPlan: { planId: link.originPlanId, localDay: dayOfPlan.get(link.originPlanId)! } } : {}),
         };
       }),
     );

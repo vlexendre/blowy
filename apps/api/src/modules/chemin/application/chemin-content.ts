@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { type CheminCatalogue, type CheminQuestion, type CheminUnit, liveCatalogue } from '@blowy/domain';
+import type { CheminQuestion as CheminQuestionDto } from '@blowy/contract';
+import { type CheminCatalogue, type CheminFormat, type CheminQuestion, type CheminUnit, type ClientCapabilities, type Locale, deliverableAnimation, liveCatalogue } from '@blowy/domain';
 import type { Clock } from '../../../shared/clock';
 import { CLOCK } from '../../../shared/tokens';
-import type { CheminContent, CheminContentRepository, ContentQuestion, ContentScene, ContentStep, ContentUnit } from '../ports';
+import { type CheminContent, type CheminContentRepository, type ContentQuestion, type ContentScene, type ContentStep, type ContentUnit, inLocale } from '../ports';
 import { CHEMIN_CONTENT } from '../tokens';
 
 /** Le contenu en ligne une minute au plus en cache : une question publiée dans l'administration arrive vite. */
@@ -30,6 +31,39 @@ export const toDomainQuestion = (q: ContentQuestion): CheminQuestion => ({
 });
 
 /** Le parcours vu par l'app : unités et étapes en ligne, leurs questions en ligne, dans l'ordre. */
+/**
+ * Une question du catalogue telle que l'app l'affiche, dans un format servi (`choice` ou `slider`) : texte, options
+ * (libellé, pictogramme, réaction du minimoa) et curseur. Sert au chemin personnel et à la séance du jour commune.
+ */
+export function renderCheminQuestion(q: ContentQuestion, format: CheminFormat, review: boolean, locale: Locale, caps: ClientCapabilities): CheminQuestionDto {
+  const texts = inLocale(q.texts, locale);
+  const domain = toDomainQuestion(q);
+  const options = domain.options.map((o) => {
+    const raw = q.options.find((x) => x.id === o.id);
+    const ot = raw ? inLocale(raw.texts, locale) : { label: o.id, reaction: '' };
+    return {
+      id: o.id,
+      label: ot.label,
+      icon: o.icon,
+      reaction: { text: ot.reaction, animation: deliverableAnimation(o, caps) },
+    };
+  });
+  const slider =
+    format === 'slider' && options.length >= 2
+      ? {
+          min: 0 as const,
+          max: 100 as const,
+          start: 50,
+          reactions: {
+            low: options[0]!.reaction,
+            mid: { text: texts.mid ?? options[0]!.reaction.text, animation: null },
+            high: options[1]!.reaction,
+          },
+        }
+      : null;
+  return { id: q.id, format, text: texts.text, review, options: options.slice(0, 6), slider };
+}
+
 export function toLiveContent(content: CheminContent): LiveContent {
   const questionsByStep = new Map<string, ContentQuestion[]>();
   for (const q of content.questions) if (q.stepId) questionsByStep.set(q.stepId, [...(questionsByStep.get(q.stepId) ?? []), q]);

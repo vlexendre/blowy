@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { type StyleProp, StyleSheet, TextInput, View, type ViewStyle } from 'react-native';
 
 import { Text } from '../atoms/Text';
-import { color, type, veil } from '../theme';
+import { color, type, veil, themed } from '../theme';
 
 export interface NoteFieldProps {
   /** Libellé en capitales dans la case (« précise si tu veux (facultatif) »). */
@@ -40,10 +40,10 @@ export function NoteField({ label, value, onChangeText, placeholder, maxLength =
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // `.fld` : fond carte, filet blanc à 10 %, rayon 18, padding 9 16 ; jaune quand on écrit.
   box: { backgroundColor: color.card, borderWidth: 1, borderColor: veil.glass, borderRadius: 18, paddingVertical: 9, paddingHorizontal: 16, gap: 1 },
   on: { borderColor: color.accent },
   label: { letterSpacing: 1.1 },
   input: { flex: 1, fontSize: 15, lineHeight: 20, color: color.white, padding: 0, textAlignVertical: 'top' },
-});
+}));

@@ -5,7 +5,7 @@ import { Text } from '../atoms/Text';
 import { useAnimatedNumber, useLoop } from '../lib/motion';
 import { CountUp } from '../motion/CountUp';
 import { layout } from '../lib/styles';
-import { color, motion, radius, size as sizes, veil } from '../theme';
+import { color, motion, radius, size as sizes, veil, themed } from '../theme';
 
 export interface NeedMeterProps {
   /** Nom du besoin (« faim »). */
@@ -68,7 +68,7 @@ export function NeedMeter({ label, value, lowText, lowAt = 40, accessibilityLabe
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   // `.need` : carte 20, padding 10 12 ; libellé 11/800, approche .1em, capitales.
   tile: {
     flex: 1,
@@ -88,4 +88,4 @@ const styles = StyleSheet.create({
   // `.bar` : 9 de haut, piste blanche à 12 %, 8 sous le libellé.
   track: { height: 9, marginTop: 8, borderRadius: radius.pill, backgroundColor: veil.track, overflow: 'hidden' },
   fill: { height: '100%', width: '100%', borderRadius: radius.pill },
-});
+}));

@@ -1,20 +1,20 @@
 import type { Outfit, Species } from '@blowy/domain';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '../atoms/Icon';
-import { PetBadge } from '../atoms/PetBadge';
+import { DressedPet, dressedHeadroom } from '../atoms/DressedPet';
+import { RENDER_RATIO } from '../assets/pets';
+import { announce } from '../lib/a11y';
 import { Text } from '../atoms/Text';
 import { ICON_NAMES, type IconName } from '../assets/pets';
-import { layout } from '../lib/styles';
 import { AnswerSlider, type AnswerSliderProps } from '../molecules/AnswerSlider';
-import { AnswerTile } from '../molecules/AnswerTile';
-import { ChoiceCard } from '../molecules/ChoiceCard';
-import { HostBubble } from '../molecules/HostBubble';
+import { AnimatedMascot } from '../molecules/AnimatedMascot';
+import { AnswerRow } from '../molecules/AnswerRow';
 import { Appear } from '../motion/Appear';
 import { PopIn } from '../motion/PopIn';
 import type { MascotMoment, MascotSource } from '../motion/mascot';
-import type { PetActorReaction } from '../motion/pets/PetActor';
-import { alpha, color, petTint, radius, space } from '../theme';
+import { color, shadow, themed, veil } from '../theme';
 
 export interface SeanceOption {
   id: string;
@@ -36,11 +36,10 @@ export interface SeanceQuestionProps {
   onPick: (optionId: string) => void;
   /** Curseur : réglages de la piste (bouts, valeur, lecture). */
   slider?: Omit<AnswerSliderProps, 'low' | 'high'> | null;
-  /** Réaction du minimoa à la réponse (texte du serveur), sous les réponses. */
+  /** Réaction du minimoa à la réponse (texte du serveur), dans sa bulle à côté de lui. */
   reaction?: string | null;
-  /** Change à chaque réponse : il réagit (`reactWith`), la réaction se réécrit. */
+  /** Change à chaque réponse : la réaction se réécrit. */
   reactKey?: number;
-  reactWith?: PetActorReaction | null;
   /** Clé de la question (rejoue l'entrée des réponses). */
   questionKey: string;
   /** Sous la bulle, en petit (l'intro du minimoa avant la première question). */
@@ -57,61 +56,101 @@ export const optionIcon = (icon: string): { emoji?: string; icon?: IconName } =>
   (ICON_NAMES as readonly string[]).includes(icon) ? { icon: icon as IconName } : /[^\x20-\x7e]/.test(icon) ? { emoji: icon } : {};
 
 /**
- * Une question de la séance (V6-GSeance) : le minimoa la pose dans sa bulle, puis les réponses en cartes illustrées
- * (la choisie passe au jaune et s'incline) ou un curseur entre deux bouts ; sa réaction monte dessous.
+ * Une question de la séance (V7-Seance) : la question en 22 pt sur une zone fixe de deux lignes (elle grandit avec la
+ * taille du texte), une ligne en petit sous la première, le minimoa (96 pt, il respire) et sa réaction dans une bulle,
+ * puis les réponses : des cartes de 64 pt (picto, libellé, rond) ou un curseur entre deux bouts écrits dessous.
+ * Les réponses entrent en cascade (coupée par « Réduire les animations »).
  */
-export function SeanceQuestion({ kicker, text, pet, format, options, picked, onPick, slider, reaction, reactKey, reactWith, questionKey, note, mascot, mascotMoment, mascotKey }: SeanceQuestionProps) {
+/** Largeur du minimoa de la séance (96 pt, comme la maquette). */
+const HOST = 96;
+
+export function SeanceQuestion({ kicker, text, pet, format, options, picked, onPick, slider, reaction, reactKey, questionKey, note, mascot, mascotMoment, mascotKey }: SeanceQuestionProps) {
   const low = options[0];
   const high = options[options.length - 1];
+  // Le couvre-chef (et la respiration) dépassent au-dessus de la toile : leur place est réservée, rien ne couvre la ligne d'au-dessus.
+  const room = dressedHeadroom(pet.species, pet.outfit ?? null, HOST, 'joie', true);
+  // VoiceOver lit la réaction du minimoa à chaque réponse.
+  useEffect(() => {
+    if (reaction) announce(reaction);
+  }, [reaction, reactKey]);
   return (
     <View style={styles.wrap}>
       {kicker ? (
-        <Text variant="label" color={color.accent}>
+        <Text variant="label" muted>
           {kicker}
         </Text>
       ) : null}
-      <HostBubble species={pet.species} line={text} seed={pet.id} name={pet.name} reactKey={reactKey} reaction={reactWith ?? 'joy'} mood="neutre" note={note ?? undefined} mascot={mascot} mascotMoment={mascotMoment} mascotKey={mascotKey} />
-      <Appear key={questionKey} replay={questionKey} delay={180} style={styles.answers}>
+      <Appear key={`q:${questionKey}`} replay={questionKey} distance={10} duration={220}>
+        <Text variant="bodyBold" size={22} style={styles.question} accessibilityRole="header" lineBreakStrategyIOS="push-out">
+          {text}
+        </Text>
+      </Appear>
+      <Text size={13} muted style={styles.note}>
+        {note ?? ''}
+      </Text>
+      <View style={styles.host}>
+        <View style={{ paddingTop: room }}>
+          <AnimatedMascot
+            source={mascot}
+            size={HOST}
+            moment={mascotMoment}
+            momentKey={mascotKey}
+            accessibilityLabel={pet.name}
+            fallback={<DressedPet species={pet.species} outfit={pet.outfit ?? null} pose="joie" size={HOST} animated />}
+          />
+        </View>
+        {reaction ? (
+          <PopIn key={reactKey} from={0.9} style={[styles.bubbleWrap, { paddingTop: room }]}>
+            <View style={styles.bubble}>
+              <Text variant="bodyBold" size={17} style={styles.bubbleText}>
+                {reaction}
+              </Text>
+            </View>
+          </PopIn>
+        ) : null}
+      </View>
+      <Appear key={questionKey} replay={questionKey} delay={120} style={styles.answers}>
         {format === 'slider' && slider && low && high ? (
-          <AnswerSlider {...slider} low={{ label: low.label, icon: optionIcon(low.icon).emoji ?? null }} high={{ label: high.label, icon: optionIcon(high.icon).emoji ?? null }} />
-        ) : options.length === 2 || options.length === 4 ? (
-          // 2 ou 4 réponses : grandes tuiles en grille, le dessin en grand (façon Duolingo).
-          <View style={styles.grid}>
-            {options.map((o) => {
-              const look = optionIcon(o.icon);
-              return (
-                <View key={o.id} style={styles.cell}>
-                  <AnswerTile label={o.label} emoji={look.emoji} icon={look.icon ? <Icon name={look.icon} size={56} /> : null} selected={picked === o.id} onPress={() => onPick(o.id)} />
-                </View>
-              );
-            })}
-          </View>
+          <AnswerSlider {...slider} low={{ label: low.label }} high={{ label: high.label }} />
         ) : (
           options.map((o) => {
             const look = optionIcon(o.icon);
-            return <ChoiceCard key={o.id} title={o.label} emoji={look.emoji} icon={look.icon} plain compact marker selected={picked === o.id} onPress={() => onPick(o.id)} />;
+            return (
+              <AnswerRow
+                key={o.id}
+                label={o.label}
+                icon={look.icon ? <Icon name={look.icon} size={28} /> : look.emoji ? <Text size={22} accessible={false}>{look.emoji}</Text> : null}
+                selected={picked === o.id}
+                onPress={() => onPick(o.id)}
+              />
+            );
           })
         )}
       </Appear>
-      {reaction ? (
-        <PopIn key={reactKey} from={0.85} style={styles.reaction}>
-          <View style={[layout.row, styles.reactionRow]}>
-            <PetBadge species={pet.species} outfit={pet.outfit} size={36} background={petTint[pet.species]} />
-            <Text variant="bodyBold" size={15} style={layout.shrink}>
-              {reaction}
-            </Text>
-          </View>
-        </PopIn>
-      ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: { gap: space.md, paddingTop: space.md },
-  answers: { gap: space.sm + 2, marginTop: space.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm + 2 },
-  cell: { width: '48%', flexGrow: 1, display: 'flex' },
-  reaction: { borderRadius: radius.card, borderWidth: 1, borderColor: alpha(color.lime, 0.5), backgroundColor: color.panel, padding: space.md },
-  reactionRow: { gap: space.sm + 2 },
-});
+const styles = themed(() => ({
+  wrap: { gap: 8, paddingTop: 12 },
+  // Zone fixe de deux lignes (22 / 27) : rien ne saute d'une question à l'autre ; elle grandit en très grand texte.
+  question: { minHeight: 54, lineHeight: 27, letterSpacing: -0.2 },
+  note: { minHeight: 17, lineHeight: 17 },
+  // Hauteur réelle du minimoa en pied (toile 900 × 1000) : ses pieds ne sont jamais rognés.
+  host: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: Math.round(HOST / RENDER_RATIO), marginTop: 4 },
+  bubbleWrap: { flexShrink: 1 },
+  bubble: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 14,
+    borderBottomRightRadius: 14,
+    borderBottomLeftRadius: 14,
+    backgroundColor: color.panel,
+    borderWidth: 1,
+    borderColor: veil.line,
+    ...shadow.card,
+  },
+  bubbleText: { lineHeight: 21 },
+  answers: { gap: 8, marginTop: 8 },
+}));

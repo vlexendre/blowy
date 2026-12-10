@@ -6,7 +6,7 @@ import { PetImage } from '../atoms/PetImage';
 import { Text } from '../atoms/Text';
 import { captureOnly } from '../lib/styles';
 import { Title } from '../atoms/Title';
-import { color, gradient, radius, space } from '../theme';
+import { color, gradient, radius, space, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 /** Format d'une story (9:16). Capturée trois fois plus grande : 1080 × 1920. */
@@ -69,7 +69,7 @@ export function StoryCard({ ref, brand, title, line, pet, callout, url, offscree
             <View style={styles.link}>
               <Text variant="bodyHeavy" size={19} color={color.dark} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
                 {url.slice(0, cut)}
-                <Text variant="bodyHeavy" size={19} color={gradient.violet[0]}>
+                <Text variant="bodyHeavy" size={19} color={color.link}>
                   {url.slice(cut)}
                 </Text>
               </Text>
@@ -81,7 +81,7 @@ export function StoryCard({ ref, brand, title, line, pet, callout, url, offscree
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   card: { ...STORY_SIZE, overflow: 'hidden', backgroundColor: color.dark },
   fill: { flex: 1, paddingTop: 56, paddingHorizontal: 24 },
   brand: { marginBottom: space.md },
@@ -100,4 +100,4 @@ const styles = StyleSheet.create({
   // Le dernier huitième de la story est couvert par l'interface d'Instagram : rien d'important dessous.
   foot: { position: 'absolute', left: 24, right: 24, bottom: 84, gap: space.sm },
   link: { height: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: color.white },
-});
+}));

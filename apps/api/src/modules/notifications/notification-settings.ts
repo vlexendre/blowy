@@ -1,9 +1,10 @@
 /** Réglages des notifications d'une personne : lecture (avec valeurs par défaut), mise à jour, appareils. */
 import { Inject, Injectable } from '@nestjs/common';
-import { notificationKindLabel } from '@blowy/content';
+import { notificationKindLabel, plansText } from '@blowy/content';
 import {
   DEFAULT_MORNING_HOUR,
   DEFAULT_NOTIFICATION_TIMEZONE,
+  NOTIFICATION_CATEGORIES,
   MANDATORY_KINDS,
   NOTIFICATION_DAILY_CAP,
   NOTIFICATION_KINDS,
@@ -16,10 +17,13 @@ import {
   isValidTimeZone,
   nextLocalHour,
 } from '@blowy/domain';
+import type { Env } from '../../config/env';
 import { CACHE, type Cache } from '../../shared/cache';
+import { clientApp } from '../../shared/client-app';
+import { hasPlans } from '../../shared/plans-build';
 import type { Clock } from '../../shared/clock';
 import { DomainError, errorText } from '../../shared/errors';
-import { CLOCK, PROFILES } from '../../shared/tokens';
+import { CLOCK, ENV, PROFILES } from '../../shared/tokens';
 import type { ProfilesRepository } from '../me/ports';
 import { type DevicesRepository, NOTIFICATION_SETTINGS, type NotificationSettingsRecord, type NotificationSettingsRepository, PUSH_DEVICES } from './ports';
 
@@ -37,7 +41,17 @@ export interface SettingsView {
   mandatory: PublicNotificationKind[];
   league: boolean;
   leagueLabel: string;
+  /** Builds « Plans » seulement. */
+  plans?: boolean;
+  plansLabel?: string;
+  planChat?: boolean;
+  planChatLabel?: string;
+  planFeatured?: boolean;
+  planFeaturedLabel?: string;
 }
+
+/** Les deux interrupteurs des plans : chacun coupe ou rétablit tous les types de sa catégorie. */
+const PLAN_SWITCHES = { plans: NOTIFICATION_CATEGORIES.plan, planChat: NOTIFICATION_CATEGORIES.plan_chat, planFeatured: NOTIFICATION_CATEGORIES.plan_featured } as const;
 
 @Injectable()
 export class NotificationSettings {
@@ -47,6 +61,7 @@ export class NotificationSettings {
     @Inject(PROFILES) private readonly profiles: ProfilesRepository,
     @Inject(CACHE) private readonly cache: Cache,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   /** Réglages enregistrés ou par défaut (mis en cache une minute). */
@@ -77,10 +92,21 @@ export class NotificationSettings {
       mandatory: MANDATORY_KINDS.filter((k): k is PublicNotificationKind => k !== 'league'),
       league: !s.disabledKinds.includes('league'),
       leagueLabel: notificationKindLabel(lang, 'league'),
+      // Plans : seulement pour une build qui les connaît (les anciennes n'en reçoivent jamais).
+      ...(hasPlans(this.env.appVersions)
+        ? {
+            plans: PLAN_SWITCHES.plans.some((k) => !s.disabledKinds.includes(k)),
+            plansLabel: plansText.in(lang).notify.plans,
+            planChat: PLAN_SWITCHES.planChat.some((k) => !s.disabledKinds.includes(k)),
+            planChatLabel: plansText.in(lang).notify.planChat,
+            planFeatured: PLAN_SWITCHES.planFeatured.some((k) => !s.disabledKinds.includes(k)),
+            planFeaturedLabel: notificationKindLabel(lang, 'plan_featured'),
+          }
+        : {}),
     };
   }
 
-  async update(userId: string, patch: { kinds?: Partial<Record<NotificationKindKey, boolean>>; morningHour?: number; timeZone?: string; marketing?: boolean; league?: boolean }): Promise<SettingsView> {
+  async update(userId: string, patch: { kinds?: Partial<Record<NotificationKindKey, boolean>>; morningHour?: number; timeZone?: string; marketing?: boolean; league?: boolean; plans?: boolean; planChat?: boolean; planFeatured?: boolean }): Promise<SettingsView> {
     if (patch.timeZone !== undefined && !isValidTimeZone(patch.timeZone)) throw new DomainError('invalid', errorText('unknownTimeZone'));
     const current = await this.resolve(userId);
     const disabled = new Set(current.disabledKinds);
@@ -90,6 +116,14 @@ export class NotificationSettings {
     }
     if (patch.league === true) disabled.delete('league');
     else if (patch.league === false) disabled.add('league');
+    for (const sw of ['plans', 'planChat', 'planFeatured'] as const) {
+      const on = patch[sw];
+      if (on === undefined) continue;
+      for (const k of PLAN_SWITCHES[sw]) {
+        if (on) disabled.delete(k);
+        else disabled.add(k);
+      }
+    }
     const now = this.clock.now().toISOString();
     // Accord marketing : daté à l'activation (preuve), effacé au retrait.
     const marketingOptInAt = patch.marketing === undefined ? current.marketingOptInAt : patch.marketing ? (current.marketingOptInAt ?? now) : null;
@@ -114,7 +148,10 @@ export class NotificationSettings {
   async registerDevice(userId: string, input: { token: string; platform: 'ios' | 'android'; timeZone: string }): Promise<SettingsView> {
     if (!(await this.profiles.findById(userId))) throw new DomainError('not_onboarded');
     const now = this.clock.now().toISOString();
-    await this.devices.upsert({ token: input.token, userId, platform: input.platform, kind: 'expo', createdAt: now, lastSeenAt: now, disabledAt: null });
+    // Build de l'app qui s'enregistre (notifications des plans : seulement vers une build qui les lit).
+    const client = clientApp();
+    const appBuild = client.platform === input.platform ? client.build : null;
+    await this.devices.upsert({ token: input.token, userId, platform: input.platform, kind: 'expo', createdAt: now, lastSeenAt: now, disabledAt: null, appBuild });
     const current = await this.resolve(userId);
     const timeZone = isValidTimeZone(input.timeZone) ? input.timeZone : current.timeZone;
     await this.save(this.withMorning({ ...current, timeZone, updatedAt: now }, true, current.timeZone !== timeZone));

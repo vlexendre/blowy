@@ -20,7 +20,7 @@ import { layout } from '../lib/styles';
 import { Appear, staggerDelay } from '../motion/Appear';
 import { useBurst } from '../motion/MotionHost';
 import { useFirstTime } from '../motion/once';
-import { alpha, color, motion, radius, space, veil } from '../theme';
+import { alpha, color, motion, radius, space, veil, themed } from '../theme';
 
 export interface LevelLadderProps {
   /** Niveau actuel (1 à 7). */
@@ -269,7 +269,7 @@ function Lit({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   list: { gap: space.sm, paddingHorizontal: space.xs },
   row: { gap: space.md, minHeight: 42 },
   // Rail : de 34 pt sous le haut de la ligne jusqu'à 8 pt sous son bas (l'écart entre deux niveaux).
@@ -304,4 +304,4 @@ const styles = StyleSheet.create({
   title: { lineHeight: 17 },
   progress: { marginTop: space.sm },
   nextChip: { backgroundColor: veil.line },
-});
+}));

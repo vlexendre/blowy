@@ -12,7 +12,8 @@ export const confidentialite: LegalPage = {
       'On utilise tes données pour une chose : faire vivre ton minimoa et te présenter des gens compatibles. **Pas de publicité, pas de revente.**',
       'On ne te demande pas ce que tu cherches : ton minimoa crée des liens, leur nature vous regarde. **Aucune donnée sur ton orientation n’est collectée.**',
       'Ta **position** n’est utilisée que quand l’app est ouverte, et **jamais enregistrée exacte** : on garde seulement un point arrondi à environ 300 m et ta zone. Sur la carte, les autres voient une position arrondie et décalée, jamais en temps réel, et le **mode discret** te retire de la carte. Sans localisation, tu choisis ta ville à la main.',
-      'Une **IA tierce**, celle de {{sub.ai.provider}} ({{sub.ai.location}}), intervient à quatre endroits, détaillés [plus bas](#ia) : la lecture des chats si vous l’activez tous les deux, tes photos de preuve si tu l’acceptes, la vérification de sécurité des photos de profil et de certains messages, et le bilan de la semaine, envoyé sans aucun nom.',
+      'Une **IA tierce**, celle de {{sub.ai.provider}} ({{sub.ai.location}}), intervient à cinq endroits, détaillés [plus bas](#ia) : la lecture des chats si vous l’activez tous les deux, tes photos de preuve si tu l’acceptes, la vérification de sécurité des photos de profil et de certains messages, la relecture des titres de plans, et le bilan de la semaine, envoyé sans aucun nom.',
+      'Dans les plans, ta photo est **floue pour tous tant que ta place n’est pas confirmée**. Une fois ta place confirmée, les membres Minimoa+ qui voient le plan la voient nette, sans ton prénom, et les personnes confirmées de ta tablée la voient nette avec ton prénom. Si tu poses le plan, ton prénom est visible de tous : ta photo n’est alors nette que pour ta tablée confirmée. Sur la carte et dans les présentations, elle reste très floue pour tout le monde.',
       '**Personne chez Minimoa ne lit tes conversations**, sauf un message signalé (par quelqu’un ou par notre filtre automatique) et son contexte immédiat, lus par un modérateur.',
       'Tu peux tout modifier dans l’app et [supprimer ton compte](@supprimer-mon-compte) à tout moment. Pour le reste : {{email.privacy}}.',
     ],
@@ -65,6 +66,7 @@ export const confidentialite: LegalPage = {
       ul: [
         '**Données :** la photo que tu choisis, si tu en ajoutes une (c’est facultatif), prise avec l’appareil photo ou choisie dans ta galerie.',
         '**But :** te montrer à tes liens, et donner une idée de toi aux personnes qui te croisent sans lien avec toi (présentations, carte, coucous). Tant que vous ne vous êtes pas dit bonjour tous les deux, elles ne voient qu’une **version très floue**, fabriquée par nos serveurs à partir d’une copie réduite à quelques pixels, où l’on ne peut pas reconnaître un visage : elle laisse seulement deviner des couleurs dominantes (teint, cheveux, fond). L’original ne leur est jamais envoyé, ni sur la carte, ni dans les présentations, ni avec un coucou, que tu sois en gratuit ou sur Minimoa+. Une fois le lien noué, ton lien la voit nette ; s’il est quitté ou si l’un de vous bloque l’autre, plus rien ne lui est envoyé.',
+        '**Dans les plans :** pour poser un plan ou t’y asseoir, une photo de profil prise sur le moment dans l’app est obligatoire. Elle est relue automatiquement par une IA, celle de notre prestataire {{sub.ai.provider}}, pour vérifier qu’on y voit un seul visage entier et rien d’inapproprié, sans reconnaissance ni comparaison de visages ; une photo refusée, ou sans visage entier, est effacée et il faut la reprendre. À une tablée, ta photo est floue pour les autres (une version très floue, propre à ce plan) ; elle est nette pour les personnes confirmées de cette tablée une fois ta place et la leur confirmées, jusqu’au lendemain du plan à midi. **Exception : une fois ta place confirmée, les membres Minimoa+ qui voient le plan voient ta photo nette** (dans le Quartier et sur la fiche du plan), même sans y avoir de place : pour eux, une copie ré-encodée par nos serveurs, sans métadonnées (ni lieu ni date de prise), leur est envoyée par un lien temporaire, sans ton prénom ni aucun identifiant. Tant que ta place attend, ta photo reste floue pour tout le monde, membres Minimoa+ compris. Si tu poses le plan, ton prénom est visible de tous ceux qui voient le plan : ta photo n’est alors jamais nette pour les membres Minimoa+, seulement pour ta tablée confirmée. Il n’existe pas de réglage pour que ta photo reste floue face aux membres Minimoa+ une fois ta place confirmée : si tu ne le souhaites pas, ne t’assois pas à un plan. En dehors des plans (carte, présentations, coucous), rien ne change : la version très floue seulement, pour tout le monde.',
         '**Vérification de sécurité :** avant d’être publiée, la photo est réduite et envoyée à notre prestataire d’IA, {{sub.ai.provider}}, qui vérifie qu’elle ne montre ni nudité, ni personne qui semble mineure, ni violence, ni haine, ni publicité. On te le dit dans l’app avant que tu choisisses la photo. Une photo refusée est effacée aussitôt, et l’équipe de modération reçoit un signalement automatique, sans la photo. Si la vérification n’est pas possible sur le moment, la photo est publiée et vérifiée un peu plus tard. Cette vérification ne se désactive pas : elle protège tout le monde. Sans photo de profil, rien n’est envoyé.',
         '**Base légale :** exécution du contrat pour l’afficher ; notre intérêt légitime et nos obligations de sécurité (filtrer les contenus publiés) pour la vérification.',
         '**Durée :** tant que tu la gardes. Quand tu la changes, l’ancienne et sa version floue sont effacées. Les deux sont effacées quand tu supprimes ton compte.',
@@ -76,10 +78,10 @@ export const confidentialite: LegalPage = {
     {
       ul: [
         '**Données :** ton sexe (femme, homme, non-binaire, ou « je préfère ne pas dire »).',
-        '**But :** accorder les textes de l’app, et des statistiques sans nom. **Il ne sert pas à choisir qui ton minimoa te présente.**',
+        '**But :** accorder les textes de l’app, et des statistiques sans nom. **Il ne sert pas à choisir qui ton minimoa te présente.** Dans les plans, il sert aussi à ta sécurité et à celle des autres : une femme ou une personne non binaire n’est jamais confirmée seule face à des hommes (sa place attend, sans que la raison soit dite) ; les plans « Entre filles » ne sont vus, posés et rejoints que par des femmes et des personnes non binaires ; et dans le Quartier, un plan où une femme ou une personne non binaire attend est un peu mis en avant auprès des autres femmes et personnes non binaires.',
         '**Base légale :** notre intérêt légitime. « Je préfère ne pas dire » reste toujours possible, et tu peux changer ta réponse dans l’app (**Moi → Réglages → Qui tu es**).',
         '**Durée :** tant que ton compte existe.',
-        '**Accès :** toi seul. Il n’est jamais montré aux autres.',
+        '**Accès :** toi seul ; il n’est jamais affiché. Mais à un plan « Entre filles », les personnes qui voient le plan savent que celles qui y ont une place sont des femmes ou des personnes non binaires.',
         'On ne te demande pas ce que tu cherches ni qui tu veux rencontrer : ton minimoa crée des liens, leur nature vous regarde. Les réponses données à ces questions avant le 17 novembre 2026, et l’accord qui allait avec, ont été effacées.',
       ],
     },
@@ -108,6 +110,24 @@ export const confidentialite: LegalPage = {
       ],
     },
     { p: 'On ne te demande ni ta religion, ni tes opinions politiques, ni ta santé.' },
+    { p: 'La **séance du jour** (les 5 questions, les mêmes pour tout le monde) : tes réponses sont gardées 90 jours, puis effacées. Avec chaque réponse, on note seulement ta ville parmi les cinq (Paris, Lyon, Marseille, Bordeaux, Lille), rien de plus précis, pour calculer des comptes agrégés (« Aujourd’hui à Paris, 52 % ont répondu comme toi ») ; ces comptes ne sont jamais montrés sous 50 réponses dans la ville ou sous 10 réponses pareilles, et ne désignent jamais personne.' },
+    { p: '**Proposer un lieu** (dans les plans) : ce que tu proposes (nom, type, rue, point sur la carte, ton mot) part dans une file relue par notre équipe ; rien n’est proposé à quiconque avant. On garde qui l’a proposé pour limiter à trois propositions par jour, sans jamais le montrer à l’équipe ; le point est comparé à ta zone de domicile seulement pour refuser un domicile, et seulement si cette zone vient de ta position réelle (sans position, ou avec une ville choisie à la main, seule la relecture de l’équipe s’en charge) ; puis rien n’est gardé de cette comparaison. Ces informations restent tant que le lieu existe ; si tu supprimes ton compte, le lien avec toi est effacé.' },
+
+    { p: '**« Tu parles »** : les langues que tu dis parler, si tu les choisis (dans l’app, **Moi**). Elles ne sont montrées qu’à toi pour l’instant ; tu les changes ou les effaces quand tu veux, et elles sont effacées avec ton compte.' },
+
+    { h3: 'Les plans', id: 'plans' },
+    {
+      ul: [
+        '**Données :** les plans que tu poses (titre, lieu choisi dans une liste, jour et heure, taille de la tablée, « Entre filles »), les places que tu prends et leur état (en attente, confirmée, quittée), les messages du chat de chaque plan, ton avis du lendemain (« C’était comment ? ») et tes bonjours, les plans qui t’ont été montrés, tes 5 goûts de sortie (les questions de l’inscription), tes réponses aux séances du jour et ce que Nino observe de tes soins (régularité, gestes, moment de la journée).',
+        '**But :** te montrer les plans de ta ville dans un ordre qui te va, composer les tablées et appliquer leurs règles de sécurité, faire vivre le chat du plan, transformer les bonjours mutuels en liens, et te montrer tes souvenirs de plans et « Le mois du quartier ». Une phrase dit parfois pourquoi un plan est pour toi : elle dit seulement ce que vous avez en commun, ne répète jamais tes réponses, et ne parle des réponses aux séances qu’à partir de deux autres personnes à la tablée.',
+        '**Titres et chat :** le titre d’un plan est public. Il passe par notre filtre automatique, il est relu par une IA (voir [plus bas](#ia)) puis par notre équipe, et il peut être signalé. Les messages du chat d’un plan passent par notre filtre automatique.',
+        '**Ce que voient les autres :** si tu poses un plan, ton prénom et ton minimoa entier (nom, apparence, tenue) sont visibles de toutes les personnes qui voient le plan dans l’app ; ta photo, elle, reste floue sauf pour ta tablée confirmée. Si tu t’assois, voir [Ce que voient les autres](#visibilite). Le lieu exact n’est donné qu’aux personnes confirmées. Un titre relu par l’équipe peut être cité dans « Le mois du quartier » des personnes de ta zone qui peuvent voir ce plan (jamais celui d’un plan « Entre filles »), sans ton prénom. Avant même d’avoir un compte, l’aperçu de l’app montre quelques plans ouverts de la ville : le titre (seulement s’il a été relu par l’équipe, sinon « Un plan dans un bar »…), le moment, le type de lieu, le quartier, le nombre de places et l’espèce des minimoas ; jamais un prénom, un visage, le lieu exact ni un plan « Entre filles ». La page web d’un plan partagé (minimoa.app/p/…) montre les mêmes informations, pour ce seul plan.',
+        '**Base légale :** exécution du contrat ; notre intérêt légitime et nos obligations de sécurité pour les règles de la tablée et la modération des titres et du chat.',
+        '**Durée :** le chat d’un plan est effacé le lendemain du plan à midi ; les bonjours restés sans réponse, après 7 jours ; la liste des plans qui t’ont été montrés, après 30 jours ; ce que Nino observe de tes soins, après 35 jours ; tes réponses aux séances, après 90 jours. Le plan, son titre, ses places et les avis du lendemain sont supprimés 24 mois après le jour du plan (tes souvenirs de plans et « Le mois du quartier » s’en servent jusque-là) ; un lien né d’un plan reste, sans cette origine. Tes 5 goûts restent tant que ton compte existe ; tu les modifies dans l’app. Si tu supprimes ton compte, tes places, tes bonjours et tes goûts sont effacés ; un plan que tu avais posé est annulé.',
+        '**Ce que Nino sait de toi :** dans l’app, **Moi → Ce que Nino sait de toi** montre tout ce qui sert à composer tes tablées ; **Repartir de zéro** efface aussitôt tes réponses aux séances et ce que Nino a observé de tes soins.',
+        '**Accès :** toi ; les personnes qui voient le plan, comme dit ci-dessus ; l’équipe de modération pour un titre à relire ou un signalement.',
+      ],
+    },
 
     { h3: 'Ton minimoa, tes habitudes et ta série' },
     {
@@ -307,7 +327,7 @@ export const confidentialite: LegalPage = {
 
     { h2: "4. L'intelligence artificielle", id: 'ia' },
     {
-      p: 'Minimoa utilise l’IA de **{{sub.ai.provider}}** ({{sub.ai.location}}), un prestataire extérieur, à quatre endroits et nulle part ailleurs. Tout se voit, et ce qui peut l’être se retire, dans l’app : **Moi → L’IA et toi**.',
+      p: 'Minimoa utilise l’IA de **{{sub.ai.provider}}** ({{sub.ai.location}}), un prestataire extérieur, à cinq endroits et nulle part ailleurs. Tout se voit, et ce qui peut l’être se retire, dans l’app : **Moi → L’IA et toi**.',
     },
     {
       table: {
@@ -337,6 +357,12 @@ export const confidentialite: LegalPage = {
             'Un texte fait de chiffres et de phrases générales, sans aucun prénom ni nom (ni le tien, ni ceux de tes liens, ni celui de ton minimoa) : rien qui permette de t’identifier',
             'Le texte du bilan, dans l’app.',
           ],
+          [
+            'Relecture des titres de plans',
+            'Chaque titre de plan, juste après sa publication (ne se désactive pas)',
+            'Le titre seul, sans ton prénom ni rien d’autre sur toi',
+            'La décision : titre accepté, titre à relire par l’équipe, ou plan retiré et signalé à la modération.',
+          ],
         ],
       },
     },
@@ -352,8 +378,9 @@ export const confidentialite: LegalPage = {
       ul: [
         '**Les personnes qui te croisent sans lien avec toi** (présentations, carte, coucous) voient ton prénom, ton minimoa, son style, vos points communs et une différence, une version très floue de ta photo de profil si tu en as une (jamais l’original), et ta position approximative sur la carte (sauf en mode discret).',
         '**Tes liens** voient en plus vos messages, votre série, les étapes de votre lien, vos anciennes photos du jour s’il y en a, et ta photo de profil nette si tu en as une (dès que le lien est noué).',
+        '**Dans les plans**, si tu poses un plan, toutes les personnes qui le voient voient ton prénom et ton minimoa entier, et ta photo floue (nette seulement pour ta tablée confirmée). Si tu t’assois, les personnes qui voient le plan voient l’espèce de ton minimoa (ni son nom ni sa tenue) et une version très floue de ta photo, propre à ce plan ; une fois ta place confirmée, **les membres Minimoa+ la voient nette**, sans ton prénom, et les personnes confirmées de ta tablée la voient nette avec ton prénom, jusqu’au lendemain du plan à midi. Tant que ta place attend, ta photo est floue pour tout le monde. Après le plan, les personnes de ta tablée confirmée voient ton prénom sous une photo floue dans l’écran du lendemain (« C’était comment ? », pour se dire bonjour), jusqu’au septième jour après le plan, 10 h ; ensuite il n’y apparaît plus. Personne ne voit ton sexe ni la raison d’une attente ; mais à un plan « Entre filles », on sait que les personnes qui y ont une place sont des femmes ou des personnes non binaires.',
         '**Les visiteurs de ta page « 3 mots » ou de ton invitation** voient ton prénom et ton minimoa.',
-        'Personne ne voit ton adresse e-mail, ta date de naissance, ton sexe, ni tes réponses au test de vision. Ta position exacte n’est enregistrée nulle part. Tes photos de preuve ne sont vues par aucun humain, et elles sont supprimées sous 24 h (sauf si tu les gardes dans tes souvenirs privés).',
+        'Personne ne voit ton adresse e-mail, ta date de naissance, ton sexe (sauf ce que dit un plan « Entre filles »), ni tes réponses au test de vision. Ta position exacte n’est enregistrée nulle part. Tes photos de preuve ne sont vues par aucun humain, et elles sont supprimées sous 24 h (sauf si tu les gardes dans tes souvenirs privés).',
       ],
     },
 
@@ -399,6 +426,13 @@ export const confidentialite: LegalPage = {
           ['Photos de preuve et de défi', 'Sous 24 h, sauf si tu les gardes dans tes souvenirs privés (jusqu’à ce que tu ne les gardes plus ou supprimes ton compte).'],
           ['Ce qui est envoyé à l’IA', 'Rien n’est gardé chez Minimoa, sauf la réponse (réaction du minimoa, verdict d’une preuve, décision de sécurité, texte du bilan). Chez le prestataire : {{ai.retention}}.'],
           ['Messages, série, étapes et anciennes photos du jour d’un lien', 'Tant que le lien existe, c’est-à-dire jusqu’à la suppression du compte de l’un de vous deux.'],
+          ['Plans (titre, lieu, places, avis du lendemain)', '24 mois après le jour du plan, puis supprimés ; plus tôt si tous les comptes de la tablée (qui pose compris) sont supprimés. Un lien né d’un plan reste, sans cette origine.'],
+          ['Chat d’un plan', 'Effacé le lendemain du plan à midi.'],
+          ['Bonjours d’un plan restés sans réponse', '7 jours.'],
+          ['Plans qui t’ont été montrés', '30 jours.'],
+          ['Ce que Nino observe de tes soins', '35 jours ; effacé aussitôt avec « Repartir de zéro ».'],
+          ['Réponses aux séances du jour', '90 jours ; effacées aussitôt avec « Repartir de zéro ».'],
+          ['Tes 5 goûts de sortie', 'Tant que ton compte existe ; modifiables dans l’app.'],
           ['Achats', 'Statut tant que le compte existe ; références de transaction jusqu’à 10 ans (obligations comptables), détachées du compte s’il est supprimé.'],
           ['Signalements traités et décisions de modération', '1 an après la clôture du dossier, plus longtemps seulement si la loi l’impose.'],
           ['Exclusion définitive', 'Une empreinte non réversible de l’identifiant Apple ou Google du compte, pendant 3 ans, pour empêcher une réinscription.'],
@@ -410,6 +444,7 @@ export const confidentialite: LegalPage = {
           ['Échanges avec l’assistance', '1 an après la clôture de la demande.'],
           ['Demandes d’exercice de tes droits', '5 ans, pour pouvoir prouver qu’on y a répondu.'],
           ['Sauvegardes', 'Écrasées au fil de leur rotation chez notre hébergeur de données : {{dataHost.backupRetention}}.'],
+          ['« Pas cette fois » sur une personne présentée', '2 jours (elle n’est écartée que ce jour-là ; elle n’en sait rien).'],
         ],
       },
     },

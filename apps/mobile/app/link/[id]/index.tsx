@@ -1,7 +1,6 @@
 import { levelLabel } from '@/locales/content';
 import type { Link } from '@blowy/contract';
 import { LEVEL_KEYS } from '@blowy/domain';
-import { color } from '@blowy/tokens';
 import {
   Avatar,
   Banner,
@@ -31,6 +30,7 @@ import {
   TodoRow,
   Button,
   type MessageLook,
+  color,
 } from '@blowy/ui';
 import type { Message } from '@blowy/contract';
 import { ApiError } from '@blowy/api-client';
@@ -83,7 +83,7 @@ import {
 type Tab = 'chat' | 'lien';
 const TABS = [
   { key: 'chat', label: t.tabs.chat },
-  { key: 'lien', label: t.tabs.souvenirs },
+  { key: 'lien', label: t.tabs.lien },
 ] as const;
 const tabOf = (v: unknown): Tab | null =>
   v === 'chat' ? 'chat' : v === 'lien' || v === 'today' || v === 'memories' ? 'lien' : null;

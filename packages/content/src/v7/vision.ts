@@ -63,13 +63,13 @@ const fr = {
     note: 'Indicatif. Il s’affine avec toi.',
     empty: 'Passe le test de vision pour que ton minimoa sache qui te présenter.',
   },
-  /** Un point commun, par axe et par côté partagé. */
+  /** Un point commun, par axe et par côté partagé (lu sous « Vous deux : », sans le redire). */
   common: {
-    foyer: { high: 'Vous deux, la famille passe en premier.', low: 'Vous deux, vous tenez à votre liberté.', mid: 'Famille et liberté : le même équilibre pour vous deux.' },
-    ancrage: { high: 'Vous deux, vous avez envie d’ailleurs.', low: 'Vous deux, vous tenez à votre coin.', mid: 'Partir ou rester : vous hésitez pareil.' },
-    elan: { high: 'Vous deux, vous avez de grands projets.', low: 'Vous deux, vous gardez du temps pour vous.', mid: 'Travail et vie perso : le même équilibre.' },
-    rythme: { high: 'Vous deux, vous aimez quand ça bouge.', low: 'Vous deux, vous aimez le calme.', mid: 'Ni trop calme, ni trop intense : pareil pour vous deux.' },
-    cap: { high: 'Vous deux, vous aimez prévoir.', low: 'Vous deux, vous vivez au jour le jour.', mid: 'Un peu de plan, un peu d’imprévu : comme vous deux.' },
+    foyer: { high: 'La famille passe en premier.', low: 'Vous tenez à votre liberté.', mid: 'Famille et liberté : le même équilibre pour vous deux.' },
+    ancrage: { high: 'Vous avez envie d’ailleurs.', low: 'Vous tenez à votre coin.', mid: 'Partir ou rester : vous hésitez pareil.' },
+    elan: { high: 'Vous avez de grands projets.', low: 'Vous gardez du temps pour vous.', mid: 'Travail et vie perso : le même équilibre.' },
+    rythme: { high: 'Vous aimez quand ça bouge.', low: 'Vous aimez le calme.', mid: 'Ni trop calme, ni trop intense : pareil pour vous deux.' },
+    cap: { high: 'Vous aimez prévoir.', low: 'Vous vivez au jour le jour.', mid: 'Un peu de plan, un peu d’imprévu : comme vous deux.' },
   } as Record<VisionAxis, Record<AxisSide, string>>,
   between: 'entre les deux',
   /** La différence à explorer. */

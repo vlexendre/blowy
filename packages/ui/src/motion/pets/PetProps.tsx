@@ -1,7 +1,7 @@
 import { StyleSheet, Text as RNText, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { alpha, color, extra, type } from '../../theme';
+import { alpha, color, extra, type, themed } from '../../theme';
 
 /** Fraise pleine (la croquette du soin « nourrir »), dessinée pour tomber dans la bouche du pet. */
 export function Strawberry({ size }: { size: number }) {
@@ -59,7 +59,7 @@ export function Bang({ size, mark = '!' }: { size: number; mark?: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  bang: { backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.dark },
-  bangText: { fontFamily: type.h3.fontFamily, color: color.dark, includeFontPadding: false, textAlign: 'center' },
-});
+const styles = themed(() => ({
+  bang: { backgroundColor: color.pure, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.scene },
+  bangText: { fontFamily: type.h3.fontFamily, color: color.scene, includeFontPadding: false, textAlign: 'center' },
+}));

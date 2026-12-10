@@ -1,10 +1,11 @@
-import { color } from '@blowy/tokens';
-import { MotionHost } from '@blowy/ui';
+import { themes } from '@blowy/tokens';
+import { MotionHost, ThemeProvider, color, useTheme } from '@blowy/ui';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -40,10 +41,18 @@ if (!amplitudeKey) {
 /** Écran présenté en feuille : modale transparente, l'écran fait sa feuille lui-même (`SheetTemplate asScreen`). */
 const SHEET = { presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } } as const;
 
+/** Barre de statut du mode (texte sombre sur le crème, clair en sombre). */
+function ThemedStatusBar() {
+  return <StatusBar style={useTheme().barreStatut} />;
+}
+
 export default function RootLayout() {
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const [fontsReady, fontError] = useFonts({
     // Allo (SIL OFL 1.1, licence jointe dans assets/fonts/allo/OFL.txt).
+    Allo_400Regular: require('../assets/fonts/allo/Allo-Regular.ttf'),
     Allo_500Medium: require('../assets/fonts/allo/Allo-Medium.otf'),
+    Allo_600SemiBold: require('../assets/fonts/allo/Allo-SemiBold.ttf'),
     Allo_700Bold: require('../assets/fonts/allo/Allo-Bold.otf'),
     Allo_800ExtraBold: require('../assets/fonts/allo/Allo-ExtraBold.otf'),
   });
@@ -55,20 +64,24 @@ export default function RootLayout() {
   if (!fontsReady && !fontError) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: color.night }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: themes[scheme].fond }}>
       <SafeAreaProvider>
         <CoreProvider>
           {/* Calque des animations (vols, explosions, pets qui passent la tête) + pause des boucles en arrière-plan. */}
           {/* Langue du téléphone : à chaque changement, l'arbre est remonté et relit ses textes. */}
+          {/* Clair ou sombre selon l'iPhone : à chaque changement, l'arbre est remonté et relit ses couleurs. */}
+          <ThemeProvider scheme={scheme}>
           <LocaleRoot>
             <UiStringsProvider value={ui}>
               <MotionHost>
-                <StatusBar style="light" />
+                <ThemedStatusBar />
                 {/* Compte suspendu, jeton de notifications, achats Minimoa+ arrivés hors d'un achat. */}
                 <SessionBridges />
                 <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.night }, animation: 'slide_from_right' }}>
                   {/* Minimoa+ : feuille qui monte du bas par-dessus l'écran d'où on vient (Moi, garde-robe, carte). */}
                   <Stack.Screen name="moi/blowy-plus" options={SHEET} />
+                  {/* Poser un plan : une feuille qui monte du bas (V7-Poser). */}
+                  <Stack.Screen name="plan/poser" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
                   {/* Avant la demande de notifications : plein écran, on n'en sort que par « Continuer » (HIG Privacy). */}
                   <Stack.Screen name="pet/notifications" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
                   {/* Build plus servi par l'API : on n'en sort qu'après la mise à jour (docs/VERSIONING.md). */}
@@ -79,6 +92,7 @@ export default function RootLayout() {
               </MotionHost>
             </UiStringsProvider>
           </LocaleRoot>
+          </ThemeProvider>
         </CoreProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -11,7 +11,7 @@ import { CACHE, type Cache } from '../../shared/cache';
 export const PRESENCE_TTL_MS = 150_000;
 
 export interface Presence {
-  /** Conversation ouverte (lien ou groupe), ou null. */
+  /** Conversation ouverte (lien, groupe, ou `plan:<id>` pour le chat d'un plan), ou null. */
   key: string | null;
 }
 
@@ -19,10 +19,10 @@ export interface Presence {
 export class NotificationPresence {
   constructor(@Inject(CACHE) private readonly cache: Cache) {}
 
-  async set(userId: string, input: { foreground: boolean; linkId?: string; groupId?: string }): Promise<void> {
+  async set(userId: string, input: { foreground: boolean; linkId?: string; groupId?: string; planId?: string }): Promise<void> {
     const cacheKey = `notif:presence:${userId}`;
     if (!input.foreground) return this.cache.delete(cacheKey);
-    await this.cache.set<Presence>(cacheKey, { key: input.linkId ?? input.groupId ?? null }, PRESENCE_TTL_MS);
+    await this.cache.set<Presence>(cacheKey, { key: input.linkId ?? input.groupId ?? (input.planId ? `plan:${input.planId}` : null) }, PRESENCE_TTL_MS);
   }
 
   /** Au premier plan (signal de moins de 150 s), ou null. */

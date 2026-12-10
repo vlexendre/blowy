@@ -6,7 +6,7 @@ import { Panel } from '../atoms/Panel';
 import { Text } from '../atoms/Text';
 import { captureOnly } from '../lib/styles';
 import { Title } from '../atoms/Title';
-import { color, type GradientName, onGradient, radius, space } from '../theme';
+import { color, type GradientName, onGradient, radius, space, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 import { STORY_SIZE } from './StoryCard';
 
@@ -91,7 +91,7 @@ export function ShareCard({ ref, brand, kicker, title, words, big, pet, callout,
           <View style={styles.link}>
             <Text variant="bodyHeavy" size={19} color={color.dark} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
               {url.slice(0, cut)}
-              <Text variant="bodyHeavy" size={19} color={color.violet}>
+              <Text variant="bodyHeavy" size={19} color={color.link}>
                 {url.slice(cut)}
               </Text>
             </Text>
@@ -119,7 +119,7 @@ export function ShareCard({ ref, brand, kicker, title, words, big, pet, callout,
   return card;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   preview: { alignSelf: 'center', overflow: 'hidden', borderRadius: radius.lg },
   card: { ...STORY_SIZE, overflow: 'hidden', backgroundColor: color.dark },
   fill: { flex: 1, paddingTop: 56, paddingHorizontal: 24 },
@@ -133,4 +133,4 @@ const styles = StyleSheet.create({
   // Le dernier huitième de la story est couvert par l'interface d'Instagram : rien d'important dessous.
   foot: { position: 'absolute', left: 24, right: 24, bottom: 84, gap: space.sm },
   link: { height: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: color.white },
-});
+}));

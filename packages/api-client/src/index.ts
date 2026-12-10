@@ -108,8 +108,43 @@ import {
   QuartierBoardZ,
   quizRoutes,
 } from '@blowy/contract';
+import {
+  DailySeanceZ,
+  MyPlansZ,
+  PlacesZ,
+  type PlacesQuery,
+  type PlanAfterBody,
+  PlanAfterZ,
+  PlanDetailZ,
+  PlanMessageZ,
+  PlanMessagesZ,
+  PlansHomeZ,
+  type PlansQuery,
+  type PosePlanBody,
+  PublicPlanZ,
+  type PlansPreviewQuery,
+  PlansPreviewZ,
+  PlanByCodeZ,
+  type SeanceAnswersBody,
+  SeanceResultZ,
+  PlanSouvenirsZ,
+  PlaceProposalZ,
+  type PlaceProposalBody,
+  PlanRecapResultZ,
+  MeKnownZ,
+  type TastesBody,
+  TastesZ,
+  plansRoutes,
+  seanceRoutes,
+} from '@blowy/contract';
 import { APP_HEADERS, type AppConfig, AppConfigZ, ERROR_CODES, appRoutes } from '@blowy/contract';
 import { z } from 'zod';
+
+/** `?a=1&b=2` des valeurs présentes (rien si aucune). */
+function queryString(query: Readonly<Record<string, string | undefined>>): string {
+  const parts = Object.entries(query).flatMap(([k, v]) => (v === undefined || v === '' ? [] : [`${encodeURIComponent(k)}=${encodeURIComponent(v)}`]));
+  return parts.length > 0 ? `?${parts.join('&')}` : '';
+}
 import { type Tolerated, parseTolerant } from './tolerant';
 
 export { parseTolerant, type Tolerated } from './tolerant';
@@ -271,6 +306,8 @@ export function createApiClient(opts: ApiClientOptions) {
       history: (before?: string) =>
         call('GET', routes.encounterHistory() + (before ? `?before=${encodeURIComponent(before)}` : ''), EncounterHistoryZ),
       wave: (userId: string) => call('POST', routes.wave(), OkZ, { userId }),
+      /** « Pas cette fois » (builds « Plans ») : écartée des présentations du jour et de la personne du jour. */
+      skip: (userId: string) => call('POST', routes.encounterSkip(), OkZ, { userId }),
       accept: (id: string) => call('POST', routes.encounterAccept(id), LinkZ),
       decline: (id: string) => call('POST', routes.encounterDecline(id), OkZ),
     },
@@ -398,6 +435,53 @@ export function createApiClient(opts: ApiClientOptions) {
      * Groupes (spéc §26) : libres (un chat) ou d'habitude (série, vies, état du jour de chacun, jokers). Aucune IA ne
      * lit un groupe. Le temps réel (`group_messages`, membres seulement) sert à rafraîchir `messages`.
      */
+    /**
+     * Plans (docs/adr/0001-plans.md) : le Quartier, mes plans, la fiche, poser, « J’en suis » (idempotent), « Me
+     * retirer », annuler, le chat du plan, le lendemain, les lieux de la liste, les cinq questions, la page publique.
+     */
+    plans: {
+      home: (query: PlansQuery = {}) => call('GET', plansRoutes.plans() + queryString(query), PlansHomeZ),
+      mine: () => call('GET', plansRoutes.plansMine(), MyPlansZ),
+      get: (id: string) => call('GET', plansRoutes.plan(id), PlanDetailZ),
+      /** D10 · Ouvrir un lien partagé (`/p/<code>`) : l'identifiant du plan s'il est visible pour moi (sinon introuvable). */
+      byCode: (code: string) => call('GET', plansRoutes.planByCode(code), PlanByCodeZ),
+      pose: (body: PosePlanBody) => call('POST', plansRoutes.plans(), PlanDetailZ, body),
+      join: (id: string) => call('POST', plansRoutes.planJoin(id), PlanDetailZ),
+      leave: (id: string) => call('POST', plansRoutes.planLeave(id), PlanDetailZ),
+      cancel: (id: string) => call('POST', plansRoutes.planCancel(id), PlanDetailZ),
+      /** Par pages : passer le `nextBefore` de la page précédente. */
+      messages: (id: string, before?: string) => call('GET', plansRoutes.planMessages(id) + (before ? `?before=${encodeURIComponent(before)}` : ''), PlanMessagesZ),
+      /** `clientId` : clé d'idempotence (envoi optimiste) ; un réessai avec la même clé n'écrit pas deux fois. */
+      send: (id: string, body: string, clientId?: string) => call('POST', plansRoutes.planMessages(id), PlanMessageZ, clientId ? { body, clientId } : { body }),
+      read: (id: string) => call('POST', plansRoutes.planRead(id), OkZ),
+      /** Bloquer quelqu'un d'une tablée par la clé de sa place (`PlanSeat.key`) ; son identité n'est jamais rendue. */
+      block: (id: string, seatKey: string) => call('POST', plansRoutes.planBlock(id), OkZ, { seatKey }),
+      /** Mes souvenirs (plans vécus). */
+      souvenirs: () => call('GET', plansRoutes.planSouvenirs(), PlanSouvenirsZ),
+      /** « Le mois du quartier » (`recap` nul sous 20 plans). */
+      recap: (month?: string) => call('GET', plansRoutes.planRecap() + (month ? `?month=${encodeURIComponent(month)}` : ''), PlanRecapResultZ),
+      after: (id: string) => call('GET', plansRoutes.planAfter(id), PlanAfterZ),
+      answerAfter: (id: string, body: PlanAfterBody) => call('POST', plansRoutes.planAfter(id), PlanAfterZ, body),
+      places: (query: PlacesQuery = {}) => call('GET', plansRoutes.places() + queryString(query), PlacesZ),
+      /** « Proposer un lieu » (toujours relu par l'équipe avant d'être proposé). */
+      proposePlace: (body: PlaceProposalBody) => call('POST', plansRoutes.placeProposals(), PlaceProposalZ, body),
+      tastes: () => call('GET', plansRoutes.tastes(), TastesZ),
+      answerTastes: (body: TastesBody) => call('POST', plansRoutes.tastes(), TastesZ, body),
+      /** Public : la page web d'un plan partagé (ni visage, ni prénom, ni lieu). */
+      publicPlan: (code: string) => call('GET', plansRoutes.publicPlan(code), PublicPlanZ),
+      /** D8 · Aperçu public avant la connexion : `city`, ou `latitude`/`longitude` (jamais gardés). */
+      preview: (query: PlansPreviewQuery = {}) =>
+        call('GET', plansRoutes.plansPreview() + queryString({ city: query.city, latitude: query.latitude?.toString(), longitude: query.longitude?.toString() }), PlansPreviewZ),
+    },
+    /** La séance du jour commune (la même pour tout le monde) et ses réponses (idempotent). */
+    seance: {
+      get: () => call('GET', seanceRoutes.seance(), DailySeanceZ),
+      answer: (body: SeanceAnswersBody) => call('POST', seanceRoutes.seanceAnswers(), SeanceResultZ, body),
+      /** Moi › « Ce que Nino sait de toi ». */
+      known: () => call('GET', seanceRoutes.meKnown(), MeKnownZ),
+      /** « Repartir de zéro ». */
+      forget: () => call('DELETE', seanceRoutes.meKnown(), MeKnownZ),
+    },
     groups: {
       list: () => call('GET', groupRoutes.groups(), GroupsZ),
       create: (body: CreateGroupBody) => call('POST', groupRoutes.groups(), GroupDetailZ, body),

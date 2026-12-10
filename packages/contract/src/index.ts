@@ -31,6 +31,7 @@ import { OnboardHabitZ, SharedHabitsZ } from './v7/rituels';
 import { AttributionZ } from './v7/croissance';
 import { SeasonalCollectionZ } from './v7/billing';
 import { SessionSparksZ } from './v7/progression';
+import { LinkOriginPlanZ, MePlansZ, TastesAnswersZ } from './v7/plans';
 import {
   CheminEmptyZ,
   CheminKnowsZ,
@@ -194,6 +195,8 @@ export const MeZ = z.object({
   pet: PetZ,
   /** Réglage « Montrer mes habitudes » (spéc §25, activé par défaut) ; absent des réponses des anciennes API. */
   showHabits: z.boolean().optional(),
+  /** Plans (ADR 0001) : photo, « Tu es », cinq questions, limites ; absent des anciennes API et pour les anciennes builds. */
+  plans: MePlansZ.optional(),
 });
 export type Me = z.infer<typeof MeZ>;
 
@@ -215,6 +218,8 @@ export const OnboardBody = z.object({
   ...OnboardIdentityFields,
   /** Étape « Tes habitudes » (spéc §25) : 2 au plus, « Plus tard » envoie une liste vide. */
   habits: z.array(OnboardHabitZ).max(2).default([]),
+  /** Plans (ADR 0001) : réponses aux cinq questions de l'inscription. */
+  tastes: TastesAnswersZ.optional(),
 });
 export type OnboardBody = z.infer<typeof OnboardBody>;
 /** Ce que l'app envoie (les champs à valeur par défaut sont facultatifs). */
@@ -312,6 +317,8 @@ export const LinkZ = z.object({
   createdAt: Iso,
   /** Habitudes tenues tous les deux (onglet « Le lien ») : seulement dans `GET /v1/links/:id`. */
   sharedHabits: SharedHabitsZ.optional(),
+  /** Plans (ADR 0001) : lien né d'un plan (« Rencontrés au plan de jeudi ») ; absent sinon et des anciennes API. */
+  originPlan: LinkOriginPlanZ.optional(),
 });
 export type Link = z.infer<typeof LinkZ>;
 
@@ -565,7 +572,14 @@ export type WordsBody = z.infer<typeof WordsBody>;
 
 // ── Sécurité ───────────────────────────────────────────────────────────────
 export const BlockBody = z.object({ userId: Uuid });
-export const BlockedZ = z.object({ userId: Uuid, displayName: z.string() });
+export const BlockedZ = z.object({
+  /** La personne ; pour un blocage fait depuis une tablée (`kind: 'plan'`) : une référence opaque, à passer pour débloquer. */
+  userId: Uuid,
+  /** Prénom ; depuis une tablée : « Une personne du plan « … » · 9 déc. » (ni prénom ni visage). */
+  displayName: z.string(),
+  /** `plan` : bloqué depuis une tablée, sans que son identité ait été révélée. Absent : une personne connue. */
+  kind: z.enum(['person', 'plan']).optional(),
+});
 export type Blocked = z.infer<typeof BlockedZ>;
 export const REPORT_REASONS = [
   'harcelement',
@@ -573,12 +587,28 @@ export const REPORT_REASONS = [
   'faux_profil',
   'mineur',
   'autre',
+  /** Plans (ADR 0001 §5) : « Le titre pose problème ». */
+  'titre',
+  /** Plans : « Le lieu n’est pas public ». */
+  'lieu_non_public',
+  /** Plans (ADR §9) : « Ce n’est pas la personne de la photo ». */
+  'pas_la_photo',
 ] as const;
 export const ReportBody = z.object({
-  userId: Uuid,
+  /**
+   * Personne signalée. Facultative avec `planId` : sans elle, le serveur vise qui pose le plan, ou la place `seatKey`
+   * (personne d'une tablée floue, sans que son identité soit révélée).
+   */
+  userId: Uuid.optional(),
+  /** Plans : clé opaque d'une place (`PlanSeatZ.key`, propre à ce plan), à la place de `userId`. */
+  seatKey: z.string().min(8).max(40).optional(),
   linkId: Uuid.optional(),
   /** Message signalé (dans `linkId`) : la modération voit ce message et son contexte immédiat, rien d'autre. */
   messageId: Uuid.optional(),
+  /** Plans (ADR 0001) : plan signalé (`userId` = qui pose, ou la personne visée de la tablée). */
+  planId: Uuid.optional(),
+  /** Plans : message signalé dans le chat du plan (son extrait est gardé, même après l'effacement de midi). */
+  planMessageId: Uuid.optional(),
   reason: z.enum(REPORT_REASONS),
   details: z.string().trim().max(1000).optional(),
 });
@@ -610,6 +640,26 @@ export const ERROR_CODES = [
   'wave_limit',
   /** Build de l'app trop ancien (sous `minSupportedBuild`) : HTTP 426, l'app affiche « Mets à jour Minimoa ». */
   'app_update_required',
+  /** Plans (ADR 0001) : titre refusé par le filtre (écran `titre-refuse`, le texte n'est jamais répété). */
+  'title_refused',
+  /** Plans : plan posé de la semaine (ou du jour avec Minimoa+) déjà utilisé (écran `limite`). */
+  'plan_limit',
+  /** Plans : lieu absent de la liste (pas `listed`, ou hors de la ville). */
+  'place_unlisted',
+  /** Plans : heure hors des fenêtres, ou moins de 90 min d'avance. */
+  'plan_too_late',
+  /** Plans : photo prise sur le moment pas encore contrôlée (ni poser, ni s'asseoir). */
+  'photo_required',
+  /** Plans : tablée pleine (écran `complet`). */
+  'plan_full',
+  /** Plans : 2 plans ce jour-là, ou un autre plan à moins de 2 h. */
+  'join_limit',
+  /** Plans : chat du plan effacé (lendemain midi) ou fermé pour cette place. */
+  'plan_chat_closed',
+  /** Plans : profil incomplet (« Tu es » ou les 5 questions pas encore faits) : ni poser, ni s'asseoir. */
+  'profile_incomplete',
+  /** Plans (ADR §9, `V7-Verif` état `refus`) : photo prise sur le moment inutilisable (pas un visage entier, illisible). */
+  'selfie_retry',
   'internal',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -657,6 +707,8 @@ export const routes = {
   encounters: () => `${API_PREFIX}/encounters`,
   encounterHistory: () => `${API_PREFIX}/encounters/history`,
   wave: () => `${API_PREFIX}/encounters/wave`,
+  /** POST (`WaveBody`, builds « Plans ») : « Pas cette fois », la personne sort des présentations du jour, sans rien dire. */
+  encounterSkip: () => `${API_PREFIX}/encounters/skip`,
   encounterAccept: (id: string) => `${API_PREFIX}/encounters/${id}/accept`,
   encounterDecline: (id: string) => `${API_PREFIX}/encounters/${id}/decline`,
   invite: (code: string) => `${API_PREFIX}/invites/${code}`,
@@ -681,3 +733,5 @@ export * from './v7/quiz';
 export * from './v7/app';
 export * from './v7/chemin';
 export * from './v7/progression';
+export * from './v7/plans';
+export * from './v7/seance';

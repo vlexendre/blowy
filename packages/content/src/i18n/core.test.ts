@@ -5,6 +5,7 @@ import {
   defineMessages,
   formatDate,
   formatPrice,
+  hasCents,
   localeFromAcceptLanguage,
   pickLocale,
   plural,
@@ -91,6 +92,12 @@ describe('formats', () => {
   it('prix et dates', () => {
     expect(formatPrice('fr', 499, 'EUR').replace(/\s/g, ' ')).toBe('4,99 €');
     expect(formatPrice('en', 499, 'EUR')).toBe('€4.99');
+    // Montant rond : « 5 € » ; à côté d'un prix à centimes, « 5,00 € » (keepCents).
+    expect(formatPrice('fr', 500, 'EUR').replace(/\s/g, ' ')).toBe('5 €');
+    expect(formatPrice('fr', 500, 'EUR', null, { keepCents: true }).replace(/\s/g, ' ')).toBe('5,00 €');
+    expect(formatPrice('en', 500, 'EUR', null, { keepCents: true })).toBe('€5.00');
+    expect(hasCents(5999)).toBe(true);
+    expect(hasCents(500)).toBe(false);
     expect(formatDate('fr', '2026-11-22T12:00:00Z')).toBe('22 novembre');
     // Anglais américain (orthographe US) : dates à l'américaine, même sur un téléphone britannique.
     expect(formatDate('en', '2026-11-22T12:00:00Z')).toBe('November 22');

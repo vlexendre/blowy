@@ -3,12 +3,46 @@
  * avantages, frise de l'essai, mentions, nombre de personnes compatibles) viennent de l'API dans la langue de l'app ;
  * ici, seulement ce que l'app compose elle-même. Un prix n'est jamais écrit dans une phrase : il arrive mis en forme.
  */
+
 import { messages } from './runtime';
 
 export const plus = messages({
   fr: {
     brand: 'minimoa',
     /** Grand titre bénéfice (le composant le met en capitales) : ce que la personne vient d'essayer de faire. */
+    /** Feuille des builds « Plans » (V7-Plus). */
+    plansHeadline: 'Ce soir, tu choisis ta table.',
+    /**
+     * Avantage « visages » écrit par l'app, au plus près de ce que rend le serveur (`Audience.tableFace`) : nets pour
+     * Minimoa+ seulement aux places confirmées ; places en attente et place de qui pose restent floues.
+     */
+    planFaces: {
+      title: 'Les visages des places confirmées',
+      text: 'Nets avant d’avoir ta place, sauf qui pose.',
+    },
+    /** Feuille V7-Plus : avantages (titre, ligne grise), offres, renouvellement (App Store 3.1.2). */
+    plans: {
+      title: 'MINIMOA+',
+      perks: {
+        plan_faces: ['Les visages des places confirmées', 'Nets avant d’avoir ta place, sauf qui pose.'],
+        plans_daily: ['Pose un plan chaque jour', 'Au lieu d’un par semaine.'],
+        other_cities: ['Des plans dans quatre autres villes', 'Ta ville reste gratuite.'],
+      },
+      yearly: 'Par an',
+      monthly: 'Par mois',
+      perMonth: (p: string) => `soit ${p} par mois`,
+      billedMonthly: 'Facturé chaque mois',
+      badge: (percent: number) => `-${percent} % sur l’année`,
+      renewal: {
+        year: (p: string) => `${p} par an`,
+        month: (p: string) => `${p} par mois`,
+      },
+      renewalRest: ', payé aujourd’hui. Renouvellement automatique, annulable à tout moment.',
+      subscribe: 'S’abonner',
+      free: 'Rejoindre un plan reste gratuit.',
+      restore: 'Restaurer',
+      offerA11y: (name: string, price: string, line: string, badge: string | null) => [name, price, line, badge].filter(Boolean).join(', '),
+    },
     headline: {
       generic: (pet: string) => `${pet} te présente\nplus de monde.`,
       onboarding: (pet: string) => `${pet} te présente\nplus de monde.`,
@@ -117,6 +151,30 @@ export const plus = messages({
     morePerks: (n: number) => `Et ${n} de plus`,
   } as const,
   en: {
+    plansHeadline: 'Tonight, you pick your table.',
+    planFaces: { title: 'Faces of confirmed seats', text: 'Clear before you have a seat, except the host.' },
+    plans: {
+      title: 'MINIMOA+',
+      perks: {
+        plan_faces: ['Faces of confirmed seats', 'Clear before you have a seat, except the host.'],
+        plans_daily: ['Post a plan every day', 'Instead of one a week.'],
+        other_cities: ['Plans in four other cities', 'Your city stays free.'],
+      },
+      yearly: 'Yearly',
+      monthly: 'Monthly',
+      perMonth: (p: string) => `that’s ${p} a month`,
+      billedMonthly: 'Billed every month',
+      badge: (percent: number) => `-${percent}% for the year`,
+      renewal: {
+        year: (p: string) => `${p} a year`,
+        month: (p: string) => `${p} a month`,
+      },
+      renewalRest: ', paid today. Renews automatically, cancel anytime.',
+      subscribe: 'Subscribe',
+      free: 'Joining a plan stays free.',
+      restore: 'Restore',
+      offerA11y: (name: string, price: string, line: string, badge: string | null) => [name, price, line, badge].filter(Boolean).join(', '),
+    },
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} introduces you\nto more people.`,
@@ -213,6 +271,30 @@ export const plus = messages({
     morePerks: (n: number) => `And ${n} more`,
   },
   es: {
+    plansHeadline: 'Esta noche, eliges tu mesa.',
+    planFaces: { title: 'Las caras de las plazas confirmadas', text: 'Nítidas antes de tener tu plaza, salvo quien lo propone.' },
+    plans: {
+      title: 'MINIMOA+',
+      perks: {
+        plan_faces: ['Las caras de las plazas confirmadas', 'Nítidas antes de tener tu plaza, salvo quien lo propone.'],
+        plans_daily: ['Propón un plan cada día', 'En vez de uno por semana.'],
+        other_cities: ['Planes en otras cuatro ciudades', 'Tu ciudad sigue siendo gratis.'],
+      },
+      yearly: 'Al año',
+      monthly: 'Al mes',
+      perMonth: (p: string) => `o sea ${p} al mes`,
+      billedMonthly: 'Se cobra cada mes',
+      badge: (percent: number) => `-${percent} % en el año`,
+      renewal: {
+        year: (p: string) => `${p} al año`,
+        month: (p: string) => `${p} al mes`,
+      },
+      renewalRest: ', pagado hoy. Renovación automática, cancelable en cualquier momento.',
+      subscribe: 'Suscribirme',
+      free: 'Unirse a un plan sigue siendo gratis.',
+      restore: 'Restaurar',
+      offerA11y: (name: string, price: string, line: string, badge: string | null) => [name, price, line, badge].filter(Boolean).join(', '),
+    },
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} te presenta\na más gente.`,
@@ -309,6 +391,30 @@ export const plus = messages({
     morePerks: (n: number) => `Y ${n} más`,
   },
   pt: {
+    plansHeadline: 'Hoje à noite, você escolhe sua mesa.',
+    planFaces: { title: 'Os rostos das vagas confirmadas', text: 'Nítidos antes de você ter sua vaga, exceto quem propõe.' },
+    plans: {
+      title: 'MINIMOA+',
+      perks: {
+        plan_faces: ['Os rostos das vagas confirmadas', 'Nítidos antes de você ter sua vaga, exceto quem propõe.'],
+        plans_daily: ['Proponha um plano por dia', 'Em vez de um por semana.'],
+        other_cities: ['Planos em outras quatro cidades', 'Sua cidade continua grátis.'],
+      },
+      yearly: 'Por ano',
+      monthly: 'Por mês',
+      perMonth: (p: string) => `ou seja, ${p} por mês`,
+      billedMonthly: 'Cobrado todo mês',
+      badge: (percent: number) => `-${percent}% no ano`,
+      renewal: {
+        year: (p: string) => `${p} por ano`,
+        month: (p: string) => `${p} por mês`,
+      },
+      renewalRest: ', pago hoje. Renovação automática, cancele quando quiser.',
+      subscribe: 'Assinar',
+      free: 'Entrar num plano continua grátis.',
+      restore: 'Restaurar',
+      offerA11y: (name: string, price: string, line: string, badge: string | null) => [name, price, line, badge].filter(Boolean).join(', '),
+    },
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} te apresenta\nmais gente.`,
@@ -405,6 +511,30 @@ export const plus = messages({
     morePerks: (n: number) => `E mais ${n}`,
   },
   nl: {
+    plansHeadline: 'Vanavond kies jij je tafel.',
+    planFaces: { title: 'Gezichten van bevestigde plekken', text: 'Scherp voordat je een plek hebt, behalve wie het plant.' },
+    plans: {
+      title: 'MINIMOA+',
+      perks: {
+        plan_faces: ['Gezichten van bevestigde plekken', 'Scherp voordat je een plek hebt, behalve wie het plant.'],
+        plans_daily: ['Elke dag een plan plaatsen', 'In plaats van één per week.'],
+        other_cities: ['Plannen in vier andere steden', 'Je eigen stad blijft gratis.'],
+      },
+      yearly: 'Per jaar',
+      monthly: 'Per maand',
+      perMonth: (p: string) => `dus ${p} per maand`,
+      billedMonthly: 'Elke maand gefactureerd',
+      badge: (percent: number) => `-${percent}% per jaar`,
+      renewal: {
+        year: (p: string) => `${p} per jaar`,
+        month: (p: string) => `${p} per maand`,
+      },
+      renewalRest: ', vandaag betaald. Wordt automatisch verlengd, altijd opzegbaar.',
+      subscribe: 'Abonneren',
+      free: 'Meedoen aan een plan blijft gratis.',
+      restore: 'Herstellen',
+      offerA11y: (name: string, price: string, line: string, badge: string | null) => [name, price, line, badge].filter(Boolean).join(', '),
+    },
     brand: 'minimoa',
     headline: {
       generic: (pet: string) => `${pet} stelt je aan\nmeer mensen voor.`,

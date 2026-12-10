@@ -33,9 +33,15 @@ export function setForegroundHandler(isOpen: (data: unknown) => boolean = () => 
 export const MUTE_CATEGORY = 'minimoa_mute';
 export const MUTE_ACTION = 'mute';
 
+/** Catégorie des notifications des plans (`minimoa_mute_plan`) : « Ne plus recevoir » coupe les plans (ou leur chat). */
+export const MUTE_PLAN_CATEGORY = 'minimoa_mute_plan';
+
 export async function registerMuteCategory(buttonTitle: string): Promise<void> {
   try {
     await Notifications.setNotificationCategoryAsync(MUTE_CATEGORY, [
+      { identifier: MUTE_ACTION, buttonTitle, options: { opensAppToForeground: true, isDestructive: true } },
+    ]);
+    await Notifications.setNotificationCategoryAsync(MUTE_PLAN_CATEGORY, [
       { identifier: MUTE_ACTION, buttonTitle, options: { opensAppToForeground: true, isDestructive: true } },
     ]);
   } catch {

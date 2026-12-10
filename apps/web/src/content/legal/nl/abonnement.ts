@@ -9,7 +9,7 @@ export const abonnement: LegalPage = {
   summary: {
     title: 'In het kort',
     items: [
-      '**€ 59,99 per jaar** (oftewel € 4,99 per maand), **€ 14,99 per maand** of **€ 2,99 per week**. Geen gratis proefperiode: je betaalt bij aankoop.',
+      '**€ 59,99 per jaar** (oftewel € 5,00 per maand), **€ 14,99 per maand** of **€ 2,99 per week**. Geen gratis proefperiode: je betaalt bij aankoop.',
       'Het abonnement **wordt automatisch verlengd** zolang je het niet opzegt.',
       'Minimoa+ koop je op iPhone: **Apple** factureert je, en je zegt op in de instellingen van je iPhone.',
       'De app of je account verwijderen **zegt het abonnement niet op**.',
@@ -36,7 +36,7 @@ export const abonnement: LegalPage = {
       table: {
         head: ['Abonnement', 'Prijs', 'Gratis proefperiode'],
         rows: [
-          ['Jaarlijks', '€ 59,99 per jaar, oftewel € 4,99 per maand', 'Geen proefperiode'],
+          ['Jaarlijks', '€ 59,99 per jaar, oftewel € 5,00 per maand', 'Geen proefperiode'],
           ['Maandelijks', '€ 14,99 per maand', 'Geen proefperiode'],
           ['Wekelijks', '€ 2,99 per week', 'Geen proefperiode'],
         ],

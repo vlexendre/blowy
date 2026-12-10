@@ -87,7 +87,8 @@ function Prep() {
   };
   const tick = usePrepTicker({ succeeded: onboard.isSuccess, failed });
   useEffect(() => {
-    if (tick.finished) router.replace('/(onboarding)/pret');
+    // Compte créé : les notifications (un seul « Continuer »), la photo prise sur le moment, puis « Retrouver Nino ».
+    if (tick.finished) router.replace({ pathname: '/pet/notifications', params: { then: 'verif' } });
   }, [tick.finished]);
 
   if (tooYoung) {

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { fadeTo, springs, useReducedMotion } from '../lib/motion';
-import { color, extra, motion, radius } from '../theme';
+import { color, extra, motion, radius, themed } from '../theme';
 
 export interface RadioProps {
   selected: boolean;
@@ -35,10 +35,10 @@ export function Radio({ selected }: RadioProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   ring: { width: 22, height: 22, borderRadius: radius.pill, borderWidth: 2, borderColor: extra.radioOff, alignItems: 'center', justifyContent: 'center' },
   // Anneau jaune posé sur l'anneau éteint (même bord), pour le fondu.
   ringOn: { margin: -2, borderRadius: radius.pill, borderWidth: 2, borderColor: color.accent },
   // `radial-gradient(circle, #FFB800 0 45%, transparent 50%)` sur 18 pt intérieurs : ≈ 11 pt.
   dot: { width: 11, height: 11, borderRadius: radius.pill, backgroundColor: color.accent },
-});
+}));

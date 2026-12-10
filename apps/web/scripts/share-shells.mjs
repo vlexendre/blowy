@@ -6,7 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 
 const dist = new URL('../dist/', import.meta.url);
 mkdirSync(new URL('_lien/', dist), { recursive: true });
-const sources = { m: 'm', i: 'i', g: 'g', c: 'c', r: 'r', l: 'l', quiz: 'lien/quiz', quartier: 'lien/quartier' };
+const sources = { m: 'm', i: 'i', g: 'g', c: 'c', r: 'r', l: 'l', p: 'p', quiz: 'lien/quiz', quartier: 'lien/quartier' };
 for (const [x, dir] of Object.entries(sources)) {
   const src = new URL(`${dir}/index.html`, dist);
   if (!existsSync(src)) throw new Error(`page manquante : dist/${dir}/index.html`);

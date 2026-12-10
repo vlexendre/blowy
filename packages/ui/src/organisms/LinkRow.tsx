@@ -6,12 +6,12 @@ import { Badge } from '../atoms/Badge';
 import { Chip } from '../atoms/Chip';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
-import { AvatarPair } from '../molecules/AvatarPair';
+import { Avatar } from '../atoms/Avatar';
 import { LevelPill } from '../molecules/LevelPill';
 import { LinkMoodIcon } from '../molecules/LinkMoodIcon';
 import { StreakPill } from '../molecules/StreakPill';
 import { layout } from '../lib/styles';
-import { color, extra, space, speciesColor, veil } from '../theme';
+import { color, extra, radius, space, theme, veil, themed } from '../theme';
 import type { LinkLook } from '../types';
 
 export interface LinkRowProps {
@@ -20,9 +20,11 @@ export interface LinkRowProps {
   /** Heure ou jour du dernier message, déjà formaté (« 21:04 », « hier »). */
   timeLabel?: string;
   /** Texte de la pastille de niveau (« niv. 3 »). */
-  levelLabel: string;
+  /** Puce de niveau (V6) ; absente en V7-Chats. */
+  levelLabel?: string;
   /** Préfixe coloré de l'aperçu (« nino : »). */
   previewAuthor?: string;
+  /** Ignoré en V7 : l'auteur s'écrit à l'encre (contraste). Gardé pour les anciens appels. */
   previewAuthorColor?: string;
   /** Aperçu quand aucun message n'existe encore. */
   emptyPreview?: string;
@@ -54,7 +56,6 @@ export const LinkRow = memo(function LinkRow({
   timeLabel,
   levelLabel,
   previewAuthor,
-  previewAuthorColor,
   emptyPreview,
   mood,
   newLabel,
@@ -72,7 +73,7 @@ export const LinkRow = memo(function LinkRow({
   const preview = link.lastMessage?.preview ?? emptyPreview ?? '';
   const a11y =
     accessibilityLabel ??
-    [other.displayName, preview, timeLabel, mood?.label, turnLabel, levelLabel].filter(Boolean).join(', ');
+    [other.displayName, newLabel, preview, timeLabel, mood?.label, turnLabel, noteLabel, levelLabel].filter(Boolean).join(', ');
   return (
     <Pressable
       onPress={onPress}
@@ -80,13 +81,10 @@ export const LinkRow = memo(function LinkRow({
       scaleTo={0.98}
       dimTo={0.85}
       accessibilityLabel={a11y}
-      style={[layout.row, styles.row]}
+      style={[layout.row, styles.row, highlight ? [styles.lilac, { backgroundColor: theme.pastel.lilas }] : null]}
     >
-      <AvatarPair
-        size={42}
-        first={{ pet: myPet, hidden: true }}
-        second={{ pet: other.pet, uri: other.avatarUrl, face: other.face, name: other.displayName }}
-      />
+      {/* Un seul portrait de 56 pt (V7-Chats) : la personne, son minimoa en médaillon si son visage est flou. */}
+      <Avatar size={56} uri={other.avatarUrl} face={other.face} pet={other.pet} name={other.displayName} />
       <View style={[layout.grow, styles.body]}>
         <View style={[layout.row, layout.gapSm]}>
           <Text variant="bodyHeavy" size={17} numberOfLines={1} style={layout.shrink}>
@@ -103,20 +101,26 @@ export const LinkRow = memo(function LinkRow({
           <Text
             variant={unread ? 'bodyBold' : 'body'}
             size={14}
-            numberOfLines={1}
+            numberOfLines={2}
             color={unread ? color.white : extra.preview}
             style={layout.grow}
           >
             {previewAuthor ? (
-              <Text variant="bodyBold" size={14} color={previewAuthorColor ?? speciesColor[myPet.species]}>
+              <Text variant="bodyBold" size={14} color={color.white}>
                 {previewAuthor}
               </Text>
             ) : null}
             {/* L'espace ouvre la suite plutôt que de finir le nom en couleur (voir `lib/runs`). */}
             {previewAuthor ? ` ${preview}` : preview}
           </Text>
-          <Badge count={unread} />
+          <Badge count={unread} tone="accent" />
         </View>
+        {/* « Rencontrés grâce à Nino », « Rencontrés au plan de jeudi » : une ligne grise (V7-Chats). */}
+        {noteLabel ? (
+          <Text size={14} muted numberOfLines={1}>
+            {noteLabel}
+          </Text>
+        ) : null}
         {mood ? (
           <View style={[layout.row, styles.mood]}>
             <LinkMoodIcon warmth={mood.warmth} size={15} color={extra.preview} />
@@ -126,17 +130,19 @@ export const LinkRow = memo(function LinkRow({
           </View>
         ) : null}
         <View style={[layout.row, layout.gapSm, styles.meta]}>
-          <LevelPill label={levelLabel} tone={(highlight ?? unread > 0) ? 'accent' : 'glass'} size="sm" />
+          {levelLabel ? <LevelPill label={levelLabel} tone={(highlight ?? unread > 0) ? 'accent' : 'glass'} size="sm" /> : null}
           {streak > 0 && streakUnit ? <StreakPill count={streak} label={streakUnit} style={styles.streak} /> : null}
-          {turnLabel ? <Chip label={turnLabel} tone="orange" size="sm" /> : null}
-          {noteLabel ? <Chip label={noteLabel} size="sm" /> : null}
+          {/* « À toi » : pastille d’encre (blanche en sombre). */}
+          {turnLabel ? <Chip label={turnLabel} tone="accent" size="sm" /> : null}
+
         </View>
       </View>
     </Pressable>
   );
 });
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
+  lilac: { borderRadius: radius.card, marginHorizontal: -10, paddingHorizontal: 10, borderBottomWidth: 0 },
   row: {
     gap: space.md,
     paddingVertical: space.md - 1,
@@ -152,4 +158,4 @@ const styles = StyleSheet.create({
   meta: { marginTop: 2, flexWrap: 'wrap', rowGap: space.xs },
   // Même hauteur que les autres pastilles de la ligne.
   streak: { height: 24, paddingHorizontal: space.sm },
-});
+}));

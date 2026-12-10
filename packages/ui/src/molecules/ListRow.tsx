@@ -6,7 +6,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { Toggle } from '../atoms/Toggle';
 import { layout } from '../lib/styles';
-import { color, density, extra, size, space, veil } from '../theme';
+import { color, density, extra, size, space, veil, themed } from '../theme';
 
 export interface ListRowProps {
   title: string;
@@ -79,9 +79,9 @@ export function ListRow({
   return <View style={s}>{body}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   base: { minHeight: density.listRow, paddingVertical: space.sm, gap: space.md },
   subtitle: { marginTop: 1, lineHeight: 18 },
   divider: { borderBottomWidth: size.border, borderBottomColor: veil.hairline },
   disabled: { opacity: 0.5 },
-});
+}));

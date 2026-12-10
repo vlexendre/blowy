@@ -5,7 +5,6 @@
  * « Faire ma séance du jour ». Tout vient de `GET /v1/chemin` (`streak`). Un jour manqué est dit simplement.
  */
 import { itemLabel } from '@/locales/content';
-import { color } from '@blowy/tokens';
 import {
   Banner,
   Button,
@@ -22,6 +21,7 @@ import {
   Text,
   TipRow,
   Title,
+  color,
 } from '@blowy/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -119,7 +119,7 @@ export default function StreakScreen() {
           <StreakHeadline
             title={[
               { text: `${t.count(s.current).toUpperCase()} ` },
-              { text: t.countDim.toUpperCase(), color: color.orange },
+              { text: t.countDim.toUpperCase(), color: color.link },
             ]}
             line={isRecord && s.current > 1 ? days.record : s.best > s.current ? t.record(s.best) : t.line}
             low={!s.doneToday}

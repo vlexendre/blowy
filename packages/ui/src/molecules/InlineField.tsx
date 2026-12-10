@@ -4,7 +4,7 @@ import { type StyleProp, StyleSheet, TextInput, type TextInputProps, View, type 
 import { FocusRing } from '../atoms/FocusRing';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
-import { color, size, space, type, veil } from '../theme';
+import { color, size, space, type, veil, themed } from '../theme';
 import { useUiStrings } from '../lib/strings';
 
 export interface InlineFieldProps extends Omit<TextInputProps, 'style'> {
@@ -80,7 +80,7 @@ export function InlineField({ label, error, style, editable = true, onFocus, onB
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { gap: space.xs + 2 },
   box: {
     backgroundColor: color.card,
@@ -93,4 +93,4 @@ const styles = StyleSheet.create({
   label: { fontFamily: type.bodyHeavy.fontFamily, letterSpacing: 11 * 0.1 },
   input: { color: color.white, padding: 0, margin: 0, outlineWidth: 0, outlineStyle: 'solid' },
   error: { paddingHorizontal: space.xs + 2 },
-});
+}));

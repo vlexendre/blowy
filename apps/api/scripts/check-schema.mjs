@@ -7,9 +7,13 @@
  * 2. compare chaque table et chaque colonne avec `src/persistence/database.types.ts` (présence, type, null,
  *    colonnes facultatives à l'insertion) et les fonctions appelées par l'API ;
  * 3. vérifie la RLS : activée sur chaque table, seules politiques permises (lecture des liens et des messages par
- *    leurs membres, des messages d'un groupe par ses membres, règle 1 de docs/ARCHITECTURE.md), temps réel limité à
- *    `messages`, `links` et `group_messages`, aucune fonction
- *    exécutable par anon / authenticated, et un essai réel de la politique des messages (garde-fou privé).
+ *    leurs membres, des messages d'un groupe par ses membres, de ses places à un plan et des messages d'un plan par
+ *    ses places confirmées, règle 1 de docs/ARCHITECTURE.md), temps réel limité à `messages`, `links`,
+ *    `group_messages`, `plan_messages` et `plan_seats`, aucune fonction
+ *    exécutable par anon / authenticated, et un essai réel de la politique des messages (garde-fou privé) ;
+ * 4. temps réel : chaque table diffusée a pour seule clé primaire un `id` opaque (un DELETE est diffusé avec sa clé
+ *    primaire sans RLS) ; `plan_seats` garde une place par personne et par plan ; `plan_seat_take` réserve la place
+ *    host à qui pose et fixe son search_path.
  *
  * Usage (depuis apps/api) : PGHOST=/chemin/socket PGPORT=5432 PGUSER=postgres node scripts/check-schema.mjs
  * Variables : PGHOST, PGPORT, PGUSER (psql), SCHEMA_CHECK_DB (défaut blowy_schema_check, recréée à chaque fois).
@@ -191,6 +195,9 @@ const ALLOWED_POLICIES = new Map([
   // Groupes (20261117120000_groupes) : même modèle que les liens.
   ['group_members', 'membres : lire leurs adhésions'],
   ['group_messages', 'membres : lire les messages de leurs groupes'],
+  // Plans (20261208100000_plans, ADR 0001 §3) : ses propres places, les messages d'un plan où sa place est confirmée.
+  ['plan_seats', 'soi : lire ses places'],
+  ['plan_messages', 'places confirmées : lire les messages du plan'],
 ]);
 const policies = query(`select tablename, policyname, cmd, array_to_string(roles, ',') from pg_policies where schemaname = 'public'`);
 for (const [table, name, cmd, roles] of policies) {
@@ -199,7 +206,8 @@ for (const [table, name, cmd, roles] of policies) {
 }
 for (const [table, name] of ALLOWED_POLICIES) if (!policies.some((p) => p[0] === table && p[1] === name)) errors.push(`politique attendue absente : ${table} « ${name} »`);
 const realtime = query(`select tablename from pg_publication_tables where pubname = 'supabase_realtime' order by 1`).map((r) => r[0]);
-if (realtime.join(',') !== 'group_messages,links,messages') errors.push(`temps réel : ${realtime.join(', ') || 'aucune table'} (attendu : group_messages, links, messages)`);
+const REALTIME = 'group_messages,links,messages,plan_messages,plan_seats';
+if (realtime.join(',') !== REALTIME) errors.push(`temps réel : ${realtime.join(', ') || 'aucune table'} (attendu : ${REALTIME.replaceAll(',', ', ')})`);
 for (const [fn, role] of query(`
   select p.proname, r.rolname from pg_proc p join pg_namespace n on n.oid = p.pronamespace, (values ('anon'), ('authenticated')) as r(rolname)
   where n.nspname = 'public' and has_function_privilege(r.rolname, p.oid, 'EXECUTE') and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')`)) {
@@ -227,6 +235,13 @@ insert into public.groups (id, name, kind) values ('22222222-2222-4222-8222-2222
 insert into public.group_members (group_id, user_id, status) values
   ('22222222-2222-4222-8222-222222222222', '${A}', 'active'), ('22222222-2222-4222-8222-222222222222', '${B}', 'left');
 insert into public.group_messages (group_id, author_kind, author_id, kind, body) values ('22222222-2222-4222-8222-222222222222', 'user', '${A}', 'text', 'salut le groupe');
+insert into public.places (id, zone_id, city, name, kind, lat, lng, cell, source, status) values
+  ('33333333-3333-4333-8333-333333333333', 'paris-3', 'paris', 'Le Petit Zinc', 'bar', 48.86, 2.36, '488:23', 'team', 'listed');
+insert into public.plans (id, host_id, place_id, zone_id, cell, title, starts_at, local_day, capacity, min_table) values
+  ('44444444-4444-4444-8444-444444444444', '${A}', '33333333-3333-4333-8333-333333333333', 'paris-3', '488:23', 'Belote ce soir', now() + interval '1 day', current_date + 1, 6, 2);
+insert into public.plan_seats (plan_id, user_id, role, status, confirmed_at) values
+  ('44444444-4444-4444-8444-444444444444', '${A}', 'host', 'confirmed', now()), ('44444444-4444-4444-8444-444444444444', '${B}', 'guest', 'pending', null);
+insert into public.plan_messages (plan_id, author_kind, author_id, kind, body) values ('44444444-4444-4444-8444-444444444444', 'user', '${A}', 'text', 'à ce soir');
 `);
 const seen = (who, sql) => Number(psql(['-d', db, '-At', '-c', `begin; set local role authenticated; set local request.jwt.claim.sub = '${who}'; ${sql}; rollback;`]).trim().split('\n').filter(Boolean).at(-1));
 const checks = [
@@ -243,11 +258,57 @@ const checks = [
   [C, 'select count(*) from public.group_members', 0, 'C ne voit pas qui est dans le groupe'],
   [A, 'select count(*) from public.group_members', 1, 'A ne voit que sa propre adhésion'],
   [A, 'select count(*) from public.groups', 0, 'A ne lit pas les groupes en direct (API seulement)'],
+  [A, 'select count(*) from public.plan_messages', 1, 'A, place confirmée, voit le message du plan'],
+  [B, 'select count(*) from public.plan_messages', 0, 'B, place en attente, ne voit pas le chat du plan'],
+  [C, 'select count(*) from public.plan_messages', 0, 'C ne voit rien du plan'],
+  [B, 'select count(*) from public.plan_seats', 1, 'B ne voit que sa propre place'],
+  [C, 'select count(*) from public.plan_seats', 0, 'C ne voit pas qui est à la tablée'],
+  [A, 'select count(*) from public.plans', 0, 'A ne lit pas les plans en direct (API seulement)'],
+  [A, 'select count(*) from public.places', 0, 'A ne lit pas les lieux en direct (API seulement)'],
 ];
 for (const [who, sql, expected, label] of checks) {
   const got = seen(who, sql);
   if (got !== expected) errors.push(`RLS en vrai : ${label} — ${got} au lieu de ${expected}`);
 }
+
+// Temps réel : un DELETE est diffusé avec la clé primaire (identité de réplication par défaut) SANS passer par la RLS.
+// Chaque table diffusée doit donc avoir pour seule clé primaire un `id` opaque (jamais plan_id + user_id, qui dirait
+// à n'importe quel abonné qui était assis à quel plan), et garder l'identité de réplication par défaut.
+for (const table of realtime) {
+  const [[pk = '', identity = ''] = []] = query(`
+    select coalesce((select string_agg(a.attname, ',' order by a.attnum) from pg_index i
+      join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any (i.indkey)
+      where i.indrelid = c.oid and i.indisprimary), ''), c.relreplident
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname = '${table}'`);
+  if (pk !== 'id') errors.push(`temps réel : ${table} a pour clé primaire (${pk || 'aucune'}) ; attendu (id) seul, diffusé sans RLS à la suppression`);
+  if (identity !== 'd') errors.push(`temps réel : ${table} a une identité de réplication « ${identity} » ; attendu « d » (clé primaire seule)`);
+}
+// Une place par personne et par plan malgré la clé `id` ; la place host réservée à qui pose (`plan_seat_take`).
+const PLAN = '44444444-4444-4444-8444-444444444444';
+const dupSeat = (() => {
+  try {
+    psql(['-d', db, '-c', `insert into public.plan_seats (plan_id, user_id, role) values ('${PLAN}', '${B}', 'guest')`]);
+    return 'acceptée';
+  } catch {
+    return 'refusée';
+  }
+})();
+if (dupSeat !== 'refusée') errors.push(`plan_seats : une deuxième place pour la même personne au même plan est ${dupSeat} (unique (plan_id, user_id) attendu)`);
+const hostTake = (() => {
+  try {
+    // Plan sans place host encore : seule la fonction peut refuser (l'index plan_seats_one_host ne joue pas).
+    psql(['-d', db, '-c', `insert into public.plans (id, host_id, place_id, zone_id, cell, title, starts_at, local_day, capacity, min_table) values
+      ('55555555-5555-4555-8555-555555555555', '${A}', '33333333-3333-4333-8333-333333333333', 'paris-3', '488:23', 'Tarot', now() + interval '1 day', current_date + 1, 6, 2)`]);
+    return psql(['-d', db, '-At', '-c', `select public.plan_seat_take('55555555-5555-4555-8555-555555555555', '${C}', 'host')`]).trim();
+  } catch {
+    return 'refusée';
+  }
+})();
+if (hostTake !== 'refusée') errors.push(`plan_seat_take : la place host prise par quelqu'un d'autre que qui pose (${hostTake})`);
+const guestTake = psql(['-d', db, '-At', '-c', `select public.plan_seat_take('${PLAN}', '${C}', 'guest')`]).trim();
+if (guestTake !== 'taken') errors.push(`plan_seat_take : une place guest libre rend « ${guestTake} » au lieu de « taken »`);
+const [[takeConfig = ''] = []] = query(`select array_to_string(proconfig, ';') from pg_proc where proname = 'plan_seat_take'`);
+if (!/search_path=public, ?pg_temp/.test(takeConfig)) errors.push(`plan_seat_take : search_path « ${takeConfig} » ; attendu « public, pg_temp »`);
 
 // ── Rapport ─────────────────────────────────────────────────────────────────
 console.log(`Schéma : ${columns.size} tables, ${compared} colonnes comparées, ${typeFunctions.size} fonctions, ${policies.length} politiques.`);

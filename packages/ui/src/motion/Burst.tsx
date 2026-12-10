@@ -4,7 +4,7 @@ import Animated, { cancelAnimation, Easing, type SharedValue, useAnimatedStyle, 
 import Svg, { Path } from 'react-native-svg';
 
 import { useMotionActive, useReducedMotion } from '../lib/motion';
-import { alpha, color, extra, type } from '../theme';
+import { alpha, color, extra, gradient, type, themed } from '../theme';
 import { hashString, makeSeed } from './seed';
 
 export type BurstKind = 'hearts' | 'stars' | 'sparkles' | 'confetti' | 'zzz' | 'bubbles' | 'twinkle';
@@ -55,7 +55,8 @@ const CONFIG: Record<BurstKind, { count: number; spread: number; size: number; d
   twinkle: { count: 5, spread: 100, size: 12, dur: 1500 },
 };
 
-const PALETTE = [color.accent, color.rose, color.violet, color.coral, extra.sky, color.white] as const;
+/** Confettis : couleurs des minimoas et accent du mode (plus de jaune ni de violet d'interface). */
+const palette = (): readonly string[] => [color.coral, color.rose, gradient.lavande[0], color.orange, extra.sky, color.link];
 const MAX = 16;
 
 function makeParticles(kind: BurstKind, n: number, spread: number, size: number, seed: string, colors: readonly string[]): Particle[] {
@@ -228,13 +229,13 @@ const ParticleView = memo(function ParticleView({ kind, part, p, total }: { kind
  * d'animation par explosion, transformations et opacité seulement, particules créées une fois puis réutilisées.
  * Décoratif : ignoré par les lecteurs d'écran, ne capte aucun toucher. Rien avec « réduire les animations ».
  */
-export function Burst({ kind, trigger = 0, loop = false, count, spread, size, seed = 'burst', colors = PALETTE, onDone, style }: BurstProps) {
+export function Burst({ kind, trigger = 0, loop = false, count, spread, size, seed = 'burst', colors, onDone, style }: BurstProps) {
   const reduced = useReducedMotion();
   const active = useMotionActive();
   const c = CONFIG[kind];
   const n = count ?? c.count;
   const parts = useMemo(
-    () => makeParticles(kind, n, spread ?? c.spread, size ?? c.size, seed, colors),
+    () => makeParticles(kind, n, spread ?? c.spread, size ?? c.size, seed, colors ?? palette()),
     [kind, n, spread, size, seed, colors, c.spread, c.size],
   );
   const total = useMemo(() => Math.max(...parts.map((q) => q.delay + q.dur)), [parts]);
@@ -272,10 +273,10 @@ export function Burst({ kind, trigger = 0, loop = false, count, spread, size, se
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   origin: { width: 0, height: 0, overflow: 'visible' },
   particle: { position: 'absolute' },
   z: { fontFamily: type.h3.fontFamily, includeFontPadding: false },
   bubble: { borderWidth: 1.5, borderColor: alpha(color.white, 0.85), backgroundColor: alpha(color.white, 0.16) },
   shine: { position: 'absolute', backgroundColor: alpha(color.white, 0.9) },
-});
+}));

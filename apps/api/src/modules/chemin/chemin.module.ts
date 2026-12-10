@@ -7,6 +7,7 @@ import { CheminAdmin } from './application/chemin-admin';
 import { CheminContentService } from './application/chemin-content';
 import { CheminDailyPush } from './application/chemin-push';
 import { CheminSeedOnBoot } from './application/chemin-seed-on-boot';
+import { PersonOfDayService } from './application/person-of-day';
 import { CheminService } from './application/chemin.service';
 import { ProfilService } from './application/profil.service';
 import { CheminAdminController } from './interface/chemin-admin.controller';
@@ -24,11 +25,13 @@ import { CheminController } from './interface/chemin.controller';
     CheminSeedOnBoot,
     CheminContentService,
     CheminService,
+    PersonOfDayService,
     ProfilService,
     CheminAdmin,
     CheminDailyPush,
     { provide: DAILY_PUSH_SOURCE, useExisting: CheminDailyPush },
   ],
-  exports: [CheminService],
+  // Le contenu du catalogue sert aussi à la séance du jour commune (`modules/seance`).
+  exports: [CheminService, CheminContentService, PersonOfDayService],
 })
 export class CheminModule {}

@@ -10,7 +10,7 @@ import type { ItemSource, PetEventRecord, PetRecord } from '../modules/pets/port
 import type { BlockRecord, ReportRecord } from '../modules/safety/ports';
 import type { StoreNotificationRecord, SubscriptionRecord } from '../modules/billing/ports';
 import type { AuditRecord, DailyStatsRow, SuspensionRecord } from '../modules/admin/ports';
-import type { ModerationActionKind } from '@blowy/contract';
+import type { AuditActionKind, ModerationActionKind } from '@blowy/contract';
 import type { MatchCacheEntry, PlaceRecord, VisionSnapshot } from '../modules/vision/ports';
 import type { VisionSignal } from '@blowy/domain';
 import type {
@@ -39,6 +39,17 @@ import type {
   CheminProgressRecord,
   CheminSessionRecord,
 } from '../modules/chemin/ports';
+import type {
+  PlanHelloRecord,
+  PlanMessageRecord,
+  PlanPlaceRecord,
+  PlanRecord,
+  PlanSeatRecord,
+  PlanShowingRecord,
+  TasteAnswerRecord,
+} from '../modules/plans/ports';
+import type { DailySeanceRecord, SeanceAnswerRecord } from '../modules/seance/ports';
+import type { CareDayCounts, SeanceStreak } from '@blowy/domain';
 import type {
   LiveActivityTokenRecord,
   NotificationLogRecord,
@@ -81,6 +92,8 @@ export class MemoryDb {
   readonly encounters = new Map<string, EncounterRecord>();
   /** Rencontres proposées, clé `${day}:${userId}`. */
   readonly encounterProposals = new Map<string, { proposed: number; scoreSum: number }>();
+  /** « Pas cette fois » : `user:day:autre`. */
+  readonly encounterSkips = new Map<string, { userId: string; day: string; skippedUser: string }>();
   /** clé `${blocker}:${blocked}` */
   readonly blocks = new Map<string, BlockRecord>();
   readonly reports: ReportRecord[] = [];
@@ -132,7 +145,7 @@ export class MemoryDb {
   /** Administration : traitement des signalements (clé : identifiant du signalement = rang dans `reports` + 1). */
   readonly reportReviews = new Map<
     string,
-    { handledAt: string; handledBy: string; resolution: ModerationActionKind }
+    { handledAt: string; handledBy: string; resolution: AuditActionKind }
   >();
   readonly suspensions = new Map<string, SuspensionRecord>();
   readonly auditLog: AuditRecord[] = [];
@@ -178,6 +191,27 @@ export class MemoryDb {
   readonly cheminSessions = new Map<string, CheminSessionRecord>();
   readonly cheminAnswers: CheminAnswerRecord[] = [];
 
+  /**
+   * Plans (docs/adr/0001-plans.md §3) : lieux (clé id), plans (clé id), places (rangées par `${planId}:${userId}`,
+   * l'unique `plan_seats_plan_user_key` ; chaque place porte son `id`, clé primaire en base), messages,
+   * bonjours (clé `${planId}:${from}:${to}`), tournée (clé `${planId}:${userId}`), réponses (clé `${userId}:${question}`).
+   */
+  readonly planPlaces = new Map<string, PlanPlaceRecord>();
+  readonly plans = new Map<string, PlanRecord>();
+  readonly planSeats = new Map<string, PlanSeatRecord>();
+  readonly planMessages: PlanMessageRecord[] = [];
+  readonly planHellos = new Map<string, PlanHelloRecord>();
+  readonly planShowings = new Map<string, PlanShowingRecord>();
+  readonly tasteAnswers = new Map<string, TasteAnswerRecord>();
+  /** Séance du jour commune (Correction C2) : séance gelée (clé jour), réponses (clé `${userId}:${day}:${question}`). */
+  readonly dailySeances = new Map<string, DailySeanceRecord>();
+  readonly seanceAnswers = new Map<string, SeanceAnswerRecord>();
+  /** Série sobre (clé personne) et signaux de soin (clé `${userId}:${day}`). */
+  readonly seanceStreaks = new Map<string, SeanceStreak & { updatedAt: string }>();
+  /** `user:day` → personnes du jour figées. */
+  readonly seancePeople = new Map<string, { userId: string; day: string; people: string[] }>();
+  readonly careDays = new Map<string, CareDayCounts & { userId: string; day: string }>();
+
   private sequence = 0;
   nextId(): string {
     this.sequence += 1;
@@ -191,7 +225,19 @@ export class MemoryDb {
     // Les personnes fictives d'un compte de revue partent avec lui (`profiles.review_world`, on delete cascade).
     for (const p of [...this.profiles.values()])
       if (p.reviewWorld === userId && p.id !== userId) this.deleteProfile(p.id);
+    // Plans d'exemple du compte de revue (`plans.review_world`, on delete cascade) et tout ce qui en dépend.
+    for (const plan of [...this.plans.values()]) if (plan.reviewWorld === userId) this.deletePlan(plan.id);
     this.deleteProfile(userId);
+  }
+
+  /** Équivalent de `delete from public.plans` et de ses cascades (places, messages, bonjours, tournée). */
+  deletePlan(planId: string): void {
+    this.plans.delete(planId);
+    for (const [k, s] of this.planSeats) if (s.planId === planId) this.planSeats.delete(k);
+    removeWhere(this.planMessages, (m) => m.planId === planId);
+    for (const [k, h] of this.planHellos) if (h.planId === planId) this.planHellos.delete(k);
+    for (const [k, v] of this.planShowings) if (v.planId === planId) this.planShowings.delete(k);
+    for (const [k, b] of this.blocks) if (b.viaPlanId === planId) this.blocks.set(k, { ...b, viaPlanId: null });
   }
 
   /** Équivalent de `delete from public.profiles` (le compte d'authentification reste) et de ses cascades. */
@@ -229,6 +275,8 @@ export class MemoryDb {
     for (const [id, p] of this.ritualPhotos) if (p.userId === userId) this.ritualPhotos.delete(id);
     for (const [id, r] of this.weeklyReviews) if (r.userId === userId) this.weeklyReviews.delete(id);
     this.profilePlaces.delete(userId);
+    // `places.proposed_by` : on delete set null (le lieu reste, le lien avec la personne part).
+    for (const [id, pl] of this.planPlaces) if (pl.proposedBy === userId) this.planPlaces.set(id, { ...pl, proposedBy: null });
     removeWhere(this.visionSignals, (s) => s.userId === userId);
     this.visionProfiles.delete(userId);
     this.matchCache.delete(userId);
@@ -253,6 +301,7 @@ export class MemoryDb {
 
     for (const [id, e] of this.encounters)
       if (e.fromUser === userId || e.toUser === userId) this.encounters.delete(id);
+    for (const [k, v] of this.encounterSkips) if (v.userId === userId || v.skippedUser === userId) this.encounterSkips.delete(k);
     for (const key of [...this.encounterProposals.keys()])
       if (key.endsWith(`:${userId}`)) this.encounterProposals.delete(key);
     for (const [key, b] of this.blocks)
@@ -277,6 +326,17 @@ export class MemoryDb {
       if (q.invitedByUser === userId) q.invitedByUser = null;
     }
     removeWhere(this.quartierFounders, (f) => f.userId === userId);
+    // Plans : qui pose devient null (le minuteur annule le plan) ; places, bonjours, tournée et réponses partent.
+    for (const plan of this.plans.values()) if (plan.hostId === userId) plan.hostId = null;
+    for (const [k, seat] of this.planSeats) if (seat.userId === userId) this.planSeats.delete(k);
+    for (const m of this.planMessages) if (m.authorId === userId) m.authorId = null;
+    for (const [k, h] of this.planHellos) if (h.fromUser === userId || h.toUser === userId) this.planHellos.delete(k);
+    for (const [k, v] of this.planShowings) if (v.userId === userId) this.planShowings.delete(k);
+    for (const [k, a] of this.tasteAnswers) if (a.userId === userId) this.tasteAnswers.delete(k);
+    for (const [k, a] of this.seanceAnswers) if (a.userId === userId) this.seanceAnswers.delete(k);
+    this.seanceStreaks.delete(userId);
+    for (const [k, v] of this.seancePeople) if (v.userId === userId) this.seancePeople.delete(k);
+    for (const [k, c] of this.careDays) if (c.userId === userId) this.careDays.delete(k);
     for (const s of this.subscriptions.values()) if (s.userId === userId) s.userId = null;
     this.suspensions.delete(userId);
     this.accountActivity.delete(userId);

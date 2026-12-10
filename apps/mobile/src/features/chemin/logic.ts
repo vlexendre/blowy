@@ -12,14 +12,6 @@ import { CHEMIN_STREAK_MILESTONES } from '@blowy/domain';
 export const SESSION_SIZE = 5;
 
 /** Le titre de l'unité en cours (celle de l'étape du jour), sinon la dernière commencée. */
-export function currentUnitTitle(map: Pick<CheminMap, 'units' | 'currentStepId' | 'title'>): string {
-  const unit =
-    map.units.find((u) => u.steps.some((s) => s.id === map.currentStepId)) ??
-    map.units.find((u) => u.state === 'current') ??
-    map.units[map.units.length - 1];
-  return unit?.title ?? map.title;
-}
-
 /** Une séance à faire maintenant (du jour ou bonus). */
 export const hasSessionToDo = (map: Pick<CheminMap, 'today'> | undefined): boolean =>
   map?.today.state === 'todo' || map?.today.state === 'bonus';
@@ -46,24 +38,10 @@ export const currentQuestionId = (p: SeanceProgress): string | null =>
   p.queue.find((id) => !(id in p.answers)) ?? null;
 
 /** Réponses données (pour la barre « 2/5 »). */
-export const answeredCount = (p: SeanceProgress): number => Object.keys(p.answers).length;
-
 /**
  * Le serveur veut une réponse à chaque question (aucune réponse inventée) : « Passer » remet la question à la fin de
  * la file, on y reviendra. Impossible quand elle est la dernière sans réponse.
  */
-export const canSkip = (p: SeanceProgress): boolean => p.queue.filter((id) => !(id in p.answers)).length > 1;
-
-export function skipQuestion(p: SeanceProgress): SeanceProgress {
-  const id = currentQuestionId(p);
-  if (!id || !canSkip(p)) return p;
-  return {
-    ...p,
-    queue: [...p.queue.filter((x) => x !== id), id],
-    skipped: p.skipped.includes(id) ? p.skipped : [...p.skipped, id],
-  };
-}
-
 export const answerQuestion = (p: SeanceProgress, questionId: string, pick: AnswerPick): SeanceProgress => ({
   ...p,
   answers: { ...p.answers, [questionId]: pick },
@@ -72,27 +50,6 @@ export const answerQuestion = (p: SeanceProgress, questionId: string, pick: Answ
 export const seanceDone = (p: SeanceProgress): boolean => currentQuestionId(p) === null;
 
 /** Le corps de `POST /v1/chemin/reponses` : toutes les questions, une fois chacune, dans l'ordre de la séance. */
-export function answersBody(
-  session: { id: string; questions: readonly { id: string }[] },
-  p: SeanceProgress,
-) {
-  return {
-    sessionId: session.id,
-    answers: session.questions.flatMap((q) => {
-      const a = p.answers[q.id];
-      if (!a) return [];
-      return [
-        {
-          questionId: q.id,
-          ...('optionId' in a
-            ? { optionId: a.optionId }
-            : { value: Math.max(0, Math.min(100, Math.round(a.value))) }),
-        },
-      ];
-    }),
-  };
-}
-
 // ── Réactions ─────────────────────────────────────────────────────────────────
 export interface Reaction {
   text: string;
@@ -149,7 +106,3 @@ export function profilGauges(p: Pick<Profil, 'gauges'>) {
  * Le palier de série à fêter en plein écran (7, 30, 100, 365 jours), ou null. Seulement une séance tout juste
  * enregistrée (pas une réponse rejouée) et seulement un palier connu : tout autre nombre du serveur ne fête rien.
  */
-export function milestoneToCelebrate(r: Pick<CheminResult, 'milestone' | 'alreadyRecorded'>): number | null {
-  if (r.alreadyRecorded || r.milestone === null) return null;
-  return (CHEMIN_STREAK_MILESTONES as readonly number[]).includes(r.milestone) ? r.milestone : null;
-}
