@@ -14,7 +14,7 @@ export * from './present';
 
 export const planKeys = {
   all: ['plans'] as const,
-  home: (q: PlansQuery) => ['plans', 'home', q.moment ?? 'tonight', q.city ?? 'mine'] as const,
+  home: (q: PlansQuery) => ['plans', 'home', q.moment ?? 'tonight', q.cityId ?? q.city ?? 'mine'] as const,
   mine: ['plans', 'mine'] as const,
   detail: (id: string) => ['plans', 'detail', id] as const,
   messages: (id: string) => ['plans', 'messages', id] as const,

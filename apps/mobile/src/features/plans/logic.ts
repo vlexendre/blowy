@@ -132,3 +132,19 @@ export function parseTime(t: string): { hour: number; minute: number } {
 
 /** Le chat du plan s'efface le lendemain à midi : reste-t-il moins d'une heure ? (bandeau « s'efface bientôt »). */
 export const erasesSoon = (erasesAt: string, now: number): boolean => Date.parse(erasesAt) - now < 3600_000;
+
+/** Une ville du choix du Quartier, quelle que soit la version de l'API. */
+export interface CityChoice {
+  id: string;
+  name: string;
+  mine: boolean;
+  open: boolean;
+}
+
+/**
+ * Les villes de la feuille : `openCities` (toutes les villes ouvertes, liste dynamique) ; sinon, ancienne API, les
+ * cinq de `cities`. `legacy` : demander une ville avec `?city=` plutôt que `?cityId=`.
+ */
+export function cityChoices(h: { cities: readonly { id: string; name: string; mine: boolean; open: boolean }[]; openCities?: readonly CityChoice[] }): { list: CityChoice[]; legacy: boolean } {
+  return h.openCities?.length ? { list: [...h.openCities], legacy: false } : { list: h.cities.map((c) => ({ id: c.id, name: c.name, mine: c.mine, open: c.open })), legacy: true };
+}

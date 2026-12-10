@@ -26,7 +26,7 @@ export const plus = messages({
       perks: {
         plan_faces: ['Les visages des places confirmées', 'Nets avant d’avoir ta place, sauf qui pose.'],
         plans_daily: ['Pose un plan chaque jour', 'Au lieu d’un par semaine.'],
-        other_cities: ['Des plans dans quatre autres villes', 'Ta ville reste gratuite.'],
+        other_cities: ['Des plans dans les autres villes ouvertes', 'Ta ville reste gratuite.'],
       },
       yearly: 'Par an',
       monthly: 'Par mois',
@@ -158,7 +158,7 @@ export const plus = messages({
       perks: {
         plan_faces: ['Faces of confirmed seats', 'Clear before you have a seat, except the host.'],
         plans_daily: ['Post a plan every day', 'Instead of one a week.'],
-        other_cities: ['Plans in four other cities', 'Your city stays free.'],
+        other_cities: ['Plans in the other open cities', 'Your city stays free.'],
       },
       yearly: 'Yearly',
       monthly: 'Monthly',
@@ -278,7 +278,7 @@ export const plus = messages({
       perks: {
         plan_faces: ['Las caras de las plazas confirmadas', 'Nítidas antes de tener tu plaza, salvo quien lo propone.'],
         plans_daily: ['Propón un plan cada día', 'En vez de uno por semana.'],
-        other_cities: ['Planes en otras cuatro ciudades', 'Tu ciudad sigue siendo gratis.'],
+        other_cities: ['Planes en las demás ciudades abiertas', 'Tu ciudad sigue siendo gratis.'],
       },
       yearly: 'Al año',
       monthly: 'Al mes',
@@ -398,7 +398,7 @@ export const plus = messages({
       perks: {
         plan_faces: ['Os rostos das vagas confirmadas', 'Nítidos antes de você ter sua vaga, exceto quem propõe.'],
         plans_daily: ['Proponha um plano por dia', 'Em vez de um por semana.'],
-        other_cities: ['Planos em outras quatro cidades', 'Sua cidade continua grátis.'],
+        other_cities: ['Planos nas outras cidades abertas', 'Sua cidade continua grátis.'],
       },
       yearly: 'Por ano',
       monthly: 'Por mês',
@@ -518,7 +518,7 @@ export const plus = messages({
       perks: {
         plan_faces: ['Gezichten van bevestigde plekken', 'Scherp voordat je een plek hebt, behalve wie het plant.'],
         plans_daily: ['Elke dag een plan plaatsen', 'In plaats van één per week.'],
-        other_cities: ['Plannen in vier andere steden', 'Je eigen stad blijft gratis.'],
+        other_cities: ['Plannen in de andere open steden', 'Je eigen stad blijft gratis.'],
       },
       yearly: 'Per jaar',
       monthly: 'Per maand',

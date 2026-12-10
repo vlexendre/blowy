@@ -34,7 +34,7 @@ import { ScreenMotion } from '@/core';
 import { errorText } from '@/features/links';
 import { AreaSheet, CITIES, useArea, useFreshPosition } from '@/features/map';
 import { useMe } from '@/features/me';
-import { cardFaces, livePlans, mapPlans, PLACE_OBJET, planInfo, quartierState, useJoinPlan, usePlansHome } from '@/features/plans';
+import { cardFaces, cityChoices, livePlans, mapPlans, PLACE_OBJET, planInfo, quartierState, useJoinPlan, usePlansHome } from '@/features/plans';
 import { PlanMapLayer } from '@/features/plans/PlanMapLayer';
 import { openPlus } from '@/features/plus';
 import { useScreenReader } from '@/features/plans/useScreenReader';
@@ -50,14 +50,15 @@ export default function QuartierScreen() {
   const area = useArea();
   const reader = useScreenReader();
   const [moment, setMoment] = useState<'tonight' | 'weekend'>('tonight');
-  const [city, setCity] = useState<PlanCity | undefined>(undefined);
+  // Ville demandée : `cityId` (villes ouvertes), ou `city` pour une ancienne API (cinq villes).
+  const [city, setCity] = useState<{ id: string; legacy: boolean } | undefined>(undefined);
   const [listChoice, setListChoice] = useState<boolean | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [citySheet, setCitySheet] = useState(false);
   const [areaSheet, setAreaSheet] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const hasZone = !!m?.identity.location.zone;
-  const home = usePlansHome({ moment, ...(city ? { city } : {}) }, !!m && hasZone);
+  const home = usePlansHome({ moment, ...(city ? (city.legacy ? { city: city.id as PlanCity } : { cityId: city.id }) : {}) }, !!m && hasZone);
   const join = useJoinPlan();
   const h = home.data;
   const listView = listChoice ?? reader;
@@ -293,7 +294,8 @@ export default function QuartierScreen() {
   ) : undefined;
 
   const empty = state === 'empty' || pins.length === 0;
-  const mine = m.identity.location.chosenCity ? null : h.cities.find((c) => c.mine);
+  const choices = cityChoices(h);
+  const mine = m.identity.location.chosenCity ? null : choices.list.find((c) => c.mine);
 
   return (
     <ScreenMotion>
@@ -340,12 +342,12 @@ export default function QuartierScreen() {
         )}
       />
       <SheetTemplate visible={citySheet} onClose={() => setCitySheet(false)} title={t.quartier.citiesTitle} closeLabel={t.quartier.close}>
-        {h.cities
+        {choices.list
           .filter((c) => c.mine)
           .map((c) => (
             <ListRow
               key={c.id}
-              title={`${t.cities[c.id]} · ${mine && c.id === mine.id && ownCity ? h.zone.name : t.cities[c.id]}`}
+              title={mine && c.id === mine.id && ownCity ? `${c.name} · ${h.zone.name}` : c.name}
               right={<Text muted>{t.quartier.free}</Text>}
               onPress={() => {
                 setCity(undefined);
@@ -353,20 +355,22 @@ export default function QuartierScreen() {
               }}
             />
           ))}
-        <Text variant="bodyBold" size={15} muted>
-          {t.quartier.withPlus}
-        </Text>
-        {h.cities
+        {choices.list.some((c) => !c.mine) ? (
+          <Text variant="bodyBold" size={15} muted>
+            {t.quartier.withPlus}
+          </Text>
+        ) : null}
+        {choices.list
           .filter((c) => !c.mine)
           .map((c, i) => (
             <ListRow
               key={c.id}
-              title={t.cities[c.id]}
+              title={c.name}
               chevron
               divider={i > 0}
               onPress={() => {
                 setCitySheet(false);
-                if (c.open) setCity(c.id);
+                if (c.open) setCity({ id: c.id, legacy: choices.legacy });
                 else openPlus('change_city');
               }}
             />
