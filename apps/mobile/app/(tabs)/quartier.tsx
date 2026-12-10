@@ -8,7 +8,7 @@
  */
 import { ApiError } from '@blowy/api-client';
 import type { PlanCard } from '@blowy/contract';
-import { PLAN_CITIES, type PlanCity } from '@blowy/domain';
+import { distanceKm, PLAN_CITIES, type PlanCity } from '@blowy/domain';
 import {
   Greeting,
   announce,
@@ -34,7 +34,17 @@ import { ScreenMotion } from '@/core';
 import { errorText } from '@/features/links';
 import { AreaSheet, CITIES, useArea, useFreshPosition } from '@/features/map';
 import { useMe } from '@/features/me';
-import { cardFaces, cityChoices, livePlans, mapPlans, PLACE_OBJET, planInfo, quartierState, useJoinPlan, usePlansHome } from '@/features/plans';
+import {
+  cardFaces,
+  cityChoices,
+  livePlans,
+  mapPlans,
+  PLACE_OBJET,
+  planInfo,
+  quartierState,
+  useJoinPlan,
+  usePlansHome,
+} from '@/features/plans';
 import { PlanMapLayer } from '@/features/plans/PlanMapLayer';
 import { openPlus } from '@/features/plus';
 import { useScreenReader } from '@/features/plans/useScreenReader';
@@ -58,7 +68,10 @@ export default function QuartierScreen() {
   const [areaSheet, setAreaSheet] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const hasZone = !!m?.identity.location.zone;
-  const home = usePlansHome({ moment, ...(city ? (city.legacy ? { city: city.id as PlanCity } : { cityId: city.id }) : {}) }, !!m && hasZone);
+  const home = usePlansHome(
+    { moment, ...(city ? (city.legacy ? { city: city.id as PlanCity } : { cityId: city.id }) : {}) },
+    !!m && hasZone,
+  );
   const join = useJoinPlan();
   const h = home.data;
   const listView = listChoice ?? reader;
@@ -67,7 +80,11 @@ export default function QuartierScreen() {
   const pins = useMemo(() => (h ? mapPlans(h) : []), [h]);
   const mineIds = useMemo(() => new Map(livePlans(h?.mine ?? []).map((p) => [p.id, p.my])), [h]);
   // Le plan choisi : celui qu'on a touché, sinon celui que le minimoa met en avant, sinon le premier.
-  const current: PlanCard | null = (selected ? pins.find((p) => p.id === selected) : null) ?? (h?.featured ? pins.find((p) => p.id === h.featured?.plan.id) : undefined) ?? pins[0] ?? null;
+  const current: PlanCard | null =
+    (selected ? pins.find((p) => p.id === selected) : null) ??
+    (h?.featured ? pins.find((p) => p.id === h.featured?.plan.id) : undefined) ??
+    pins[0] ??
+    null;
   useEffect(() => {
     if (selected && !pins.some((p) => p.id === selected)) setSelected(null);
   }, [pins, selected]);
@@ -82,7 +99,8 @@ export default function QuartierScreen() {
   // Relu au retour sur l'onglet seulement si la liste a plus de 30 s (limite de l'API : 60 lectures par minute).
   useFocusEffect(
     useCallback(() => {
-      if (home.dataUpdatedAt && Date.now() - home.dataUpdatedAt > 30_000 && !home.isFetching) void home.refetch();
+      if (home.dataUpdatedAt && Date.now() - home.dataUpdatedAt > 30_000 && !home.isFetching)
+        void home.refetch();
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [home.dataUpdatedAt]),
   );
@@ -101,7 +119,13 @@ export default function QuartierScreen() {
                 // Trop de relectures : on le dit, sans bouton pour insister ; le prochain retour sur l'écran relit.
                 <Banner tone="info" text={t.quartier.slowDown} />
               ) : (
-                <Banner tone="error" title={t.quartier.loadError} text={t.quartier.loadErrorText} actionLabel={t.quartier.retry} onAction={() => void Promise.all([me.refetch(), home.refetch()])} />
+                <Banner
+                  tone="error"
+                  title={t.quartier.loadError}
+                  text={t.quartier.loadErrorText}
+                  actionLabel={t.quartier.retry}
+                  onAction={() => void Promise.all([me.refetch(), home.refetch()])}
+                />
               )
             ) : (
               <Stack gap={12}>
@@ -139,11 +163,17 @@ export default function QuartierScreen() {
               text={failed ? t.quartier.deniedText : t.quartier.noLocationText}
               actionLabel={failed ? t.quartier.chooseCity : t.quartier.enable}
               loading={location.sending}
-              onAction={failed ? () => setAreaSheet(true) : () => void location.enable().catch(() => undefined)}
+              onAction={
+                failed ? () => setAreaSheet(true) : () => void location.enable().catch(() => undefined)
+              }
             />
           }
         />
-        <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} current={m.identity.location.manualArea?.label ?? null} />
+        <AreaSheet
+          visible={areaSheet}
+          onClose={() => setAreaSheet(false)}
+          current={m.identity.location.manualArea?.label ?? null}
+        />
       </ScreenMotion>
     );
   }
@@ -165,22 +195,54 @@ export default function QuartierScreen() {
               </Text>
               {/* Les villes ouvertes et leur centre (API) ; sinon les cinq villes connues de l'app. */}
               {(h?.openCities?.some((c) => c.center)
-                ? (h.openCities ?? []).flatMap((c) => (c.center ? [{ id: c.id, name: c.name, latitude: c.center.latitude, longitude: c.center.longitude }] : []))
+                ? (h.openCities ?? []).flatMap((c) =>
+                    c.center
+                      ? [
+                          {
+                            id: c.id,
+                            name: c.name,
+                            latitude: c.center.latitude,
+                            longitude: c.center.longitude,
+                          },
+                        ]
+                      : [],
+                  )
                 : PLAN_CITIES.flatMap((id) => {
                     const c = CITIES.find((x) => x.id === id);
-                    return c ? [{ id, name: t.cities[id], latitude: c.latitude, longitude: c.longitude }] : [];
+                    return c
+                      ? [{ id, name: t.cities[id], latitude: c.latitude, longitude: c.longitude }]
+                      : [];
                   })
-              ).map((c, i) => (
-                <ListRow
-                  key={c.id}
-                  title={c.name}
-                  chevron
-                  divider={i > 0}
-                  disabled={area.isPending}
-                  onPress={() => area.mutate({ label: c.name, latitude: c.latitude, longitude: c.longitude })}
-                />
-              ))}
-              {area.isError ? <Banner tone="error" text={errorText(area.error, t.quartier.cityError)} /> : null}
+              )
+                // « Choisis la plus proche » : la plus proche du point de la personne en premier (aucune distance affichée).
+                .map((c) => ({
+                  ...c,
+                  d: m.identity.location.zone
+                    ? distanceKm(
+                        {
+                          lat: m.identity.location.zone.center.latitude,
+                          lng: m.identity.location.zone.center.longitude,
+                        },
+                        { lat: c.latitude, lng: c.longitude },
+                      )
+                    : 0,
+                }))
+                .sort((a, b) => a.d - b.d)
+                .map((c, i) => (
+                  <ListRow
+                    key={c.id}
+                    title={c.name}
+                    chevron
+                    divider={i > 0}
+                    disabled={area.isPending}
+                    onPress={() =>
+                      area.mutate({ label: c.name, latitude: c.latitude, longitude: c.longitude })
+                    }
+                  />
+                ))}
+              {area.isError ? (
+                <Banner tone="error" text={errorText(area.error, t.quartier.cityError)} />
+              ) : null}
             </Stack>
           }
         />
@@ -193,7 +255,12 @@ export default function QuartierScreen() {
 
   const pills = (
     <>
-      <MapPill label={h.zone.name} chevron onPress={() => setCitySheet(true)} accessibilityLabel={t.quartier.zoneA11y(h.zone.name)} />
+      <MapPill
+        label={h.zone.name}
+        chevron
+        onPress={() => setCitySheet(true)}
+        accessibilityLabel={t.quartier.zoneA11y(h.zone.name)}
+      />
     </>
   );
   const pillsEnd = (
@@ -224,7 +291,15 @@ export default function QuartierScreen() {
         const action =
           my === 'host' || my === 'pending' || my === 'confirmed' ? (
             // Un statut, pas un bouton : la carte entière ouvre la fiche.
-            <StatusLine label={my === 'host' ? t.quartier.yours : my === 'confirmed' ? t.quartier.confirmed : t.quartier.joined} />
+            <StatusLine
+              label={
+                my === 'host'
+                  ? t.quartier.yours
+                  : my === 'confirmed'
+                    ? t.quartier.confirmed
+                    : t.quartier.joined
+              }
+            />
           ) : (
             <Button
               label={t.quartier.join}
@@ -237,7 +312,8 @@ export default function QuartierScreen() {
                     openPlan(plan.id);
                   },
                   onError: (e) => {
-                    if (e instanceof ApiError && e.code === 'photo_required') router.push({ pathname: '/verif', params: { next: '/quartier' } });
+                    if (e instanceof ApiError && e.code === 'photo_required')
+                      router.push({ pathname: '/verif', params: { next: '/quartier' } });
                   },
                 })
               }
@@ -250,7 +326,13 @@ export default function QuartierScreen() {
               minimoa vit dans la carte ; la photo manquante se demande à « J’en suis » (photo_required → /verif).
               Seule une erreur d'action, passagère, s'ajoute.
             */}
-            {join.isError ? <Banner tone="error" text={errorText(join.error, t.quartier.joinError, t.plan.errors)} onClose={() => join.reset()} /> : null}
+            {join.isError ? (
+              <Banner
+                tone="error"
+                text={errorText(join.error, t.quartier.joinError, t.plan.errors)}
+                onClose={() => join.reset()}
+              />
+            ) : null}
             <PlanFloatCard
               title={current.title}
               info={info}
@@ -259,7 +341,11 @@ export default function QuartierScreen() {
               action={action}
               onOpen={() => openPlan(current.id)}
               openA11y={t.quartier.openPlan(current.title)}
-              says={h?.featured && h.featured.plan.id === current.id && pet ? { pet, line: h.featured.line } : undefined}
+              says={
+                h?.featured && h.featured.plan.id === current.id && pet
+                  ? { pet, line: h.featured.line }
+                  : undefined
+              }
               tint={current.place.kind}
               objet={PLACE_OBJET[current.place.kind]}
             />
@@ -305,7 +391,12 @@ export default function QuartierScreen() {
     <ScreenMotion>
       <QuartierTemplate
         wash={pet?.species}
-        greeting={<Greeting text={accueil.greet(isEvening(), m.displayName)} line={t.quartier.greetLine(pins.length, moment === 'weekend') || null} />}
+        greeting={
+          <Greeting
+            text={accueil.greet(isEvening(), m.displayName)}
+            line={t.quartier.greetLine(pins.length, moment === 'weekend') || null}
+          />
+        }
         pills={pills}
         pillsEnd={pillsEnd}
         list={list}
@@ -345,7 +436,12 @@ export default function QuartierScreen() {
           />
         )}
       />
-      <SheetTemplate visible={citySheet} onClose={() => setCitySheet(false)} title={t.quartier.citiesTitle} closeLabel={t.quartier.close}>
+      <SheetTemplate
+        visible={citySheet}
+        onClose={() => setCitySheet(false)}
+        title={t.quartier.citiesTitle}
+        closeLabel={t.quartier.close}
+      >
         {choices.list
           .filter((c) => c.mine)
           .map((c) => (
