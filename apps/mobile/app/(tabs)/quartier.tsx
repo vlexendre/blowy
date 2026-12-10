@@ -148,7 +148,7 @@ export default function QuartierScreen() {
     );
   }
 
-  // ── Hors des cinq villes : la plus proche ───────────────────────────────
+  // ── Hors des villes ouvertes : la plus proche ───────────────────────────────
   if (state === 'outside') {
     return (
       <ScreenMotion>
@@ -163,19 +163,23 @@ export default function QuartierScreen() {
               <Text size={16} muted>
                 {t.quartier.outsideText}
               </Text>
-              {PLAN_CITIES.map((id, i) => {
-                const c = CITIES.find((x) => x.id === id);
-                return (
-                  <ListRow
-                    key={id}
-                    title={t.cities[id]}
-                    chevron
-                    divider={i > 0}
-                    disabled={area.isPending}
-                    onPress={() => c && area.mutate({ label: t.cities[id], latitude: c.latitude, longitude: c.longitude })}
-                  />
-                );
-              })}
+              {/* Les villes ouvertes et leur centre (API) ; sinon les cinq villes connues de l'app. */}
+              {(h?.openCities?.some((c) => c.center)
+                ? (h.openCities ?? []).flatMap((c) => (c.center ? [{ id: c.id, name: c.name, latitude: c.center.latitude, longitude: c.center.longitude }] : []))
+                : PLAN_CITIES.flatMap((id) => {
+                    const c = CITIES.find((x) => x.id === id);
+                    return c ? [{ id, name: t.cities[id], latitude: c.latitude, longitude: c.longitude }] : [];
+                  })
+              ).map((c, i) => (
+                <ListRow
+                  key={c.id}
+                  title={c.name}
+                  chevron
+                  divider={i > 0}
+                  disabled={area.isPending}
+                  onPress={() => area.mutate({ label: c.name, latitude: c.latitude, longitude: c.longitude })}
+                />
+              ))}
               {area.isError ? <Banner tone="error" text={errorText(area.error, t.quartier.cityError)} /> : null}
             </Stack>
           }
