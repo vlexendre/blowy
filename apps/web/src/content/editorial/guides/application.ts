@@ -23,6 +23,7 @@ export const application: GuidePage = {
     'site pour se faire des amis',
     'application pour se faire des amis gratuite',
     'meilleure application pour se faire des amis',
+    'appli pour se faire des amies entre filles',
   ],
   sections: [
     {
@@ -48,6 +49,15 @@ export const application: GuidePage = {
         { h3: 'Les applis de quartier et de voisinage' },
         'Ici, le critère de départ est la proximité : te mettre en lien avec des gens qui vivent à quelques rues. C’est moins spectaculaire qu’une soirée, mais c’est la condition la plus simple pour se revoir sans effort : on se recroise à la boulangerie, on improvise un café un mardi soir. Les applis ne sont d’ailleurs qu’une piste parmi d’autres pour [se faire des amis près de chez soi](/guides/rencontrer-des-gens-pres-de-chez-soi/).',
         '**Pour qui** : tout le monde, et surtout les personnes qui viennent d’emménager ou qui ont peu de temps. **La limite** : tant que peu de voisins sont inscrits, il ne se passe pas grand-chose. Ces applis grandissent rue par rue.',
+      ],
+    },
+    {
+      title: 'Des applis plus ciblées : entre femmes, entre jeunes parents',
+      blocks: [
+        'À côté des grandes familles, certains services visent un public précis. C’est souvent plus rassurant, et les conversations démarrent plus vite parce que tout le monde vit un peu la même chose.',
+        `**Entre femmes** : [Zanmie](${S.zanmie.url}) se présente comme un site d’amitié réservé aux femmes, avec une inscription gratuite. On y passe par des annonces classées par région et par département, et des membres y proposent des sorties près de chez elles. Le fonctionnement est simple, plus proche du site d’annonces que de l’appli à profils.`,
+        `**Entre mères** : Peanut met en relation des mères qui vivent la même étape (grossesse, bébé, tout-petits), avec un système de profils à faire défiler, des groupes et des questions entre membres. L’appli est gratuite, avec un abonnement facultatif ([fiche App Store](${S.peanutStore.url})).`,
+        '**La limite** : un public restreint veut dire moins de monde, surtout hors des grandes villes. Vérifie qu’il y a des membres actifs près de chez toi avant d’y passer du temps.',
       ],
     },
     {
@@ -112,14 +122,18 @@ export const application: GuidePage = {
       a: 'Oui, si tu t’en sers pour sortir de l’écran. Les amitiés naissent du temps passé ensemble : propose vite un vrai rendez-vous, puis un deuxième. Une appli qui te fait revoir les mêmes personnes, près de chez toi, a plus de chances de marcher qu’un flux infini de profils.',
     },
     {
+      q: 'Existe-t-il une appli pour se faire des amies entre filles ?',
+      a: 'Oui. Certains services sont réservés aux femmes, comme le site Zanmie, gratuit, qui fonctionne par annonces et par département. Les applis généralistes permettent aussi, souvent, de choisir avec qui tu veux être mise en relation. Dans tous les cas, garde les mêmes réflexes : un premier rendez-vous dans un lieu public, et un proche prévenu.',
+    },
+    {
       q: 'Comment se faire des amis sur une appli sans que ce soit gênant ?',
       a: 'Sois clair dès le départ : tu cherches des amis, pas un rendez-vous amoureux. Propose une activité précise (un café, une balade, une soirée jeux) dans un lieu public, à plusieurs si tu préfères. Une activité donne un sujet de conversation et enlève la pression.',
     },
   ],
-  sources: [S.hall2018, S.bumbleBff, S.meetupFree, S.timeleftHow, S.timeleftStore],
+  sources: [S.hall2018, S.bumbleBff, S.meetupFree, S.timeleftHow, S.timeleftStore, S.zanmie, S.peanutStore],
   related: ['se-faire-des-amis-nouvelle-ville', 'associations-activites-rencontrer-du-monde', 'se-faire-des-amis-timide'],
   image: { src: '/img/m/nino_coucou.webp', width: 450, height: 500, alt: 'Nino, un minimoa vert à mèche orange, qui fait coucou' },
   og: { lines: ['QUELLE', 'APPLI POUR', 'SE FAIRE', 'DES AMIS ?'], panel: 'coral' },
   published: '2026-11-19',
-  updated: '2026-11-19',
+  updated: '2026-12-10',
 };

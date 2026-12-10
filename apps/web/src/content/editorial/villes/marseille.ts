@@ -56,7 +56,7 @@ export const marseille: CityPage = {
     title: 'Comment Minimoa t’aide à Marseille',
     blocks: [
       'Marseille se vit par quartier, et Minimoa aussi. Ton minimoa ne te présente que des gens **proches de chez toi**, dont la vision de la vie va avec la tienne. Pas quelqu’un à l’autre bout de la ville que tu ne reverras jamais : un voisin avec qui aller nager à Malmousque ou marcher dans les calanques le dimanche.',
-      'Il te dit pourquoi il pense que vous allez vous entendre, puis te laisse décider. Si vous accrochez, vous pouvez tenir une habitude ensemble, ou monter un petit groupe de quartier pour les apéros et les sorties. Plus tu sors, plus ton minimoa est en forme, et plus il t’ouvre de rencontres.',
+      'Il te dit pourquoi il pense que vous allez vous entendre, puis te laisse décider. Si vous accrochez, vous pouvez tenir une habitude ensemble, ou monter un petit groupe de quartier pour les apéros et les sorties. Plus tu sors, plus ton minimoa est en forme, et plus il t’ouvre de rencontres. Pour voir ce que proposent les autres applis et ce qu’elles valent vraiment, lis [notre tour des applis pour rencontrer de nouveaux potes](/guides/application-pour-se-faire-des-amis/).',
       'Position arrondie, jamais en direct ; personne ne t’écrit sans ton accord ; gratuit, sans pub, à partir de 18 ans.',
     ],
   },

@@ -73,6 +73,14 @@ export const SOURCES = {
     label: 'Bumble, centre d’aide, « Changes to Bumble For Friends and Bumble BFF Mode »',
     url: 'https://support.bumble.com/hc/en-us/articles/30781191036317-Changes-to-Bumble-For-Friends-and-Bumble-BFF-Mode',
   },
+  zanmie: {
+    label: 'Zanmie, page d’accueil (« site de rencontre amicale réservé aux femmes »), consultée en décembre 2026',
+    url: 'https://www.zanmie.com/',
+  },
+  peanutStore: {
+    label: 'Peanut, fiche de l’App Store, consultée en décembre 2026',
+    url: 'https://apps.apple.com/app/peanut-find-friends-support/id1178656034',
+  },
   fdfSolitudesPage: {
     label: 'Fondation de France, « Isolement rural et solitude urbaine, un Français sur 4 se sent seul », étude Solitudes (15e édition, Crédoc), 20 janvier 2026',
     url: 'https://www.fondationdefrance.org/fr/les-solitudes-en-france/etude-solitudes-2026',

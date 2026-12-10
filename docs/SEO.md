@@ -289,6 +289,16 @@ SEO quand `treg` est disponible.
   DataForSEO sont désormais masquées (`google.com/goto`) : contrôle fait sur le fil d'Ariane et le titre. Maillage :
   0 page orpheline sur 111 indexables, profondeur ≤ 3. Prochaine action : enrichir le guide « application » (première
   page instable) ; prochaine ville : Perpignan.
+- 10 décembre 2026 : **guide `/guides/application-pour-se-faire-des-amis/` enrichi** (tête de requête, 6e le 8/12 puis hors
+  top 30) : section « Des applis plus ciblées : entre femmes, entre jeunes parents » (Zanmie, Peanut ; pistes de la
+  SERP « appli pour se faire des amis filles »), question de FAQ « appli pour se faire des amies entre filles », deux
+  sources, `updated` au 10/12 (1 744 mots). **Maillage** : c'était le guide le moins lié (6 pages, 4 ancres) alors qu'il
+  vise les requêtes les plus cherchées ; liens contextuels ajoutés depuis Bordeaux, Toulouse, Marseille et les guides
+  « nouvelle ville » et « associations » (11 pages, 9 ancres). Santé : 111 URLs en 200, aucune erreur (lien Cloudflare
+  `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 92-100-100, Metz 99-100-100. Positions (treg, 4 requêtes,
+  0,017 $) : absent du top 30 sur « application pour se faire des amis », « appli pour se faire des amis », Metz
+  (mesure de départ) et « rencontrer des gens près de chez soi ». Maillage : 0 page orpheline sur 111 indexables,
+  profondeur ≤ 3. Prochaine ville : Perpignan.
 
 ## 6. Blog d'actualité et GEO
 

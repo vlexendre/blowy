@@ -56,7 +56,7 @@ export const toulouse: CityPage = {
   minimoa: {
     title: 'Comment Minimoa t’aide à Toulouse',
     blocks: [
-      'Minimoa ne remplace pas la prairie des Filtres. Il t’aide à y aller avec quelqu’un. Ton minimoa te présente des gens près de chez toi qui partagent ta façon de voir la vie, et il te dit pourquoi : mêmes rythmes, mêmes envies, une différence à explorer.',
+      'Minimoa ne remplace pas la prairie des Filtres. Il t’aide à y aller avec quelqu’un. Ton minimoa te présente des gens près de chez toi qui partagent ta façon de voir la vie, et il te dit pourquoi : mêmes rythmes, mêmes envies, une différence à explorer. Meetup, dîners entre inconnus ou applis de quartier : on compare tout ça dans notre guide [quelle appli pour se faire des amis ?](/guides/application-pour-se-faire-des-amis/)',
       'Vous vous saluez, vous vous parlez, et si le courant passe, vous pouvez tenir une habitude ensemble : courir le long du canal, aller au marché le dimanche, lire avant de dormir. Les groupes de 3 à 8 personnes tiennent une série commune : quand tout le monde est à jour, elle monte.',
       'Personne ne t’écrit sans ton accord. Ta position est arrondie et jamais montrée en direct. C’est gratuit, sans pub, à partir de 18 ans.',
     ],

@@ -55,7 +55,7 @@ export const bordeaux: CityPage = {
   minimoa: {
     title: 'Minimoa à Bordeaux',
     blocks: [
-      'Bordeaux n’est pas immense : on peut presque tout faire à vélo. C’est parfait pour Minimoa. Ton minimoa te présente des gens de ta ville qui voient la vie comme toi, en te disant ce que vous avez en commun, et ce qui vous distingue.',
+      'Bordeaux n’est pas immense : on peut presque tout faire à vélo. C’est parfait pour Minimoa. Ton minimoa te présente des gens de ta ville qui voient la vie comme toi, en te disant ce que vous avez en commun, et ce qui vous distingue. Si tu hésites entre plusieurs applis, notre [comparatif honnête des applis d’amitié](/guides/application-pour-se-faire-des-amis/) t’aide à choisir.',
       'Une rencontre devient une amitié quand on se revoit. Dans l’app, vous pouvez tenir une habitude ensemble (une sortie vélo, une course sur les quais le jeudi), dans un groupe de 3 à 8 personnes où l’oubli de l’un coûte une vie au groupe. Les liens ont 7 vies : un silence trop long, et le lien devient fantôme.',
       'Rien sans ton accord, une position arrondie et jamais en direct, et une app gratuite, réservée aux adultes.',
     ],

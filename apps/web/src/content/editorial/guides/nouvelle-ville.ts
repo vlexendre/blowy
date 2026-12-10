@@ -106,7 +106,7 @@ export const nouvelleVille: GuidePage = {
     {
       title: 'Un coup de main pour trouver ton quartier',
       blocks: [
-        'Quand on arrive, le plus difficile est de savoir qui, autour de soi, cherche aussi du monde. C’est ce que fait [Minimoa](/) : ton minimoa te présente des gens près de chez toi dont la vision de la vie ressemble à la tienne, et vous pouvez tenir une habitude ensemble pour vous revoir régulièrement. L’app ouvre quartier par quartier ; si le tien n’est pas encore ouvert, tu peux [l’ouvrir avec tes voisins](/quartier/).',
+        'Quand on arrive, le plus difficile est de savoir qui, autour de soi, cherche aussi du monde. C’est ce que fait [Minimoa](/) : ton minimoa te présente des gens près de chez toi dont la vision de la vie ressemble à la tienne, et vous pouvez tenir une habitude ensemble pour vous revoir régulièrement. L’app ouvre quartier par quartier ; si le tien n’est pas encore ouvert, tu peux [l’ouvrir avec tes voisins](/quartier/). D’autres applis existent, chacune avec sa logique : notre guide pour [trouver la bonne appli quand on vient d’arriver](/guides/application-pour-se-faire-des-amis/) les passe en revue.',
       ],
     },
   ],

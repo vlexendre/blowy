@@ -108,7 +108,7 @@ export const associations: GuidePage = {
     {
       title: 'Tenir une activité à plusieurs',
       blocks: [
-        'Le plus difficile, avec une nouvelle activité, est de ne pas lâcher. Sur [Minimoa](/), tu peux tenir une habitude (marcher, courir, lire, aller au club) dans un groupe de 3 à 8 personnes près de chez toi : la série monte quand tout le monde est à jour, et un oubli coûte une vie au groupe. Ton minimoa te présente aussi des gens de ton quartier qui partagent ta vision de la vie. Une façon de trouver des partenaires d’activité avant même de pousser la porte d’un club.',
+        'Le plus difficile, avec une nouvelle activité, est de ne pas lâcher. Sur [Minimoa](/), tu peux tenir une habitude (marcher, courir, lire, aller au club) dans un groupe de 3 à 8 personnes près de chez toi : la série monte quand tout le monde est à jour, et un oubli coûte une vie au groupe. Ton minimoa te présente aussi des gens de ton quartier qui partagent ta vision de la vie. Une façon de trouver des partenaires d’activité avant même de pousser la porte d’un club. Les plateformes de sorties comme Meetup ou OnVaSortir sont, elles, détaillées dans notre guide sur [les sites et applis pour se faire des amis](/guides/application-pour-se-faire-des-amis/).',
       ],
     },
   ],
