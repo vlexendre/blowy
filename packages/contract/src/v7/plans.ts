@@ -328,6 +328,11 @@ export const PlaceProposalBody = z.object({
   street: z.string().trim().min(2).max(120).optional(),
   point: LatLngZ,
   note: z.string().trim().max(200).optional(),
+  /**
+   * Code postal du lieu (5 chiffres) : nécessaire hors des quartiers de la liste (une ville ouverte ailleurs), pour sa
+   * zone (`cp-38000`), comme l'import. Absent là-bas : refus « postcode ».
+   */
+  postcode: z.string().regex(/^\d{5}$/).optional(),
 });
 export type PlaceProposalBody = z.infer<typeof PlaceProposalBody>;
 export const PlaceProposalZ = z.object({ id: Id, status: z.literal('draft') });

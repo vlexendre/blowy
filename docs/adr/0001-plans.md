@@ -489,5 +489,6 @@ s'ouvre ensuite **sans code**, dans l'administration.
 - **Versions** : les champs d'avant (`PlanCityZ`) restent limités aux cinq villes. Une build sous
   `APP_<PLATEFORME>_CITIES_BUILD` ne reçoit que les cinq villes (hors zone ailleurs) ; à partir de lui : `cityId`,
   `cityName`, `openCities`, `openCity` (aperçu), `PlansQuery.cityId`.
+- **Proposer un lieu** dans une ville ouverte hors des quartiers de la liste : zone par code postal (`PlaceProposalBody.postcode`, ajout ; du département de la ville), contrôle anti-domicile inchangé ; le département est écrit (`20261212100200`).
 - **Import** : `places:import --dept <code>` ou `--all` (101 départements, pause entre les appels Overpass, reprise),
   un fichier SQL rejouable par département. Mention ODbL inchangée.

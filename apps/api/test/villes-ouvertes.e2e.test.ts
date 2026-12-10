@@ -13,7 +13,7 @@ import type { PlacesRepository } from '../src/modules/plans/ports';
 import { PLACES } from '../src/modules/plans/tokens';
 import type { MemoryDb } from '../src/persistence/memory-db';
 import { MEMORY_DB } from '../src/shared/tokens';
-import { type TestWorld, errorCode, onboardBody, startWorld, upload } from './helpers';
+import { type TestWorld, apiError, errorCode, onboardBody, startWorld, upload } from './helpers';
 
 const PLANS_BUILD = 70;
 const CITIES_BUILD = 71;
@@ -85,6 +85,22 @@ describe('Villes ouvertes : France entière, ouvertes par réglage', () => {
     expect(db.auditLog.at(-1)).toMatchObject({ action: 'city_close' });
     expect((await nora.api.plans.home()).cityOpen).toBe(false);
     expect(await errorCode(nora.api.plans.home({ cityId: 'grenoble' }))).toBe('not_found');
+  });
+
+  it('« Proposer un lieu » dans une ville ouverte hors des quartiers de la liste : zone par code postal, département écrit, en draft', async () => {
+    await admin().setCity('grenoble', { open: true, confirm: true });
+    const zoe = await person('Zoé');
+    const point = { latitude: 45.1916, longitude: 5.7311 };
+    // Sans code postal (aucun quartier de la liste ici) : on le demande.
+    const missing = await apiError(zoe.api.plans.proposePlace({ name: 'Jardin de ville', kind: 'parc', point }));
+    expect(missing).toMatchObject({ code: 'content_refused', message: 'Ajoute le code postal du lieu.' });
+    // Un code postal d'un autre département : trop loin.
+    expect((await apiError(zoe.api.plans.proposePlace({ name: 'Jardin de ville', kind: 'parc', point, postcode: '69001' }))).message).toMatch(/trop loin/);
+    const ok = await zoe.api.plans.proposePlace({ name: 'Jardin de ville', kind: 'parc', point, postcode: '38000' });
+    expect(db.planPlaces.get(ok.id)).toMatchObject({ status: 'draft', source: 'suggestion', city: 'grenoble', departement: '38', zoneId: 'cp-38000', proposedBy: zoe.id });
+    // Le contrôle anti-domicile tient toujours (position réelle) : à quelques mètres de chez moi, refusé.
+    expect((await apiError(zoe.api.plans.proposePlace({ name: 'Le comptoir', kind: 'bar', point: GRENOBLE, postcode: '38000' }))).message).toMatch(/jamais chez quelqu’un/);
+    await admin().setCity('grenoble', { open: false, confirm: true });
   });
 
   it('administration « Lieux » : par département et par type, comptes par statut, validation par lot', async () => {

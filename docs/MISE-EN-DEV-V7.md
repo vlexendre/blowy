@@ -88,6 +88,7 @@ Les autres index portent sur des tables neuves (vides au moment de la migration)
 | 31 | `20261212100050_france_places_validate.sql` | validation |
 | 32 | `20261212100100_open_cities.sql` | villes ouvertes (`open_cities`, table neuve, RLS sans politique ; les cinq villes ouvertes) ; fonction `places_city_counts` ; journal `city_open`, `city_close` (contrainte élargie `not valid`) |
 | 33 | `20261212100150_open_cities_validate.sql` | validation |
+| 34 | `20261212100200_place_propose_departement.sql` | « Proposer un lieu » : la fonction `place_propose_checked` écrit aussi le département (même signature) |
 
 Chaque migration pose `lock_timeout = '5s'` : si un verrou n'arrive pas, elle échoue sans rien appliquer ; la relancer.
 Après la dernière : `PGHOST=… PGPORT=… PGUSER=postgres pnpm --filter @blowy/api check:schema` n'est **pas** prévu pour

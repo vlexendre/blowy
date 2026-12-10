@@ -207,7 +207,7 @@ export class SupabasePlacesRepository implements PlacesRepository {
   }
   async proposeChecked(p: PlanPlaceRecord, since: string, max: number): Promise<'created' | 'limit'> {
     const { data, error } = await this.client.rpc('place_propose_checked', {
-      p_place: { id: p.id, zone_id: p.zoneId, city: p.city, name: p.name, kind: p.kind, street: p.street, lat: p.lat, lng: p.lng, cell: p.cell, timezone: p.timezone, proposed_by: p.proposedBy ?? null, note: p.note ?? null, created_at: p.createdAt },
+      p_place: { id: p.id, zone_id: p.zoneId, city: p.city, departement: p.departement ?? null, name: p.name, kind: p.kind, street: p.street, lat: p.lat, lng: p.lng, cell: p.cell, timezone: p.timezone, proposed_by: p.proposedBy ?? null, note: p.note ?? null, created_at: p.createdAt },
       p_since: since,
       p_max: max,
     });

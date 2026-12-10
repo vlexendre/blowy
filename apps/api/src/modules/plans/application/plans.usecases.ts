@@ -80,6 +80,8 @@ import {
   type Zone,
   zoneById,
   zoneOfPoint,
+  zoneOfPostalCode,
+  departementOfPostcode,
 } from '@blowy/domain';
 import { DomainError } from '../../../shared/errors';
 import { ReportDesk } from '../../moderation/report-desk';
@@ -600,13 +602,18 @@ export class PlansUseCases {
     const since = new Date(now.getTime() - 86_400_000).toISOString();
     if ((await this.core.places.countProposedSince(userId, since)) >= PLACE_PROPOSALS_PER_DAY) throw new DomainError('rate_limited', () => t.limit);
     const point = { lat: body.point.latitude, lng: body.point.longitude };
-    // Un lieu de ma ville ouverte, dans un quartier de la liste (sa zone) ; sinon « trop loin ».
-    const zone = zoneOfPoint(point);
+    // Un lieu de ma ville ouverte. Sa zone : le quartier de la liste qui le couvre, sinon son code postal (`cp-38000`,
+    // comme l'import), qui doit être du département de la ville ; sans code postal là-bas : on le demande.
     const city = inCity(viewer.cityInfo, point) ? viewer.cityInfo : null;
+    const listed = zoneOfPoint(point);
+    const byPostcode = !listed && body.postcode && departementOfPostcode(body.postcode) === city?.departement ? zoneOfPostalCode(body.postcode) : null;
+    const zone = listed ?? byPostcode;
     const problem =
-      !zone || !city
+      !city || (!zone && body.postcode)
         ? 'far'
-        : placeProposalProblem({ name: body.name, street: body.street ?? null, note: body.note ?? null, point, home: viewer.homeFromGps ? viewer.home : null, cityCenter: city.center, locale });
+        : !zone
+          ? 'postcode'
+          : placeProposalProblem({ name: body.name, street: body.street ?? null, note: body.note ?? null, point, home: viewer.homeFromGps ? viewer.home : null, cityCenter: city.center, locale });
     if (problem || !zone || !city) throw new DomainError('content_refused', () => t[problem ?? 'far']);
     const at = this.core.stamp();
     const place = {

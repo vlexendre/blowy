@@ -156,6 +156,7 @@ export const plansText = defineMessages({
       home: 'Un plan se passe dans un lieu public, jamais chez quelqu’un. Propose un bar, un café, un parc…',
       content: 'Ce lieu ne passe pas. Donne juste son nom et sa rue.',
       far: 'Ce lieu est trop loin de ta ville.',
+      postcode: 'Ajoute le code postal du lieu.',
       limit: 'Tu as déjà proposé trois lieux aujourd’hui. Merci ! Reviens demain.',
     },
     /** D8 · Aperçu public : titre neutre d'un plan dont le titre n'est pas encore relu par l'équipe. */
@@ -314,6 +315,7 @@ export const plansText = defineMessages({
       home: 'A plan happens in a public place, never at someone’s home. Suggest a bar, a café, a park…',
       content: 'This place doesn’t work. Just give its name and street.',
       far: 'This place is too far from your city.',
+      postcode: 'Add the place’s postcode.',
       limit: 'You’ve already suggested three places today. Thank you! Come back tomorrow.',
     },
     storyShared: {
@@ -491,6 +493,7 @@ export const plansText = defineMessages({
       home: 'Un plan se hace en un lugar público, nunca en casa de nadie. Propón un bar, un café, un parque…',
       content: 'Este lugar no vale. Indica solo su nombre y su calle.',
       far: 'Este lugar está demasiado lejos de tu ciudad.',
+      postcode: 'Añade el código postal del lugar.',
       limit: 'Ya has propuesto tres lugares hoy. ¡Gracias! Vuelve mañana.',
     },
     storyShared: {
@@ -665,6 +668,7 @@ export const plansText = defineMessages({
       home: 'Um plano acontece num lugar público, nunca na casa de alguém. Sugira um bar, um café, um parque…',
       content: 'Esse lugar não passa. Informe só o nome e a rua.',
       far: 'Esse lugar está longe demais da sua cidade.',
+      postcode: 'Adicione o código postal do lugar.',
       limit: 'Você já sugeriu três lugares hoje. Obrigado! Volte amanhã.',
     },
     storyShared: {
@@ -840,6 +844,7 @@ export const plansText = defineMessages({
       home: 'Een plan vindt plaats op een openbare plek, nooit bij iemand thuis. Stel een bar, een café, een park voor…',
       content: 'Deze plek kan niet. Geef alleen de naam en de straat.',
       far: 'Deze plek ligt te ver van je stad.',
+      postcode: 'Voeg de postcode van de plek toe.',
       limit: 'Je hebt vandaag al drie plekken voorgesteld. Bedankt! Kom morgen terug.',
     },
     storyShared: {
