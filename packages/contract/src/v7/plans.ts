@@ -51,6 +51,8 @@ export const OpenCityChoiceZ = z.object({
   mine: z.boolean(),
   /** Voir, poser, rejoindre : sa ville toujours, les autres avec Minimoa+. */
   open: z.boolean(),
+  /** Centre de la ville, arrondi à 0,01° (~1 km) : l'état « hors ville » la situe. Absent : ancienne API. */
+  center: LatLngZ.optional(),
 });
 export const PlaceKindZ = z.enum(PLACE_KINDS);
 export const DistanceBandZ = z.enum(DISTANCE_BANDS);
@@ -407,7 +409,9 @@ export const PlansPreviewZ = z.object({
   /** La ville de l'aperçu ; null hors des villes ouvertes (« Minimoa n’est pas encore dans ta ville »). Hors des cinq : la plus proche des cinq. */
   city: z.object({ id: PlanCityZ, name: z.string() }).nullable(),
   /** La ville ouverte de l'aperçu (quelconque) ; null hors des villes ouvertes. Absent : ancienne API. */
-  openCity: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
+  openCity: z.object({ id: z.string(), name: z.string(), center: LatLngZ.optional() }).nullable().optional(),
+  /** Toutes les villes ouvertes et leur centre arrondi (état « hors ville »). Absent : ancienne API. */
+  openCities: z.array(z.object({ id: z.string(), name: z.string(), center: LatLngZ })).optional(),
   /** Le quartier du point, s'il est connu (« Ce soir, dans le Marais »). */
   zone: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Nombre réel de plans ouverts à venir de la ville montrables publiquement ; 0 : état vide honnête. */

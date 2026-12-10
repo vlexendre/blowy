@@ -65,7 +65,8 @@ describe('Villes ouvertes : France entière, ouvertes par réglage', () => {
 
     const after = await lea.api.plans.home();
     expect(after).toMatchObject({ cityOpen: true, cityId: 'grenoble', cityName: 'Grenoble', city: 'lyon' });
-    expect(after.openCities?.find((c) => c.id === 'grenoble')).toMatchObject({ mine: true, open: true });
+    expect(after.openCities?.find((c) => c.id === 'grenoble')).toMatchObject({ mine: true, open: true, center: { latitude: 45.19, longitude: 5.73 } });
+    expect(after.openCities?.find((c) => c.id === 'paris')?.center).toEqual({ latitude: 48.86, longitude: 2.35 });
     const posed = await lea.api.plans.pose({ title: 'Café et mots croisés', day: 'tonight', time: '20:00', placeId: CAFE, capacity: 4 });
     const nora = await person('Nora');
     expect((await nora.api.plans.home({ moment: 'tonight' })).plans.some((p) => p.id === posed.id)).toBe(true);
@@ -78,7 +79,13 @@ describe('Villes ouvertes : France entière, ouvertes par réglage', () => {
     expect((await old.api.plans.home()).cityOpen).toBe(false);
     // Aperçu public : la ville ouverte du point.
     const anon = createApiClient({ baseUrl: w.baseUrl, getClientInfo: () => ({ platform: 'ios', build: CITIES_BUILD }) });
-    expect((await anon.plans.preview({ latitude: GRENOBLE.latitude, longitude: GRENOBLE.longitude })).openCity).toEqual({ id: 'grenoble', name: 'Grenoble' });
+    const seen = await anon.plans.preview({ latitude: GRENOBLE.latitude, longitude: GRENOBLE.longitude });
+    expect(seen.openCity).toEqual({ id: 'grenoble', name: 'Grenoble', center: { latitude: 45.19, longitude: 5.73 } });
+    // Hors des villes ouvertes : aucune ville, mais la liste des villes ouvertes et leur centre (état « hors ville »).
+    const away = await anon.plans.preview({ latitude: 43.6, longitude: 1.44 });
+    expect(away.openCity).toBeNull();
+    expect(away.openCities?.map((c) => c.id).sort()).toEqual(['bordeaux', 'grenoble', 'lille', 'lyon', 'marseille', 'paris']);
+    expect(away.openCities?.every((c) => Number.isInteger(c.center.latitude * 100))).toBe(true);
 
     // L'équipe referme Grenoble : hors zone de nouveau.
     await admin().setCity('grenoble', { open: false, confirm: true });

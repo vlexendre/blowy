@@ -121,6 +121,8 @@ const NEIGHBORS_SCAN = 2000;
 
 /** Un lieu (ou un point) est-il dans la ville ouverte donnée (son cercle) ? Une commune voisine dans le cercle en fait partie. */
 const inCity = (city: OpenCity, p: { lat: number; lng: number }): boolean => openCityOfPoint([city], p) !== null;
+/** Centre d'une ville, arrondi à 0,01° (~1 km) : assez pour la situer, rien de plus. */
+const roundedCenter = (c: OpenCity): { latitude: number; longitude: number } => ({ latitude: Math.round(c.center.lat * 100) / 100, longitude: Math.round(c.center.lng * 100) / 100 });
 /** Motif d'un signalement automatique (même table que le chat des liens et des groupes). */
 const reasonOf = (c: ModerationCategory | null): string => (c === 'minor_sexual' ? 'mineur' : c === 'insult' || c === 'threat' || c === 'hate' ? 'harcelement' : 'contenu_inapproprie');
 const excerpt = (text: string): string => (text.length > EXCERPT ? `${text.slice(0, EXCERPT - 1)}…` : text);
@@ -193,12 +195,12 @@ export class PlansUseCases {
     await this.recordShowings(userId, plans.slice(featured ? 1 : 0));
     if (featured) await this.recordShowings(userId, [featured.plan], true);
     const zone = city === viewer.city && viewer.zone ? viewer.zone : null;
-    const choice = (c: OpenCity) => ({ id: c.id, name: cityName(c.name, locale), mine: c.id === viewer.city, open: c.id === viewer.city || viewer.plus });
+    const choice = (c: OpenCity) => ({ id: c.id, name: cityName(c.name, locale), mine: c.id === viewer.city, open: c.id === viewer.city || viewer.plus, center: roundedCenter(c) });
     return {
       // Anciennes builds : `city` et `cities` ne connaissent que les cinq villes de lancement.
       city: legacyPlanCity(area),
       cityOpen: viewer.cityOpen,
-      cities: viewer.cities.filter((c) => isPlanCity(c.id)).map((c) => ({ ...choice(c), id: c.id as PlanCity })),
+      cities: viewer.cities.filter((c) => isPlanCity(c.id)).map((c) => ({ id: c.id as PlanCity, name: cityName(c.name, locale), mine: c.id === viewer.city, open: c.id === viewer.city || viewer.plus })),
       cityId: city,
       cityName: cityName(area.name, locale),
       openCities: viewer.cities.map(choice),
@@ -697,7 +699,8 @@ export class PlansUseCases {
     const cities = await this.core.openCities.forClient();
     const wanted = q.cityId ?? q.city ?? null;
     const area = wanted ? (cities.find((c) => c.id === wanted) ?? null) : openCityOfPoint(cities, point);
-    if (!area) return { city: null, openCity: null, zone: null, count: 0, plans: [] };
+    const openCities = cities.map((c) => ({ id: c.id, name: cityName(c.name, locale), center: roundedCenter(c) }));
+    if (!area) return { city: null, openCity: null, openCities, zone: null, count: 0, plans: [] };
     const zone = pointZone?.center && inCity(area, pointZone.center) ? pointZone : null;
     const today = this.core.today();
     const now = this.core.now();
@@ -722,7 +725,8 @@ export class PlansUseCases {
     const views = await Promise.all(loaded.map((l) => this.publicView(l, locale)));
     return {
       city: { id: legacyPlanCity(area), name: cityName(isPlanCity(area.id) ? area.name : (LAUNCH_CITIES.find((c) => c.id === legacyPlanCity(area))?.name ?? area.name), locale) },
-      openCity: { id: area.id, name: cityName(area.name, locale) },
+      openCity: { id: area.id, name: cityName(area.name, locale), center: roundedCenter(area) },
+      openCities,
       zone: zone ? { id: zone.id, name: zoneLabel(zone, locale) } : null,
       count: plans.length,
       plans: views,
