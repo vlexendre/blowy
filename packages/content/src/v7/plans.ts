@@ -18,7 +18,7 @@ export const plansText = defineMessages({
     /** Avantages de Minimoa+ montrés aux builds « Plans » (ADR §13 et C10). */
     perks: {
       plan_faces: 'Les visages des places confirmées, nets avant d’avoir ta place',
-      other_cities: 'Les plans des quatre autres villes',
+      other_cities: 'Les plans des autres villes ouvertes',
       plans_daily: 'Un plan posé par jour au lieu d’un par semaine',
       people_of_day: '3 personnes du jour au lieu d’une',
     },
@@ -203,7 +203,7 @@ export const plansText = defineMessages({
     someone: 'Someone',
     perks: {
       plan_faces: 'Faces of confirmed seats, clear before you have your seat',
-      other_cities: 'Plans in the four other cities',
+      other_cities: 'Plans in the other open cities',
       plans_daily: 'One plan a day instead of one a week',
       people_of_day: '3 people of the day instead of one',
     },
@@ -378,7 +378,7 @@ export const plansText = defineMessages({
     someone: 'Alguien',
     perks: {
       plan_faces: 'Las caras de los sitios confirmados, nítidas antes de tener tu sitio',
-      other_cities: 'Los planes de las otras cuatro ciudades',
+      other_cities: 'Los planes de las demás ciudades abiertas',
       plans_daily: 'Un plan publicado al día en lugar de uno a la semana',
       people_of_day: '3 personas del día en lugar de una',
     },
@@ -555,7 +555,7 @@ export const plansText = defineMessages({
     someone: 'Alguém',
     perks: {
       plan_faces: 'Os rostos dos lugares confirmados, nítidos antes de você ter seu lugar',
-      other_cities: 'Os planos das outras quatro cidades',
+      other_cities: 'Os planos das outras cidades abertas',
       plans_daily: 'Um plano publicado por dia em vez de um por semana',
       people_of_day: '3 pessoas do dia em vez de uma',
     },
@@ -729,7 +729,7 @@ export const plansText = defineMessages({
     someone: 'Iemand',
     perks: {
       plan_faces: 'Gezichten van bevestigde plekken, scherp voordat je je plek hebt',
-      other_cities: 'De plannen in de vier andere steden',
+      other_cities: 'De plannen in de andere open steden',
       plans_daily: 'Eén plan per dag plaatsen in plaats van één per week',
       people_of_day: '3 mensen van de dag in plaats van één',
     },

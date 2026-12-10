@@ -15,6 +15,7 @@ import { Moderation } from './views/Moderation';
 import { Overview } from './views/Overview';
 import { PlanTitles } from './views/PlanTitles';
 import { Places } from './views/Places';
+import { Cities } from './views/Cities';
 import { PlanStats } from './views/PlanStats';
 import { Quartiers } from './views/Quartiers';
 
@@ -29,6 +30,7 @@ const ROUTES = [
   ['moderation', 'Modération'],
   ['titles', 'Titres à relire'],
   ['places', 'Lieux'],
+  ['cities', 'Villes'],
   ['plan-stats', 'Plans'],
   ['audit', 'Journal'],
   ['costs', 'Coûts IA'],
@@ -125,7 +127,7 @@ function Shell({ email }: { email: string }) {
           ))}
         </nav>
         <div className="side-foot">
-          <p className="side-note">Lecture seule, sauf la modération, les titres à relire et les lieux. Aucune conversation n’est lisible ici, sauf le message signalé et son contexte.</p>
+          <p className="side-note">Lecture seule, sauf la modération, les titres à relire, les lieux et les villes. Aucune conversation n’est lisible ici, sauf le message signalé et son contexte.</p>
           <span>{email}</span>
           <button type="button" className="btn" onClick={() => auth.signOut()}>
             Se déconnecter
@@ -143,6 +145,7 @@ function Shell({ email }: { email: string }) {
         {route === 'moderation' && <Moderation onCountsChange={refreshCounts} />}
         {route === 'titles' && <PlanTitles />}
         {route === 'places' && <Places />}
+        {route === 'cities' && <Cities />}
         {route === 'plan-stats' && <PlanStats />}
         {route === 'audit' && <Audit />}
         {route === 'costs' && <Costs />}
@@ -163,6 +166,7 @@ const ICONS: Record<string, string> = {
   moderation: 'M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6z',
   titles: 'M5 6h14M5 12h10M5 18h7M17 15l2 2 3-4',
   places: 'M12 21s-6-5.4-6-10.5a6 6 0 0 1 12 0C18 15.6 12 21 12 21zM9.5 10.5h5',
+  cities: 'M4 20V9l5-3v14M9 20V4l6 3v13M15 20v-9l5 2v7M3 20h18',
   'plan-stats': 'M5 19V11M10 19V6M15 19v-5M20 19V9',
   audit: 'M7 4h10v16H7zM10 8h4M10 12h4M10 16h2',
   costs: 'M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 7.5V12l3 2',

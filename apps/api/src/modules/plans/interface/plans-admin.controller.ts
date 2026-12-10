@@ -9,7 +9,6 @@ import { AdminGuard } from '../../admin/interface/admin.guard';
 import type { AuditLogRepository } from '../../admin/ports';
 import { AUDIT_LOG } from '../../admin/tokens';
 import { PlanModeration } from '../application/plan-moderation';
-import { PLAN_CITIES } from '@blowy/domain';
 
 const PlanId = z.string().uuid();
 const PAGE = 100;
@@ -34,7 +33,7 @@ export class PlansAdminController {
 
   @Get('titles')
   async titles(@Query(new ZodPipe(AdminPlanTitlesQuery)) q: z.infer<typeof AdminPlanTitlesQuery>): Promise<AdminPlanTitles> {
-    const city = q.city && (PLAN_CITIES as readonly string[]).includes(q.city) ? q.city : null;
+    const city = q.city && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(q.city) ? q.city : null;
     const items = await this.moderation.queue(city, PAGE);
     const places = await this.moderation.placesOf(items.map((i) => i.plan.placeId));
     return {

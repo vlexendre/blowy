@@ -7,17 +7,18 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   type Day,
   type GeoPoint,
-  PLAN_CITIES,
-  PLAN_CITY_AREAS,
-  type PlanCity,
+  LAUNCH_CITIES,
+  type OpenCity,
   type Zone,
   dayOf,
-  distanceKm,
   isActiveSeat,
+  nearestOpenCity,
+  openCityOfPoint,
   planCityOfZone,
   tableOf,
   zoneOfPoint,
 } from '@blowy/domain';
+import { OpenCities } from './open-cities';
 import type { Env } from '../../../config/env';
 import type { Clock } from '../../../shared/clock';
 import { DomainError } from '../../../shared/errors';
@@ -54,9 +55,13 @@ export interface PlanViewer {
   homeFromGps: boolean;
   /** Zone du domicile (quartier de la liste), null hors liste ou sans position. */
   zone: Zone | null;
-  /** Sa ville : celle de sa zone, sinon la plus proche des cinq. */
-  city: PlanCity;
-  /** Sa position réelle est-elle dans une des cinq villes ? (« Minimoa n’est pas encore dans ta ville. ») */
+  /** Sa ville (identifiant) : la ville ouverte qui couvre son domicile, sinon la ville ouverte la plus proche. */
+  city: string;
+  /** Sa ville : nom, département, centre et rayon. */
+  cityInfo: OpenCity;
+  /** Les villes ouvertes que son app sait lire (`OpenCities.forClient`). */
+  cities: OpenCity[];
+  /** Sa position réelle est-elle dans une ville ouverte ? (« Minimoa n’est pas encore dans ta ville. ») */
   cityOpen: boolean;
   /** Ses goûts de sortie (question → choix). */
   tastes: Record<string, string>;
@@ -68,23 +73,6 @@ export interface LoadedPlan {
   place: PlanPlaceRecord;
   seats: PlanSeatRecord[];
 }
-
-const PARIS: GeoPoint = PLAN_CITY_AREAS.paris.center;
-
-/** La plus proche des cinq villes d'un point (Paris sans point). */
-export function nearestCity(p: GeoPoint | null): PlanCity {
-  if (!p) return 'paris';
-  let best: { city: PlanCity; km: number } = { city: 'paris', km: distanceKm(p, PARIS) };
-  for (const city of PLAN_CITIES) {
-    const km = distanceKm(p, PLAN_CITY_AREAS[city].center);
-    if (km < best.km) best = { city, km };
-  }
-  return best.city;
-}
-
-/** Le point est-il dans le cercle d'une des cinq villes ? */
-export const inLaunchCity = (p: GeoPoint | null): boolean =>
-  !!p && PLAN_CITIES.some((c) => distanceKm(p, PLAN_CITY_AREAS[c].center) <= PLAN_CITY_AREAS[c].radiusKm);
 
 @Injectable()
 export class PlansCore {
@@ -103,6 +91,7 @@ export class PlansCore {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(IDS) readonly ids: Ids,
     @Inject(ENV) readonly env: Env,
+    @Inject(OpenCities) readonly openCities: OpenCities,
   ) {}
 
   now(): Date {
@@ -128,18 +117,22 @@ export class PlansCore {
   }
 
   async viewer(userId: string): Promise<PlanViewer> {
-    const [profile, place, answers] = await Promise.all([this.profile(userId), this.userPlaces.find(userId), this.tastes.listForUser(userId)]);
+    const [profile, place, answers, cities] = await Promise.all([this.profile(userId), this.userPlaces.find(userId), this.tastes.listForUser(userId), this.openCities.forClient()]);
     const home = place?.home ?? null;
     const zone = home ? zoneOfPoint(home) : null;
-    const city = planCityOfZone(zone) ?? nearestCity(home);
+    // La ville de sa zone si elle est ouverte, sinon celle qui couvre son domicile, sinon la plus proche.
+    const byZone = cities.find((c) => c.id === planCityOfZone(zone)) ?? null;
+    const cityInfo = byZone ?? openCityOfPoint(cities, home) ?? nearestOpenCity(cities, home) ?? LAUNCH_CITIES[0]!;
     return {
       profile,
       plus: hasPlus(profile, this.now()),
       home,
       homeFromGps: !!home && place?.source !== 'manual',
       zone,
-      city,
-      cityOpen: inLaunchCity(place?.last ?? home),
+      city: cityInfo.id,
+      cityInfo,
+      cities,
+      cityOpen: !!openCityOfPoint(cities, place?.last ?? home),
       tastes: Object.fromEntries(answers.map((a) => [a.questionId, a.choice])),
     };
   }

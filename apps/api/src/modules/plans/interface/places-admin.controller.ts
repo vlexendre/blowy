@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { type AdminPlace, AdminPlaceEditBody, AdminPlaceReviewBody, type AdminPlaces, AdminPlacesQuery } from '@blowy/contract';
+import { type AdminCities, type AdminCity, AdminCityBody, type AdminPlace, AdminPlaceEditBody, AdminPlaceReviewBody, type AdminPlaces, AdminPlacesQuery } from '@blowy/contract';
 import { z } from 'zod';
 import type { AuthUser } from '../../../integrations/auth/ports';
 import { CurrentUser } from '../../../shared/auth.guard';
@@ -29,5 +29,25 @@ export class PlacesAdminController {
   @Patch(':id')
   edit(@CurrentUser() user: AuthUser, @Param('id', new ZodPipe(PlaceId)) id: string, @Body(new ZodPipe(AdminPlaceEditBody)) body: AdminPlaceEditBody): Promise<AdminPlace> {
     return this.admin.edit(id, body, (user.email ?? '').toLowerCase());
+  }
+}
+
+const CityId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(60);
+
+/** Villes ouvertes (fondateur, 10/12) : la liste, et ouvrir ou fermer une ville (confirmation, journal), sans code. */
+@Controller('admin/cities')
+@UseGuards(AdminGuard)
+export class CitiesAdminController {
+  constructor(@Inject(PlansAdmin) private readonly admin: PlansAdmin) {}
+
+  @Get()
+  list(): Promise<AdminCities> {
+    return this.admin.cities();
+  }
+
+  @Post(':id')
+  @HttpCode(200)
+  set(@CurrentUser() user: AuthUser, @Param('id', new ZodPipe(CityId)) id: string, @Body(new ZodPipe(AdminCityBody)) body: AdminCityBody): Promise<AdminCity> {
+    return this.admin.setCity(id, body, (user.email ?? '').toLowerCase());
   }
 }

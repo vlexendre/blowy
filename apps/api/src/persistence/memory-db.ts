@@ -12,7 +12,7 @@ import type { StoreNotificationRecord, SubscriptionRecord } from '../modules/bil
 import type { AuditRecord, DailyStatsRow, SuspensionRecord } from '../modules/admin/ports';
 import type { AuditActionKind, ModerationActionKind } from '@blowy/contract';
 import type { MatchCacheEntry, PlaceRecord, VisionSnapshot } from '../modules/vision/ports';
-import type { VisionSignal } from '@blowy/domain';
+import { LAUNCH_CITIES, type VisionSignal } from '@blowy/domain';
 import type {
   DailyChallengeRecord,
   HabitCheckRecord,
@@ -43,6 +43,7 @@ import type {
   PlanHelloRecord,
   PlanMessageRecord,
   PlanPlaceRecord,
+  OpenCityRecord,
   PlanRecord,
   PlanSeatRecord,
   PlanShowingRecord,
@@ -197,6 +198,10 @@ export class MemoryDb {
    * bonjours (clé `${planId}:${from}:${to}`), tournée (clé `${planId}:${userId}`), réponses (clé `${userId}:${question}`).
    */
   readonly planPlaces = new Map<string, PlanPlaceRecord>();
+  /** Villes connues (`open_cities`) : les cinq villes de lancement, ouvertes (comme la migration 20261212100100). */
+  readonly openCities = new Map<string, OpenCityRecord>(
+    LAUNCH_CITIES.map((c) => [c.id, { id: c.id, name: c.name, departement: c.departement, centerLat: c.center.lat, centerLng: c.center.lng, radiusKm: c.radiusKm, open: true, openedAt: '2026-12-01T00:00:00.000Z', openedBy: 'lancement', createdAt: '2026-12-01T00:00:00.000Z' }]),
+  );
   readonly plans = new Map<string, PlanRecord>();
   readonly planSeats = new Map<string, PlanSeatRecord>();
   readonly planMessages: PlanMessageRecord[] = [];

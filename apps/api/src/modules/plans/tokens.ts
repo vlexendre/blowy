@@ -1,5 +1,6 @@
 /** Jetons d'injection du module « Plans » (`@Inject(JETON)`, sans métadonnées de décorateur). */
 export const PLACES = Symbol('PLACES');
+export const OPEN_CITIES = Symbol('OPEN_CITIES');
 export const PLANS = Symbol('PLANS');
 export const PLAN_SEATS = Symbol('PLAN_SEATS');
 export const PLAN_MESSAGES = Symbol('PLAN_MESSAGES');

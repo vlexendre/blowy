@@ -226,8 +226,8 @@ describe('Plans : demandes de l’app et contre-revue', () => {
     expect(entre.id).toBeTruthy();
     expect(brut.id).toBeTruthy();
     // Une ville sans plan : vide, sans rien inventer ; hors des cinq villes : aucune ville.
-    expect(await anon.plans.preview({ city: 'lille' })).toEqual({ city: { id: 'lille', name: 'Lille' }, zone: null, count: 0, plans: [] });
-    expect(await anon.plans.preview({ latitude: 43.6, longitude: 1.44 })).toEqual({ city: null, zone: null, count: 0, plans: [] });
+    expect(await anon.plans.preview({ city: 'lille' })).toEqual({ city: { id: 'lille', name: 'Lille' }, openCity: { id: 'lille', name: 'Lille' }, zone: null, count: 0, plans: [] });
+    expect(await anon.plans.preview({ latitude: 43.6, longitude: 1.44 })).toEqual({ city: null, openCity: null, zone: null, count: 0, plans: [] });
   });
 
   it('D8 : titre relu montré, titre non relu remplacé (« Un plan dans un bar »)', async () => {
