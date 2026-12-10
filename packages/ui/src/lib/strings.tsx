@@ -19,6 +19,8 @@ export interface UiStrings {
   percentSuffix: string;
   /** Libellé et valeur lus ensemble : « Ville : Paris ». */
   labelValue: (label: string, value: string) => string;
+  /** Position d'un onglet, lue par VoiceOver : « 1 sur 2 ». */
+  position: (n: number, total: number) => string;
 }
 
 /** Sans fournisseur (tests, galerie isolée) : rien n'est inventé, les libellés restent vides. */
@@ -32,6 +34,7 @@ const EMPTY: UiStrings = {
   closeness: (n) => String(n),
   percentSuffix: '',
   labelValue: (label, value) => `${label} ${value}`,
+  position: (n, total) => `${n}/${total}`,
 };
 
 const UiStringsContext = createContext<UiStrings>(EMPTY);

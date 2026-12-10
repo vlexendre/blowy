@@ -62,6 +62,8 @@ export interface ThemeTokens {
   readonly fonduBas: readonly [string, string];
   /** Disque teinté derrière une photo floue. */
   readonly disqueFlou: string;
+  /** Curseur du contrôle segmenté (« Chat | Le lien ») : blanc en clair, gris moyen en sombre (jamais l'encre). */
+  readonly segment: string;
   /**
    * Cartes pastel (passe « chaleur », tour 1 validé) : une teinte par type de lieu, le lilas de « Nino te présente »,
    * avec leurs deux encres (titre, ligne grise). Contrastes : encre ≥ 12:1, ligne grise ≥ 5,9:1 sur chaque teinte.
@@ -133,6 +135,7 @@ export const light: ThemeTokens = {
   },
   fonduBas: ['rgba(246,241,233,0)', 'rgba(246,241,233,0.86)'],
   disqueFlou: '#EFE8DD',
+  segment: '#FFFFFF',
   pastel: {
     bar: '#FBE3BC',
     cafe: '#F1DBC3',
@@ -186,6 +189,7 @@ export const dark: ThemeTokens = {
   },
   fonduBas: ['rgba(14,14,18,0)', 'rgba(14,14,18,0.86)'],
   disqueFlou: '#2A2A32',
+  segment: '#4A4A55',
   pastel: {
     bar: '#3B2A12',
     cafe: '#35261B',

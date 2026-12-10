@@ -5,7 +5,8 @@ import Animated from 'react-native-reanimated';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { type Indicator, useActiveInk, useIndicator, useIndicatorStyle } from '../motion/indicator';
-import { color, radius, space, veil, themed, shadow } from '../theme';
+import { useUiStrings } from '../lib/strings';
+import { color, radius, space, themed, shadow, theme } from '../theme';
 
 export interface SegmentedTabItem<K extends string = string> {
   key: K;
@@ -21,20 +22,22 @@ export interface SegmentedTabsProps<K extends string = string> {
   style?: StyleProp<ViewStyle>;
 }
 
-const PAD = 4;
-const GAP = 4;
+/** Piste de 36 pt : curseur de 32 pt à 2 pt du bord (rayon concentrique). */
+const PAD = 2;
+const GAP = 0;
+const THUMB = 32;
 
 function TabLabel({ label, indicator, index }: { label: string; indicator: Indicator; index: number }) {
   const ink = useActiveInk(indicator, index);
   return (
     <View>
       <Animated.View style={ink.off}>
-        <Text variant="bodyHeavy" size={13} color={color.mute}>
+        <Text variant="bodyBold" size={15} color={color.mute} numberOfLines={1}>
           {label}
         </Text>
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, ink.on]}>
-        <Text variant="bodyHeavy" size={13} color={color.white}>
+        <Text variant="bodyBold" size={15} color={color.white} numberOfLines={1}>
           {label}
         </Text>
       </Animated.View>
@@ -42,8 +45,14 @@ function TabLabel({ label, indicator, index }: { label: string; indicator: Indic
   );
 }
 
-/** Contrôle segmenté pilule sur la surface ; la pastille (carte) glisse en ressort vers l'onglet actif (et s'étire en chemin). */
+/**
+ * Contrôle segmenté compact iOS (« Chat | Le lien », variante A) : piste pilule de 36 pt sur la surface, sans carte ;
+ * curseur pilule de 32 pt (blanc à ombre douce en clair, gris moyen en sombre, jamais l'encre pleine) qui glisse en
+ * ressort vers l'onglet actif. Libellés 15 pt semi-gras, encre si actif, secondaire sinon ; cible de 44 pt ; VoiceOver
+ * lit « Chat, 1 sur 2, sélectionné ».
+ */
 export function SegmentedTabs<K extends string>({ items, activeKey, onChange, style }: SegmentedTabsProps<K>) {
+  const uiStrings = useUiStrings();
   const [width, setWidth] = useState(0);
   const index = Math.max(0, items.findIndex((i) => i.key === activeKey));
   const seg = items.length ? (width - PAD * 2 - GAP * (items.length - 1)) / items.length : 0;
@@ -59,10 +68,11 @@ export function SegmentedTabs<K extends string>({ items, activeKey, onChange, st
           <Pressable
             key={item.key}
             accessibilityRole="tab"
-            accessibilityLabel={item.label}
+            accessibilityLabel={`${item.label}, ${uiStrings.position(i + 1, items.length)}`}
             accessibilityState={{ selected: on }}
             haptic="selection"
             scaleTo={0.97}
+            hitSlop={(44 - THUMB) / 2}
             onPress={() => {
               if (!on) onChange(item.key);
             }}
@@ -78,9 +88,8 @@ export function SegmentedTabs<K extends string>({ items, activeKey, onChange, st
 }
 
 const styles = themed(() => ({
-  // `.tabs3` : 3 colonnes séparées de 4, onglets de 34 pt, fond blanc à 8 %.
-  base: { flexDirection: 'row', gap: GAP, padding: PAD, borderRadius: radius.pill, backgroundColor: color.card },
-  thumb: { position: 'absolute', top: PAD, bottom: PAD, left: PAD, borderRadius: radius.pill, backgroundColor: color.panel, ...shadow.card },
-  tab: { flex: 1, height: 34, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.xs, borderRadius: radius.pill },
+  base: { flexDirection: 'row', gap: GAP, padding: PAD, height: THUMB + PAD * 2, borderRadius: radius.pill, backgroundColor: color.card },
+  thumb: { position: 'absolute', top: PAD, height: THUMB, left: PAD, borderRadius: radius.pill, backgroundColor: theme.segment, ...shadow.card },
+  tab: { flex: 1, height: THUMB, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.xs, borderRadius: radius.pill },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.link },
 }));

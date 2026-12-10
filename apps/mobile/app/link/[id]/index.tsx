@@ -83,7 +83,7 @@ import {
 type Tab = 'chat' | 'lien';
 const TABS = [
   { key: 'chat', label: t.tabs.chat },
-  { key: 'lien', label: t.tabs.souvenirs },
+  { key: 'lien', label: t.tabs.lien },
 ] as const;
 const tabOf = (v: unknown): Tab | null =>
   v === 'chat' ? 'chat' : v === 'lien' || v === 'today' || v === 'memories' ? 'lien' : null;

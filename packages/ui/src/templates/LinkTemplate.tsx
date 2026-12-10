@@ -92,7 +92,8 @@ export function LinkTemplate<K extends string>({
         {headerAction}
         {onOptions ? <IconButton glyph="more" label={optionsLabel ?? uiStrings.options} onPress={onOptions} size={40} style={styles.back} /> : null}
       </View>
-      <SegmentedTabs items={tabs} activeKey={activeTab} onChange={onTabChange} />
+      {/* Segmenté compact iOS, marges de 16 (le haut a déjà les siennes), sans carte autour. */}
+      <SegmentedTabs items={tabs} activeKey={activeTab} onChange={onTabChange} style={styles.segment} />
       {notice}
     </View>
   );
@@ -117,4 +118,6 @@ const styles = themed(() => ({
   level: { marginLeft: 'auto', paddingLeft: space.xs },
   /** Marges de 14 pt (le gabarit de base en met 16) ; le chat gère les siennes dans sa liste. */
   inset: { paddingHorizontal: EDGE },
+  // 14 + 2 : le segmenté à 16 pt des bords de l'écran.
+  segment: { marginHorizontal: 16 - EDGE },
 }));
