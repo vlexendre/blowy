@@ -1,7 +1,7 @@
 /** Import OpenStreetMap : objets Overpass → lieux `draft` de la ville, SQL rejouable (fixture écrite à la main). */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cityBbox, overpassQuery, placesFromOverpass, placesSql, stableId } from '../src/modules/plans/infrastructure/osm-import';
+import { DEPARTEMENTS, cityBbox, overpassDepartementQuery, overpassQuery, placesFromOverpass, placesSql, stableId, timezoneOf } from '../src/modules/plans/infrastructure/osm-import';
 
 const fixture = JSON.parse(readFileSync(new URL('../test/fixtures/overpass-paris.json', import.meta.url), 'utf8')) as { elements: Parameters<typeof placesFromOverpass>[0] };
 
@@ -49,5 +49,31 @@ describe('import OpenStreetMap', () => {
     expect(n).toBeGreaterThan(48.8566);
     expect(w).toBeLessThan(e);
     expect(overpassQuery('paris')).toContain('"tourism"="museum"');
+  });
+
+  it('France entière : un département, ses communes (slug), sa zone par code postal ; sans commune ni zone : écarté', () => {
+    const el = (id: number, lat: number, lon: number, tags: Record<string, string>) => ({ type: 'node' as const, id, lat, lon, tags: { amenity: 'cafe', ...tags } });
+    const places = placesFromOverpass(
+      [
+        el(1, 45.1885, 5.7245, { name: 'Café de la Table Ronde', 'addr:postcode': '38000', 'addr:city': 'Grenoble' }),
+        el(2, 45.4397, 4.3872, { name: 'Le Saint-Ét', 'addr:postcode': '42000', 'addr:city': 'Saint-Étienne' }),
+        el(3, 45.19, 5.73, { name: 'Sans adresse' }),
+        el(4, 45.2, 5.7, { name: 'Sans commune', 'addr:postcode': '38100' }),
+        el(5, 45.1885, 5.7245, { name: 'Bar sans type', amenity: 'bank', 'addr:postcode': '38000', 'addr:city': 'Grenoble' }),
+      ],
+      { departement: '38' },
+    );
+    expect(places).toHaveLength(1);
+    expect(places[0]).toMatchObject({ city: 'grenoble', departement: '38', zoneId: 'cp-38000', kind: 'cafe' });
+    const loire = placesFromOverpass([el(2, 45.4397, 4.3872, { name: 'Le Saint-Ét', 'addr:postcode': '42000', 'addr:city': 'Saint-Étienne' })], { departement: '42' });
+    expect(loire[0]).toMatchObject({ city: 'saint-etienne', departement: '42' });
+    const sql = placesSql(places, 'département 38');
+    expect(sql).toContain("'grenoble', '38'");
+    expect(sql).toContain("'draft')");
+    expect(overpassDepartementQuery('2A')).toContain('"ref:INSEE"="2A"');
+    expect(() => overpassDepartementQuery('20')).toThrow();
+    expect(DEPARTEMENTS).toHaveLength(101);
+    expect(timezoneOf('974')).toBe('Indian/Reunion');
+    expect(timezoneOf('75')).toBe('Europe/Paris');
   });
 });

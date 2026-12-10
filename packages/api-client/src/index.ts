@@ -471,7 +471,7 @@ export function createApiClient(opts: ApiClientOptions) {
       publicPlan: (code: string) => call('GET', plansRoutes.publicPlan(code), PublicPlanZ),
       /** D8 · Aperçu public avant la connexion : `city`, ou `latitude`/`longitude` (jamais gardés). */
       preview: (query: PlansPreviewQuery = {}) =>
-        call('GET', plansRoutes.plansPreview() + queryString({ city: query.city, latitude: query.latitude?.toString(), longitude: query.longitude?.toString() }), PlansPreviewZ),
+        call('GET', plansRoutes.plansPreview() + queryString({ city: query.city, cityId: query.cityId, latitude: query.latitude?.toString(), longitude: query.longitude?.toString() }), PlansPreviewZ),
     },
     /** La séance du jour commune (la même pour tout le monde) et ses réponses (idempotent). */
     seance: {

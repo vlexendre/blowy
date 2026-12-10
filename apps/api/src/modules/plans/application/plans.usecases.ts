@@ -35,8 +35,11 @@ import {
   type Locale,
   type ModerationCategory,
   LIVE_PLAN_STATUSES,
-  PLAN_CITIES,
-  PLAN_CITY_AREAS,
+  LAUNCH_CITIES,
+  type OpenCity,
+  isPlanCity,
+  legacyPlanCity,
+  openCityOfPoint,
   PLACE_PROPOSALS_PER_DAY,
   placeProposalProblem,
   PLAN_LIMITS,
@@ -77,6 +80,8 @@ import {
   type Zone,
   zoneById,
   zoneOfPoint,
+  zoneOfPostalCode,
+  departementOfPostcode,
 } from '@blowy/domain';
 import { DomainError } from '../../../shared/errors';
 import { ReportDesk } from '../../moderation/report-desk';
@@ -114,7 +119,10 @@ const FaceQuery = z.object({ u: z.string().uuid(), e: z.coerce.number().int().po
 const NEIGHBORS_MIN = 5;
 const NEIGHBORS_SCAN = 2000;
 
-const CITY_LABEL: Record<PlanCity, string> = { paris: 'Paris', lyon: 'Lyon', marseille: 'Marseille', bordeaux: 'Bordeaux', lille: 'Lille' };
+/** Un lieu (ou un point) est-il dans la ville ouverte donnée (son cercle) ? Une commune voisine dans le cercle en fait partie. */
+const inCity = (city: OpenCity, p: { lat: number; lng: number }): boolean => openCityOfPoint([city], p) !== null;
+/** Centre d'une ville, arrondi à 0,01° (~1 km) : assez pour la situer, rien de plus. */
+const roundedCenter = (c: OpenCity): { latitude: number; longitude: number } => ({ latitude: Math.round(c.center.lat * 100) / 100, longitude: Math.round(c.center.lng * 100) / 100 });
 /** Motif d'un signalement automatique (même table que le chat des liens et des groupes). */
 const reasonOf = (c: ModerationCategory | null): string => (c === 'minor_sexual' ? 'mineur' : c === 'insult' || c === 'threat' || c === 'hate' ? 'harcelement' : 'contenu_inapproprie');
 const excerpt = (text: string): string => (text.length > EXCERPT ? `${text.slice(0, EXCERPT - 1)}…` : text);
@@ -134,8 +142,7 @@ export class PlansUseCases {
 
   // ── Lecture ────────────────────────────────────────────────────────────────
   /** Plans vivants d'une ville, visibles par `viewer`, pas encore commencés (les miens à part). */
-  private async cityPlans(viewer: PlanViewer, city: PlanCity): Promise<{ others: LoadedPlan[]; mine: LoadedPlan[] }> {
-    const area = PLAN_CITY_AREAS[city];
+  private async cityPlans(viewer: PlanViewer, area: OpenCity): Promise<{ others: LoadedPlan[]; mine: LoadedPlan[] }> {
     const today = this.core.today();
     const rows = await this.core.plans.listLive(cellsAround(area.center, area.radiusKm), today, addDays(today, 6), HOME_SCAN);
     const visible = await this.core.visible(viewer.profile, await this.core.loadMany(rows));
@@ -162,11 +169,15 @@ export class PlansUseCases {
   async home(userId: string, query: PlansQuery, locale: Locale): Promise<PlansHome> {
     this.core.assertPlansBuild();
     const viewer = await this.core.viewer(userId);
-    const city = query.city ?? viewer.city;
+    const wanted = query.cityId ?? query.city ?? viewer.city;
+    const area = viewer.cities.find((c) => c.id === wanted) ?? (wanted === viewer.city ? viewer.cityInfo : null);
+    // Une ville fermée (ou inconnue) : introuvable ; une autre ville ouverte : Minimoa+.
+    if (!area) throw new DomainError('not_found');
+    const city = area.id;
     if (city !== viewer.city && !viewer.plus) throw new DomainError('forbidden');
     const moment = query.moment ?? 'tonight';
     const now = this.core.now();
-    const { others } = await this.cityPlans(viewer, city);
+    const { others } = await this.cityPlans(viewer, area);
     // Cache court des affinités : le Quartier relit toute la ville (contre-revue).
     const known = await this.presenter.known(viewer, others, true);
     const ranked = await this.presenter.rank(viewer, others, known);
@@ -184,11 +195,16 @@ export class PlansUseCases {
     await this.recordShowings(userId, plans.slice(featured ? 1 : 0));
     if (featured) await this.recordShowings(userId, [featured.plan], true);
     const zone = city === viewer.city && viewer.zone ? viewer.zone : null;
+    const choice = (c: OpenCity) => ({ id: c.id, name: cityName(c.name, locale), mine: c.id === viewer.city, open: c.id === viewer.city || viewer.plus, center: roundedCenter(c) });
     return {
-      city,
+      // Anciennes builds : `city` et `cities` ne connaissent que les cinq villes de lancement.
+      city: legacyPlanCity(area),
       cityOpen: viewer.cityOpen,
-      cities: PLAN_CITIES.map((id) => ({ id, name: cityName(CITY_LABEL[id], locale), mine: id === viewer.city, open: id === viewer.city || viewer.plus })),
-      zone: zone ? { id: zone.id, name: zoneLabel(zone, locale) } : { id: city, name: cityName(CITY_LABEL[city], locale) },
+      cities: viewer.cities.filter((c) => isPlanCity(c.id)).map((c) => ({ id: c.id as PlanCity, name: cityName(c.name, locale), mine: c.id === viewer.city, open: c.id === viewer.city || viewer.plus })),
+      cityId: city,
+      cityName: cityName(area.name, locale),
+      openCities: viewer.cities.map(choice),
+      zone: zone ? { id: zone.id, name: zoneLabel(zone, locale) } : { id: city, name: cityName(area.name, locale) },
       moment,
       counts: {
         tonight: others.filter((l) => planMoment(l.plan, now) === 'tonight').length,
@@ -291,7 +307,9 @@ export class PlansUseCases {
       throw new DomainError('title_refused', (l) => plansText.in(l).titleRefused[reason]);
     }
     const place = await this.core.places.find(body.placeId);
-    if (!place || place.status !== 'listed' || (place.city !== viewer.city && !viewer.plus)) throw new DomainError('place_unlisted');
+    // Un lieu validé, dans une ville ouverte ; hors de ma ville : Minimoa+.
+    const placeCity = place ? openCityOfPoint(viewer.cities, place) : null;
+    if (!place || place.status !== 'listed' || !placeCity || (!inCity(viewer.cityInfo, place) && !viewer.plus)) throw new DomainError('place_unlisted');
     const now = this.core.now();
     const schedule = planSchedule({ now, timeZone: place.timezone, day: body.day, time: body.time });
     if (!schedule.ok) throw new DomainError('plan_too_late');
@@ -357,7 +375,7 @@ export class PlansUseCases {
     this.ready(viewer);
     const { plan } = loaded;
     // Une autre ville que la sienne : avec Minimoa+ seulement (la fiche reste lisible par un lien partagé).
-    if (loaded.place.city !== viewer.city && !viewer.plus) throw new DomainError('forbidden');
+    if (!inCity(viewer.cityInfo, loaded.place) && !viewer.plus) throw new DomainError('forbidden');
     if (isPlanTerminal(plan.status) || !canStillSit(plan.startsAt, this.core.now())) throw new DomainError('conflict');
     // Quotas lus puis vérifiés sous verrou à l'écriture : deux « J’en suis » simultanés ne dépassent pas la limite du jour.
     let taken: Awaited<ReturnType<typeof this.core.seats.takeChecked>> = 'retry';
@@ -552,12 +570,13 @@ export class PlansUseCases {
     const viewer = await this.core.viewer(userId);
     const zone = query.near ? zoneById(query.near) : viewer.zone;
     if (query.near && !zone) throw new DomainError('not_found');
-    const city = zone ? (planCityOfZone(zone) ?? viewer.city) : viewer.city;
-    if (city !== viewer.city && !viewer.plus) throw new DomainError('forbidden');
-    const center = zone?.center ?? PLAN_CITY_AREAS[city].center;
-    const found = await this.core.places.searchListed(cellsAround(center, PLACES_RADIUS_KM), query.q?.trim() || null, PLACES_MAX);
+    const center = zone?.center ?? viewer.cityInfo.center;
+    // La ville ouverte du lieu cherché : la mienne, ou une autre avec Minimoa+ ; hors des villes ouvertes : rien.
+    const area = openCityOfPoint(viewer.cities, center) ?? (zone ? null : viewer.cityInfo);
+    if (!area) throw new DomainError('not_found');
+    if (area.id !== viewer.city && !viewer.plus) throw new DomainError('forbidden');
+    const found = (await this.core.places.searchListed(cellsAround(center, PLACES_RADIUS_KM), query.q?.trim() || null, PLACES_MAX)).filter((p) => inCity(area, p));
     const items: PlaceItem[] = found
-      .filter((p) => p.city === city)
       .map((p) => ({
         id: p.id,
         name: p.name,
@@ -567,7 +586,7 @@ export class PlansUseCases {
         minTable: minTable(p.kind, PLACE_HINT_HOUR),
       }));
     // Licence ODbL : la mention suit toute liste qui contient un lieu d'OpenStreetMap.
-    const osm = found.some((p) => p.city === city && p.source === 'osm');
+    const osm = found.some((p) => p.source === 'osm');
     return { places: items, ...(osm ? { attribution: plansText.in(locale).osmAttribution } : {}) };
   }
 
@@ -585,18 +604,25 @@ export class PlansUseCases {
     const since = new Date(now.getTime() - 86_400_000).toISOString();
     if ((await this.core.places.countProposedSince(userId, since)) >= PLACE_PROPOSALS_PER_DAY) throw new DomainError('rate_limited', () => t.limit);
     const point = { lat: body.point.latitude, lng: body.point.longitude };
-    const zone = zoneOfPoint(point);
-    const city = zone ? planCityOfZone(zone) : null;
+    // Un lieu de ma ville ouverte. Sa zone : le quartier de la liste qui le couvre, sinon son code postal (`cp-38000`,
+    // comme l'import), qui doit être du département de la ville ; sans code postal là-bas : on le demande.
+    const city = inCity(viewer.cityInfo, point) ? viewer.cityInfo : null;
+    const listed = zoneOfPoint(point);
+    const byPostcode = !listed && body.postcode && departementOfPostcode(body.postcode) === city?.departement ? zoneOfPostalCode(body.postcode) : null;
+    const zone = listed ?? byPostcode;
     const problem =
-      !zone || city !== viewer.city
+      !city || (!zone && body.postcode)
         ? 'far'
-        : placeProposalProblem({ name: body.name, street: body.street ?? null, note: body.note ?? null, point, home: viewer.homeFromGps ? viewer.home : null, cityCenter: PLAN_CITY_AREAS[viewer.city].center, locale });
+        : !zone
+          ? 'postcode'
+          : placeProposalProblem({ name: body.name, street: body.street ?? null, note: body.note ?? null, point, home: viewer.homeFromGps ? viewer.home : null, cityCenter: city.center, locale });
     if (problem || !zone || !city) throw new DomainError('content_refused', () => t[problem ?? 'far']);
     const at = this.core.stamp();
     const place = {
       id: this.core.ids.uuid(),
       zoneId: zone.id,
-      city,
+      city: city.id,
+      departement: city.departement,
       name: body.name,
       kind: body.kind,
       street: body.street ?? null,
@@ -670,10 +696,12 @@ export class PlansUseCases {
     this.core.assertPlansBuild();
     const point = q.latitude !== undefined && q.longitude !== undefined ? { lat: q.latitude, lng: q.longitude } : null;
     const pointZone = point ? zoneOfPoint(point) : null;
-    const city = q.city ?? planCityOfZone(pointZone);
-    if (!city) return { city: null, zone: null, count: 0, plans: [] };
-    const zone = pointZone && planCityOfZone(pointZone) === city ? pointZone : null;
-    const area = PLAN_CITY_AREAS[city];
+    const cities = await this.core.openCities.forClient();
+    const wanted = q.cityId ?? q.city ?? null;
+    const area = wanted ? (cities.find((c) => c.id === wanted) ?? null) : openCityOfPoint(cities, point);
+    const openCities = cities.map((c) => ({ id: c.id, name: cityName(c.name, locale), center: roundedCenter(c) }));
+    if (!area) return { city: null, openCity: null, openCities, zone: null, count: 0, plans: [] };
+    const zone = pointZone?.center && inCity(area, pointZone.center) ? pointZone : null;
     const today = this.core.today();
     const now = this.core.now();
     const rows = (await this.core.plans.listLive(cellsAround(area.center, area.radiusKm), today, addDays(today, 6), HOME_SCAN)).filter(
@@ -683,7 +711,6 @@ export class PlansUseCases {
         !p.hiddenAt &&
         p.hostId !== null &&
         p.titleReview !== 'removed' &&
-        planCityOfZone(zoneById(p.zoneId)) === city &&
         canStillSit(p.startsAt, now) &&
         planMoment(p, now) !== null,
     );
@@ -697,7 +724,9 @@ export class PlansUseCases {
     const loaded = await this.core.loadMany(plans.slice(0, PREVIEW_MAX));
     const views = await Promise.all(loaded.map((l) => this.publicView(l, locale)));
     return {
-      city: { id: city, name: cityName(CITY_LABEL[city], locale) },
+      city: { id: legacyPlanCity(area), name: cityName(isPlanCity(area.id) ? area.name : (LAUNCH_CITIES.find((c) => c.id === legacyPlanCity(area))?.name ?? area.name), locale) },
+      openCity: { id: area.id, name: cityName(area.name, locale), center: roundedCenter(area) },
+      openCities,
       zone: zone ? { id: zone.id, name: zoneLabel(zone, locale) } : null,
       count: plans.length,
       plans: views,
@@ -768,7 +797,7 @@ export class PlansUseCases {
     const now = this.core.now();
     const today = this.core.today();
     if ((await this.myLoaded(viewer)).some((l) => l.plan.localDay === today && LIVE_PLAN_STATUSES.includes(l.plan.status))) return null;
-    const { others } = await this.cityPlans(viewer, viewer.city);
+    const { others } = await this.cityPlans(viewer, viewer.cityInfo);
     const [first] = await this.presenter.rank(viewer, others.filter((l) => planMoment(l.plan, now) === 'tonight'));
     if (!first) return null;
     const at = this.core.stamp();
@@ -776,10 +805,10 @@ export class PlansUseCases {
     return { planId: first.plan.id };
   }
 
-  /** Ville ouverte de la personne (l'une des cinq) et son nom, ou null hors des cinq villes. */
-  async cityOf(userId: string, locale: Locale): Promise<{ id: PlanCity; name: string } | null> {
+  /** Ville ouverte de la personne et son nom, ou null hors des villes ouvertes. */
+  async cityOf(userId: string, locale: Locale): Promise<{ id: string; name: string } | null> {
     const viewer = await this.core.viewer(userId);
-    return viewer.cityOpen ? { id: viewer.city, name: cityName(CITY_LABEL[viewer.city], locale) } : null;
+    return viewer.cityOpen ? { id: viewer.city, name: cityName(viewer.cityInfo.name, locale) } : null;
   }
 
   /**
@@ -789,7 +818,7 @@ export class PlansUseCases {
   async tonight(userId: string, locale: Locale): Promise<{ tonight: { plan: PlanCard; why: string | null; others: number } | null; mine: MyPlan | null }> {
     const viewer = await this.core.viewer(userId);
     const now = this.core.now();
-    const { others } = await this.cityPlans(viewer, viewer.city);
+    const { others } = await this.cityPlans(viewer, viewer.cityInfo);
     const tonightPlans = await this.presenter.rank(
       viewer,
       others.filter((l) => planMoment(l.plan, now) === 'tonight'),

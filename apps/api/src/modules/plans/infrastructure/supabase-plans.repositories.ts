@@ -3,11 +3,14 @@
  * capacité et l'unicité d'une place (`plan_seat_take`), les confirmations à version égale (`plan_seats_confirm`), les
  * départs et retraits qui montent la version (`plan_seat_set`), l'unicité du code de partage et de `(source, source_ref)`.
  */
-import type { Day, PlanCity } from '@blowy/domain';
+import type { Day } from '@blowy/domain';
 import { type PlaceStatus, type SeatRole, type SeatStatus, foldText } from '@blowy/domain';
 import type { Database, Db, Json } from '../../../persistence/database.types';
 import { check, iso, isoOrNull, isUniqueViolation, readAll } from '../../../persistence/supabase';
 import {
+  type OpenCitiesRepository,
+  type OpenCityRecord,
+  type PlaceFilter,
   type PlacePatch,
   type PlacesRepository,
   type PlanHelloRecord,
@@ -54,6 +57,7 @@ const placeFromRow = (r: PlaceRow): PlanPlaceRecord => ({
   id: r.id,
   zoneId: r.zone_id,
   city: r.city,
+  departement: r.departement ?? null,
   name: r.name,
   kind: r.kind,
   street: r.street,
@@ -97,6 +101,7 @@ export class SupabasePlacesRepository implements PlacesRepository {
         created_at: p.createdAt,
         proposed_by: p.proposedBy ?? null,
         note: p.note ?? null,
+        departement: p.departement ?? null,
       })
       .select('*')
       .maybeSingle();
@@ -149,25 +154,47 @@ export class SupabasePlacesRepository implements PlacesRepository {
     }
     return n;
   }
-  async listByCity(city: PlanCity, status: PlaceStatus, q: string | null, limit: number): Promise<PlanPlaceRecord[]> {
-    // Index places_city_status_idx (city, status, created_at).
-    let query = this.table.select('*').eq('city', city).eq('status', status);
+  private filtered(f: PlaceFilter) {
+    let query = this.table.select('*');
+    if (f.city) query = query.eq('city', f.city);
+    if (f.departement) query = query.eq('departement', f.departement);
+    if (f.kind) query = query.eq('kind', f.kind);
+    return query;
+  }
+  async listFiltered(filter: PlaceFilter, status: PlaceStatus, q: string | null, limit: number): Promise<PlanPlaceRecord[]> {
+    // Index places_city_status_idx (city, status, created_at) ou places_departement_status_idx.
+    let query = this.filtered(filter).eq('status', status);
     if (q && q.trim()) query = query.ilike('name', `%${q.trim().replace(/[%_\\]/g, '')}%`);
     const { data, error } = await query.order('created_at', { ascending: false }).limit(Math.min(limit * 3, 3000));
-    check(error, 'places.listByCity');
+    check(error, 'places.listFiltered');
     return (data ?? [])
       .map(placeFromRow)
       .sort((a, b) => Number(b.source === 'suggestion') - Number(a.source === 'suggestion') || a.name.localeCompare(b.name, 'fr'))
       .slice(0, limit);
   }
-  async countByCity(city: PlanCity): Promise<Record<PlaceStatus, number>> {
+  async countFiltered(filter: PlaceFilter): Promise<Record<PlaceStatus, number>> {
     const out: Record<PlaceStatus, number> = { draft: 0, listed: 0, retired: 0 };
     for (const status of ['draft', 'listed', 'retired'] as const) {
-      const { count, error } = await this.table.select('id', { count: 'exact', head: true }).eq('city', city).eq('status', status);
-      check(error, 'places.countByCity');
+      let query = this.table.select('id', { count: 'exact', head: true }).eq('status', status);
+      if (filter.city) query = query.eq('city', filter.city);
+      if (filter.departement) query = query.eq('departement', filter.departement);
+      if (filter.kind) query = query.eq('kind', filter.kind);
+      const { count, error } = await query;
+      check(error, 'places.countFiltered');
       out[status] = count ?? 0;
     }
     return out;
+  }
+  async listedPointsOfCity(city: string, limit: number): Promise<{ lat: number; lng: number; departement: string | null }[]> {
+    const { data, error } = await this.table.select('lat, lng, departement').eq('city', city).eq('status', 'listed').limit(Math.min(limit, 1000));
+    check(error, 'places.listedPointsOfCity');
+    return (data ?? []).map((r) => ({ lat: r.lat, lng: r.lng, departement: r.departement ?? null }));
+  }
+  async cityCandidates(limit: number): Promise<{ city: string; departement: string | null; listed: number; draft: number }[]> {
+    const { data, error } = await this.client.rpc('places_city_counts', { p_limit: limit });
+    check(error, 'places_city_counts');
+    const rows = (Array.isArray(data) ? data : []) as { city: string; departement: string | null; listed: number; draft: number }[];
+    return rows.map((r) => ({ city: r.city, departement: r.departement ?? null, listed: Number(r.listed), draft: Number(r.draft) }));
   }
   async update(id: string, patch: PlacePatch): Promise<PlanPlaceRecord | null> {
     const row: Partial<PlaceRow> = {};
@@ -180,7 +207,7 @@ export class SupabasePlacesRepository implements PlacesRepository {
   }
   async proposeChecked(p: PlanPlaceRecord, since: string, max: number): Promise<'created' | 'limit'> {
     const { data, error } = await this.client.rpc('place_propose_checked', {
-      p_place: { id: p.id, zone_id: p.zoneId, city: p.city, name: p.name, kind: p.kind, street: p.street, lat: p.lat, lng: p.lng, cell: p.cell, timezone: p.timezone, proposed_by: p.proposedBy ?? null, note: p.note ?? null, created_at: p.createdAt },
+      p_place: { id: p.id, zone_id: p.zoneId, city: p.city, departement: p.departement ?? null, name: p.name, kind: p.kind, street: p.street, lat: p.lat, lng: p.lng, cell: p.cell, timezone: p.timezone, proposed_by: p.proposedBy ?? null, note: p.note ?? null, created_at: p.createdAt },
       p_since: since,
       p_max: max,
     });
@@ -747,5 +774,54 @@ export class SupabaseTasteAnswersRepository implements TasteAnswersRepository {
       out.push(...rows.map(tasteFromRow));
     }
     return out;
+  }
+}
+
+// ── Villes ouvertes ────────────────────────────────────────────────────────
+type OpenCityRow = Tables['open_cities']['Row'];
+const openCityFromRow = (r: OpenCityRow): OpenCityRecord => ({
+  id: r.id,
+  name: r.name,
+  departement: r.departement,
+  centerLat: r.center_lat,
+  centerLng: r.center_lng,
+  radiusKm: r.radius_km,
+  open: r.open,
+  openedAt: isoOrNull(r.opened_at),
+  openedBy: r.opened_by,
+  createdAt: iso(r.created_at),
+});
+
+export class SupabaseOpenCitiesRepository implements OpenCitiesRepository {
+  constructor(private readonly client: Db) {}
+  private get table() {
+    return this.client.from('open_cities');
+  }
+  async listAll(): Promise<OpenCityRecord[]> {
+    const { data, error } = await this.table.select('*').order('name').limit(2000);
+    check(error, 'open_cities.listAll');
+    return (data ?? []).map(openCityFromRow);
+  }
+  async find(id: string): Promise<OpenCityRecord | null> {
+    const { data, error } = await this.table.select('*').eq('id', id).maybeSingle();
+    check(error, 'open_cities.find');
+    return data ? openCityFromRow(data) : null;
+  }
+  async ensure(c: Omit<OpenCityRecord, 'open' | 'openedAt' | 'openedBy'>): Promise<OpenCityRecord> {
+    const { error } = await this.table.upsert(
+      { id: c.id, name: c.name, departement: c.departement, center_lat: c.centerLat, center_lng: c.centerLng, radius_km: c.radiusKm, created_at: c.createdAt },
+      { onConflict: 'id', ignoreDuplicates: true },
+    );
+    check(error, 'open_cities.ensure');
+    return (await this.find(c.id)) as OpenCityRecord;
+  }
+  async setOpen(id: string, open: boolean, by: string, at: string): Promise<OpenCityRecord | null> {
+    const { data, error } = await this.table
+      .update({ open, updated_at: at, ...(open ? { opened_at: at, opened_by: by } : {}) })
+      .eq('id', id)
+      .select('*')
+      .maybeSingle();
+    check(error, 'open_cities.setOpen');
+    return data ? openCityFromRow(data) : null;
   }
 }

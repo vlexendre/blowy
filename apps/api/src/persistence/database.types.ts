@@ -940,7 +940,8 @@ export type Database = {
         {
           id: string;
           zone_id: string;
-          city: 'paris' | 'lyon' | 'marseille' | 'bordeaux' | 'lille';
+          /** Migration 20261212100000_france_places : toute commune (slug). */
+          city: string;
           name: string;
           kind: 'bar' | 'bistrot' | 'cafe' | 'restaurant' | 'cafe_jeux' | 'cinema' | 'musee' | 'marche' | 'parc' | 'place' | 'balade';
           street: string | null;
@@ -956,8 +957,27 @@ export type Database = {
           created_at: string;
           proposed_by: string | null;
           note: string | null;
+          /** Migration 20261212100000_france_places : code du département. */
+          departement: string | null;
         },
-        'id' | 'street' | 'timezone' | 'source_ref' | 'status' | 'reviewed_at' | 'reviewed_by' | 'created_at' | 'proposed_by' | 'note'
+        'id' | 'street' | 'timezone' | 'source_ref' | 'status' | 'reviewed_at' | 'reviewed_by' | 'created_at' | 'proposed_by' | 'note' | 'departement'
+      >;
+      /** Villes connues, ouvertes ou non (20261212100100_open_cities). */
+      open_cities: Table<
+        {
+          id: string;
+          name: string;
+          departement: string;
+          center_lat: number;
+          center_lng: number;
+          radius_km: number;
+          open: boolean;
+          opened_at: string | null;
+          opened_by: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        'open' | 'opened_at' | 'opened_by' | 'created_at' | 'updated_at'
       >;
       plans: Table<
         {
@@ -1097,6 +1117,8 @@ export type Database = {
       /** Signaux de soin (20261210100200) : ajoute un geste au compte du jour. */
       /** Lieux (20261211100800) : « Proposer un lieu » sous verrou par personne ; `created` ou `limit`. */
       place_propose_checked: { Args: { p_place: Json; p_since: string; p_max: number }; Returns: string };
+      /** Lieux (20261212100100) : villes qui ont des lieux, département le plus fréquent, validés et à relire. */
+      places_city_counts: { Args: { p_limit: number }; Returns: Json };
       /** Plans (20261211100900) : supprime par lots les plans sans qui pose ni aucune place ; rend leur nombre. */
       plans_purge_orphans: { Args: { p_limit: number }; Returns: number };
       /** Séance (20261211100200) : réponses du jour à une question, par option, dans une ville. */

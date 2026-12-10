@@ -465,3 +465,30 @@ Décision : **Minimoa+ montre les visages avant la confirmation** (PLANS-MAQUETT
 - Toute image servie par la route des visages, nette comprise, est ré-encodée (JPEG, 1024 px au plus, sans EXIF ni GPS). `ETag` calculé sur clé de place + échéance + net/flou, jamais sur le contenu. Paramètres `u`, `e`, `s` validés (sinon introuvable, jamais d'erreur serveur) ; une personne suspendue ne voit rien. Le chemin « tablée partagée » exige deux places confirmées et soit toutes deux actives, soit le plan terminé.
 - Signalement depuis un plan sans clé de place : `userId` n'est retenu que pour une personne nommée pour le signaleur ; sinon il est ignoré et le signalement vise qui pose.
 
+
+
+### C11. Lieux de toute la France, villes ouvertes par réglage (fondateur, 10/12/2026)
+
+Décision : **« mapper toute la France »** : les lieux publics de toutes les communes sont importés d'OpenStreetMap,
+toujours en `draft` et validés à la main ; **les plans restent ouverts dans les cinq villes au lancement**, et une ville
+s'ouvre ensuite **sans code**, dans l'administration.
+
+- **Données** : `places.city` est un identifiant de commune (slug, `saint-etienne`) au lieu des cinq valeurs ;
+  `places.departement` (code INSEE). `zone_id` garde son format : quartier de la liste, sinon zone par code postal
+  (`cp-38000`) ; `cell` inchangé. Migrations additives `20261212100000` (+ validation `…100050`).
+- **Villes ouvertes** : table `open_cities` (identifiant, nom, département, centre, rayon, ouverte, qui et quand),
+  migrations `20261212100100` (+ `…100150`) ; les cinq villes ouvertes par défaut. L'API la lit avec un cache d'une
+  minute (`OpenCities`) ; le domaine reçoit la liste en paramètre (`openCityOfPoint`, `nearestOpenCity`,
+  `legacyPlanCity`, `cityAreaOfPlaces`). Ville de la personne, autre ville (Minimoa+), aperçu (D8), hors zone, « Aujourd’hui
+  à … » : tout lit cette liste. Un lieu appartient à une ville ouverte s'il est dans son cercle (une commune voisine en fait
+  partie). Hors ville ouverte : « Minimoa n’est pas encore dans ta ville », comme avant.
+- **Administration** : « Villes » (ouvrir, fermer, avec confirmation ; journal `city_open` / `city_close` ; une commune qui
+  a des lieux validés s'ouvre en donnant son nom, centre et rayon tirés de ses lieux) ; « Lieux » filtre par ville ou par
+  département et par type, compte par statut, valide par lot (sélection, ou « tous les <type> affichés », en rappelant
+  « lieux publics »).
+- **Versions** : les champs d'avant (`PlanCityZ`) restent limités aux cinq villes. Une build sous
+  `APP_<PLATEFORME>_CITIES_BUILD` ne reçoit que les cinq villes (hors zone ailleurs) ; à partir de lui : `cityId`,
+  `cityName`, `openCities`, `openCity` (aperçu), `PlansQuery.cityId`.
+- **Proposer un lieu** dans une ville ouverte hors des quartiers de la liste : zone par code postal (`PlaceProposalBody.postcode`, ajout ; du département de la ville), contrôle anti-domicile inchangé ; le département est écrit (`20261212100200`).
+- **Import** : `places:import --dept <code>` ou `--all` (101 départements, pause entre les appels Overpass, reprise),
+  un fichier SQL rejouable par département. Mention ODbL inchangée.

@@ -12,13 +12,14 @@ import { ENV } from '../../shared/tokens';
 import { AiPlanTitleReviewer, MemoryPlanTitleReviewer } from './infrastructure/title-reviewers';
 import { PLAN_TITLE_REVIEWER } from './tokens';
 import { PlansAdminController } from './interface/plans-admin.controller';
-import { PlacesAdminController } from './interface/places-admin.controller';
+import { CitiesAdminController, PlacesAdminController } from './interface/places-admin.controller';
 import { PlansAdmin } from './application/plans-admin';
 import { PlanExits } from './application/plan-exits';
 import { PlanNotices } from './application/plan-notices';
 import { PlanJobs } from './application/plan.jobs';
 import { PlanTable } from './application/plan-table';
 import { PlansCore } from './application/plans-core';
+import { OpenCities } from './application/open-cities';
 import { PlansUseCases } from './application/plans.usecases';
 import { PlanPresenter } from './interface/plan.presenter';
 import { PlacesTastesController, PlanFacesController, PlansController, PublicPlansController } from './interface/plans.controller';
@@ -32,8 +33,9 @@ import { PlacesTastesController, PlanFacesController, PlansController, PublicPla
 @Global()
 @Module({
   imports: [LinksModule, CheminModule],
-  controllers: [PlansAdminController, PlacesAdminController, PlansController, PlanFacesController, PlacesTastesController, PublicPlansController],
+  controllers: [PlansAdminController, PlacesAdminController, CitiesAdminController, PlansController, PlanFacesController, PlacesTastesController, PublicPlansController],
   providers: [
+    OpenCities,
     PlansCore,
     PlanTable,
     PlanPresenter,
@@ -54,6 +56,6 @@ import { PlacesTastesController, PlanFacesController, PlansController, PublicPla
       inject: [ENV, AI_GATEWAY],
     },
   ],
-  exports: [PlansUseCases, PlanJobs, PlanFeaturedJobs, PlanExits, PlanTable, PlanModeration, PLAN_TITLE_REVIEWER],
+  exports: [OpenCities, PlansUseCases, PlanJobs, PlanFeaturedJobs, PlanExits, PlanTable, PlanModeration, PLAN_TITLE_REVIEWER],
 })
 export class PlansModule {}

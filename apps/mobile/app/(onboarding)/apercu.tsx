@@ -38,7 +38,9 @@ function ApercuStep() {
   });
   if (!point) return <Redirect href="/(onboarding)/connexion" />;
   const d = preview.data;
-  const where = d?.zone?.name ?? d?.city?.name ?? '';
+  // La ville ouverte (D8, France entière), sinon l'une des cinq (ancienne API).
+  const openCity = d ? (d.openCity !== undefined ? d.openCity : d.city) : null;
+  const where = d?.zone?.name ?? openCity?.name ?? '';
   const pet = { species, name: petName, mood: 'joie' as const };
 
   return (
@@ -57,7 +59,7 @@ function ApercuStep() {
           </Stack>
         ) : !d ? (
           <Banner tone="info" text={preview.error instanceof ApiError && preview.error.code === 'rate_limited' ? t.slowDown : t.error} />
-        ) : !d.city ? (
+        ) : !openCity ? (
           <Stack gap={8}>
             <Title text={t.outsideTitle} variant="h2" />
             <Text size={16} muted>

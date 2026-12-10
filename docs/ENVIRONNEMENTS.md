@@ -39,6 +39,7 @@ Les valeurs secrètes ne vont que dans les tableaux de bord (Railway, Cloudflare
 | `INTERNAL_TICK_SECRET` | | **un autre secret** |
 | `APP_LINK_SCHEME` | (rien : défaut `blowy`, déclaré par toutes les builds publiées) | (rien : défaut `minimoa-dev` avec `BLOWY_ENV=staging`, le seul schéma de « Minimoa Dev ») — schéma des liens des notifications et des activités en direct |
 | `PLAN_SEAT_KEY_SECRET` | **à poser explicitement** (le repli dérivé de la clé de service ne sert qu'au local) ; une fois posé, ne plus le changer (clés des places et adresses des visages changeraient) | **à poser explicitement, un autre secret** |
+| `APP_IOS_CITIES_BUILD`, `APP_ANDROID_CITIES_BUILD` | premier build qui lit une ville quelconque (`cityId`, `openCities`) ; non posé : seules les cinq villes de lancement sont servies | idem pour « Minimoa Dev » |
 | `APP_IOS_PLANS_BUILD`, `APP_ANDROID_PLANS_BUILD` | premier build « Plans » publié ; non posé : Plans coupé | premier build « Plans » de « Minimoa Dev » ; non posé : Plans coupé |
 | `OVERPASS_URL` | (script d'import des lieux seulement, facultative) | (idem) |
 | `APPLE_BUNDLE_ID` | (défaut `app.blowy`) | `app.blowy.dev` |

@@ -12,6 +12,9 @@
  *   ceux d'EAS (`appVersionSource: remote`) : à renseigner à la sortie, comme `APP_<PLATEFORME>_CHEMIN_BUILD`.
  * - `APP_<PLATEFORME>_PLANS_BUILD` : premier build « Plans » (docs/adr/0001-plans.md §2) : à partir de lui, `Me.plans`
  *   est rendu (`shared/plans-build.ts`). Défaut très haut : inactif.
+ * - `APP_<PLATEFORME>_CITIES_BUILD` : premier build qui sait lire une ville quelconque (`cityId`, `openCities`) : à partir
+ *   de lui, toutes les villes ouvertes lui sont servies ; en dessous, seulement les cinq villes de lancement
+ *   (`shared/cities-build.ts`). Défaut très haut : inactif.
  */
 import type { AppBuildPolicy, AppPlatform } from '@blowy/domain';
 import { z } from 'zod';
@@ -30,6 +33,9 @@ const adaBuild = z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).m
 /** Désactivé par défaut : aucun build n'atteint ce numéro. */
 export const PLANS_BUILD_OFF = 999_999_999;
 const plansBuild = z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(PLANS_BUILD_OFF).default(PLANS_BUILD_OFF));
+/** Désactivé par défaut : aucun build n'atteint ce numéro. */
+export const CITIES_BUILD_OFF = 999_999_999;
+const citiesBuild = z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(CITIES_BUILD_OFF).default(CITIES_BUILD_OFF));
 
 const Schema = z.object({
   APP_IOS_MIN_SUPPORTED_BUILD: build,
@@ -44,6 +50,8 @@ const Schema = z.object({
   APP_ANDROID_ADA_BUILD: adaBuild,
   APP_IOS_PLANS_BUILD: plansBuild,
   APP_ANDROID_PLANS_BUILD: plansBuild,
+  APP_IOS_CITIES_BUILD: citiesBuild,
+  APP_ANDROID_CITIES_BUILD: citiesBuild,
 });
 
 export interface AppPlatformVersions extends AppBuildPolicy {
@@ -54,6 +62,8 @@ export interface AppPlatformVersions extends AppBuildPolicy {
   adaBuild: number;
   /** Premier build « Plans », docs/adr/0001-plans.md (PLANS_BUILD_OFF : inactif). */
   plansBuild: number;
+  /** Premier build qui lit une ville quelconque (CITIES_BUILD_OFF : inactif). */
+  citiesBuild: number;
 }
 export type AppVersionsEnv = Record<AppPlatform, AppPlatformVersions>;
 
@@ -65,8 +75,8 @@ export function loadAppVersionsEnv(source: Record<string, string | undefined>): 
   }
   const e = parsed.data;
   const out: AppVersionsEnv = {
-    ios: { minSupportedBuild: e.APP_IOS_MIN_SUPPORTED_BUILD, latestBuild: e.APP_IOS_LATEST_BUILD, storeUrl: e.APP_IOS_STORE_URL ?? DEFAULT_IOS_STORE_URL, cheminBuild: e.APP_IOS_CHEMIN_BUILD, adaBuild: e.APP_IOS_ADA_BUILD, plansBuild: e.APP_IOS_PLANS_BUILD },
-    android: { minSupportedBuild: e.APP_ANDROID_MIN_SUPPORTED_BUILD, latestBuild: e.APP_ANDROID_LATEST_BUILD, storeUrl: e.APP_ANDROID_STORE_URL ?? null, cheminBuild: e.APP_ANDROID_CHEMIN_BUILD, adaBuild: e.APP_ANDROID_ADA_BUILD, plansBuild: e.APP_ANDROID_PLANS_BUILD },
+    ios: { minSupportedBuild: e.APP_IOS_MIN_SUPPORTED_BUILD, latestBuild: e.APP_IOS_LATEST_BUILD, storeUrl: e.APP_IOS_STORE_URL ?? DEFAULT_IOS_STORE_URL, cheminBuild: e.APP_IOS_CHEMIN_BUILD, adaBuild: e.APP_IOS_ADA_BUILD, plansBuild: e.APP_IOS_PLANS_BUILD, citiesBuild: e.APP_IOS_CITIES_BUILD },
+    android: { minSupportedBuild: e.APP_ANDROID_MIN_SUPPORTED_BUILD, latestBuild: e.APP_ANDROID_LATEST_BUILD, storeUrl: e.APP_ANDROID_STORE_URL ?? null, cheminBuild: e.APP_ANDROID_CHEMIN_BUILD, adaBuild: e.APP_ANDROID_ADA_BUILD, plansBuild: e.APP_ANDROID_PLANS_BUILD, citiesBuild: e.APP_ANDROID_CITIES_BUILD },
   };
   for (const [platform, v] of Object.entries(out)) {
     // Un minimum au-dessus du dernier build publié bloquerait tout le monde, même les personnes à jour.

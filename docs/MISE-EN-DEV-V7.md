@@ -42,6 +42,13 @@ Puis vérifier qu'aucun index n'est invalide :
 select indexrelid::regclass from pg_index where not indisvalid;  -- doit être vide ; sinon drop index concurrently et recommencer
 ```
 
+À faire **avant** `20261212100000_france_places` (colonne `departement` créée par cette migration : la lancer d'abord
+seule si `places` est grande, puis créer l'index ; avec quelques milliers de lieux, le verrou est bref) :
+
+```sql
+create index concurrently if not exists places_departement_status_idx on public.places (departement, status, created_at);
+```
+
 Les autres index portent sur des tables neuves (vides au moment de la migration) : rien à préparer.
 
 ## 2. Migrations, dans cet ordre
@@ -77,6 +84,11 @@ Les autres index portent sur des tables neuves (vides au moment de la migration)
 | 27 | `20261211101050_profiles_languages_validate.sql` | validation |
 | 28 | `20261211101100_seance_people.sql` | « Ta personne du jour » figée pour la journée (`seance_people`, table neuve, RLS sans politique, effacée après 2 jours) |
 | 29 | `20261211101200_encounter_skips.sql` | « Pas cette fois » : personne écartée des présentations du jour (`encounter_skips`, table neuve, RLS sans politique, effacée après 2 jours) |
+| 30 | `20261212100000_france_places.sql` | lieux de toute la France : `places.city` devient un identifiant de commune (format, contrainte remplacée `not valid`), `places.departement` (format `not valid`, rempli pour les cinq villes), index par département (préparé à l'étape 1) |
+| 31 | `20261212100050_france_places_validate.sql` | validation |
+| 32 | `20261212100100_open_cities.sql` | villes ouvertes (`open_cities`, table neuve, RLS sans politique ; les cinq villes ouvertes) ; fonction `places_city_counts` ; journal `city_open`, `city_close` (contrainte élargie `not valid`) |
+| 33 | `20261212100150_open_cities_validate.sql` | validation |
+| 34 | `20261212100200_place_propose_departement.sql` | « Proposer un lieu » : la fonction `place_propose_checked` écrit aussi le département (même signature) |
 
 Chaque migration pose `lock_timeout = '5s'` : si un verrou n'arrive pas, elle échoue sans rien appliquer ; la relancer.
 Après la dernière : `PGHOST=… PGPORT=… PGUSER=postgres pnpm --filter @blowy/api check:schema` n'est **pas** prévu pour
@@ -119,6 +131,11 @@ Sans lieu validé, personne ne peut poser de plan. L'import ne valide jamais rie
    ```
    Chaque ville donne `<ville>.overpass.json` (la réponse brute), `<ville>.places.json` et `<ville>.places.sql`.
    Pour rejouer sans réseau : `--from places-import/<ville>.overpass.json`.
+   **France entière** (10/12) : `places:import --dept 38` (un département) ou `places:import --all` (les 101, un par
+   un, `--pause 30` secondes entre deux appels Overpass ; reprise : un département déjà téléchargé,
+   `<dept>.overpass.json`, n'est pas redemandé). Sorties par département : `<dept>.places.json`, `<dept>.places.sql`
+   (rejouable). Un lieu sans quartier de la liste ni code postal, ou sans commune, est écarté. Les lieux restent
+   `draft` ; les plans ne s'ouvrent que dans les villes ouvertes (administration, « Villes »).
 2. Relire les fichiers (types, noms, nombre par type affiché par le script ; rien de privé).
 3. Appliquer d'abord à une base **locale** pour vérifier (`psql -f places-import/paris.places.sql`), puis à la base de
    dev depuis `psql`, une ville à la fois. Rejouable : un lieu déjà importé (`source, source_ref`) n'est pas touché.

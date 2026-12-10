@@ -3,10 +3,13 @@
  * `(source, source_ref)` des lieux et du code de partage, capacité et unicité d'une place (`plan_seat_take`),
  * écriture des confirmations par comparaison de `seats_version`, cascades de suppression (`MemoryDb.deleteProfile`).
  */
-import type { Day, PlanCity } from '@blowy/domain';
+import { type Day, LAUNCH_CITIES } from '@blowy/domain';
 import { type PlaceStatus, type SeatRole, type SeatStatus, foldText, isActiveSeat } from '@blowy/domain';
 import type { MemoryDb } from '../../../persistence/memory-db';
 import type {
+  OpenCitiesRepository,
+  OpenCityRecord,
+  PlaceFilter,
   PlacePatch,
   PlacesRepository,
   PlanHelloRecord,
@@ -77,18 +80,37 @@ export class MemoryPlacesRepository implements PlacesRepository {
     }
     return n;
   }
-  async listByCity(city: PlanCity, status: PlaceStatus, q: string | null, limit: number): Promise<PlanPlaceRecord[]> {
+  private matches(p: PlanPlaceRecord, f: PlaceFilter): boolean {
+    return (!f.city || p.city === f.city) && (!f.departement || p.departement === f.departement) && (!f.kind || p.kind === f.kind);
+  }
+  async listFiltered(filter: PlaceFilter, status: PlaceStatus, q: string | null, limit: number): Promise<PlanPlaceRecord[]> {
     const needle = q ? foldText(q).trim() : '';
     return [...this.db.planPlaces.values()]
-      .filter((p) => p.city === city && p.status === status && (!needle || foldText(p.name).includes(needle)))
+      .filter((p) => this.matches(p, filter) && p.status === status && (!needle || foldText(p.name).includes(needle)))
       .sort((a, b) => Number(b.source === 'suggestion') - Number(a.source === 'suggestion') || byName(a, b))
       .slice(0, limit)
       .map(copy);
   }
-  async countByCity(city: PlanCity): Promise<Record<PlaceStatus, number>> {
+  async countFiltered(filter: PlaceFilter): Promise<Record<PlaceStatus, number>> {
     const out: Record<PlaceStatus, number> = { draft: 0, listed: 0, retired: 0 };
-    for (const p of this.db.planPlaces.values()) if (p.city === city) out[p.status] += 1;
+    for (const p of this.db.planPlaces.values()) if (this.matches(p, filter)) out[p.status] += 1;
     return out;
+  }
+  async listedPointsOfCity(city: string, limit: number): Promise<{ lat: number; lng: number; departement: string | null }[]> {
+    return [...this.db.planPlaces.values()]
+      .filter((p) => p.city === city && p.status === 'listed')
+      .slice(0, limit)
+      .map((p) => ({ lat: p.lat, lng: p.lng, departement: p.departement ?? null }));
+  }
+  async cityCandidates(limit: number): Promise<{ city: string; departement: string | null; listed: number; draft: number }[]> {
+    const by = new Map<string, { city: string; departement: string | null; listed: number; draft: number }>();
+    for (const p of this.db.planPlaces.values()) {
+      const c = by.get(p.city) ?? { city: p.city, departement: p.departement ?? null, listed: 0, draft: 0 };
+      if (p.status === 'listed') c.listed += 1;
+      if (p.status === 'draft') c.draft += 1;
+      by.set(p.city, c);
+    }
+    return [...by.values()].sort((a, b) => b.listed - a.listed || b.draft - a.draft || a.city.localeCompare(b.city)).slice(0, limit);
   }
   async update(id: string, patch: PlacePatch): Promise<PlanPlaceRecord | null> {
     const p = this.db.planPlaces.get(id);
@@ -439,5 +461,28 @@ export class MemoryTasteAnswersRepository implements TasteAnswersRepository {
   async listForUsers(userIds: readonly string[]): Promise<TasteAnswerRecord[]> {
     const ids = new Set(userIds);
     return [...this.db.tasteAnswers.values()].filter((a) => ids.has(a.userId)).map(copy);
+  }
+}
+
+// ── Villes ouvertes ────────────────────────────────────────────────────────
+export class MemoryOpenCitiesRepository implements OpenCitiesRepository {
+  constructor(private readonly db: MemoryDb) {}
+  async listAll(): Promise<OpenCityRecord[]> {
+    return [...this.db.openCities.values()].map((c) => ({ ...c })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  }
+  async find(id: string): Promise<OpenCityRecord | null> {
+    const c = this.db.openCities.get(id);
+    return c ? { ...c } : null;
+  }
+  async ensure(city: Omit<OpenCityRecord, 'open' | 'openedAt' | 'openedBy'>): Promise<OpenCityRecord> {
+    if (!this.db.openCities.has(city.id)) this.db.openCities.set(city.id, { ...city, open: false, openedAt: null, openedBy: null });
+    return { ...this.db.openCities.get(city.id)! };
+  }
+  async setOpen(id: string, open: boolean, by: string, at: string): Promise<OpenCityRecord | null> {
+    const c = this.db.openCities.get(id);
+    if (!c) return null;
+    const next = { ...c, open, ...(open ? { openedAt: at, openedBy: by } : {}) };
+    this.db.openCities.set(id, next);
+    return { ...next };
   }
 }

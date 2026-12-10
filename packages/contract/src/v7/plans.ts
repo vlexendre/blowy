@@ -39,6 +39,21 @@ const Pet = z.lazy(() => PublicPetZ);
 
 // ── Briques ──────────────────────────────────────────────────────────────────
 export const PlanCityZ = z.enum(PLAN_CITIES);
+/**
+ * Une ville quelconque (commune, slug : `paris`, `saint-etienne`) : les villes s'ouvrent par réglage (`open_cities`).
+ * Les champs `PlanCityZ` d'avant restent, limités aux cinq villes de lancement (anciennes builds).
+ */
+export const CityIdZ = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(60);
+/** Une ville ouverte, telle que l'app la montre. */
+export const OpenCityChoiceZ = z.object({
+  id: z.string(),
+  name: z.string(),
+  mine: z.boolean(),
+  /** Voir, poser, rejoindre : sa ville toujours, les autres avec Minimoa+. */
+  open: z.boolean(),
+  /** Centre de la ville, arrondi à 0,01° (~1 km) : l'état « hors ville » la situe. Absent : ancienne API. */
+  center: LatLngZ.optional(),
+});
 export const PlaceKindZ = z.enum(PLACE_KINDS);
 export const DistanceBandZ = z.enum(DISTANCE_BANDS);
 export const PlanMomentZ = z.enum(PLAN_MOMENTS);
@@ -161,6 +176,8 @@ export const PlansQuery = z.object({
   moment: PlanMomentZ.optional(),
   /** Une autre ville que la sienne (Minimoa+) ; absente : sa ville. */
   city: PlanCityZ.optional(),
+  /** Une ville ouverte quelconque (prévaut sur `city`). */
+  cityId: CityIdZ.optional(),
 });
 export type PlansQuery = z.infer<typeof PlansQuery>;
 
@@ -175,9 +192,14 @@ export const PlanCityChoiceZ = z.object({
 /** `GET /v1/plans` : l'accueil Quartier. */
 export const PlansHomeZ = z.object({
   city: PlanCityZ,
-  /** Faux quand la position réelle est hors des cinq villes (« Minimoa n’est pas encore dans ta ville. »). */
+  /** Faux quand la position réelle est hors des villes ouvertes (« Minimoa n’est pas encore dans ta ville. »). */
   cityOpen: z.boolean(),
   cities: z.array(PlanCityChoiceZ),
+  /** La ville montrée (une ville ouverte quelconque) et son nom ; `city` garde la plus proche des cinq. Absent : ancienne API. */
+  cityId: z.string().optional(),
+  cityName: z.string().optional(),
+  /** Toutes les villes ouvertes (au lieu des cinq de `cities`). Absent : ancienne API. */
+  openCities: z.array(OpenCityChoiceZ).optional(),
   zone: z.object({ id: z.string(), name: z.string() }),
   moment: PlanMomentZ,
   counts: z.object({ tonight: count, weekend: count }),
@@ -308,6 +330,11 @@ export const PlaceProposalBody = z.object({
   street: z.string().trim().min(2).max(120).optional(),
   point: LatLngZ,
   note: z.string().trim().max(200).optional(),
+  /**
+   * Code postal du lieu (5 chiffres) : nécessaire hors des quartiers de la liste (une ville ouverte ailleurs), pour sa
+   * zone (`cp-38000`), comme l'import. Absent là-bas : refus « postcode ».
+   */
+  postcode: z.string().regex(/^\d{5}$/).optional(),
 });
 export type PlaceProposalBody = z.infer<typeof PlaceProposalBody>;
 export const PlaceProposalZ = z.object({ id: Id, status: z.literal('draft') });
@@ -372,13 +399,19 @@ export type PublicPlan = z.infer<typeof PublicPlanZ>;
  */
 export const PlansPreviewQuery = z.object({
   city: PlanCityZ.optional(),
+  /** Une ville ouverte quelconque (prévaut sur `city`). */
+  cityId: CityIdZ.optional(),
   latitude: z.coerce.number().min(-90).max(90).optional(),
   longitude: z.coerce.number().min(-180).max(180).optional(),
 });
 export type PlansPreviewQuery = z.infer<typeof PlansPreviewQuery>;
 export const PlansPreviewZ = z.object({
-  /** La ville de l'aperçu ; null hors des cinq villes (« Minimoa n’est pas encore dans ta ville »). */
+  /** La ville de l'aperçu ; null hors des villes ouvertes (« Minimoa n’est pas encore dans ta ville »). Hors des cinq : la plus proche des cinq. */
   city: z.object({ id: PlanCityZ, name: z.string() }).nullable(),
+  /** La ville ouverte de l'aperçu (quelconque) ; null hors des villes ouvertes. Absent : ancienne API. */
+  openCity: z.object({ id: z.string(), name: z.string(), center: LatLngZ.optional() }).nullable().optional(),
+  /** Toutes les villes ouvertes et leur centre arrondi (état « hors ville »). Absent : ancienne API. */
+  openCities: z.array(z.object({ id: z.string(), name: z.string(), center: LatLngZ })).optional(),
   /** Le quartier du point, s'il est connu (« Ce soir, dans le Marais »). */
   zone: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Nombre réel de plans ouverts à venir de la ville montrables publiquement ; 0 : état vide honnête. */
@@ -469,6 +502,8 @@ export const AdminPlaceZ = z.object({
   street: z.string().nullable(),
   zoneId: z.string(),
   city: z.string(),
+  /** Département (code INSEE) ; null pour une ancienne ligne. */
+  departement: z.string().nullable().optional(),
   status: PlaceStatusZ,
   /** osm · team · ambassador · suggestion (« Proposer un lieu ») ; jamais qui l'a proposé. */
   source: z.string(),
@@ -486,11 +521,17 @@ export const AdminPlacesZ = z.object({
   counts: z.object({ draft: count, listed: count, retired: count }),
 });
 export type AdminPlaces = z.infer<typeof AdminPlacesZ>;
-export const AdminPlacesQuery = z.object({
-  city: PlanCityZ,
-  status: PlaceStatusZ.default('draft'),
-  q: z.string().trim().max(60).optional(),
-});
+export const AdminPlacesQuery = z
+  .object({
+    /** Une des cinq villes (anciens lecteurs) ; `cityId` la remplace. */
+    city: PlanCityZ.optional(),
+    cityId: CityIdZ.optional(),
+    departement: z.string().regex(/^(?:0[1-9]|1[0-9]|2[1-9]|[3-8][0-9]|9[0-5]|2A|2B|97[1-6])$/).optional(),
+    kind: PlaceKindZ.optional(),
+    status: PlaceStatusZ.default('draft'),
+    q: z.string().trim().max(60).optional(),
+  })
+  .refine((q) => !!(q.city || q.cityId || q.departement), { message: 'Choisis une ville ou un département', path: ['cityId'] });
 export type AdminPlacesQuery = z.infer<typeof AdminPlacesQuery>;
 /** Valider (« lieu public » confirmé, obligatoire) ou refuser, par lot. */
 export const AdminPlaceReviewBody = z
@@ -504,6 +545,39 @@ export const AdminPlaceEditBody = z.object({
   street: z.string().trim().min(1).max(160).nullable().optional(),
 });
 export type AdminPlaceEditBody = z.infer<typeof AdminPlaceEditBody>;
+
+// ── Administration : villes ouvertes (fondateur, 10/12) ──────────────────────
+export const AdminCityZ = z.object({
+  id: z.string(),
+  name: z.string(),
+  departement: z.string(),
+  center: LatLngZ,
+  radiusKm: z.number(),
+  open: z.boolean(),
+  openedAt: Iso.nullable(),
+  /** E-mail de qui l'a ouverte (« lancement » pour les cinq villes). */
+  openedBy: z.string().nullable(),
+  /** Lieux de la ville par statut. */
+  places: z.object({ draft: count, listed: count, retired: count }),
+});
+export const AdminCitiesZ = z.object({
+  items: z.array(AdminCityZ),
+  /** Communes qui ont des lieux mais pas encore de ligne de ville (à ouvrir), les plus riches en lieux validés d'abord. */
+  candidates: z.array(z.object({ id: z.string(), departement: z.string().nullable(), listed: count, draft: count })),
+});
+export type AdminCities = z.infer<typeof AdminCitiesZ>;
+export type AdminCity = z.infer<typeof AdminCityZ>;
+/**
+ * Ouvrir ou fermer une ville (confirmation obligatoire, journal `city_open` / `city_close`). Ouvrir une commune qui n'a
+ * pas encore de ligne la crée : nom donné, centre et rayon tirés de ses lieux validés.
+ */
+export const AdminCityBody = z.object({
+  open: z.boolean(),
+  confirm: z.literal(true),
+  /** Nom affiché (« Saint-Étienne ») ; obligatoire pour créer une ville. */
+  name: z.string().trim().min(1).max(80).optional(),
+});
+export type AdminCityBody = z.infer<typeof AdminCityBody>;
 
 // ── Administration : chiffres des plans (agrégés) ────────────────────────────
 export const AdminPlanStatsQuery = z.object({ weeks: z.coerce.number().int().min(1).max(26).default(8) });
@@ -558,6 +632,9 @@ export const plansRoutes = {
   placeProposals: () => '/v1/places/proposals',
   /** Administration : GET la vue « Lieux » · POST `/review` · PATCH `/:id`. */
   adminPlaces: () => '/admin/places',
+  /** GET : villes connues et communes à ouvrir · POST /:id (`AdminCityBody`) : ouvrir, fermer. */
+  adminCities: () => '/admin/cities',
+  adminCity: (id: string) => `/admin/cities/${encodeURIComponent(id)}`,
   adminPlacesReview: () => '/admin/places/review',
   adminPlace: (id: string) => `/admin/places/${encodeURIComponent(id)}`,
   /** Administration : chiffres des plans par ville et par semaine. */

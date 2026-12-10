@@ -23,7 +23,7 @@ import { AdminGroupZ, groupRoutes } from '@blowy/contract';
 import { type AdminCheminQuestionBody, AdminCheminQuestionZ, AdminCheminStatsZ, type AdminCheminUnitBody, AdminCheminUnitZ, AdminCheminZ } from '@blowy/contract';
 import type { CheminStatusZ } from '@blowy/contract';
 type CheminStatus = z.infer<typeof CheminStatusZ>;
-import { AdminPlanTitlesZ, type AdminPlanTitleDecisionBody, OkZ, plansRoutes, AdminPlacesZ, AdminPlaceZ, AdminPlanStatsZ, AdminPlaceReviewResultZ, type AdminPlaceEditBody, type AdminPlaceReviewBody } from '@blowy/contract';
+import { AdminPlanTitlesZ, type AdminPlanTitleDecisionBody, OkZ, plansRoutes, AdminPlacesZ, AdminPlaceZ, AdminPlanStatsZ, AdminPlaceReviewResultZ, type AdminPlaceEditBody, type AdminPlaceReviewBody, AdminCitiesZ, AdminCityZ, type AdminCityBody } from '@blowy/contract';
 import { AdminCreatorsZ, AdminGrowthZ, AdminQuartiersZ, growthRoutes, quizRoutes } from '@blowy/contract';
 import type { z } from 'zod';
 import { ApiError } from './index';
@@ -101,8 +101,15 @@ export function createAdminClient(opts: AdminClientOptions) {
     /** Plans : la file « Titres à relire » (masqués d'abord), une ville au choix ; « C’est bon » ou « Retirer ». */
     planTitles: (city?: string) => call('GET', plansRoutes.adminPlanTitles() + qs({ city }), AdminPlanTitlesZ),
     decidePlanTitle: (id: string, decision: AdminPlanTitleDecisionBody['decision']) => call('POST', plansRoutes.adminPlanTitle(id), OkZ, { decision }),
-    /** Lieux : une ville, un statut (« à valider » par défaut), recherche par nom ; valider, refuser, corriger. */
-    places: (city: string, status: 'draft' | 'listed' | 'retired' = 'draft', q?: string) => call('GET', plansRoutes.adminPlaces() + qs({ city, status, q }), AdminPlacesZ),
+    /**
+     * Lieux : une ville (identifiant) ou un filtre (ville, département, type), un statut (« à valider » par défaut),
+     * recherche par nom ; valider, refuser, corriger.
+     */
+    places: (where: string | { cityId?: string; departement?: string; kind?: string }, status: 'draft' | 'listed' | 'retired' = 'draft', q?: string) =>
+      call('GET', plansRoutes.adminPlaces() + qs({ ...(typeof where === 'string' ? { cityId: where } : where), status, q }), AdminPlacesZ),
+    /** Villes ouvertes : la liste et les communes à ouvrir ; ouvrir ou fermer (confirmation, journal). */
+    cities: () => call('GET', plansRoutes.adminCities(), AdminCitiesZ),
+    setCity: (id: string, body: AdminCityBody) => call('POST', plansRoutes.adminCity(id), AdminCityZ, body),
     reviewPlaces: (body: AdminPlaceReviewBody) => call('POST', plansRoutes.adminPlacesReview(), AdminPlaceReviewResultZ, body),
     editPlace: (id: string, body: AdminPlaceEditBody) => call('PATCH', plansRoutes.adminPlace(id), AdminPlaceZ, body),
     /** Chiffres des plans par ville et par semaine. */

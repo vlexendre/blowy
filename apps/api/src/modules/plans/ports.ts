@@ -14,7 +14,6 @@ import type {
   PlaceOrigin,
   PlaceStatus,
   PlanChatEvent,
-  PlanCity,
   PlanEndReason,
   PlanFeeling,
   PlanMessageAuthor,
@@ -33,7 +32,10 @@ import type {
 export interface PlanPlaceRecord {
   id: string;
   zoneId: string;
-  city: PlanCity;
+  /** Commune (slug : `paris`, `saint-etienne`) ; les cinq villes de lancement gardent leur identifiant. */
+  city: string;
+  /** Département (code INSEE : `75`, `2A`, `974`) ; absent ou null pour une ancienne ligne sans département. */
+  departement?: string | null;
   name: string;
   kind: PlaceKind;
   street: string | null;
@@ -54,6 +56,36 @@ export interface PlanPlaceRecord {
   note?: string | null;
 }
 
+/** Filtre de la vue « Lieux » : une ville, un département, un type (au moins une ville ou un département). */
+export interface PlaceFilter {
+  city?: string | null;
+  departement?: string | null;
+  kind?: PlaceKind | null;
+}
+
+/** Ligne de `open_cities` (villes connues, ouvertes ou non). */
+export interface OpenCityRecord {
+  id: string;
+  name: string;
+  departement: string;
+  centerLat: number;
+  centerLng: number;
+  radiusKm: number;
+  open: boolean;
+  openedAt: string | null;
+  openedBy: string | null;
+  createdAt: string;
+}
+
+export interface OpenCitiesRepository {
+  listAll(): Promise<OpenCityRecord[]>;
+  find(id: string): Promise<OpenCityRecord | null>;
+  /** Crée la ville si elle n'existe pas (sans l'ouvrir) ; rend la ligne. */
+  ensure(city: Omit<OpenCityRecord, 'open' | 'openedAt' | 'openedBy'>): Promise<OpenCityRecord>;
+  /** Ouvre ou ferme ; rend la ligne, ou null si la ville n'existe pas. */
+  setOpen(id: string, open: boolean, by: string, at: string): Promise<OpenCityRecord | null>;
+}
+
 /** Ce que l'équipe peut corriger d'un lieu avant de le valider. */
 export type PlacePatch = Partial<Pick<PlanPlaceRecord, 'name' | 'kind' | 'street'>>;
 
@@ -71,10 +103,17 @@ export interface PlacesRepository {
   listByZone(zoneId: string, status: PlaceStatus, limit: number): Promise<PlanPlaceRecord[]>;
   /** Relecture : `listed` ou `retired`, avec qui et quand. Rend le nombre de lieux changés. */
   review(ids: readonly string[], status: PlaceStatus, by: string, at: string): Promise<number>;
-  /** Vue « Lieux » : lieux d'une ville dans un statut (les propositions d'abord, puis par nom), `q` sur le nom. */
-  listByCity(city: PlanCity, status: PlaceStatus, q: string | null, limit: number): Promise<PlanPlaceRecord[]>;
-  /** Nombre de lieux d'une ville par statut. */
-  countByCity(city: PlanCity): Promise<Record<PlaceStatus, number>>;
+  /**
+   * Vue « Lieux » : lieux d'une ville ou d'un département (au moins l'un des deux), d'un type si donné, dans un statut
+   * (les propositions d'abord, puis par nom), `q` sur le nom.
+   */
+  listFiltered(filter: PlaceFilter, status: PlaceStatus, q: string | null, limit: number): Promise<PlanPlaceRecord[]>;
+  /** Nombre de lieux du filtre par statut. */
+  countFiltered(filter: PlaceFilter): Promise<Record<PlaceStatus, number>>;
+  /** Points des lieux validés d'une ville (centre et rayon d'une ville à ouvrir), `limit` au plus. */
+  listedPointsOfCity(city: string, limit: number): Promise<{ lat: number; lng: number; departement: string | null }[]>;
+  /** Villes qui ont des lieux, avec leur département et le nombre de lieux validés (villes à ouvrir), les plus riches d'abord. */
+  cityCandidates(limit: number): Promise<{ city: string; departement: string | null; listed: number; draft: number }[]>;
   /** Corrige un lieu (nom, type, rue). Rend le lieu, ou null s'il n'existe pas. */
   update(id: string, patch: PlacePatch): Promise<PlanPlaceRecord | null>;
   /** Propositions d'une personne depuis `since` (limite par jour). */

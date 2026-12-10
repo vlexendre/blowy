@@ -1,6 +1,7 @@
 import type { Provider } from '@nestjs/common';
 import { type Adapters, repository } from '../../../persistence/repository';
 import type {
+  OpenCitiesRepository,
   PlacesRepository,
   PlanHellosRepository,
   PlanMessagesRepository,
@@ -9,8 +10,9 @@ import type {
   PlansRepository,
   TasteAnswersRepository,
 } from '../ports';
-import { PLACES, PLAN_HELLOS, PLAN_MESSAGES, PLAN_SEATS, PLAN_SHOWINGS, PLANS, TASTE_ANSWERS } from '../tokens';
+import { OPEN_CITIES, PLACES, PLAN_HELLOS, PLAN_MESSAGES, PLAN_SEATS, PLAN_SHOWINGS, PLANS, TASTE_ANSWERS } from '../tokens';
 import {
+  MemoryOpenCitiesRepository,
   MemoryPlacesRepository,
   MemoryPlanHellosRepository,
   MemoryPlanMessagesRepository,
@@ -27,11 +29,13 @@ import {
   SupabasePlanShowingsRepository,
   SupabasePlansRepository,
   SupabaseTasteAnswersRepository,
+  SupabaseOpenCitiesRepository,
 } from './supabase-plans.repositories';
 
 /** Dépôts des plans (globaux : la sécurité, la modération et la séance du jour en lisent aussi). */
 export function plansRepositories(adapters: Adapters): Provider[] {
   return [
+    repository<OpenCitiesRepository>(OPEN_CITIES, adapters, (db) => new MemoryOpenCitiesRepository(db), (c) => new SupabaseOpenCitiesRepository(c)),
     repository<PlacesRepository>(PLACES, adapters, (db) => new MemoryPlacesRepository(db), (c) => new SupabasePlacesRepository(c)),
     repository<PlansRepository>(PLANS, adapters, (db) => new MemoryPlansRepository(db), (c) => new SupabasePlansRepository(c)),
     repository<PlanSeatsRepository>(PLAN_SEATS, adapters, (db) => new MemoryPlanSeatsRepository(db), (c) => new SupabasePlanSeatsRepository(c)),
