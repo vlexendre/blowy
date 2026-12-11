@@ -299,6 +299,19 @@ SEO quand `treg` est disponible.
   0,017 $) : absent du top 30 sur « application pour se faire des amis », « appli pour se faire des amis », Metz
   (mesure de départ) et « rencontrer des gens près de chez soi ». Maillage : 0 page orpheline sur 111 indexables,
   profondeur ≤ 3. Prochaine ville : Perpignan.
+- 11 décembre 2026 : page ville `/se-faire-des-amis/perpignan/` (prochaine grande ville absente par population ; Insee,
+  population de référence 2023 : 121 616 ; requêtes « se faire des amis / rencontrer des gens à Perpignan ») : centre ancien
+  (Castillet, Loge, République), Saint-Jean et Saint-Mathieu, Platanes et quais de la Basse, Moulin-à-Vent et l'UPVD, Le
+  Vernet, Saint-Assiscle et Saint-Martin ; marchés Cassanyes (tous les jours, 8 h-13 h) et République (mardi-dimanche),
+  ballades de sardanes du lundi soir (6 juillet-7 septembre 2026, Loge puis Gambetta, initiation gratuite), Saint-Jean et
+  flamme du Canigó (23 juin), Visa pour l'Image (38e édition, 29 août-13 septembre 2026, expositions gratuites aux Minimes),
+  Archipel, El Médiator, USAP et Dragons Catalans, marché de Noël (27 novembre 2026-3 janvier 2027, quai Vauban) ; FAQ (3,
+  dont le catalan) ; sans zone de quartier. Citée dans le texte de Montpellier, Nîmes, Toulouse et du guide « nouvelle
+  ville ». Santé : 111 URLs en 200, aucune erreur (lien Cloudflare `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile
+  / 95-100-100, Metz 97-100-100. Positions (treg, 5 requêtes, 0,021 $) : absent du top 30 sur « application / appli /
+  site pour se faire des amis », Nantes et « rencontrer des gens à toulouse ». Maillage : 0 page orpheline sur 112
+  indexables, profondeur ≤ 3. Prochaine ville : Besançon (vérifier l'ordre Insee) ; envisager ensuite un guide sur
+  une requête du CSV encore non couverte.
 
 ## 6. Blog d'actualité et GEO
 

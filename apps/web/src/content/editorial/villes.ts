@@ -32,12 +32,13 @@ import { amiens } from './villes/amiens';
 import { annecy } from './villes/annecy';
 import { limoges } from './villes/limoges';
 import { metz } from './villes/metz';
+import { perpignan } from './villes/perpignan';
 import { bruxelles } from './villes/bruxelles';
 import { liege } from './villes/liege';
 import { geneve } from './villes/geneve';
 import { lausanne } from './villes/lausanne';
 import { luxembourg } from './villes/luxembourg';
 
-export const CITIES: Record<CitySlug, CityPage> = { paris, lyon, bordeaux, toulouse, nantes, lille, marseille, rennes, montpellier, nice, strasbourg, toulon, reims, 'saint-etienne': saintEtienne, 'le-havre': leHavre, villeurbanne, dijon, angers, grenoble, nimes, 'aix-en-provence': aixEnProvence, 'clermont-ferrand': clermontFerrand, 'le-mans': leMans, tours, brest, amiens, annecy, limoges, metz, bruxelles, liege, geneve, lausanne, luxembourg };
+export const CITIES: Record<CitySlug, CityPage> = { paris, lyon, bordeaux, toulouse, nantes, lille, marseille, rennes, montpellier, nice, strasbourg, toulon, reims, 'saint-etienne': saintEtienne, 'le-havre': leHavre, villeurbanne, dijon, angers, grenoble, nimes, 'aix-en-provence': aixEnProvence, 'clermont-ferrand': clermontFerrand, 'le-mans': leMans, tours, brest, amiens, annecy, limoges, metz, perpignan, bruxelles, liege, geneve, lausanne, luxembourg };
 export const CITY_LIST: readonly CityPage[] = CITY_SLUGS.map((s) => CITIES[s]);
 export const cityPath = (slug: CitySlug): string => `/se-faire-des-amis/${slug}/`;
