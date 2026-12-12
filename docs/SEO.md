@@ -312,6 +312,20 @@ SEO quand `treg` est disponible.
   site pour se faire des amis », Nantes et « rencontrer des gens à toulouse ». Maillage : 0 page orpheline sur 112
   indexables, profondeur ≤ 3. Prochaine ville : Besançon (vérifier l'ordre Insee) ; envisager ensuite un guide sur
   une requête du CSV encore non couverte.
+- 12 décembre 2026 : page ville `/se-faire-des-amis/besancon/` (Insee, population de référence 2023 : Besançon 118 489,
+  juste derrière Boulogne-Billancourt 119 019, laissée à la page Paris car proche banlieue ; requêtes « se faire des amis /
+  rencontrer des gens à Besançon ») : Université Marie et Louis Pasteur (nom pris en 2025) et CLA, frontaliers ; Boucle,
+  Battant, Chaprais, Bregille, Planoise, la Bouloie et Montrapon ; halles Beaux-Arts (du mardi au dimanche matin) et marchés
+  de plein air, Chamars et EuroVelo 6, Citadelle (Unesco 2008, plus de 100 m au-dessus de la vieille ville), La Rodia et
+  Détonation (13e édition, 25-26 septembre 2026), Festival international de musique et concours de jeunes chefs (8 concerts
+  gratuits en 2025), marché de Noël (27 novembre-24 décembre 2026, place Granvelle), AVF ; sans zone de quartier. Citée dans
+  le texte de Dijon, Strasbourg, Lausanne et du guide « nouvelle ville » ; virgules manquantes corrigées dans les liens de
+  Nîmes et Toulouse (ajout de Perpignan la veille). Santé : 112 URLs en 200, aucune erreur (lien Cloudflare
+  `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 98-100-100 (73 lors d'une mesure faite pendant un build local,
+  non retenue), Perpignan 95-100-100. Positions (treg, 4 requêtes, 0,017 $) : absent du top 30 sur « application / appli
+  pour se faire des amis », Perpignan (2e mesure) et « rencontrer des gens à rennes ». Maillage : 0 page orpheline sur 113
+  indexables, profondeur ≤ 3. Prochaine action : un guide sur une requête du CSV encore non couverte (la file des villes
+  ralentit : Orléans 116 357, Rouen, Caen ensuite).
 
 ## 6. Blog d'actualité et GEO
 

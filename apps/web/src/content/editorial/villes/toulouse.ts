@@ -49,7 +49,7 @@ export const toulouse: CityPage = {
         '**Le marché Saint-Aubin** du dimanche : marché, brocante et rendez-vous de quartier. Un bon endroit pour devenir un visage familier.',
         '**Les associations** : clubs de sport loisir, danse, théâtre, jardins partagés, astronomie. Ta mairie de quartier et les forums des associations de la rentrée sont les meilleurs points d’entrée.',
         'Si les week-ends te pèsent, notre guide pour [sortir seul sans se sentir bizarre](/guides/rencontrer-des-gens-seul/) propose des idées pour les sorties en solo.',
-        'Toulouse se vit aussi avec ses voisines. Si ta vie t’emmène souvent vers l’Atlantique ou la Méditerranée, regarde où [rencontrer du monde à Bordeaux](/se-faire-des-amis/bordeaux/) comment [se faire des amis à Montpellier](/se-faire-des-amis/montpellier/) ou, côté catalan, comment [nouer des liens à Perpignan](/se-faire-des-amis/perpignan/), et pense à [inscrire ton quartier toulousain](/quartier/) pour que Minimoa y ouvre. Avant de te lancer, [découvre ton profil d’ami avec le quiz](/quiz/).',
+        'Toulouse se vit aussi avec ses voisines. Si ta vie t’emmène souvent vers l’Atlantique ou la Méditerranée, regarde où [rencontrer du monde à Bordeaux](/se-faire-des-amis/bordeaux/), comment [se faire des amis à Montpellier](/se-faire-des-amis/montpellier/) ou, côté catalan, comment [nouer des liens à Perpignan](/se-faire-des-amis/perpignan/), et pense à [inscrire ton quartier toulousain](/quartier/) pour que Minimoa y ouvre. Avant de te lancer, [découvre ton profil d’ami avec le quiz](/quiz/).',
       ],
     },
   ],
