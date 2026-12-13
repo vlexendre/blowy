@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { At } from '../atoms/At';
 import { Glow } from '../atoms/Glow';
+import { Pressable } from '../atoms/Pressable';
 import { Typo } from '../atoms/Typo';
 import { BackDisc, BottomBar } from '../molecules/NightKit';
 import { Appear } from '../motion/Appear';
@@ -12,7 +13,7 @@ export interface PromiseTemplateProps {
   onBack?: () => void;
   backLabel?: string;
   /** Halo : couleur, diamètre, haut, opacité (maquette). */
-  glow: { color: string; size: number; top: number; opacity: number };
+  glow?: { color: string; size: number; top: number; opacity: number } | null;
   /** Le héros (minimoa, objet de verre, duo) et son haut dans la maquette. */
   hero: ReactNode;
   heroTop: number;
@@ -34,16 +35,19 @@ export interface PromiseTemplateProps {
   actionsRow?: boolean;
   /** Sous les boutons, dans le flux (aide, lien vers le détail). */
   below?: ReactNode;
+  /** La phrase ouvre un détail (W-D6 : ce qui est effacé et gardé). */
+  onTextPress?: () => void;
+  textHint?: string;
 }
 
 /**
  * Écran de promesse des maquettes (W-A6, W-A7, W-B4, W-C2, W-D6) : un halo, le héros, le titre en capitales centré,
  * une phrase lavande, les boutons du bas.
  */
-export function PromiseTemplate({ onBack, backLabel, glow, hero, heroTop, kicker, title, titleSize = 34, titleLeading, text, textTop, gap = 12, actions, actionsBottom = 34, actionsRow, below }: PromiseTemplateProps) {
+export function PromiseTemplate({ onBack, backLabel, glow, hero, heroTop, kicker, title, titleSize = 34, titleLeading, text, textTop, gap = 12, actions, actionsBottom = 34, actionsRow, below, onTextPress, textHint }: PromiseTemplateProps) {
   return (
     <Canvas>
-      <Glow color={glow.color} size={glow.size} top={glow.top} opacity={glow.opacity} />
+      {glow ? <Glow color={glow.color} size={glow.size} top={glow.top} opacity={glow.opacity} /> : null}
       {onBack && backLabel ? <BackDisc onPress={onBack} accessibilityLabel={backLabel} /> : null}
       <At top={heroTop} center>
         {hero}
@@ -58,7 +62,13 @@ export function PromiseTemplate({ onBack, backLabel, glow, hero, heroTop, kicker
           <Typo size={titleSize} weight="display" upper center leading={titleLeading ?? (titleSize >= 40 ? 0.98 : 1)} accessibilityRole="header">
             {title}
           </Typo>
-          {text ? (
+          {text && onTextPress ? (
+            <Pressable onPress={onTextPress} scaleTo={1} dimTo={0.7} accessibilityRole="button" accessibilityHint={textHint}>
+              <Typo size={16} leading={1.45} color={kit.texte2} center>
+                {text}
+              </Typo>
+            </Pressable>
+          ) : text ? (
             <Typo size={16} leading={kicker ? 1.25 : 1.45} color={kit.texte2} center>
               {text}
             </Typo>
