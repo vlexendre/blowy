@@ -11,3 +11,8 @@ export { StageTemplate, type StageTemplateProps } from './StageTemplate';
 export { UpdateTemplate, type UpdateTemplateProps } from './UpdateTemplate';
 export { type MapFrame, MapTemplate, type MapTemplateProps } from './MapTemplate';
 export { GroupTemplate, type GroupTemplateProps } from './GroupTemplate';
+export { Canvas, type CanvasProps } from './Canvas';
+export { StepTemplate, type StepTemplateProps } from './StepTemplate';
+export { QuestionTemplate, type QuestionTemplateProps } from './QuestionTemplate';
+export { VisionTemplate, type VisionAxisLine, type VisionTemplateProps } from './VisionTemplate';
+export { PromiseTemplate, type PromiseTemplateProps } from './PromiseTemplate';

@@ -53,6 +53,8 @@ export const onboarding = messages({
       randomLabel: 'Choisir un nom au hasard',
       randomNames: ['Pistache', 'Mochi', 'Biscotte', 'Gribouille', 'Nougat', 'Pépite', 'Cachou', 'Frisbee', 'Bulle', 'Zigzag', 'Praline', 'Tofu'],
       cta: (name: string) => `Je prends ${name}`,
+      traits: { nino: 'Curieux, bavard', suzie: 'Douce, joueuse', gaston: 'Calme, fidèle', pia: 'Vive, piquante' },
+      segments: (n: number, total: number) => `Étape ${n} sur ${total}`,
     },
     /** Le test de vision : 12 situations venues de l'API, posées par le minimoa, une par écran. */
     vision: {
@@ -118,6 +120,13 @@ export const onboarding = messages({
       },
       codeUnknown: 'Code inconnu. Vérifie-le, ou continue sans : il est facultatif.',
       cta: 'Continuer',
+      title: 'ET TOI ?',
+      text: 'Ton prénom se voit. Ta date de naissance, jamais : seul ton âge.',
+      firstName: 'Prénom',
+      birth: 'Date de naissance',
+      birthPlaceholder: 'JJ / MM / AAAA',
+      birthOrder: 'dmy' as 'dmy' | 'mdy',
+      birthInvalid: 'Cette date n’existe pas.',
     },
     sexe: {
       /** Sur l'écran du prénom, au-dessus des quatre puces (facultatif). */
@@ -251,7 +260,7 @@ export const onboarding = messages({
   } as const,
   en: {
     questions: {
-      kicker: (n: number, total: number): string => `Your first session · ${n} of ${total}`,
+      kicker: (n: number, total: number): string => `${n} of ${total}`,
       next: 'Continue',
       note: 'There’s no right answer.',
       reactions: { verre: 'People first. Got it.', activite: 'You keep moving forward.', lance: 'I like the momentum.', ecoute: 'Good decisions take their time.', par_coeur: 'Your roots matter. Got it.', arrive: 'The world is big. Got it.', tout_savoir: 'One life, many chapters.', sortie: 'Few things, done well.', tot: 'A direction. I love that.', on_verra: 'We’ll see, together.' } as Record<string, string>,
@@ -280,6 +289,8 @@ export const onboarding = messages({
       randomLabel: 'Pick a random name',
       randomNames: ['Pistachio', 'Mochi', 'Biscuit', 'Doodle', 'Nougat', 'Nugget', 'Cashew', 'Frisbee', 'Bubble', 'Zigzag', 'Praline', 'Tofu'],
       cta: (name: string): string => `I’ll take ${name}`,
+      traits: { nino: 'Curious, chatty', suzie: 'Sweet, playful', gaston: 'Calm, loyal', pia: 'Lively, sharp' },
+      segments: (n: number, total: number): string => `Step ${n} of ${total}`,
     },
     vision: {
       note: 'Answer for you, not to look good.',
@@ -340,6 +351,13 @@ export const onboarding = messages({
       },
       codeUnknown: 'Unknown code. Check it, or carry on without: it’s optional.',
       cta: 'Continue',
+      title: 'AND YOU?',
+      text: 'Your first name is visible. Your date of birth, never: only your age.',
+      firstName: 'First name',
+      birth: 'Date of birth',
+      birthPlaceholder: 'MM / DD / YYYY',
+      birthOrder: 'mdy' as 'dmy' | 'mdy',
+      birthInvalid: 'That date doesn’t exist.',
     },
     sexe: {
       /** Sur l'écran du prénom, au-dessus des quatre puces (facultatif). */
@@ -467,7 +485,7 @@ export const onboarding = messages({
   },
   es: {
     questions: {
-      kicker: (n: number, total: number): string => `Tu primera sesión · ${n} de ${total}`,
+      kicker: (n: number, total: number): string => `${n} de ${total}`,
       next: 'Continuar',
       note: 'No hay respuesta correcta.',
       reactions: { verre: 'La gente primero. Me lo apunto.', activite: 'Tú avanzas.', lance: 'Me gusta ese impulso.', ecoute: 'Las buenas decisiones se toman su tiempo.', par_coeur: 'Tus raíces importan. Me lo apunto.', arrive: 'El mundo es grande. Me lo apunto.', tout_savoir: 'Una vida, varios capítulos.', sortie: 'Poco, pero bien.', tot: 'Un rumbo, me encanta.', on_verra: 'Ya veremos, juntos.' } as Record<string, string>,
@@ -496,6 +514,8 @@ export const onboarding = messages({
       randomLabel: 'Elegir un nombre al azar',
       randomNames: ['Pistacho', 'Mochi', 'Galleta', 'Garabato', 'Turrón', 'Pepita', 'Anacardo', 'Frisbee', 'Burbuja', 'Zigzag', 'Praliné', 'Tofu'],
       cta: (name: string): string => `Me quedo con ${name}`,
+      traits: { nino: 'Curioso, hablador', suzie: 'Dulce, juguetona', gaston: 'Tranquilo, fiel', pia: 'Viva, picante' },
+      segments: (n: number, total: number): string => `Paso ${n} de ${total}`,
     },
     vision: {
       note: 'Responde por ti, no para quedar bien.',
@@ -556,6 +576,13 @@ export const onboarding = messages({
       },
       codeUnknown: 'Código desconocido. Revísalo o sigue sin él: es opcional.',
       cta: 'Continuar',
+      title: '¿Y TÚ?',
+      text: 'Tu nombre se ve. Tu fecha de nacimiento, nunca: solo tu edad.',
+      firstName: 'Nombre',
+      birth: 'Fecha de nacimiento',
+      birthPlaceholder: 'DD / MM / AAAA',
+      birthOrder: 'dmy' as 'dmy' | 'mdy',
+      birthInvalid: 'Esa fecha no existe.',
     },
     sexe: {
       /** Sur l'écran du prénom, au-dessus des quatre puces (facultatif). */
@@ -683,7 +710,7 @@ export const onboarding = messages({
   },
   pt: {
     questions: {
-      kicker: (n: number, total: number): string => `Sua primeira sessão · ${n} de ${total}`,
+      kicker: (n: number, total: number): string => `${n} de ${total}`,
       next: 'Continuar',
       note: 'Não existe resposta certa.',
       reactions: { verre: 'As pessoas primeiro. Anotado.', activite: 'Você vai em frente.', lance: 'Gosto desse impulso.', ecoute: 'Boas decisões levam tempo.', par_coeur: 'Suas raízes importam. Anotado.', arrive: 'O mundo é grande. Anotado.', tout_savoir: 'Uma vida, vários capítulos.', sortie: 'Pouco, mas bem.', tot: 'Um rumo, adoro.', on_verra: 'A gente vê, juntos.' } as Record<string, string>,
@@ -712,6 +739,8 @@ export const onboarding = messages({
       randomLabel: 'Escolher um nome aleatório',
       randomNames: ['Pistache', 'Mochi', 'Biscoito', 'Rabisco', 'Paçoca', 'Pepita', 'Caju', 'Frisbee', 'Bolha', 'Zigue-Zague', 'Brigadeiro', 'Tofu'],
       cta: (name: string): string => `Quero o ${name}`,
+      traits: { nino: 'Curioso, falante', suzie: 'Doce, brincalhona', gaston: 'Calmo, fiel', pia: 'Viva, afiada' },
+      segments: (n: number, total: number): string => `Etapa ${n} de ${total}`,
     },
     vision: {
       note: 'Responda por você, não para fazer bonito.',
@@ -772,6 +801,13 @@ export const onboarding = messages({
       },
       codeUnknown: 'Código desconhecido. Confira ou siga sem ele: é opcional.',
       cta: 'Continuar',
+      title: 'E VOCÊ?',
+      text: 'Seu nome aparece. Sua data de nascimento, nunca: só a sua idade.',
+      firstName: 'Nome',
+      birth: 'Data de nascimento',
+      birthPlaceholder: 'DD / MM / AAAA',
+      birthOrder: 'dmy' as 'dmy' | 'mdy',
+      birthInvalid: 'Essa data não existe.',
     },
     sexe: {
       /** Sur l'écran du prénom, au-dessus des quatre puces (facultatif). */
@@ -899,7 +935,7 @@ export const onboarding = messages({
   },
   nl: {
     questions: {
-      kicker: (n: number, total: number): string => `Je eerste sessie · ${n} van ${total}`,
+      kicker: (n: number, total: number): string => `${n} van ${total}`,
       next: 'Doorgaan',
       note: 'Er is geen goed antwoord.',
       reactions: { verre: 'Mensen eerst. Genoteerd.', activite: 'Jij gaat vooruit.', lance: 'Ik hou van die vaart.', ecoute: 'Goede beslissingen nemen hun tijd.', par_coeur: 'Je wortels tellen. Genoteerd.', arrive: 'De wereld is groot. Genoteerd.', tout_savoir: 'Eén leven, veel hoofdstukken.', sortie: 'Weinig, maar goed.', tot: 'Een richting, heerlijk.', on_verra: 'We zien wel, samen.' } as Record<string, string>,
@@ -928,6 +964,8 @@ export const onboarding = messages({
       randomLabel: 'Kies een willekeurige naam',
       randomNames: ['Pistache', 'Mochi', 'Beschuitje', 'Krabbel', 'Nougat', 'Spikkel', 'Cashew', 'Frisbee', 'Bubbel', 'Zigzag', 'Praline', 'Tofu'],
       cta: (name: string): string => `Ik neem ${name}`,
+      traits: { nino: 'Nieuwsgierig, praatgraag', suzie: 'Lief, speels', gaston: 'Rustig, trouw', pia: 'Levendig, pittig' },
+      segments: (n: number, total: number): string => `Stap ${n} van ${total}`,
     },
     vision: {
       note: 'Antwoord voor jezelf, niet om goed over te komen.',
@@ -988,6 +1026,13 @@ export const onboarding = messages({
       },
       codeUnknown: 'Onbekende code. Controleer hem, of ga verder zonder: hij is niet verplicht.',
       cta: 'Doorgaan',
+      title: 'EN JIJ?',
+      text: 'Je voornaam is zichtbaar. Je geboortedatum nooit: alleen je leeftijd.',
+      firstName: 'Voornaam',
+      birth: 'Geboortedatum',
+      birthPlaceholder: 'DD / MM / JJJJ',
+      birthOrder: 'dmy' as 'dmy' | 'mdy',
+      birthInvalid: 'Die datum bestaat niet.',
     },
     sexe: {
       /** Sur l'écran du prénom, au-dessus des quatre puces (facultatif). */

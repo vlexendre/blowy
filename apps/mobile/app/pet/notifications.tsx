@@ -3,9 +3,9 @@
  * Ce que les notifications apportent (quelqu'un te fait signe, ta série, le rappel avant la fin d'un essai), leur
  * limite (3 par jour hors messages, jamais la nuit), puis un seul bouton « Continuer » qui ouvre la demande du système
  * (HIG Privacy : un seul bouton, qui mène à la demande ; docs/AUDIT-APPLE.md). Refuser ne bloque rien (App Review
- * 4.5.4) : on le dit, on revient à l'accueil, et le réglage reste dans Moi › Réglages › Notifications.
+ * 4.5.4) : on le dit (après la demande), on revient à l'accueil, et le réglage reste dans Moi › Réglages › Alertes.
  */
-import { Appear, Banner, OnboardingTemplate, PrimerHero, Text } from '@blowy/ui';
+import { Appear, Banner, CtaButton, Figure, PromiseTemplate, speciesRing } from '@blowy/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
@@ -44,26 +44,26 @@ export default function NotificationsIntro() {
 
   return (
     <ScreenMotion>
-      <OnboardingTemplate
-        gap={18}
-        primaryLabel={t.cta}
-        primaryLoading={asking}
-        onPrimary={() => void onContinue()}
-        footnote={
-          denied ? undefined : (
-            <Text size={13} muted center>
-              {t.refuseNote}
-            </Text>
-          )
+      <PromiseTemplate
+        onBack={close}
+        backLabel={common.back}
+        glow={{ color: speciesRing[species], size: 520, top: 110, opacity: 0.3 }}
+        heroTop={130}
+        hero={<Figure species={species} pose="surpris" crop="reaction" w={250} h={240} animated accessibilityLabel={petName} />}
+        title={t.title}
+        textTop={392}
+        text={t.text}
+        actions={
+          <>
+            {denied ? (
+              <Appear key="denied">
+                <Banner tone="info" text={t.denied} />
+              </Appear>
+            ) : null}
+            <CtaButton label={t.cta} onPress={() => void onContinue()} loading={asking} />
+          </>
         }
-      >
-        <PrimerHero species={species} pose="surpris" title={t.title} text={t.text} accessibilityLabel={petName} />
-        {denied ? (
-          <Appear key="denied">
-            <Banner tone="info" text={t.denied} />
-          </Appear>
-        ) : null}
-      </OnboardingTemplate>
+      />
     </ScreenMotion>
   );
 }

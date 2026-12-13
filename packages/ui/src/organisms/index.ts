@@ -140,3 +140,4 @@ export { TogetherCard, type TogetherCardProps } from './TogetherCard';
 export { PrimerHero, type PrimerHeroProps } from './PrimerHero';
 export { MeHero, type MeHeroProps } from './MeHero';
 export { LinkHero, type LinkHeroProps } from './LinkHero';
+export { SpeciesGrid, type SpeciesGridProps } from './SpeciesGrid';

@@ -1,18 +1,18 @@
 /**
- * Le quartier (W-A6 : le repère de verre dans le halo, « Nino cherche près de chez toi »), après la date de naissance et avant la connexion : on ne montre personne sans l'âge
+ * Le quartier (W-A6 : le repère de verre dans le halo, « Nino cherche près de chez toi »), après « Et toi ? » et avant la connexion : on ne montre personne sans l'âge
  * ni le coin (Ton chemin, V1). D'abord l'explication (ta zone, pas ton adresse ; jamais ta position exacte), puis un
  * seul « Continuer » qui ouvre la demande du téléphone (règle d'Apple : pas de « plus tard » avant la demande). Refusée
- * ou indisponible : on continue quand même, la ville se choisit à la main depuis l'accueil. Rien n'est envoyé ici : la
+ * ou indisponible : on continue quand même, la ville se choisit à la main depuis l'accueil (Rencontres). Rien n'est envoyé ici : la
  * position du moment est relevée à la création du compte (`useOnboard`), seulement si l'accord est donné.
  */
-import { OnboardingTemplate, PrimerHero, Text } from '@blowy/ui';
+import { CtaButton, PromiseTemplate, speciesRing, Verre } from '@blowy/ui';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Platform } from 'react-native';
 
 import { ScreenMotion, useSession } from '@/core';
 import { askLocationPermission } from '@/features/map/location';
-import { progressAt, readPosition, useDraft, useDraftGate, useStep } from '@/features/onboarding';
+import { readPosition, useDraft, useDraftGate, useStep } from '@/features/onboarding';
 import { goBack } from '@/features/session';
 import { chemin } from '@/locales/chemin';
 import { common } from '@/locales/common';
@@ -48,22 +48,17 @@ function LocalisationStep() {
 
   return (
     <ScreenMotion>
-      <OnboardingTemplate
-        {...progressAt('localisation')}
-        onBack={() => goBack('/(onboarding)/naissance')}
+      <PromiseTemplate
+        onBack={() => goBack('/(onboarding)/prenom')}
         backLabel={common.back}
-        gap={14}
-        primaryLabel={t.cta}
-        onPrimary={() => void next()}
-        primaryLoading={asking}
-        footnote={
-          <Text size={13} muted center>
-            {t.refuseNote}
-          </Text>
-        }
-      >
-        <PrimerHero species={species} objet="repere" title={t.title(petName)} text={t.text} />
-      </OnboardingTemplate>
+        glow={{ color: speciesRing[species], size: 520, top: 130, opacity: 0.3 }}
+        heroTop={150}
+        hero={<Verre name="repere" size={200} float />}
+        title={t.title(petName)}
+        textTop={380}
+        text={t.text}
+        actions={<CtaButton label={t.cta} onPress={() => void next()} loading={asking} />}
+      />
     </ScreenMotion>
   );
 }
