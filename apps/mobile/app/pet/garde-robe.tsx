@@ -40,13 +40,13 @@ const isRetired = (i: WardrobeItem) => {
 /** Où l'on avance vers chaque étape. */
 const SHORTCUT: Partial<Record<StatKey, Href | null>> = {
   careDays: '/(tabs)/pet',
-  links: '/(tabs)/quartier',
+  links: '/(tabs)/rencontres',
   bestLevel: '/(tabs)/chats',
   bestStreak: '/(tabs)/chats',
   words: '/(tabs)/moi',
   ritualStreak: '/pet/serie',
   referrals: '/(tabs)/moi',
-  founded: '/(tabs)/quartier',
+  founded: '/(tabs)/rencontres',
 };
 
 export default function WardrobeScreen() {

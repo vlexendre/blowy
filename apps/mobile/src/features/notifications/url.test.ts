@@ -8,8 +8,8 @@ describe('pathFromPushUrl', () => {
   it('lien profond de l’app', () => {
     expect(pathFromPushUrl(`blowy://link/${ID}`)).toBe(`/link/${ID}`);
     expect(pathFromPushUrl('blowy://pet/garde-robe')).toBe('/pet/garde-robe');
-    // Ancien onglet Rencontres (notification « on t'a dit bonjour ») : l'onglet Chats (coucous en tête).
-    expect(pathFromPushUrl('blowy:///rencontres')).toBe('/chats');
+    // Notification « on t'a dit bonjour » : l'onglet Rencontres.
+    expect(pathFromPushUrl('blowy:///rencontres')).toBe('/rencontres');
   });
   it('lien universel du site', () => {
     expect(pathFromPushUrl('https://minimoa.app/link/abc?tab=today')).toBe('/link/abc?tab=today');
@@ -23,24 +23,25 @@ describe('pathFromPushUrl', () => {
   });
 });
 
-describe('écrans supprimés de l’app (ligue, trophées, rituels, groupes, étapes de séance) : l’accueil ou Moi, sans erreur', () => {
+describe('écrans supprimés de l’app (ligue, trophées, rituels, plans, étapes de séance) : l’accueil, Moi ou Rencontres, sans erreur', () => {
   it('ligue et trophées (notification de ligue de l’API) ouvrent l’accueil', () => {
     expect(pathFromPushUrl('blowy://moi/ligue')).toBe('/pet');
     expect(pathFromPushUrl('minimoa://moi/trophees')).toBe('/pet');
     expect(pathFromPushUrl('https://minimoa.app/moi/ligue/')).toBe('/pet');
   });
-  it('défi, évolution, habitudes, preuve, bilans, souvenirs ouvrent l’accueil ; le caractère ouvre Moi', () => {
-    for (const p of ['defi', 'evolution', 'habitudes', 'preuve', 'souvenirs', 'bilans', 'bilan/abc', `bilan/${ID}`]) {
+  it('défi, évolution, bilans, souvenirs ouvrent l’accueil ; la preuve en photo, les habitudes ; le caractère, Moi', () => {
+    for (const p of ['defi', 'evolution', 'souvenirs', 'bilans', 'bilan/abc', `bilan/${ID}`]) {
       expect(pathFromPushUrl(`blowy://pet/${p}`)).toBe('/pet');
     }
-    expect(pathFromPushUrl('blowy://pet/preuve?daily=1')).toBe('/pet?daily=1');
+    expect(pathFromPushUrl('blowy://pet/preuve?ref=abc')).toBe('/pet/habitudes?ref=abc');
     expect(pathFromPushUrl('blowy://pet/caractere')).toBe('/moi');
   });
-  it('groupes : un groupe, sa création, son lien d’invitation ouvrent l’accueil', () => {
-    expect(pathFromPushUrl(`blowy://groupe/${ID}`)).toBe('/pet');
-    expect(pathFromPushUrl('blowy://groupe/nouveau')).toBe('/pet');
-    expect(pathFromPushUrl('blowy://g/K7P2XQ9M')).toBe('/pet');
-    expect(pathFromPushUrl(`https://minimoa.app/g/${ID}`)).toBe('/pet');
+  it('habitudes et groupes sont de retour : un groupe, sa création, son lien d’invitation', () => {
+    expect(pathFromPushUrl('blowy://pet/habitudes')).toBe('/pet/habitudes');
+    expect(pathFromPushUrl(`blowy://groupe/${ID}`)).toBe(`/groupe/${ID}`);
+    expect(pathFromPushUrl('blowy://groupe/nouveau')).toBe('/groupe/nouveau');
+    expect(pathFromPushUrl('blowy://g/K7P2XQ9M')).toBe('/g/K7P2XQ9M');
+    expect(pathFromPushUrl(`https://minimoa.app/g/${ID}`)).toBe(`/groupe/${ID}`);
   });
   it('anciennes étapes de séance : la fin de séance, ou l’accueil pour le parcours', () => {
     expect(pathFromPushUrl('blowy://chemin/bravo?id=abc')).toBe('/chemin/fin?id=abc');
@@ -51,9 +52,11 @@ describe('écrans supprimés de l’app (ligue, trophées, rituels, groupes, ét
     expect(pathFromPushUrl(`blowy://link/${ID}/niveaux`)).toBe(`/link/${ID}?tab=lien`);
     expect(pathFromPushUrl(`blowy://link/${ID}/niveaux?from=push`)).toBe(`/link/${ID}?tab=lien&from=push`);
   });
-  it('anciens onglets Carte et Rencontres : l’onglet Quartier', () => {
-    expect(pathFromPushUrl('blowy://carte')).toBe('/quartier');
-    expect(pathFromPushUrl('blowy://rencontres')).toBe('/chats');
+  it('Rencontres, la carte « Autour de toi » ; l’ancien onglet Quartier mène à Rencontres', () => {
+    expect(pathFromPushUrl('blowy://carte')).toBe('/carte');
+    expect(pathFromPushUrl('blowy://rencontres')).toBe('/rencontres');
+    expect(pathFromPushUrl('blowy://quartier')).toBe('/rencontres');
+    expect(pathFromPushUrl('blowy:///quartier')).toBe('/rencontres');
   });
   it('les écrans gardés restent tels quels', () => {
     expect(pathFromPushUrl('blowy://pet/serie')).toBe('/pet/serie');
@@ -65,18 +68,18 @@ describe('appPathFromUrl : adresses courtes, deux schémas, deux domaines', () =
   const cases: [string, string][] = [
     ['i/abcd1234', '/i/ABCD1234'],
     ['m/k3Xy_9', '/m/k3Xy_9'],
-    [`g/${ID}`, '/pet'],
-    ['g/k7p2xq9m', '/pet'],
+    [`g/${ID}`, `/groupe/${ID}`],
+    ['g/k7p2xq9m', '/g/K7P2XQ9M'],
     ['c/lea', '/'],
     ['mots', '/mots'],
     [`r/${ID}`, `/rencontre/${ID}`],
     [`l/${ID}`, `/link/${ID}`],
     ['plus', '/moi/blowy-plus'],
     ['defi', '/pet'],
-    ['habitudes', '/pet'],
-    ['carte', '/quartier'],
-    ['rencontres', '/chats'],
-    ['quartier', '/quartier'],
+    ['habitudes', '/pet/habitudes'],
+    ['carte', '/carte'],
+    ['rencontres', '/rencontres'],
+    ['quartier', '/rencontres'],
     ['chemin', '/chemin/seance'],
   ];
   const prefixes = ['https://minimoa.app/', 'https://www.minimoa.app/', 'minimoa://', 'blowy://', 'minimoa:///'];
@@ -98,7 +101,7 @@ describe('appPathFromUrl : adresses courtes, deux schémas, deux domaines', () =
 
 describe('needsAccount', () => {
   it('écrans qui demandent un compte prêt', () => {
-    for (const p of [`/rencontre/${ID}`, `/link/${ID}`, '/moi/blowy-plus', '/quartier', '/pet', '/chemin/fin']) {
+    for (const p of [`/rencontre/${ID}`, `/link/${ID}`, '/moi/blowy-plus', '/rencontres', '/carte', '/pet', '/chemin/fin', `/groupe/${ID}`, '/g/K7P2XQ9M']) {
       expect(needsAccount(p)).toBe(true);
     }
   });
@@ -110,14 +113,13 @@ describe('needsAccount', () => {
 describe('routeIncomingUrl', () => {
   it('compte prêt, app ouverte : tout de suite', () => {
     expect(routeIncomingUrl(`https://minimoa.app/r/${ID}`, { initial: false, ready: true })).toEqual({ open: `/rencontre/${ID}`, park: null });
-    // Ancien lien d'un groupe (supprimé de l'app) : l'accueil.
-    expect(routeIncomingUrl(`https://minimoa.app/g/${ID}`, { initial: false, ready: true })).toEqual({ open: '/pet', park: null });
+    expect(routeIncomingUrl(`https://minimoa.app/g/${ID}`, { initial: false, ready: true })).toEqual({ open: `/groupe/${ID}`, park: null });
   });
   it('démarrage à froid : par l’aiguillage, chemin gardé', () => {
     expect(routeIncomingUrl('https://minimoa.app/defi', { initial: true, ready: false })).toEqual({ open: '/', park: '/pet' });
   });
   it('inscription en cours : on reste sur place, chemin gardé', () => {
-    expect(routeIncomingUrl('minimoa://carte', { initial: false, ready: false })).toEqual({ open: '', park: '/quartier' });
+    expect(routeIncomingUrl('minimoa://carte', { initial: false, ready: false })).toEqual({ open: '', park: '/carte' });
     // Rappel du matin de Ton chemin : attend la fin du démarrage, puis l'accueil sur la séance.
     expect(routeIncomingUrl('blowy://chemin', { initial: true, ready: false })).toEqual({ open: '/', park: '/chemin/seance' });
   });
@@ -132,10 +134,10 @@ describe('routeIncomingUrl', () => {
 });
 
 describe('liens de croissance (docs/VIRALITE.md)', () => {
-  it('lien d’un groupe (supprimé de l’app) : l’accueil, gardé jusqu’à la fin de l’inscription ; la source reste lue', () => {
+  it('lien d’un groupe : la page « rejoindre », gardée jusqu’à la fin de l’inscription ; la source reste lue', () => {
     expect(needsAccount('/mots')).toBe(true);
-    expect(routeIncomingUrl('https://minimoa.app/g/k7p2xq9m', { initial: false, ready: true })).toEqual({ open: '/pet', park: null });
-    expect(routeIncomingUrl('https://minimoa.app/g/k7p2xq9m', { initial: true, ready: false })).toEqual({ open: '/', park: '/pet' });
+    expect(routeIncomingUrl('https://minimoa.app/g/k7p2xq9m', { initial: false, ready: true })).toEqual({ open: '/g/K7P2XQ9M', park: null });
+    expect(routeIncomingUrl('https://minimoa.app/g/k7p2xq9m', { initial: true, ready: false })).toEqual({ open: '/', park: '/g/K7P2XQ9M' });
   });
   it('code d’un créateur : l’accueil', () => {
     expect(routeIncomingUrl('https://minimoa.app/c/lea', { initial: true, ready: false })).toEqual({ open: '/', park: null });
@@ -156,41 +158,32 @@ describe('liens de croissance (docs/VIRALITE.md)', () => {
     expect(appPathFromUrl('minimoa://quiz/qab23cd')).toBe('/quiz/QAB23CD');
     expect(routeIncomingUrl('minimoa://quiz/QAB23CD', { initial: true, ready: false })).toEqual({ open: '/quiz/QAB23CD', park: null });
     expect(needsAccount('/quartier/NAB23CDE')).toBe(false);
-    expect(needsAccount('/quartier')).toBe(true);
   });
 });
 
-describe('plans (notifications des plans)', () => {
+describe('plans (supprimés de l’app, décision du 13 déc. 2026) : liens et notifications déjà envoyés', () => {
   const id = '6f1c2a54-9d3b-4e1f-8a2b-3c4d5e6f7a8b';
-  it('la fiche, le chat, le lendemain, le Quartier', () => {
-    expect(pathFromPushUrl(`blowy://plan/${id}`)).toBe(`/plan/${id}`);
-    expect(pathFromPushUrl(`blowy://plan/${id}/chat`)).toBe(`/plan/${id}/chat`);
-    expect(pathFromPushUrl(`blowy://plan/${id}/lendemain`)).toBe(`/plan/${id}/lendemain`);
-    expect(pathFromPushUrl('blowy://quartier')).toBe('/quartier');
+  it('la fiche, le chat, le lendemain, poser un plan : Rencontres', () => {
+    for (const p of [`plan/${id}`, `plan/${id}/chat`, `plan/${id}/lendemain`, 'plan/poser']) expect(pathFromPushUrl(`blowy://${p}`)).toBe('/rencontres');
   });
-  it('un plan demande un compte prêt', () => {
-    expect(needsAccount(`/plan/${id}/chat`)).toBe(true);
+  it('un plan partagé (/p/<code>) : l’accueil, dans les schémas de production, de dev et sur le site', () => {
+    for (const url of ['minimoa://p/Ab12Cd34', 'blowy://p/Ab12Cd34', 'minimoa-dev://p/Ab12Cd34', 'https://minimoa.app/p/Ab12Cd34']) {
+      expect(appPathFromUrl(url)).toBe('/pet');
+    }
   });
-});
-
-describe('plan mis en avant (plan_featured)', () => {
-  it('ouvre la séance du jour, qui tend le plan à la fin', () => {
+  it('souvenirs de plans et mois du quartier : Moi', () => {
+    expect(pathFromPushUrl('blowy://moi/recap')).toBe('/moi');
+    expect(pathFromPushUrl(`blowy://moi/souvenir/${id}`)).toBe('/moi');
+  });
+  it('plan mis en avant (plan_featured) : la séance du jour', () => {
     expect(pathFromPushUrl('blowy://chemin/seance')).toBe('/chemin/seance');
   });
 });
 
-describe('plan partagé (/p/<code>) : les deux schémas de production, celui du dev et le site', () => {
-  it('ouvre la page du plan dans l’app', () => {
-    for (const url of ['minimoa://p/Ab12Cd34', 'blowy://p/Ab12Cd34', 'minimoa-dev://p/Ab12Cd34', 'https://minimoa.app/p/Ab12Cd34']) {
-      expect(appPathFromUrl(url)).toBe('/p/Ab12Cd34');
-    }
-  });
-});
-
 describe('cœur 1:1 : rencontres et séance', () => {
-  it('rencontres → Chats ; chemin → la séance, dans les schémas de production et de dev', () => {
+  it('rencontres → Rencontres ; chemin → la séance, dans les schémas de production et de dev', () => {
     for (const scheme of ['blowy', 'minimoa', 'minimoa-dev']) {
-      expect(appPathFromUrl(`${scheme}://rencontres`)).toBe('/chats');
+      expect(appPathFromUrl(`${scheme}://rencontres`)).toBe('/rencontres');
       expect(appPathFromUrl(`${scheme}://chemin`)).toBe('/chemin/seance');
     }
   });

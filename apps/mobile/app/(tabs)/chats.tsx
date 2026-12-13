@@ -1,8 +1,7 @@
 /**
- * Onglet Chats : « Plans en cours » en haut (les miens, posés ou rejoints, encore vivants), puis les coucous reçus et
- * les présentations du jour, puis « Tes liens » (les conversations à deux), et
- * « Déjà croisés » replié tout en bas (rencontres passées, ADA 2027). Les bonjours reçus vivent dans Quartier (un
- * évènement, un seul endroit). Ni bandeau de série ni « + » (§3.13) : on rencontre par les plans.
+ * Onglet Chats (W-C4) : les bonjours reçus en tête (à accepter ; les présentations du jour vivent dans Rencontres),
+ * puis les groupes (invitations, groupes, « Nouveau groupe »), puis « Tes liens » (les conversations à deux), et
+ * « Déjà croisés » replié tout en bas (rencontres passées). Ni bandeau de série ni « + ».
  */
 
 import {
@@ -15,7 +14,6 @@ import {
   LinkListEmpty,
   LinkListSkeleton,
   LinkRow,
-  PlanRow,
   Stack,
   TabTemplate,
   Text,
@@ -31,9 +29,10 @@ import { historyEntry, useEncounterHistory, useEncounters } from '@/features/enc
 import { EncountersBlock } from '@/features/encounters/blocks';
 import { isMyTurn, isNewLink, sortLinks, timeLabel, useLinks, usePrefetchLink } from '@/features/links';
 import { usePet } from '@/features/pet';
-import { cardFaces, livePlans, PLACE_OBJET, planInfo, useMyPlans, whenLabel } from '@/features/plans';
+import { GroupsBlock, useGroups } from '@/features/groups';
 import { plans as plansText } from '@/locales/plans';
 import { formatDate } from '@/locales/runtime';
+import { autour } from '@/locales/autour';
 import { chats as t } from '@/locales/chats';
 import { rencontres as rencontresText } from '@/locales/rencontres';
 import { voisins } from '@/locales/voisins';
@@ -41,7 +40,7 @@ import { voisins } from '@/locales/voisins';
 export default function ChatsScreen() {
   const router = useRouter();
   const links = useLinks();
-  const myPlans = useMyPlans();
+  const groups = useGroups();
   const encounters = useEncounters();
   // « Déjà croisés » : relu à chaque retour sur l'onglet (une rencontre acceptée ailleurs y apparaît).
   const history = useEncounterHistory();
@@ -55,8 +54,8 @@ export default function ChatsScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const list = sortLinks(links.data ?? []);
-  const plansNow = livePlans(myPlans.data?.plans ?? []);
-  const unread = list.reduce((n, l) => n + l.unread, 0) + plansNow.reduce((n, p) => n + p.unread, 0);
+  const liveLinks = list.filter((l) => l.status === 'active').length;
+  const unread = list.reduce((n, l) => n + l.unread, 0) + (groups.data?.groups ?? []).reduce((n, x) => n + x.unread, 0);
   const now = new Date();
   // Les chats qu'on a le plus de chances d'ouvrir (non lus, puis les premiers de la liste) : leurs messages sont lus
   // d'avance, le chat s'ouvre déjà rempli. Au plus 3, et pas plus d'une fois par 15 s (cache).
@@ -73,7 +72,7 @@ export default function ChatsScreen() {
 
   const refresh = async () => {
     setRefreshing(true);
-    await Promise.all([links.refetch(), myPlans.refetch(), encounters.refetch(), history.refetch()]);
+    await Promise.all([links.refetch(), groups.refetch(), encounters.refetch(), history.refetch()]);
     setRefreshing(false);
   };
 
@@ -91,51 +90,12 @@ export default function ChatsScreen() {
         }
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.mute} />}
       >
-        {/* Plans en cours (V7-Chats) : les miens, posés ou rejoints, encore vivants ; une ligne chacun → la fiche. */}
+        {/* Les bonjours reçus (GET /v1/encounters), au-dessus des groupes et des liens. */}
+        <EncountersBlock petName={pet.data?.pet.name ?? ''} today={false} />
 
-        {/* Les chats des plans en haut (fondateur), puis les coucous et présentations, puis les conversations à deux. */}
-        {plansNow.length > 0 ? (
-          <Stack gap={6}>
-            <Text variant="bodyBold" size={18} accessibilityRole="header">
-              {plansText.chats.title}
-            </Text>
-            <Stack gap={10}>
-              {plansNow.map((p) => {
-                const confirmed = p.status === 'confirmed' && p.my === 'confirmed';
-                return (
-                  <PlanRow
-                    key={p.id}
-                    title={p.title}
-                    info={whenLabel(p)}
-                    objet={PLACE_OBJET[p.place.kind]}
-                    seats={cardFaces(p)}
-                    seatsA11y={plansText.seatsA11y(p.seatsTaken, p.capacity)}
-                    confirmed={confirmed}
-                    tint={p.place.kind}
-                    onPress={() =>
-                      router.push(
-                        confirmed
-                          ? { pathname: '/plan/[id]/chat', params: { id: p.id } }
-                          : { pathname: '/plan/[id]', params: { id: p.id } },
-                      )
-                    }
-                    accessibilityLabel={plansText.chats.rowA11y(
-                      p.title,
-                      planInfo(p),
-                      confirmed ? plansText.chats.confirmed : plansText.chats.waiting,
-                      p.unread,
-                    )}
-                  />
-                );
-              })}
-            </Stack>
-          </Stack>
-        ) : null}
+        <GroupsBlock links={liveLinks} now={now} onOpen={(id) => router.push(`/groupe/${id}`)} onCreate={() => router.push('/groupe/nouveau')} />
 
-        {/* Cœur 1:1 : les coucous reçus et les présentations du jour (GET /v1/encounters), au-dessus des liens. */}
-        <EncountersBlock petName={pet.data?.pet.name ?? ''} />
-
-        {/* « Tes liens », même sans plan en cours (V7-Chats). */}
+        {/* « Tes liens ». */}
         {list.length > 0 ? (
           <Text variant="bodyBold" size={18} accessibilityRole="header">
             {plansText.chats.links}
@@ -154,17 +114,17 @@ export default function ChatsScreen() {
 
         {links.isPending ? (
           <LinkListSkeleton />
-        ) : list.length === 0 && plansNow.length === 0 && !links.isError ? (
+        ) : list.length === 0 && !links.isError ? (
           <LinkListEmpty>
             <EmptyState
               peek
               seed={pet.data?.pet.id}
               species={pet.data?.pet.species ?? 'nino'}
               mood="neutre"
-              title={plansText.chats.emptyTitle}
-              text={plansText.chats.emptyText}
-              actionLabel={plansText.chats.emptyAction}
-              onAction={() => router.navigate('/(tabs)/quartier')}
+              title={t.emptyTitle}
+              text={t.emptyText(pet.data?.pet.name ?? t.yourPet)}
+              actionLabel={t.emptyAction}
+              onAction={() => router.navigate('/(tabs)/rencontres')}
             />
           </LinkListEmpty>
         ) : list.length === 0 ? null : (
@@ -177,7 +137,7 @@ export default function ChatsScreen() {
                     const time = l.lastMessage ? timeLabel(l.lastMessage.at, now) : '';
                     const msg = l.lastMessage?.preview ?? t.emptyPreview;
                     const from = l.originPlan
-                      ? plansText.chats.metAt(
+                      ? autour.metOn(
                           formatDate(`${l.originPlan.localDay}T12:00:00Z`, { weekday: 'long' }),
                         )
                       : t.introducedBy(l.myPet.name);
@@ -220,7 +180,7 @@ export default function ChatsScreen() {
                     newLabel={isNewLink(l, now) ? t.isNew : undefined}
                     noteLabel={
                       l.originPlan
-                        ? plansText.chats.metAt(
+                        ? autour.metOn(
                             formatDate(`${l.originPlan.localDay}T12:00:00Z`, { weekday: 'long' }),
                           )
                         : isNewLink(l, now)

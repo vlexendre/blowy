@@ -9,7 +9,7 @@
  */
 import { ApiError } from '@blowy/api-client';
 import type { Paywall, PaywallOffer, PlanDto, Subscription } from '@blowy/contract';
-import { ITEMS, type ItemSlot, OFFERS, type Outfit, PLUS_PERKS, PLUS_TRIGGERS, type PlansPlusPerk, type PlusPerk, collectionOfItem, monthlyEquivalentMinor, type PlusTrigger, type Species, yearlyDiscountPercent } from '@blowy/domain';
+import { ITEMS, type ItemSlot, OFFERS, type Outfit, PLUS_PERKS, PLUS_TRIGGERS, type LeanPlusPerk, type PlansPlusPerk, type PlusPerk, collectionOfItem, monthlyEquivalentMinor, type PlusTrigger, type Species, yearlyDiscountPercent } from '@blowy/domain';
 import { type IconName, type ObjetName, PlusPlansTemplate, type PlusOfferTile, type PlusPlansPerk, PlusTemplate, type PlusHeroPose, type PlusOfferView, type PlusPerkView, SheetTemplate } from '@blowy/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -19,6 +19,7 @@ import { Linking } from 'react-native';
 import { keys, type SignedPurchase, type StoreProduct, useApi, usePorts, useSession } from '@/core';
 import { openLegal } from '@/features/me/links';
 import { itemLabel } from '@/locales/content';
+import { autour } from '@/locales/autour';
 import { common } from '@/locales/common';
 import { plus as t } from '@/locales/plus';
 import { formatDate, formatPrice, hasCents } from '@/locales/runtime';
@@ -264,6 +265,16 @@ const TEASER_SPECIES: readonly Species[] = ['suzie', 'gaston', 'pia'];
 const PERK_ORDER = SHOWN_PERKS;
 /** Icône 3D de chaque avantage. */
 /** Objets réels des avantages des builds « Plans » (§9.16). */
+/** Build « une idée » (décision du 13 déc. 2026) : un objet réel par avantage (`leanPerks`). */
+const LEAN_PERK_OBJET: Record<LeanPlusPerk, ObjetName> = {
+  people_around: 'lunettes',
+  wider_radius: 'plan',
+  more_presentations: 'etoile',
+  change_city: 'cle-or',
+  more_habits: 'calendrier',
+  more_groups: 'ballons',
+  premium_items: 'cintre',
+};
 const PLANS_PERK_OBJET: Record<PlansPlusPerk, ObjetName> = {
   plan_faces: 'lunettes',
   plans_daily: 'calendrier',
@@ -466,7 +477,9 @@ export function PlusOffer({ pet, reason = 'generic', item, member = false, onClo
   // ── Builds « Plans » : feuille V7-Plus ─────────────────────────────────────
   // Deux offres (l'hebdomadaire n'est plus proposée aux nouveaux, ADR §13), prix du magasin ; hors iPhone (mode local),
   // prix du domaine (`OFFERS`). Équivalent mensuel et remise calculés par le domaine, au centime près (« soit 5,00 € »).
-  const plansSheet = !!data?.plansPerks?.length;
+  // Build « une idée » : la même feuille, avec ses avantages (`leanPerks` : voir qui est autour, 20 km…).
+  const leanList: PlusPlansPerk[] = (data?.leanPerks ?? []).map((p) => ({ key: p.key, objet: LEAN_PERK_OBJET[p.key], title: p.label }));
+  const plansSheet = leanList.length > 0 || !!data?.plansPerks?.length;
   const anyTrial = sellable && offers.some((o) => {
     const s = byId.get(o.productId);
     return (s?.trialDays ?? 0) > 0 && (s?.introEligible ?? false) && (data?.trial.eligible ?? false);
@@ -503,20 +516,22 @@ export function PlusOffer({ pet, reason = 'generic', item, member = false, onClo
       });
     };
     const order: readonly PlansPlusPerk[] = ['plan_faces', 'plans_daily', 'other_cities'];
-    const served = new Set(data.plansPerks?.map((p) => p.key));
-    const plansList: PlusPlansPerk[] = order
-      .filter((k) => served.has(k))
-      .map((k) => {
-        const [title, text] = t.plans.perks[k as keyof typeof t.plans.perks];
-        return { key: k, objet: PLANS_PERK_OBJET[k], title, text };
-      });
+    const served = new Set(data?.plansPerks?.map((p) => p.key));
+    const plansList: PlusPlansPerk[] = leanList.length
+      ? leanList
+      : order
+          .filter((k) => served.has(k))
+          .map((k) => {
+            const [title, text] = t.plans.perks[k as keyof typeof t.plans.perks];
+            return { key: k, objet: PLANS_PERK_OBJET[k], title, text };
+          });
     return (
       <SheetTemplate asScreen bare visible onClose={onClose} closeLabel={common.close}>
         <PlusPlansTemplate
           onClose={onClose}
           closeLabel={common.close}
           title={t.plans.title}
-          headline={t.plansHeadline}
+          headline={leanList.length ? autour.plusHeadline : t.plansHeadline}
           species={pet.species}
           outfit={pet.outfit ?? null}
           perks={plansList}

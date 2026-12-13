@@ -13,14 +13,15 @@ import { tabs } from '@/locales/chats';
 /** Onglet de départ quand on arrive directement sur un autre (lien profond, rechargement web). */
 export const unstable_settings = { initialRouteName: 'pet' };
 
-type TabKey = 'pet' | 'quartier' | 'chats' | 'moi';
-const KEYS: readonly TabKey[] = ['pet', 'quartier', 'chats', 'moi'];
+type TabKey = 'pet' | 'rencontres' | 'chats' | 'moi';
+const KEYS: readonly TabKey[] = ['pet', 'rencontres', 'chats', 'moi'];
 const isTab = (name: string | undefined): name is TabKey => KEYS.includes(name as TabKey);
 
 /**
- * Onglets principaux (ADA 2027, décision 8) : Minimoa · Quartier · Chats · Moi, chacun avec son libellé visible sous le
- * pictogramme, sur la barre flottante du design system. Quartier réunit la carte et les présentations du jour (les
- * anciens liens `/carte` et `/rencontres` y mènent, par `src/features/notifications/url.ts`). VoiceOver lit le rôle, l'état et la pastille (« Chats, 3 non lus »).
+ * Onglets principaux (décision du 13 déc. 2026) : Minimoa · Rencontres · Chats · Moi, chacun avec son libellé visible
+ * sous le pictogramme, sur la barre flottante du design system. Rencontres : les présentations du jour et l'entrée de
+ * la carte « Autour de toi » (`/carte`, écran poussé). Pastilles : bonjours reçus (Rencontres), non lus (Chats).
+ * VoiceOver lit le rôle, l'état et la pastille (« Chats, 3 non lus »).
  */
 export default function TabsLayout() {
   const gate = useGate();
@@ -38,24 +39,30 @@ export default function TabsLayout() {
   const unread = totalUnread(links.data);
   const items: BottomTabItem<TabKey>[] = [
     { key: 'pet', label: tabs.pet, glyph: 'minimoa' },
-    { key: 'quartier', label: tabs.quartier, glyph: 'pin' },
+    {
+      key: 'rencontres',
+      label: tabs.rencontres,
+      glyph: 'pin',
+      // Les bonjours reçus attendent une réponse dans Rencontres (et en tête de Chats).
+      badge: hellos,
+      accessibilityLabel: hellos > 0 ? tabs.badgeA11y.rencontres(tabs.rencontres, hellos) : undefined,
+    },
     {
       key: 'chats',
       label: tabs.chats,
       glyph: 'chat',
-      // Les coucous reçus vivent en tête de Chats (cœur 1:1) : ils comptent avec les messages non lus.
-      badge: unread + hellos,
-      accessibilityLabel: unread + hellos > 0 ? tabs.badgeA11y.chats(tabs.chats, unread + hellos) : undefined,
+      badge: unread,
+      accessibilityLabel: unread > 0 ? tabs.badgeA11y.chats(tabs.chats, unread) : undefined,
     },
     { key: 'moi', label: tabs.moi, glyph: 'person' },
   ];
   // Session expirée ou fermée pendant qu'on est dans les onglets : retour à l'accueil.
   if (gate === 'signedOut') return <Redirect href="/(onboarding)/welcome" />;
   if (gate === 'needsOnboarding') return <Redirect href="/" />;
-  // Photo retirée (rattrapage du minuteur sans visage entier : plus de photo, jamais « contrôlée »), ou compte d'avant
-  // les plans sans photo : retour à la photo prise sur le moment (V7-Verif). Une photo en attente de contrôle (photo
-  // présente, pas encore contrôlée) laisse passer : la carte se voit, s'asseoir attend le contrôle.
-  if (me && me.plans && !me.plans.photoVerifiedAt && !me.avatarUrl) return <Redirect href={{ pathname: '/verif', params: { next: '/(tabs)/quartier' } }} />;
+  // Photo retirée (rattrapage du minuteur sans visage entier : plus de photo, jamais « contrôlée »), ou compte ancien
+  // sans photo : retour à la photo prise sur le moment (V7-Verif). Une photo en attente de contrôle (photo présente,
+  // pas encore contrôlée) laisse passer.
+  if (me && me.plans && !me.plans.photoVerifiedAt && !me.avatarUrl) return <Redirect href={{ pathname: '/verif', params: { next: '/(tabs)/rencontres' } }} />;
   return (
     <>
       <Tabs
@@ -78,7 +85,7 @@ export default function TabsLayout() {
         }}
       >
         <Tabs.Screen name="pet" options={{ title: tabs.pet }} />
-        <Tabs.Screen name="quartier" options={{ title: tabs.quartier }} />
+        <Tabs.Screen name="rencontres" options={{ title: tabs.rencontres }} />
         <Tabs.Screen name="chats" options={{ title: tabs.chats }} />
         <Tabs.Screen name="moi" options={{ title: tabs.moi }} />
       </Tabs>

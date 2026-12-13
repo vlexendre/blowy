@@ -70,7 +70,7 @@ export default function RencontreScreen() {
   // Le pet « écrit » avant que sa bulle s'affiche.
   const typing = useTypingPause(800, 450, encounter.incoming?.id ?? encounter.suggestion?.user.id);
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/quartier'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/rencontres'));
   const { incoming, suggestion } = encounter;
   const person: Person | null = incoming?.from ?? suggestion?.user ?? null;
   const compat = incoming?.compatibility ?? suggestion?.compatibility ?? 0;
@@ -130,7 +130,7 @@ export default function RencontreScreen() {
               title={t.goneTitle}
               text={t.goneText}
               actionLabel={t.goneAction}
-              onAction={() => router.replace('/quartier')}
+              onAction={() => router.replace('/(tabs)/rencontres')}
             />
           )}
         </ScreenTemplate>
@@ -331,7 +331,7 @@ export default function RencontreScreen() {
             block.mutate(person.id, {
               onSuccess: () => {
                 setSheet(null);
-                router.replace('/quartier');
+                router.replace('/(tabs)/rencontres');
               },
             })
           }

@@ -6,9 +6,12 @@ import type { Href } from 'expo-router';
  *
  * Adresses publiques courtes (celles qu'on partage, servies aussi par le site quand l'app n'est pas installée) :
  * /i/<code> invitation · /m/<code> 3 mots · /c/<code> code d'un créateur · /r/<id> rencontre · /l/<id> lien ·
- * /plus Minimoa+ · /carte et /rencontres (l'onglet Quartier) · /quartier · /chemin (séance du jour) · /mots (ton lien
- * « 3 mots » et ton résultat) · /quiz/<code> résultat du quiz du site · /quartier/<code> inscription « Ouvre ton quartier ».
- * Anciennes adresses de fonctions supprimées de l'app (`RETIRED`) : /g/… (groupes), /defi, /habitudes → l'accueil.
+ * /plus Minimoa+ · /rencontres (l'onglet Rencontres) · /carte (la carte « Autour de toi ») · /quartier (ancien onglet :
+ * Rencontres) · /chemin (séance du jour) · /mots (ton lien « 3 mots » et ton résultat) · /quiz/<code> résultat du quiz du
+ * site · /quartier/<code> inscription « Ouvre ton quartier » · /g/<id> groupe (membres) · /g/<code> lien d'invitation
+ * d'un groupe · /habitudes.
+ * Anciennes adresses de fonctions supprimées de l'app (`RETIRED`) : les plans (/p/…, /plan/…), /defi, la preuve
+ * d'habitude en photo → l'accueil, Rencontres ou les habitudes.
  * `?ref=<code>` sur n'importe quel lien : code d'un créateur. Les chemins internes de l'app (`link/<id>`, `pet/…`…), ceux
  * des notifications, passent tels quels, sauf ceux des écrans supprimés (`RETIRED`).
  */
@@ -35,14 +38,16 @@ const SHORT: readonly [RegExp, (id: string) => string][] = [
   [new RegExp(`^quartier/(${ID})/?$`), (c) => `/quartier/${c.toUpperCase()}`],
   [new RegExp(`^r/(${ID})/?$`), (id) => `/rencontre/${id}`],
   [new RegExp(`^l/(${ID})/?$`), (id) => `/link/${id}`],
-  // Plan partagé (`/p/<code>`, V7-PlanWeb) : sa page publique dans l'app.
-  [new RegExp(`^p/(${ID})/?$`), (c) => `/p/${c}`],
+  // Un identifiant : le groupe (membres) ; un code court : la page « rejoindre » du lien d'invitation.
+  [new RegExp(`^g/(${ID})/?$`), (id) => (UUID.test(id) ? `/groupe/${id}` : `/g/${id.toUpperCase()}`)],
+  // Plan partagé (`/p/<code>`) : les plans ne sont plus dans l'app, l'accueil.
+  [new RegExp(`^p/(${ID})/?$`), () => '/pet'],
   [/^plus\/?$/, () => '/moi/blowy-plus'],
-  // Carte et Rencontres réunies dans l'onglet Quartier (ADA 2027) : les anciens liens (notifications, widgets) y mènent.
-  [/^carte\/?$/, () => '/quartier'],
-  // Coucous reçus et présentations du jour : en tête de l'onglet Chats (cœur 1:1).
-  [/^rencontres\/?$/, () => '/chats'],
-  [/^quartier\/?$/, () => '/quartier'],
+  // La carte « Autour de toi », l'onglet Rencontres ; l'ancien onglet Quartier mène à Rencontres.
+  [/^carte\/?$/, () => '/carte'],
+  [/^rencontres\/?$/, () => '/rencontres'],
+  [/^quartier\/?$/, () => '/rencontres'],
+  [/^habitudes\/?$/, () => '/pet/habitudes'],
   // Rappel du matin de Ton chemin (docs/CHEMIN.md) : l'accueil, ouvert sur la séance du jour.
   [/^chemin\/?$/, () => '/chemin/seance'],
 ];
@@ -55,12 +60,18 @@ const SHORT: readonly [RegExp, (id: string) => string][] = [
 const RETIRED: readonly [RegExp, (m: RegExpExecArray) => string][] = [
   // Ligue, trophées, étincelles.
   [/^\/moi\/(ligue|trophees)\/?$/, () => '/pet'],
-  // Rituels du minimoa : défi, évolution, habitudes, preuve, souvenirs, bilans ; le caractère (renommage) est dans Moi.
+  // Rituels du minimoa : défi, évolution, souvenirs, bilans ; le caractère (renommage) est dans Moi ; la preuve d'habitude
+  // en photo n'est plus dans l'app (« C’est fait » sur l'écran des habitudes).
   [/^\/pet\/caractere\/?$/, () => '/moi'],
-  [/^\/pet\/(defi|evolution|habitudes|preuve|souvenirs|bilans|bilan(\/[\w-]+)?)\/?$/, () => '/pet'],
-  [/^\/(defi|habitudes)\/?$/, () => '/pet'],
-  // Groupes : un groupe, sa création, son lien d'invitation (`/g/<code>`, `/g/<id>`).
-  [/^\/(groupe|g)(\/[\w-]+)?\/?$/, () => '/pet'],
+  [/^\/pet\/preuve\/?$/, () => '/pet/habitudes'],
+  [/^\/pet\/(defi|evolution|souvenirs|bilans|bilan(\/[\w-]+)?)\/?$/, () => '/pet'],
+  [/^\/defi\/?$/, () => '/pet'],
+  // Plans et tablées (décision du 13 déc. 2026) : une fiche, son chat, le lendemain, un plan partagé, poser un plan ;
+  // le Quartier des plans ; les souvenirs et le mois du quartier.
+  [/^\/plan(\/[\w-]+)*\/?$/, () => '/rencontres'],
+  [/^\/p\/[\w-]+\/?$/, () => '/pet'],
+  [/^\/moi\/(recap|souvenir(\/[\w-]+)?)\/?$/, () => '/moi'],
+  [/^\/quartier\/?$/, () => '/rencontres'],
   // Anciennes étapes de fin de séance : tout tient dans `/chemin/fin` ; le parcours entier doublait l'accueil.
   [/^\/chemin\/(bravo|palier)\/?$/, () => '/chemin/fin'],
   [/^\/chemin\/parcours\/?$/, () => '/pet'],
@@ -121,8 +132,8 @@ export const pathFromPushUrl = appPathFromUrl;
  */
 export function needsAccount(path: string): boolean {
   const p = path.split('?')[0] ?? '';
-  // `/quartier` seul est l'onglet ; `/quartier/<code>` (inscription « Ouvre ton quartier ») gère la session lui-même.
-  return /^\/(mots|rencontre|link|moi|pet|chats|chemin|plan)(\/|$)/.test(p) || /^\/quartier\/?$/.test(p);
+  // `/quartier/<code>` (inscription « Ouvre ton quartier ») gère la session lui-même.
+  return /^\/(groupe|g|mots|rencontre|rencontres|carte|link|moi|pet|chats|chemin)(\/|$)/.test(p);
 }
 
 /**

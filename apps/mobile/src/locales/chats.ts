@@ -10,57 +10,57 @@ import { messages } from './runtime';
 export const tabs = messages({
   fr: {
     pet: 'Minimoa',
-    quartier: 'Quartier',
+    rencontres: 'Rencontres',
     chats: 'Chats',
     moi: 'Moi',
     a11y: 'Navigation principale',
     badgeA11y: {
       chats: (tab: string, n: number): string => `${tab}, ${n} ${n > 1 ? 'non lus' : 'non lu'}`,
-      quartier: (tab: string, n: number): string => `${tab}, ${n} ${n > 1 ? 'bonjours reçus' : 'bonjour reçu'}`,
+      rencontres: (tab: string, n: number): string => `${tab}, ${n} ${n > 1 ? 'bonjours reçus' : 'bonjour reçu'}`,
     },
   },
   en: {
     pet: 'Minimoa',
-    quartier: 'Nearby',
+    rencontres: 'People',
     chats: 'Chats',
     moi: 'Me',
     a11y: 'Main navigation',
     badgeA11y: {
       chats: (tab: string, n: number): string => `${tab}, ${n} unread`,
-      quartier: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hello received' : 'hellos received'}`,
+      rencontres: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hello received' : 'hellos received'}`,
     },
   },
   es: {
     pet: 'Minimoa',
-    quartier: 'Barrio',
+    rencontres: 'Encuentros',
     chats: 'Chats',
     moi: 'Yo',
     a11y: 'Navegación principal',
     badgeA11y: {
       chats: (tab: string, n: number): string => `${tab}, ${n} sin leer`,
-      quartier: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hola recibido' : 'holas recibidos'}`,
+      rencontres: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hola recibido' : 'holas recibidos'}`,
     },
   },
   pt: {
     pet: 'Minimoa',
-    quartier: 'Bairro',
+    rencontres: 'Encontros',
     chats: 'Chats',
     moi: 'Eu',
     a11y: 'Navegação principal',
     badgeA11y: {
       chats: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'não lida' : 'não lidas'}`,
-      quartier: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'olá recebido' : 'olás recebidos'}`,
+      rencontres: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'olá recebido' : 'olás recebidos'}`,
     },
   },
   nl: {
     pet: 'Minimoa',
-    quartier: 'Buurt',
+    rencontres: 'Ontmoeten',
     chats: 'Chats',
     moi: 'Ik',
     a11y: 'Hoofdnavigatie',
     badgeA11y: {
       chats: (tab: string, n: number): string => `${tab}, ${n} ongelezen`,
-      quartier: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hallo ontvangen' : 'hallo’s ontvangen'}`,
+      rencontres: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hallo ontvangen' : 'hallo’s ontvangen'}`,
     },
   },
 });

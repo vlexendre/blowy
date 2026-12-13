@@ -1,12 +1,11 @@
 /**
  * Onglet Moi (V7-Moi) : ta photo et ton prénom (roue → réglages) ; « La question de Nino » quand l'API en pose une ;
  * « Ce que Nino sait de toi » (`api.seance.known` : tes réponses, ta façon de t'occuper de lui ; « Modifier » ;
- * « Tout effacer » après une confirmation destructive) ; « Tes souvenirs » (`api.plans.souvenirs`) ; puis une
- * liste courte : « Le mois du quartier » (seulement si l'API en rend un), le mode discret, Minimoa+. Ni type, ni
- * compteurs, ni jauges, ni « 3 mots » (§3.14). Aucun jaune.
+ * « Tout effacer » après une confirmation destructive) ; puis une liste courte : tes habitudes, le mode discret,
+ * Minimoa+. Ni type, ni compteurs, ni jauges, ni « 3 mots » (§3.14). Aucun jaune.
  */
 import { space } from '@blowy/tokens';
-import { Appear, Banner, IconButton, KnownCard, MeHead, NinoQuestionCard, SettingsSection, Skeleton, SouvenirTiles, Stagger, TabTemplate, announce, color } from '@blowy/ui';
+import { Appear, Banner, IconButton, KnownCard, MeHead, NinoQuestionCard, SettingsSection, Skeleton, Stagger, TabTemplate, announce, color } from '@blowy/ui';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, RefreshControl, View } from 'react-native';
@@ -14,22 +13,18 @@ import { Alert, RefreshControl, View } from 'react-native';
 import { ScreenMotion } from '@/core';
 import { useMe } from '@/features/me';
 import { useDiscreet } from '@/features/map';
-import { PLACE_OBJET, useAnswerTastes, useForgetKnown, useKnown, useRecap, useSouvenirs, useTastes } from '@/features/plans';
+import { useHabits } from '@/features/habits';
+import { useAnswerTastes, useForgetKnown, useKnown, useTastes } from '@/features/tastes';
 import { openPlus } from '@/features/plus';
 import { common } from '@/locales/common';
 import { moi } from '@/locales/moi';
 import { plans } from '@/locales/plans';
 import { accueil } from '@/locales/accueil';
 import { isEvening } from '@/features/home';
-import { formatDate } from '@/locales/runtime';
+import { autour } from '@/locales/autour';
+import { habitudes } from '@/locales/habitudes';
 
 const t = plans.moi;
-
-/** « Jeu. 4 mars » : un seul `formatDate`, première lettre en capitale. */
-function shortDay(day: string): string {
-  const s = formatDate(`${day}T12:00:00Z`, { weekday: 'short', day: 'numeric', month: 'short' });
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
 
 export default function Moi() {
   const me = useMe();
@@ -37,8 +32,7 @@ export default function Moi() {
   const tastes = useTastes();
   const answer = useAnswerTastes();
   const forget = useForgetKnown();
-  const souvenirs = useSouvenirs();
-  const recap = useRecap();
+  const habits = useHabits();
   const discreet = useDiscreet();
   // La question du jour : « Passer » la range pour cette visite ; répondue, « Noté. » reste jusqu'au prochain retour.
   const [skipped, setSkipped] = useState<string | null>(null);
@@ -52,8 +46,7 @@ export default function Moi() {
         void me.refetch();
         void known.refetch();
         void tastes.refetch();
-        void souvenirs.refetch();
-        void recap.refetch();
+        void habits.refetch();
       }}
     />
   );
@@ -81,8 +74,7 @@ export default function Moi() {
   const daily = tastes.data?.daily ?? null;
   const showQuestion = daily && skipped !== daily.id;
   const k = known.data;
-  const items = souvenirs.data?.items.slice(0, 3) ?? [];
-  const month = recap.data?.recap;
+  const h = habits.data;
 
   const confirmReset = () =>
     Alert.alert(t.resetTitle, t.resetText(petName), [
@@ -141,28 +133,16 @@ export default function Moi() {
             <Skeleton key="known" height={200} radius="lg" />
           ) : null}
 
-          {items.length ? (
-            <SouvenirTiles
-              key="souvenirs"
-              title={t.souvenirs}
-              items={items.map((s) => ({
-                key: s.planId,
-                objet: PLACE_OBJET[s.kind],
-                kind: plans.kind[s.kind],
-                date: shortDay(s.localDay),
-                tint: s.kind,
-                title: s.title,
-                onPress: () => router.push({ pathname: '/moi/souvenir/[id]', params: { id: s.planId } }),
-                accessibilityLabel: t.souvenirA11y(plans.kind[s.kind], shortDay(s.localDay), s.title),
-              }))}
-            />
-          ) : null}
-
           <SettingsSection
             key="rows"
             rows={[
-              // « Le mois du quartier » : seulement si l'API en rend un (20 plans au moins dans le mois).
-              ...(month ? [{ key: 'recap', title: t.recapRow(month.monthLabel), chevron: true, onPress: () => router.push('/moi/recap') }] : []),
+              {
+                key: 'habits',
+                title: habitudes.habits.row,
+                subtitle: h ? habitudes.habits.rowSub(h.habits.length, h.limit) : undefined,
+                chevron: true,
+                onPress: () => router.push('/pet/habitudes'),
+              },
               {
                 key: 'discreet',
                 title: moi.tab.rows.discreet.title,
@@ -171,7 +151,7 @@ export default function Moi() {
                 onSwitchChange: (on: boolean) => discreet.mutate(on),
                 disabled: discreet.isPending,
               },
-              { key: 'plus', title: t.plus, subtitle: m.plus ? t.plusMember : undefined, chevron: true, onPress: () => openPlus('generic') },
+              { key: 'plus', title: t.plus, subtitle: m.plus ? t.plusMember : autour.plusRow, chevron: true, onPress: () => openPlus('generic') },
             ]}
           />
         </Stagger>
