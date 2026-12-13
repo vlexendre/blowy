@@ -6,7 +6,7 @@
  *   10 km (`around`), puis au-delà jusqu'à 20 km (`beyond`) ; avec Minimoa+, les repères ; une ancienne build garde sa
  *   carte de zone ;
  * - la feuille de Minimoa+ d'une build « une idée » lit `leanPerks`, sans avantage des plans ;
- * - les notifications des habitudes et des groupes reviennent vers une build « une idée » ; celles des plans n'y vont pas.
+ * - les notifications des groupes reviennent vers une build « une idée » (pas la preuve d'habitude en photo).
  */
 import { randomUUID } from 'node:crypto';
 import { type ApiClient, createApiClient } from '@blowy/api-client';
@@ -114,6 +114,15 @@ describe('build « une idée »', () => {
     expect(plans.plansPerks?.length).toBeGreaterThan(0);
   });
 
+  it('réglages des notifications : plus d’interrupteur des plans pour une build « une idée »', async () => {
+    const ana = await person('Ana', PARIS);
+    const lean = await ana.api.notifications.settings();
+    expect(lean.plansLabel).toBeUndefined();
+    expect(lean.planChatLabel).toBeUndefined();
+    const plans = await app(ana.id, OLD_BUILD).notifications.settings();
+    expect(plans.plansLabel).toBeDefined();
+  });
+
   describe('notifications', () => {
     let pusher: MemoryPusher;
     let notifier: Notifier;
@@ -131,13 +140,13 @@ describe('build « une idée »', () => {
     };
     const kindsSentTo = (token: string) => pusher.outbox.filter((m) => m.to === token).map((m) => m.data.kind);
 
-    it('habitudes et groupes reviennent ; ligue et bilans restent retirés', async () => {
+    it('groupes de retour ; preuve en photo, ligue et bilans restent retirés', async () => {
       const lea = await withDevice('Lea', LEAN_BUILD);
       await notifier.notify(lea.id, 'group_message', { name: 'Tom', groupId: randomUUID() });
       await notifier.notify(lea.id, 'habit_proof', { habit: 'Sport', ask: 'Une photo ?' });
       await notifier.notify(lea.id, 'league', { step: 'up' });
       await notifier.notify(lea.id, 'weekly_review', { petName: 'Nino' });
-      expect(kindsSentTo(lea.token)).toEqual(['group_message', 'habit_proof']);
+      expect(kindsSentTo(lea.token)).toEqual(['group_message']);
 
       const ada = await withDevice('Ada', OLD_BUILD);
       await notifier.notify(ada.id, 'group_message', { name: 'Tom', groupId: randomUUID() });

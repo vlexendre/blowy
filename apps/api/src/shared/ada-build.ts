@@ -48,11 +48,10 @@ export function isRetiredNotification(kind: NotificationKindKey, vars: Readonly<
 
 /**
  * Revenus dans la build « une idée » (décision du 13 déc. 2026 : habitudes et groupes de retour, `shared/lean-build.ts`) :
- * les notifications des habitudes et des groupes, et les premiers pas qui y mènent. Ligue, bilans, défi hors chemin
- * restent retirés.
+ * les notifications des groupes, et les premiers pas des habitudes et des groupes. La preuve d'habitude en photo n'y
+ * est pas (« C’est fait » sans photo) : `habit_proof` reste retiré, comme la ligue, les bilans et le défi hors chemin.
  */
 const BACK_IN_LEAN: ReadonlySet<NotificationKindKey> = new Set<NotificationKindKey>([
-  'habit_proof',
   'group_invite',
   'together_proposal',
   'group_message',

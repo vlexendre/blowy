@@ -17,7 +17,7 @@
  *   (`shared/cities-build.ts`). Défaut très haut : inactif.
  * - `APP_<PLATEFORME>_LEAN_BUILD` : premier build « une idée » (décision du 13 déc. 2026 : plus de plans ; rencontres,
  *   carte « Autour de toi », habitudes et groupes de retour) : à partir de lui, la carte gratuite ne montre que des
- *   silhouettes (`MapZ.around`), le paywall lit `leanPerks`, et les notifications des habitudes et des groupes lui
+ *   silhouettes (`MapZ.around`), le paywall lit `leanPerks`, et les notifications des groupes (et les premiers pas des habitudes) lui
  *   reviennent (`shared/lean-build.ts`). Défaut très haut : inactif.
  */
 import type { AppBuildPolicy, AppPlatform } from '@blowy/domain';
