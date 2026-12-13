@@ -422,8 +422,6 @@ export const SuggestionZ = z.object({
   waved: z.boolean(),
   /** Habitudes tenues tous les deux (« Vous tenez tous les deux : Sport »), avec les deux séries et rigueurs. */
   sharedHabits: SharedHabitsZ.optional(),
-  /** Son âge (jamais sa date de naissance) : « Léa, 29 ans » (W-Presente). Absent d'une API plus ancienne. */
-  age: z.number().int().min(0).optional(),
 });
 export type Suggestion = z.infer<typeof SuggestionZ>;
 
@@ -472,8 +470,6 @@ export const IncomingZ = z.object({
   intro: z.string(),
   at: Iso,
   sharedHabits: SharedHabitsZ.optional(),
-  /** Son âge (jamais sa date de naissance). Absent d'une API plus ancienne. */
-  age: z.number().int().min(0).optional(),
 });
 export type Incoming = z.infer<typeof IncomingZ>;
 

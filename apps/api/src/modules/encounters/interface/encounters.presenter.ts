@@ -3,7 +3,7 @@ import { type Locale, visionText } from '@blowy/content';
 import type { EncounterHistory, Encounters } from '@blowy/contract';
 import { type BlurredFaces, NO_BLURRED_FACES, faceOf } from '../../me/application/avatar-blurs';
 import { toPerson } from '../../me/interface/person.presenter';
-import { ageOn, shapeOf } from '@blowy/domain';
+import { shapeOf } from '@blowy/domain';
 import { moodForShape } from '../../pets/application/pet-catch-up';
 import { toPublicPet } from '../../pets/interface/pet.presenter';
 import { toExplanation } from '../../vision/interface/vision.presenter';
@@ -30,7 +30,6 @@ export const toEncountersDto = (r: EncountersResult, locale: Locale = 'fr', face
     explanation: i.explanation ? toExplanation(i.explanation, i.profile.displayName, locale) : null,
     intro: i.intro,
     at: i.encounter.createdAt,
-    ...(r.today ? { age: ageOn(i.profile.birthdate, r.today) } : {}),
   })),
   suggestions: r.suggestions.map((s) => ({
     user: person(s, faces),
@@ -40,7 +39,6 @@ export const toEncountersDto = (r: EncountersResult, locale: Locale = 'fr', face
     mutualName: s.mutualName,
     intro: s.intro,
     waved: s.waved,
-    ...(r.today ? { age: ageOn(s.profile.birthdate, r.today) } : {}),
   })),
   petShape: r.petShape,
   waves: { left: r.waves.left, blocked: r.waves.blocked, message: blockedMessage(r.waves.blocked, locale) },

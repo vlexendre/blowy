@@ -187,7 +187,7 @@ export const plus = messages({
       tryFor: (n: number) => `Probar ${n} días`,
       headlineCount: (n: number, from: number, to: number) => `${n} ${plural(n, { one: 'minimoa compatible', other: 'minimoas compatibles' })} entre ${from} y ${to} km`,
       lockA11y: 'Minimoa+',
-      timelineLabel: 'Tu prueba',
+      timelineLabel: 'Tu prueba gratis',
       today: 'Hoy',
       todayWhat: 'Todo abierto, gratis',
       remindWhat: (pet: string) => `${pet} te avisa`,

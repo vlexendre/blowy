@@ -6,6 +6,35 @@ Chaque écran est fin : un template de `@blowy/ui`, des organismes, un hook de `
 présentation dans `app/**` (uniquement de la mise en page triviale passée par les props des templates). Textes dans
 `src/locales/<zone>.ts`. Navigation par `expo-router` (`router.push`, `Redirect`, `Link`).
 
+## Lot 5 : les maquettes W-* au point près
+
+Les écrans ci-dessous reprennent les maquettes W-* (390 × 844) à l'identique, avec le kit de nuit de `@blowy/ui`
+(`kit` de `@blowy/tokens`, atomes `Typo`, `At`, `Glow`, `Figure`, `Medallion`, molécules `NightKit`, gabarit `Canvas`).
+Ce tableau prime sur les lignes plus anciennes du grand tableau quand elles divergent.
+
+| Route | Maquette | Gabarit et données |
+|---|---|---|
+| `app/(onboarding)/welcome.tsx` | W-A1 | `WelcomeTemplate` : « Ton entremetteur social » ; « J’ai déjà un compte » en petit lien (hors maquette, seule entrée de reconnexion) |
+| `app/(onboarding)/craft.tsx` | W-A2 | `SpeciesGrid` ; plus de champ de nom (le minimoa porte le nom de son espèce, premier renommage gratuit dans Mon compte) |
+| `app/(onboarding)/questions.tsx`, `app/vision-test.tsx` | W-A3, W-A4 | `QuestionTemplate`, `VisionTemplate` |
+| `app/(onboarding)/prenom.tsx` | W-A5 | prénom et date de naissance sur un seul écran ; sexe `non_dit`, langue du téléphone ; `naissance.tsx` redirige ici |
+| `app/(onboarding)/localisation.tsx`, `app/pet/notifications.tsx` | W-A6, W-A7 | `PromiseTemplate`, un seul bouton « Continuer » avant la demande du système |
+| `app/(tabs)/pet.tsx` | W-Accueil, W-Soin | `HomeNightTemplate` (accueil, soin : gain réel des besoins) |
+| `app/pet/garde-robe.tsx` | W-GardeRobe | `WardrobeTemplate` : onglets Tête, Yeux, Cou, Dos (`wardrobeTab`) |
+| `app/chemin/seance.tsx` | W-B5 | `QuestionTemplate` |
+| `app/(tabs)/habitudes.tsx` (onglet caché ; `app/pet/habitudes.tsx` redirige) | W-B6 | `HabitNightCard`, `Habit.last7` |
+| `app/(tabs)/moi.tsx`, `app/moi/vision.tsx` | W-B7 | `MeNightTemplate`, `Me.age` ; la vision en page poussée |
+| `app/moi/blowy-plus.tsx` | W-B8 | `PlusOffer` → `PlusPlansTemplate`, plein écran : titre « N minimoas compatibles entre 10 et 20 km » (`Paywall.teaser.fartherCompatible`, sinon « Vois plus loin »), avantage de tête selon `reason` (`perkOrder`), frise de l'essai (`trialTimeline` : le rappel seulement s'il part, `BillingJobs`), formule annuelle puis « Voir les autres formules », ligne du prix et du renouvellement, « Restaurer · Conditions · Confidentialité » ; membre : état et « Gérer mon abonnement » |
+| `app/moi/plus-ouvert.tsx` | W-B9 | « C’est ouvert » juste après un achat ou le début d'un essai (jamais après une restauration) : fin réelle de l'essai et jour du rappel ; « Voir qui est autour » → `/carte` |
+| `app/(tabs)/rencontres.tsx` | W-Carte | `AroundTemplate` (silhouettes par espèce : `MapAround.species`) ; la pastille de zone ouvre `/carte` |
+| `app/rencontre/[userId].tsx`, `app/presente/[userId].tsx` | W-Presente, W-C2 | `PresentTemplate`, `HelloSentTemplate` ; signaler et bloquer en touchant la carte de la personne |
+| `app/(tabs)/chats.tsx`, `app/(tabs)/groupes.tsx` (onglet caché) | W-C4, W-C7 | liste unique (bonjours reçus, liens), ligne « Groupes » ; `GroupSummary.memberSpecies` |
+| `app/link/[id]/index.tsx` | W-C5, W-C6 | chat (en-tête W-C5) et « Le lien » (`LinkNightTemplate`, `Link.compatibility`, `Link.explanation`) |
+| `app/groupe/[id].tsx` | W-C8 | `GroupNightTemplate` ; le chat par `?tab=chat` |
+| `app/moi/reglages.tsx` · `compte.tsx` · `notifications.tsx` · `bloques.tsx` · `app/link/[id]/signaler.tsx` · `app/moi/supprimer.tsx` | W-D1 à W-D6 | cartes de réglages ; Confidentialité (feuille) regroupe position, photo, qui tu es, statistiques et pages légales ; `Blocked.blockedAt` |
+
+## Toutes les routes
+
 | Route | Maquette | Données |
 |---|---|---|
 | `app/index.tsx` | — | `useGate()` (attend la relecture du brouillon) → sans session : `signedOutStart()` (l'écran d'inscription où la personne s'était arrêtée, sinon `/(onboarding)/welcome`) ; compte sans minimoa : `resumeOnboarding()` (préparation si le brouillon est complet, sinon l'écran en cours, sinon la création) ; `suspended` → `/(onboarding)/suspendu` ; sinon l'accueil `/(tabs)/pet` |

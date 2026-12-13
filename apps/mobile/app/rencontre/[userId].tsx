@@ -135,7 +135,6 @@ export default function RencontreScreen() {
     );
   }
 
-  const age = incoming?.age ?? suggestion?.age;
   return (
     <ScreenMotion>
       <PresentTemplate
@@ -146,7 +145,7 @@ export default function RencontreScreen() {
         // Le pourcentage ne s'affiche qu'avec son explication (les points communs, dessous).
         match={explanation ? { value: t.percent(compat), label: t.sameLifeShort, accessibilityLabel: t.sameLife(compat) } : null}
         person={{
-          name: t.nameAge(person.displayName, age),
+          name: person.displayName,
           line: t.personLine(via ?? listText.via.nearby()),
           blurredUrl: person.face === 'blurred' ? person.avatarUrl : null,
           // Signaler ou bloquer (Apple 1.2) : derrière la carte de la personne, sans bouton de plus.

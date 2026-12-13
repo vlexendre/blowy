@@ -85,7 +85,7 @@ export default function Presente() {
         them={{ species: s.user.pet.species, outfit: s.user.pet.outfit, label: rt.them(s.user.pet.name, name) }}
         match={{ value: rt.percent(s.compatibility), label: rt.sameLifeShort, accessibilityLabel: rt.sameLife(s.compatibility) }}
         person={{
-          name: rt.nameAge(name, s.age),
+          name,
           line: rt.personLine(rencontres.via[s.via](s.mutualName)),
           blurredUrl: s.user.face === 'blurred' ? s.user.avatarUrl : null,
           onPress: () => setSheet('menu'),
