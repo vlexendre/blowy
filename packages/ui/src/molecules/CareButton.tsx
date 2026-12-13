@@ -236,7 +236,7 @@ export function CareButton({
       onPress={press}
       disabled={inactive}
       haptic={false}
-      scaleTo={0.92}
+      scaleTo={0.94}
       accessibilityLabel={[label, level?.accessibilityLabel, refused ? refusedLabel : null].filter(Boolean).join(', ')}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!inactive || !!refused, busy: !!loading }}
@@ -244,7 +244,7 @@ export function CareButton({
     >
       {/* Conseillé : deux battements pour attirer l'œil, puis repos. */}
       <Pulse active={!!lit && !lifted} beats={2} delay={700}>
-        <Animated.View style={[styles.disc, onScene ? styles.discScene : null, raised ? styles.discRaised : null, { width: size, height: size, borderRadius: size / 2 }, lit ? styles.hot : null, anim]}>
+        <Animated.View style={[styles.disc, onScene ? styles.discScene : null, raised ? styles.discRaised : null, { width: size, height: size, borderRadius: raised ? Math.round(size * 0.4) : size / 2 }, lit ? styles.hot : null, anim]}>
           <InkProvider value={ink}>
             {loading ? (
               <Loader color={ink} size={7} />
@@ -296,8 +296,8 @@ const styles = themed(() => ({
   disc: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.card, borderWidth: sizes.border, borderColor: veil.track },
   // Sur la scène du minimoa : disque blanc translucide, sans filet (l'objet réel y est centré).
   discScene: { backgroundColor: alpha(color.pure, 0.82), borderColor: 'transparent' },
-  // À cheval sur la scène et le fond (V7) : blanc plein à ombre douce ; en sombre, blanc à 14 % sans ombre.
-  discRaised: theme.scheme === 'dark' ? { backgroundColor: alpha(color.pure, 0.14), borderColor: 'transparent' } : { backgroundColor: color.panel, borderColor: 'transparent', ...shadow.soft },
+  // Sous le minimoa (W-Accueil) : tuile de verre arrondie (rayon 40 % du côté), carte prune, filet blanc 14 %.
+  discRaised: { backgroundColor: color.panel, borderColor: theme.verre.filet },
   // Geste comblé : coche blanche sur une pastille d'encre, en bas à droite du disque.
   done: { position: 'absolute', right: -2, bottom: -2, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: color.scene, borderWidth: 2, borderColor: color.pure },
   // `.care.hot u` : jaune, ombre 0 8 18 jaune 35 %.

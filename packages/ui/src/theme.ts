@@ -113,30 +113,39 @@ export const color = live((t) => ({
 export const toggle = live((t) => ({ on: t.interrupteur.on, off: t.interrupteur.off, edge: t.interrupteur.bord, knob: t.interrupteur.pastille, knobOn: t.interrupteur.pastilleOn }));
 
 /**
- * Dégradés des panneaux. Les couleurs des minimoas (`coral`, `rose`, `orange`, `lavande`) restent des scènes ;
- * les anciens panneaux d'interface (`accent` jaune, `violet`, `wine`) deviennent des cartes, `night` le fond.
+ * Dégradés des panneaux (« un héros par écran ») : plus aucun panneau de couleur. Les anciennes scènes des minimoas
+ * (`coral`, `rose`, `orange`, `lavande`) deviennent la nuit, avec le halo de leur minimoa (`sceneHalo`, posé par
+ * `Panel`) ; les anciens panneaux d'interface (`accent`, `violet`, `wine`) deviennent des cartes, `night` le fond.
  */
 export const gradient = live((t) => ({
   accent: [t.carte, t.carte] as const,
-  orange: tokenGradient.orange,
-  coral: tokenGradient.coral,
+  orange: [t.fond, t.fond] as const,
+  coral: [t.fond, t.fond] as const,
   violet: [t.carte, t.carte] as const,
-  rose: tokenGradient.rose,
+  rose: [t.fond, t.fond] as const,
   wine: [t.carte, t.carte] as const,
   night: [t.fond, t.fond] as const,
-  lavande: tokenGradient.lavande,
+  lavande: [t.fond, t.fond] as const,
 })) as Record<GradientName, readonly [string, string]>;
 
-/** Couleur d'encre à utiliser sur chaque dégradé : l'encre des scènes sur les couleurs des minimoas. */
+/** Halo de chaque ancienne scène : la couleur du minimoa dont c'était la scène (`speciesGradient`). */
+export const sceneHalo: Partial<Record<GradientName, string>> = {
+  coral: speciesHalo.nino,
+  rose: speciesHalo.suzie,
+  orange: speciesHalo.gaston,
+  lavande: speciesHalo.pia,
+};
+
+/** Couleur d'encre sur chaque panneau : le blanc de la nuit partout. */
 export const onGradient: Record<GradientName, string> = live((t) => ({
   accent: t.encre,
-  orange: SCENE_INK,
-  coral: SCENE_INK,
+  orange: t.encre,
+  coral: t.encre,
   violet: t.encre,
-  rose: SCENE_INK,
+  rose: t.encre,
   wine: t.encre,
   night: t.encre,
-  lavande: SCENE_INK,
+  lavande: t.encre,
 }));
 
 const map = {
@@ -322,13 +331,17 @@ export const motion = {
   [k: string]: unknown;
 };
 
-/** Création du minimoa : pastille et aplat de la scène de chaque espèce (sa couleur, §9.13). */
+/**
+ * Création du minimoa : pastille (son halo) et fond de sa scène, la nuit (« un héros par écran » : la couleur du
+ * minimoa ne vit que dans son halo, `halo`).
+ */
+const NIGHT_SCENE = [themes.dark.fond, themes.dark.fond] as const;
 export const craft = {
-  nino: { swatch: '#FF5A3C', gradient: tokenGradient.coral },
-  suzie: { swatch: '#FF8FC6', gradient: tokenGradient.rose },
-  gaston: { swatch: '#FF9A3D', gradient: tokenGradient.orange },
-  pia: { swatch: '#A98BFF', gradient: tokenGradient.lavande },
-} as const satisfies Record<keyof typeof speciesColor, { swatch: string; gradient: readonly [string, string] }>;
+  nino: { swatch: speciesHalo.nino, halo: speciesHalo.nino, gradient: NIGHT_SCENE },
+  suzie: { swatch: speciesHalo.suzie, halo: speciesHalo.suzie, gradient: NIGHT_SCENE },
+  gaston: { swatch: speciesHalo.gaston, halo: speciesHalo.gaston, gradient: NIGHT_SCENE },
+  pia: { swatch: speciesHalo.pia, halo: speciesHalo.pia, gradient: NIGHT_SCENE },
+} as const satisfies Record<keyof typeof speciesColor, { swatch: string; halo: string; gradient: readonly [string, string] }>;
 
 /** Grand panneau de Minimoa+ : une carte du mode (plus de prune). */
 export const plusGradient = live((t) => ({ colors: [t.carte, t.carte] as readonly [string, string] }));

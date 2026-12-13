@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { type PetPose, petImage, RENDER_RATIO } from '../assets/pets';
 import type { GlyphName } from '../atoms/Glyph';
+import type { VerreName } from '../assets/verre';
 import { useIncreasedContrast, useReduceTransparency } from '../lib/a11y';
 import { ease, springs, useReducedMotion } from '../lib/motion';
 import { isOverlayOpen } from '../lib/overlay';
@@ -30,13 +31,15 @@ export interface BottomTabItem<K extends string = string> {
   key: K;
   label: string;
   glyph: GlyphName;
+  /** Objet de verre de l'onglet (maison, main, bulle, cœur) ; sans lui, le picto au trait `glyph`. */
+  objet?: VerreName;
   badge?: number;
   /** Ce que VoiceOver lit, pastille comprise (« Chats, 3 non lus ») ; par défaut, le libellé. */
   accessibilityLabel?: string;
 }
 
 export interface BottomTabBarProps<K extends string = string> {
-  /** Les 4 onglets, chacun avec son libellé visible : Minimoa · Quartier · Chats · Moi. */
+  /** Les 4 onglets, chacun avec son libellé visible : Minimoa · Rencontres · Chats · Moi. */
   items: readonly BottomTabItem<K>[];
   activeKey: K;
   onPress: (key: K) => void;
@@ -245,6 +248,7 @@ export function BottomTabBar<K extends string>({
               key={it.key}
               label={it.label}
               glyph={it.glyph}
+              objet={it.objet}
               badge={it.badge}
               accessibilityLabel={it.accessibilityLabel}
               active={it.key === activeKey}

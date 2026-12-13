@@ -43,10 +43,17 @@ export function fadeTo(to: number, duration: number = motion.fast) {
 
 /** Échelle d'appui selon la taille : un petit bouton s'enfonce plus qu'une grande carte (≈ 7 pt d'écrasement). */
 export function pressScaleFor(width: number, height: number): number {
+  // Boutons, pilules et objets (64 pt de haut au plus) : le geste de la charte, 94 % (W-Animations, « Bouton »).
+  if (height > 0 && height <= 84) return PRESS_SCALE;
   const d = Math.max(width, height);
   if (!d) return 0.96;
   return Math.min(0.985, Math.max(0.9, 1 - 7 / d));
 }
+
+/** Appui d'un bouton ou d'un objet (W-Animations) : 94 % en 0,1 s, retour à 103 %, puis 100 %. */
+export const PRESS_SCALE = 0.94;
+const PRESS_IN_MS = 100;
+const PRESS_PEAK = 1.03;
 
 /** Relâchement : ressort raide avec un soupçon de dépassement (le bouton « rebondit » en revenant). */
 const RELEASE = { damping: 14, stiffness: 420, mass: 0.6 } as const;
@@ -79,7 +86,7 @@ export function usePressFeedback(to: number | 'auto' = 0.96, baseOpacity = 1, di
         fade.value = fadeTo(Math.min(dimTo, 0.75), motion.instant);
         return;
       }
-      scale.value = withTiming(target.value, { duration: motion.instant, easing: ease.out });
+      scale.value = withTiming(target.value, { duration: PRESS_IN_MS, easing: ease.out });
       if (dimTo < 1) fade.value = withTiming(dimTo, { duration: motion.instant });
     },
     pressOut: () => {
@@ -87,7 +94,8 @@ export function usePressFeedback(to: number | 'auto' = 0.96, baseOpacity = 1, di
         fade.value = fadeTo(1, motion.fast);
         return;
       }
-      scale.value = withSpring(1, RELEASE);
+      // Un bouton ou un objet repasse par 103 % avant de se poser ; une grande carte revient simplement.
+      scale.value = target.value <= PRESS_SCALE + 0.005 ? withSequence(withTiming(PRESS_PEAK, { duration: 120, easing: ease.out }), withSpring(1, RELEASE)) : withSpring(1, RELEASE);
       if (dimTo < 1) fade.value = withTiming(1, { duration: motion.fast });
     },
     /** Petit rebond de confirmation (un état qui change : choisi, porté…). */

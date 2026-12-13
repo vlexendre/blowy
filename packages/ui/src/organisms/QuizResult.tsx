@@ -58,7 +58,7 @@ export function QuizResult({ kicker, title, text, species, petLabel }: QuizResul
       <LinearGradient colors={gradient.accent} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={styles.pet}>
         <Animated.View style={[styles.feet, jump]}>
-          <PetImage species={species} mood="joie" size={230} rotate={-5} animation="breathe" outline accessibilityLabel={petLabel} />
+          <PetImage species={species} mood="joie" size={230} rotate={-5} animation="breathe" accessibilityLabel={petLabel} />
         </Animated.View>
         <Burst kind="stars" trigger={stars} count={7} spread={120} size={26} style={styles.burst} />
       </View>

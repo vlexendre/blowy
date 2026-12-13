@@ -239,7 +239,7 @@ export function PetStage({
             <View style={styles.sceneName} pointerEvents="box-none">
               {nameNode}
               {moodLabel ? (
-                <Text size={15} color={color.scene} numberOfLines={1} style={styles.moodText}>
+                <Text size={15} color={color.mute} numberOfLines={1} style={styles.moodText}>
                   {moodLabel}
                 </Text>
               ) : null}
@@ -270,7 +270,7 @@ export function PetStage({
                 }}
               >
                 <View style={styles.sceneBubble}>
-                  <Text variant="bodyBold" size={SCENE_SPEECH.size} color={color.pure} numberOfLines={SCENE_SPEECH.lines}>
+                  <Text variant="bodyBold" size={SCENE_SPEECH.size} color={color.dark} numberOfLines={SCENE_SPEECH.lines}>
                     {sample}
                   </Text>
                 </View>
@@ -286,7 +286,7 @@ export function PetStage({
                 onLayout={(e) => setBubbleSize({ speech, width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
               >
                 <View style={styles.sceneBubble}>
-                  <Text variant="bodyBold" size={SCENE_SPEECH.size} color={color.pure} numberOfLines={SCENE_SPEECH.lines}>
+                  <Text variant="bodyBold" size={SCENE_SPEECH.size} color={color.dark} numberOfLines={SCENE_SPEECH.lines}>
                     {speech}
                   </Text>
                 </View>
@@ -302,7 +302,7 @@ export function PetStage({
                 pointerEvents="none"
               >
                 <View style={styles.sceneBubble} accessibilityLiveRegion="polite">
-                  <Text variant="bodyBold" size={SCENE_SPEECH.size} color={color.pure} numberOfLines={layout?.lines ?? SCENE_SPEECH.lines}>
+                  <Text variant="bodyBold" size={SCENE_SPEECH.size} color={color.dark} numberOfLines={layout?.lines ?? SCENE_SPEECH.lines}>
                     {speech}
                   </Text>
                   {/* Queue de 12 × 8 en bas à gauche, vers la tête du minimoa (retirée quand elle n'y pointe plus). */}
@@ -458,10 +458,10 @@ const styles = themed(() => ({
     borderTopRightRadius: 14,
     borderBottomRightRadius: 14,
     borderBottomLeftRadius: 4,
-    backgroundColor: color.scene,
-    ...shadow.soft,
+    // Bulle du minimoa (W-Accueil) : jaune Minimoa, encre sombre.
+    backgroundColor: color.accent,
   },
-  sceneTail: { position: 'absolute', left: 0, bottom: -7, width: 0, height: 0, borderTopWidth: 8, borderRightWidth: 12, borderTopColor: color.scene, borderRightColor: 'transparent' },
+  sceneTail: { position: 'absolute', left: 0, bottom: -7, width: 0, height: 0, borderTopWidth: 8, borderRightWidth: 12, borderTopColor: color.accent, borderRightColor: 'transparent' },
   sceneRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 3 },
   sceneWake: { height: 44, paddingLeft: 16, paddingRight: 20, borderRadius: radius.button, ...shadow.soft },
 }));

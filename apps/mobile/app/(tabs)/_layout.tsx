@@ -19,7 +19,7 @@ const isTab = (name: string | undefined): name is TabKey => KEYS.includes(name a
 
 /**
  * Onglets principaux (décision du 13 déc. 2026) : Minimoa · Rencontres · Chats · Moi, chacun avec son libellé visible
- * sous le pictogramme, sur la barre flottante du design system. Rencontres : les présentations du jour et l'entrée de
+ * sous son objet de verre (maison, main, bulle, cœur), sur la barre flottante du design system. Rencontres : les présentations du jour et l'entrée de
  * la carte « Autour de toi » (`/carte`, écran poussé). Pastilles : bonjours reçus (Rencontres), non lus (Chats).
  * VoiceOver lit le rôle, l'état et la pastille (« Chats, 3 non lus »).
  */
@@ -38,11 +38,12 @@ export default function TabsLayout() {
   const hellos = encounters.data?.incoming.length ?? 0;
   const unread = totalUnread(links.data);
   const items: BottomTabItem<TabKey>[] = [
-    { key: 'pet', label: tabs.pet, glyph: 'minimoa' },
+    { key: 'pet', label: tabs.pet, glyph: 'minimoa', objet: 'maison' },
     {
       key: 'rencontres',
       label: tabs.rencontres,
       glyph: 'pin',
+      objet: 'main',
       // Les bonjours reçus attendent une réponse dans Rencontres (et en tête de Chats).
       badge: hellos,
       accessibilityLabel: hellos > 0 ? tabs.badgeA11y.rencontres(tabs.rencontres, hellos) : undefined,
@@ -51,10 +52,11 @@ export default function TabsLayout() {
       key: 'chats',
       label: tabs.chats,
       glyph: 'chat',
+      objet: 'bulle',
       badge: unread,
       accessibilityLabel: unread > 0 ? tabs.badgeA11y.chats(tabs.chats, unread) : undefined,
     },
-    { key: 'moi', label: tabs.moi, glyph: 'person' },
+    { key: 'moi', label: tabs.moi, glyph: 'person', objet: 'coeur' },
   ];
   // Session expirée ou fermée pendant qu'on est dans les onglets : retour à l'accueil.
   if (gate === 'signedOut') return <Redirect href="/(onboarding)/welcome" />;

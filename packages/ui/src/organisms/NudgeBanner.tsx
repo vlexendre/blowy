@@ -54,7 +54,7 @@ export function NudgeBanner({ kicker, title, text, gradient = 'orange', icon, sp
           </Text>
         </Animated.View>
         <Animated.View style={[styles.pet, open.pet]}>
-          <PetImage species={species} mood={mood} size={104} outline rotate={8} animation={animation} />
+          <PetImage species={species} mood={mood} size={104} rotate={8} animation={animation} />
         </Animated.View>
       </Panel>
       </Animated.View>

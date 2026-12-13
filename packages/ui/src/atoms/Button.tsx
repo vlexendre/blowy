@@ -3,7 +3,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { InkProvider } from '../lib/ink';
 import { layout } from '../lib/styles';
-import { color, opacity, radius, size as sizes, space, veil, live } from '../theme';
+import { color, opacity, radius, size as sizes, space, veil, live, theme } from '../theme';
 import { Glyph, type GlyphName } from './Glyph';
 import { Loader } from './Loader';
 import { Pressable } from './Pressable';
@@ -49,8 +49,8 @@ const VARIANTS: Record<ButtonVariant, { bg: string; ink: string; border?: string
   accent: { bg: color.accent, ink: color.dark },
   white: { bg: color.accent, ink: color.dark },
   scene: { bg: color.pure, ink: color.scene },
-  /** Encre des scènes, texte blanc : posé sur la scène d'un minimoa (« Garde-robe », « Le réveiller »), le même dans les deux modes. */
-  onScene: { bg: color.scene, ink: color.pure },
+  /** Posé près du minimoa, sur la nuit (« Garde-robe », « Le réveiller ») : pilule prune cerclée, texte blanc. */
+  onScene: { bg: color.panel, ink: color.pure, border: theme.verre.filet },
   /** Bouton principal pas encore actif (rien de choisi) : surface, texte secondaire, filet. */
   off: { bg: color.card, ink: color.mute, border: veil.line },
   dark: { bg: color.card, ink: color.white },

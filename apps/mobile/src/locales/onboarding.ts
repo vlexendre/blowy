@@ -33,13 +33,13 @@ export const onboarding = messages({
     /** V7-Welcome : prends soin de ton minimoa, il te met à la bonne table. */
     welcome: {
       brand: 'minimoa',
-      sticker: '',
-      title: [{ text: 'PRENDS SOIN\nDE TON MINIMOA.' }],
-      subtitle: 'Ce soir, il te met à la bonne table.',
+      title: [{ text: 'DES GENS QUI VEULENT LA MÊME VIE' }],
+      subtitle: 'Élève ton minimoa. Il apprend ce que tu veux de la vie et te présente les bonnes personnes, près de chez toi.',
       petName: 'Nino',
-      chat: [{ from: 'pet', text: 'Coucou ! Un câlin ?' }],
-      create: 'C’est parti',
+      sideNames: ['Suzie', 'Pia'] as const,
+      create: 'Commencer',
       login: 'J’ai déjà un compte',
+      note: 'Réservé aux adultes. 18 ans et plus.',
     },
     craft: {
       title: [{ text: 'TON MINIMOA,\n' }, { text: 'TOI EN PETIT.', dim: true }],
@@ -256,16 +256,7 @@ export const onboarding = messages({
     back: 'Back',
     progressLabel: 'Sign-up progress',
     /** Texte V7 à traduire. */
-    welcome: {
-      brand: 'minimoa',
-      sticker: '',
-      title: [{ text: 'TAKE CARE\nOF YOUR MINIMOA.' }],
-      subtitle: 'Tonight, it seats you at the right table.',
-      petName: 'Nino',
-      chat: [{ from: 'pet', text: 'Hey! A hug?' }],
-      create: 'Let’s go',
-      login: 'I already have an account',
-    },
+    welcome: TODO,
     craft: {
       title: [{ text: 'YOUR MINIMOA,\n' }, { text: 'A MINI YOU.', dim: true }],
       speech: (name: string) => `Hi. I’m ${name}.`,
@@ -470,16 +461,7 @@ export const onboarding = messages({
     back: 'Atrás',
     progressLabel: 'Progreso del registro',
     /** Texte V7 à traduire. */
-    welcome: {
-      brand: 'minimoa',
-      sticker: '',
-      title: [{ text: 'CUIDA\nDE TU MINIMOA.' }],
-      subtitle: 'Esta noche, te sienta en la mesa buena.',
-      petName: 'Nino',
-      chat: [{ from: 'pet', text: '¡Hola! ¿Un abrazo?' }],
-      create: 'Vamos',
-      login: 'Ya tengo una cuenta',
-    },
+    welcome: TODO,
     craft: {
       title: [{ text: 'TU MINIMOA,\n' }, { text: 'TÚ EN MINI.', dim: true }],
       speech: (name: string) => `Hola. Soy ${name}.`,
@@ -684,16 +666,7 @@ export const onboarding = messages({
     back: 'Voltar',
     progressLabel: 'Progresso do cadastro',
     /** Texte V7 à traduire. */
-    welcome: {
-      brand: 'minimoa',
-      sticker: '',
-      title: [{ text: 'CUIDE\nDO SEU MINIMOA.' }],
-      subtitle: 'Hoje à noite, ele te coloca na mesa certa.',
-      petName: 'Nino',
-      chat: [{ from: 'pet', text: 'Oi! Um abraço?' }],
-      create: 'Vamos lá',
-      login: 'Já tenho uma conta',
-    },
+    welcome: TODO,
     craft: {
       title: [{ text: 'SEU MINIMOA,\n' }, { text: 'VOCÊ EM MINIATURA.', dim: true }],
       speech: (name: string) => `Oi. Eu sou ${name}.`,
@@ -898,16 +871,7 @@ export const onboarding = messages({
     back: 'Terug',
     progressLabel: 'Voortgang van je aanmelding',
     /** Texte V7 à traduire. */
-    welcome: {
-      brand: 'minimoa',
-      sticker: '',
-      title: [{ text: 'ZORG GOED\nVOOR JE MINIMOA.' }],
-      subtitle: 'Vanavond zet hij je aan de goede tafel.',
-      petName: 'Nino',
-      chat: [{ from: 'pet', text: 'Hoi! Een knuffel?' }],
-      create: 'Aan de slag',
-      login: 'Ik heb al een account',
-    },
+    welcome: TODO,
     craft: {
       title: [{ text: 'JOUW MINIMOA,\n' }, { text: 'EEN MINI-JIJ.', dim: true }],
       speech: (name: string) => `Hoi. Ik ben ${name}.`,

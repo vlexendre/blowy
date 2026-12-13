@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { type CareProp, propImage } from '../assets/misc';
-import type { ObjetName } from '../assets/objets';
-import { Objet } from '../atoms/Objet';
+import type { VerreName } from '../assets/verre';
+import { Verre } from '../atoms/Verre';
 import { type CareLevel, CareButton } from '../molecules/CareButton';
 import type { PetLure } from '../motion/pets/lure';
 import { color, radius, shadow, themed } from '../theme';
@@ -48,8 +48,8 @@ export interface CareBarProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Objets réels des soins (§9.16) : pomme, balle de tennis, oreiller, doudou. */
-export const CARE_OBJETS: Record<CareAction, ObjetName> = { feed: 'pomme', play: 'tennis', nap: 'oreiller', cuddle: 'doudou' };
+/** Objets de verre des soins (charte « la nuit qui brille ») : bol, balle, lune, cœur. */
+export const CARE_OBJETS: Record<CareAction, VerreName> = { feed: 'bol', play: 'balle', nap: 'lune', cuddle: 'coeur' };
 
 /** Les quatre soins (nourrir, jouer, sieste, câlin) dans une carte, en disques ronds centrés sur leur objet (V6-Accueil). */
 export function CareBar({ labels, available, onCare, onRefused, hot, busy, lure, levels, size = 56, actions = CARE_ACTIONS, icons, carry, compact = false, row = false, hideLabels = false, style }: CareBarProps) {
@@ -61,7 +61,7 @@ export function CareBar({ labels, available, onCare, onRefused, hot, busy, lure,
           <CareButton
             key={a}
             label={labels[a].action}
-            icon={icons?.[a] ?? <Objet name={CARE_OBJETS[a]} size={object} shadowed={row} />}
+            icon={icons?.[a] ?? <Verre name={CARE_OBJETS[a]} size={object} />}
             carry={carry?.[a] ? <Image source={propImage(carry[a] as CareProp)} contentFit="contain" style={{ width: Math.round(size * 0.62), height: Math.round(size * 0.62) }} /> : undefined}
             size={size}
             level={levels?.[a]}

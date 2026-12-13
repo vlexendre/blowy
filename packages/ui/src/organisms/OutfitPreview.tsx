@@ -110,7 +110,7 @@ export function OutfitPreview({
                     onPress={onSlotPress ? () => onSlotPress(slot) : undefined}
                     disabled={!onSlotPress}
                     haptic="selection"
-                    scaleTo={0.95}
+                    scaleTo={0.94}
                     bounceKey={id ?? null}
                     accessibilityRole={onSlotPress ? 'button' : 'text'}
                     accessibilityLabel={uiStrings.labelValue(slotLabels[slot] ?? slot, id ? (itemLabels[id] ?? id) : emptyLabel)}

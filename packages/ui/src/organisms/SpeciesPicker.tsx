@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { type PetPose, petImage, RENDER_RATIO } from '../assets/pets';
+import { Halo } from '../atoms/Halo';
 import { PetImage } from '../atoms/PetImage';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
@@ -192,9 +193,10 @@ export function SpeciesPicker({ value, onChange, species = SPECIES, names, speec
   return (
     <View>
       <View style={[styles.stage, { height: g.stage }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-        {prev ? <LinearGradient colors={craft[prev].gradient} style={[StyleSheet.absoluteFill, styles.stageFill]} /> : null}
+        {prev ? <Halo color={craft[prev].halo} cy={0.48} /> : null}
+        {/* Un héros par écran : la nuit et le halo du minimoa choisi, qui se lève en fondu. */}
         <Animated.View style={[StyleSheet.absoluteFill, bgIn]}>
-          <LinearGradient colors={look.gradient} style={[StyleSheet.absoluteFill, styles.stageFill]} />
+          <Halo color={look.halo} cy={0.48} />
         </Animated.View>
         {/* Un calque par espèce, toujours monté (aucune image à charger au moment du saut) : le choisi saute, l'ancien rentre. */}
         {species.map((sp) => {
@@ -209,7 +211,6 @@ export function SpeciesPicker({ value, onChange, species = SPECIES, names, speec
                     size={g.pet}
                     rotate={4}
                     animation={role === 'hero' ? 'breathe' : 'none'}
-                    outline
                     accessibilityLabel={role === 'hero' ? names[sp] : undefined}
                     style={shadow.soft}
                   />
@@ -253,7 +254,7 @@ export function SpeciesPicker({ value, onChange, species = SPECIES, names, speec
               key={sp}
               onPress={() => onChange(sp)}
               haptic="selection"
-              scaleTo={0.9}
+              scaleTo={0.94}
               bounceKey={on}
               accessibilityRole="radio"
               accessibilityLabel={names[sp]}

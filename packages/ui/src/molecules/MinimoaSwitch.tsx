@@ -49,7 +49,7 @@ export function MinimoaSwitch({ pet, on, onToggle, accessibilityLabel, disabled,
       accessibilityState={{ checked: on, disabled }}
       accessibilityLabel={accessibilityLabel}
       hitSlop={hitSlopFor(size)}
-      scaleTo={0.9}
+      scaleTo={0.94}
       style={[styles.base, { width: size, height: size, borderRadius: size / 2, borderColor: on ? tint : veil.off }]}
     >
       <Animated.View style={style}>
