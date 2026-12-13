@@ -49,7 +49,7 @@ export const associations: GuidePage = {
         { h3: 'Tu préfères le calme' },
         'Clubs de jeux de société ou d’échecs, jardins partagés, ateliers de réparation (« repair cafés »), groupes de marche douce. Des activités tranquilles, avec un objet commun qui évite les silences gênants.',
         { h3: 'Tu veux t’investir dans ton quartier' },
-        'Associations de quartier, comités des fêtes, conseils citoyens, amicales de locataires, épiceries solidaires. Tu rencontres tes voisins, ceux que tu croiseras le plus souvent.',
+        'Associations de quartier, comités des fêtes, conseils citoyens, amicales de locataires, épiceries solidaires. Tu rencontres tes voisins, ceux que tu croiseras le plus souvent. C’est aussi une porte d’entrée précieuse quand les enfants, le travail ou une séparation ont dispersé tes amis : on en parle dans le guide [se faire des amis à 40 ans](/guides/se-faire-des-amis-40-ans/).',
       ],
     },
     {

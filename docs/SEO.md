@@ -326,6 +326,18 @@ SEO quand `treg` est disponible.
   pour se faire des amis », Perpignan (2e mesure) et « rencontrer des gens à rennes ». Maillage : 0 page orpheline sur 113
   indexables, profondeur ≤ 3. Prochaine action : un guide sur une requête du CSV encore non couverte (la file des villes
   ralentit : Orléans 116 357, Rouen, Caen ensuite).
+- 13 décembre 2026 : **guide `/guides/se-faire-des-amis-40-ans/`** (requête non couverte : « se faire des amis à 40 ans »,
+  110 recherches/mois, KD 9, et « à 30 ans » 40/mois, volumes SE Ranking via treg ; variantes « après 40 ans », « à 50 ans »,
+  « après un divorce », « quand on a des enfants ») : pourquoi le cercle rétrécit (méta-analyse Wrzus et al. 2013, 277 études ;
+  Fondation de France « Solitudes 2024 » : 15 % des 40-59 ans en isolement relationnel contre 7 % des moins de 25 ans),
+  atouts de la quarantaine, quatre situations (jeunes enfants, séparation, travail prenant, enfants qui partent), amitiés
+  dormantes (Liu et al. 2023, Hall 2018), lieux, pièges, applis et Minimoa ; FAQ (4) ; 1 653 mots. Distinct du guide
+  « adulte » (méthode générale, trentaine). Cité dans le texte des guides « adulte », « seul » et « associations » (3 ancres
+  différentes) ; pointe vers 5 guides, Nantes, Bordeaux, Rennes, /quiz/ et /quartier/. Santé : 113 URLs en 200, aucune
+  erreur (lien Cloudflare `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 95-100-100, Besançon 97-100-100.
+  Positions (treg, 4 requêtes, 0,017 $ ; volumes 0,016 $) : absent du top 30 sur « application / appli pour se faire des
+  amis », Besançon (mesure de départ) et « rencontrer des gens à strasbourg ». Maillage : 0 page orpheline sur 113
+  indexables, profondeur ≤ 3. Prochaine ville : Orléans.
 
 ## 6. Blog d'actualité et GEO
 

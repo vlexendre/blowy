@@ -85,6 +85,14 @@ export const SOURCES = {
     label: 'Fondation de France, « Isolement rural et solitude urbaine, un Français sur 4 se sent seul », étude Solitudes (15e édition, Crédoc), 20 janvier 2026',
     url: 'https://www.fondationdefrance.org/fr/les-solitudes-en-france/etude-solitudes-2026',
   },
+  fdfCp2024: {
+    label: 'Fondation de France, communiqué de presse de l’étude « Solitudes 2024 » (14e édition, terrain de juillet 2024 auprès de 3 000 personnes), 22 janvier 2025',
+    url: 'https://fondationdefrance.org/images/pdf/2025-cp/cp_fdf_solitudes_2025.pdf',
+  },
+  wrzus2013: {
+    label: 'C. Wrzus, M. Hänel, J. Wagner, F. J. Neyer, « Social network changes and life events across the life span: A meta-analysis », Psychological Bulletin, 2013',
+    url: 'https://doi.org/10.1037/a0028601',
+  },
   lyonFdl2026: {
     label: 'Ville de Lyon, « Fête des Lumières 2026 », du 5 au 8 décembre 2026',
     url: 'https://www.lyon.fr/evenement/festival/fete-des-lumieres-2026',

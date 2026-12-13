@@ -23,7 +23,7 @@ export const seul: GuidePage = {
       title: 'Seul, isolé : ce n’est pas la même chose',
       blocks: [
         `La Fondation de France distingue deux choses ([Solitudes 2025](${S.fdf2025.url})). L’**isolement** décrit une situation objective : peu de relations avec la famille, les amis, les voisins, les collègues ou les associations. La **solitude** est un ressenti : on peut être entouré et se sentir seul, ou vivre seul sans en souffrir. Près d’un Français sur quatre (24 %) dit se sentir seul.`,
-        `C’est loin d’être un problème marginal. L’Organisation mondiale de la santé estime qu’une personne sur six dans le monde est touchée par la solitude ([OMS, 2025](${S.oms2025.url})). Si tu te reconnais là-dedans, tu n’as rien d’anormal, et chercher du monde est une démarche saine, pas un aveu de faiblesse.`,
+        `C’est loin d’être un problème marginal. L’Organisation mondiale de la santé estime qu’une personne sur six dans le monde est touchée par la solitude ([OMS, 2025](${S.oms2025.url})). Si tu te reconnais là-dedans, tu n’as rien d’anormal, et chercher du monde est une démarche saine, pas un aveu de faiblesse. L’isolement touche d’ailleurs davantage le milieu de la vie que la jeunesse ; si tu as passé 40 ans, lis aussi [comment se faire des amis passé la quarantaine](/guides/se-faire-des-amis-40-ans/).`,
       ],
     },
     {

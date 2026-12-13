@@ -22,7 +22,7 @@ export const adulte: GuidePage = {
       title: 'Pourquoi c’est plus difficile après 25 ans',
       blocks: [
         'Pendant l’enfance et les études, trois conditions étaient réunies sans effort : tu voyais les mêmes personnes **tous les jours**, **sans avoir à l’organiser**, dans un cadre où l’on avait **du temps à perdre ensemble**. La cour de récré, l’amphi, la coloc. À l’âge adulte, ces trois conditions disparaissent presque en même temps.',
-        'Le travail occupe les journées, mais les collègues ne deviennent pas toujours des amis. Les amis d’avant déménagent, ont des enfants, changent d’horaires. Chaque changement de vie (nouvelle ville, séparation, nouveau poste) fait perdre une partie du réseau, et rien ne le reconstruit automatiquement.',
+        'Le travail occupe les journées, mais les collègues ne deviennent pas toujours des amis. Les amis d’avant déménagent, ont des enfants, changent d’horaires. Chaque changement de vie (nouvelle ville, séparation, nouveau poste) fait perdre une partie du réseau, et rien ne le reconstruit automatiquement. Ces changements s’accumulent souvent vers la quarantaine : notre guide pour [se refaire un cercle d’amis à 40 ans et au-delà](/guides/se-faire-des-amis-40-ans/) les reprend un par un.',
         `Tu n’es pas seul dans ce cas, loin de là. D’après l’étude [« Solitudes 2024 » de la Fondation de France](${S.fdf2024.url}), 35 % des 25-39 ans disent se sentir seuls souvent, contre 16 % des 60-69 ans. La tranche d’âge où l’on construit sa vie d’adulte est aussi celle où l’on se sent le plus seul.`,
       ],
     },

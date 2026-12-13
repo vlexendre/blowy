@@ -98,6 +98,7 @@ export const GUIDE_SLUGS = [
   'associations-activites-rencontrer-du-monde',
   'application-pour-se-faire-des-amis',
   'rencontrer-des-gens-pres-de-chez-soi',
+  'se-faire-des-amis-40-ans',
 ] as const;
 export type GuideSlug = (typeof GUIDE_SLUGS)[number];
 
