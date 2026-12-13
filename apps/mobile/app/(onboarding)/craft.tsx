@@ -1,4 +1,4 @@
-/** Création du minimoa (V6-Craft) : une des 4 espèces, un petit nom, aperçu en direct. Ensuite, il pose les questions. */
+/** Choisis ton minimoa (W-A2) : une des 4 espèces dans son halo, un petit nom, « Je prends Nino ». Ensuite, il pose les questions. */
 import { cleanPetName, PET_NAME_MAX, type Species } from '@blowy/domain';
 import { Button, OnboardingTemplate, SpeciesPicker, TextField } from '@blowy/ui';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -53,7 +53,8 @@ function CraftStep() {
       onBack={fix ? undefined : () => goBack('/(onboarding)/welcome')}
       backLabel={common.back}
       title={t.title}
-      primaryLabel={fix ? onboarding.preparation.fixCta : t.cta}
+      text={t.text}
+      primaryLabel={fix ? onboarding.preparation.fixCta : t.cta(cleanPetName(name) || names[species])}
       primaryDisabled={!cleanPetName(name) || !!refusal}
       onPrimary={() => {
         set({ petName: cleanPetName(name) });
@@ -68,7 +69,6 @@ function CraftStep() {
         names={names}
         speech={t.speech(display)}
         speechHighlight={display}
-        badge={t.badge}
         nodKey={display}
       />
       <TextField

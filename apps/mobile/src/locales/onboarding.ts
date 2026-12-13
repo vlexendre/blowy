@@ -23,8 +23,9 @@ export const onboarding = messages({
   fr: {
     /** Les cinq questions (V7-Questions) : « Ta première séance · 1 sur 5 ». */
     questions: {
-      kicker: (n: number, total: number): string => `Ta première séance · ${n} sur ${total}`,
+      kicker: (n: number, total: number): string => `${n} sur ${total}`,
       next: 'Continuer',
+      note: 'Il n’y a pas de bonne réponse.',
       reactions: { verre: 'Je garde une chaise au comptoir.', activite: 'Je sors les dés.', lance: 'Parfait, tu brises la glace.', ecoute: 'Les meilleures phrases arrivent en dernier.', par_coeur: 'Tu me feras la visite ?', arrive: 'Je te montre tout.', tout_savoir: 'Toi, tu vas te faire des amis.', sortie: 'Noté : pas de trains.', tot: 'Je te ramène tôt, promis.', on_verra: 'On ne regarde pas l’heure.' } as Record<string, string>,
     },
     back: 'Retour',
@@ -42,7 +43,8 @@ export const onboarding = messages({
       note: 'Réservé aux adultes. 18 ans et plus.',
     },
     craft: {
-      title: [{ text: 'TON MINIMOA,\n' }, { text: 'TOI EN PETIT.', dim: true }],
+      title: [{ text: 'CHOISIS TON\nMINIMOA' }],
+      text: 'Il grandit avec toi. Tu pourras l’habiller.',
       speech: (name: string) => `Salut. Moi, c’est ${name}.`,
       badge: 'Exemplaire unique',
       nameLabel: 'Son petit nom',
@@ -50,7 +52,7 @@ export const onboarding = messages({
       random: 'Au hasard 🎲',
       randomLabel: 'Choisir un nom au hasard',
       randomNames: ['Pistache', 'Mochi', 'Biscotte', 'Gribouille', 'Nougat', 'Pépite', 'Cachou', 'Frisbee', 'Bulle', 'Zigzag', 'Praline', 'Tofu'],
-      cta: 'C’est lui',
+      cta: (name: string) => `Je prends ${name}`,
     },
     /** Le test de vision : 12 situations venues de l'API, posées par le minimoa, une par écran. */
     vision: {
@@ -100,7 +102,7 @@ export const onboarding = messages({
       nameHint: 'C’est ce que verront les gens que je te présente.',
       /** « Tu parles » (D7, §9.14 : un drapeau d’Apple par langue). */
       speaks: 'Tu parles',
-      speaksNote: 'Pour composer des tablées où tout le monde se comprend. Jamais affiché.',
+      speaksNote: 'Pour te présenter des gens qui parlent ta langue. Jamais affiché.',
       languages: { fr: '🇫🇷 Français', en: '🇬🇧 Anglais', es: '🇪🇸 Espagnol', it: '🇮🇹 Italien', de: '🇩🇪 Allemand', pt: '🇵🇹 Portugais', nl: '🇳🇱 Néerlandais' },
       inviteToggle: 'Un code ?',
       inviteLabel: 'Code d’invitation ou de créateur',
@@ -251,6 +253,7 @@ export const onboarding = messages({
     questions: {
       kicker: (n: number, total: number): string => `Your first session · ${n} of ${total}`,
       next: 'Continue',
+      note: TODO,
       reactions: { verre: 'I’ll save you a seat at the bar.', activite: 'I’m getting the dice out.', lance: 'Perfect, you break the ice.', ecoute: 'The best lines come last.', par_coeur: 'Will you show me around?', arrive: 'I’ll show you everything.', tout_savoir: 'You’re going to make friends.', sortie: 'Noted: no trains.', tot: 'I’ll get you home early, promise.', on_verra: 'Nobody’s watching the clock.' } as Record<string, string>,
     },
     back: 'Back',
@@ -258,7 +261,8 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: TODO,
     craft: {
-      title: [{ text: 'YOUR MINIMOA,\n' }, { text: 'A MINI YOU.', dim: true }],
+      title: TODO,
+      text: TODO,
       speech: (name: string) => `Hi. I’m ${name}.`,
       badge: 'One of a kind',
       nameLabel: 'Its nickname',
@@ -266,7 +270,7 @@ export const onboarding = messages({
       random: 'Random 🎲',
       randomLabel: 'Pick a random name',
       randomNames: ['Pistachio', 'Mochi', 'Biscuit', 'Doodle', 'Nougat', 'Nugget', 'Cashew', 'Frisbee', 'Bubble', 'Zigzag', 'Praline', 'Tofu'],
-      cta: 'That’s the one',
+      cta: TODO,
     },
     vision: {
       note: 'Answer for you, not to look good.',
@@ -312,7 +316,7 @@ export const onboarding = messages({
       nameHint: 'It’s what the people I introduce you to will see.',
       /** « Tu parles » (D7, §9.14 : un drapeau d’Apple par langue). */
       speaks: 'You speak',
-      speaksNote: 'So everyone at the table understands each other. Never shown.',
+      speaksNote: TODO,
       languages: { fr: '🇫🇷 French', en: '🇬🇧 English', es: '🇪🇸 Spanish', it: '🇮🇹 Italian', de: '🇩🇪 German', pt: '🇵🇹 Portuguese', nl: '🇳🇱 Dutch' },
       inviteToggle: 'Got a code?',
       inviteLabel: 'Invite or creator code',
@@ -456,6 +460,7 @@ export const onboarding = messages({
     questions: {
       kicker: (n: number, total: number): string => `Tu primera sesión · ${n} de ${total}`,
       next: 'Continuar',
+      note: TODO,
       reactions: { verre: 'Te guardo un taburete en la barra.', activite: 'Saco los dados.', lance: 'Perfecto, tú rompes el hielo.', ecoute: 'Las mejores frases llegan al final.', par_coeur: '¿Me lo enseñas?', arrive: 'Te lo enseño todo.', tout_savoir: 'Tú vas a hacer amigos.', sortie: 'Apuntado: nada de trenes.', tot: 'Te llevo pronto a casa, prometido.', on_verra: 'Aquí nadie mira el reloj.' } as Record<string, string>,
     },
     back: 'Atrás',
@@ -463,7 +468,8 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: TODO,
     craft: {
-      title: [{ text: 'TU MINIMOA,\n' }, { text: 'TÚ EN MINI.', dim: true }],
+      title: TODO,
+      text: TODO,
       speech: (name: string) => `Hola. Soy ${name}.`,
       badge: 'Ejemplar único',
       nameLabel: 'Su nombre',
@@ -471,7 +477,7 @@ export const onboarding = messages({
       random: 'Al azar 🎲',
       randomLabel: 'Elegir un nombre al azar',
       randomNames: ['Pistacho', 'Mochi', 'Galleta', 'Garabato', 'Turrón', 'Pepita', 'Anacardo', 'Frisbee', 'Burbuja', 'Zigzag', 'Praliné', 'Tofu'],
-      cta: 'Es este',
+      cta: TODO,
     },
     vision: {
       note: 'Responde por ti, no para quedar bien.',
@@ -517,7 +523,7 @@ export const onboarding = messages({
       nameHint: 'Es lo que verá la gente que te presente.',
       /** « Tu parles » (D7, §9.14 : un drapeau d’Apple par langue). */
       speaks: 'Hablas',
-      speaksNote: 'Para formar mesas donde todos se entiendan. Nunca se muestra.',
+      speaksNote: TODO,
       languages: { fr: '🇫🇷 Francés', en: '🇬🇧 Inglés', es: '🇪🇸 Español', it: '🇮🇹 Italiano', de: '🇩🇪 Alemán', pt: '🇵🇹 Portugués', nl: '🇳🇱 Neerlandés' },
       inviteToggle: '¿Tienes un código?',
       inviteLabel: 'Código de invitación o de creador',
@@ -661,6 +667,7 @@ export const onboarding = messages({
     questions: {
       kicker: (n: number, total: number): string => `Sua primeira sessão · ${n} de ${total}`,
       next: 'Continuar',
+      note: TODO,
       reactions: { verre: 'Guardo uma banqueta no balcão.', activite: 'Vou pegar os dados.', lance: 'Perfeito, você quebra o gelo.', ecoute: 'As melhores frases chegam no fim.', par_coeur: 'Você me mostra o bairro?', arrive: 'Eu te mostro tudo.', tout_savoir: 'Você vai fazer amigos.', sortie: 'Anotado: nada de trens.', tot: 'Te levo cedo para casa, prometo.', on_verra: 'Ninguém olha o relógio.' } as Record<string, string>,
     },
     back: 'Voltar',
@@ -668,7 +675,8 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: TODO,
     craft: {
-      title: [{ text: 'SEU MINIMOA,\n' }, { text: 'VOCÊ EM MINIATURA.', dim: true }],
+      title: TODO,
+      text: TODO,
       speech: (name: string) => `Oi. Eu sou ${name}.`,
       badge: 'Exemplar único',
       nameLabel: 'O apelido dele',
@@ -676,7 +684,7 @@ export const onboarding = messages({
       random: 'Aleatório 🎲',
       randomLabel: 'Escolher um nome aleatório',
       randomNames: ['Pistache', 'Mochi', 'Biscoito', 'Rabisco', 'Paçoca', 'Pepita', 'Caju', 'Frisbee', 'Bolha', 'Zigue-Zague', 'Brigadeiro', 'Tofu'],
-      cta: 'É esse',
+      cta: TODO,
     },
     vision: {
       note: 'Responda por você, não para fazer bonito.',
@@ -722,7 +730,7 @@ export const onboarding = messages({
       nameHint: 'É o que vão ver as pessoas que eu te apresentar.',
       /** « Tu parles » (D7, §9.14 : un drapeau d’Apple par langue). */
       speaks: 'Você fala',
-      speaksNote: 'Para montar mesas em que todo mundo se entende. Nunca aparece.',
+      speaksNote: TODO,
       languages: { fr: '🇫🇷 Francês', en: '🇬🇧 Inglês', es: '🇪🇸 Espanhol', it: '🇮🇹 Italiano', de: '🇩🇪 Alemão', pt: '🇵🇹 Português', nl: '🇳🇱 Holandês' },
       inviteToggle: 'Tem um código?',
       inviteLabel: 'Código de convite ou de criador',
@@ -866,6 +874,7 @@ export const onboarding = messages({
     questions: {
       kicker: (n: number, total: number): string => `Je eerste sessie · ${n} van ${total}`,
       next: 'Doorgaan',
+      note: TODO,
       reactions: { verre: 'Ik houd een kruk aan de bar voor je vrij.', activite: 'Ik pak de dobbelstenen.', lance: 'Perfect, jij breekt het ijs.', ecoute: 'De beste zinnen komen als laatste.', par_coeur: 'Geef je me een rondleiding?', arrive: 'Ik laat je alles zien.', tout_savoir: 'Jij gaat vrienden maken.', sortie: 'Genoteerd: geen treinen.', tot: 'Ik breng je vroeg naar huis, beloofd.', on_verra: 'Niemand kijkt op de klok.' } as Record<string, string>,
     },
     back: 'Terug',
@@ -873,7 +882,8 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: TODO,
     craft: {
-      title: [{ text: 'JOUW MINIMOA,\n' }, { text: 'EEN MINI-JIJ.', dim: true }],
+      title: TODO,
+      text: TODO,
       speech: (name: string) => `Hoi. Ik ben ${name}.`,
       badge: 'Uniek exemplaar',
       nameLabel: 'Zijn roepnaam',
@@ -881,7 +891,7 @@ export const onboarding = messages({
       random: 'Willekeurig 🎲',
       randomLabel: 'Kies een willekeurige naam',
       randomNames: ['Pistache', 'Mochi', 'Beschuitje', 'Krabbel', 'Nougat', 'Spikkel', 'Cashew', 'Frisbee', 'Bubbel', 'Zigzag', 'Praline', 'Tofu'],
-      cta: 'Dat is hem',
+      cta: TODO,
     },
     vision: {
       note: 'Antwoord voor jezelf, niet om goed over te komen.',
@@ -927,7 +937,7 @@ export const onboarding = messages({
       nameHint: 'Dat zien de mensen aan wie ik je voorstel.',
       /** « Tu parles » (D7, §9.14 : un drapeau d’Apple par langue). */
       speaks: 'Je spreekt',
-      speaksNote: 'Zodat iedereen aan tafel elkaar verstaat. Nooit zichtbaar.',
+      speaksNote: TODO,
       languages: { fr: '🇫🇷 Frans', en: '🇬🇧 Engels', es: '🇪🇸 Spaans', it: '🇮🇹 Italiaans', de: '🇩🇪 Duits', pt: '🇵🇹 Portugees', nl: '🇳🇱 Nederlands' },
       inviteToggle: 'Heb je een code?',
       inviteLabel: 'Uitnodigings- of makerscode',

@@ -4,6 +4,7 @@
  * les titres des unités et la personne du jour viennent du serveur : rien de tout ça n'est ici.
  */
 
+import { TODO } from '@blowy/content';
 import { messages, plural } from './runtime';
 
 const days = (n: number) => plural(n, { one: 'jour', other: 'jours' });
@@ -132,6 +133,9 @@ export const chemin = messages({
         refuseNote:
           'Si tu refuses : choisis ta ville à la main depuis l’accueil, ça marche aussi. Modifiable dans Moi.',
         cta: 'Continuer',
+        /** W-A6 : le titre et la phrase de l'écran avant la demande du téléphone. */
+        title: (pet: string): string => `${pet.toUpperCase()} CHERCHE PRÈS DE CHEZ TOI`,
+        text: 'Ta position sert à trouver des personnes dans un rayon de 10 km. Elle n’est jamais exacte, jamais en temps réel, et un mode discret te retire de la carte.',
       },
     },
   },
@@ -253,6 +257,8 @@ export const chemin = messages({
         refuseNote:
           'If you say no: pick your city by hand from the home screen, it works too. You can change it in Me.',
         cta: 'Continue',
+        title: TODO,
+        text: TODO,
       },
     },
   },
@@ -373,6 +379,8 @@ export const chemin = messages({
         refuseNote:
           'Si dices que no: elige tu ciudad a mano desde el inicio, funciona igual. Puedes cambiarlo en Yo.',
         cta: 'Continuar',
+        title: TODO,
+        text: TODO,
       },
     },
   },
@@ -495,6 +503,8 @@ export const chemin = messages({
         refuseNote:
           'Se você recusar: escolha sua cidade à mão no início, funciona do mesmo jeito. Dá para mudar em Eu.',
         cta: 'Continuar',
+        title: TODO,
+        text: TODO,
       },
     },
   },
@@ -616,6 +626,8 @@ export const chemin = messages({
         refuseNote:
           'Zeg je nee: kies je stad met de hand vanaf het startscherm, dat werkt net zo goed. Aan te passen bij Ik.',
         cta: 'Doorgaan',
+        title: TODO,
+        text: TODO,
       },
     },
   },

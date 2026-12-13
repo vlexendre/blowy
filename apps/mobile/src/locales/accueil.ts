@@ -3,6 +3,7 @@
  * d'avant-demande des notifications, montré une fois depuis l'accueil.
  */
 
+import { TODO } from '@blowy/content';
 import { messages, plural } from './runtime';
 
 export const accueil = messages({
@@ -57,6 +58,9 @@ export const accueil = messages({
       cta: 'Continuer',
       refuseNote: 'Sinon, les nouvelles t’attendront dans l’app.',
       denied: 'D’accord. Tu pourras les activer plus tard dans Moi › Réglages › Notifications.',
+      /** W-A7 : le minimoa surpris dans son halo, le titre et la phrase. */
+      title: 'IL TE DIT QUAND IL A QUELQU’UN',
+      text: 'Une présentation, un bonjour accepté, un message. Trois alertes par jour au plus, hors messages.',
     },
   },
   en: {
@@ -98,6 +102,8 @@ export const accueil = messages({
       cta: 'Continue',
       refuseNote: 'If not, news will wait for you in the app.',
       denied: 'Okay. You can turn them on later in Me › Settings › Notifications.',
+      title: TODO,
+      text: TODO,
     },
   },
   es: {
@@ -139,6 +145,8 @@ export const accueil = messages({
       cta: 'Continuar',
       refuseNote: 'Si no, las novedades te esperarán en la app.',
       denied: 'Vale. Podrás activarlas más tarde en Yo › Ajustes › Notificaciones.',
+      title: TODO,
+      text: TODO,
     },
   },
   pt: {
@@ -180,6 +188,8 @@ export const accueil = messages({
       cta: 'Continuar',
       refuseNote: 'Se não, as novidades vão te esperar no app.',
       denied: 'Tudo bem. Você pode ativar depois em Eu › Ajustes › Notificações.',
+      title: TODO,
+      text: TODO,
     },
   },
   nl: {
@@ -221,6 +231,8 @@ export const accueil = messages({
       cta: 'Doorgaan',
       refuseNote: 'Zo niet, dan wacht het nieuws op je in de app.',
       denied: 'Oké. Je kunt ze later aanzetten in Ik › Instellingen › Meldingen.',
+      title: TODO,
+      text: TODO,
     },
   },
 });

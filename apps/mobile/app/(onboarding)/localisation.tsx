@@ -1,12 +1,11 @@
 /**
- * Le quartier (V6-GLocalisation), après la date de naissance et avant la connexion : on ne montre personne sans l'âge
+ * Le quartier (W-A6 : le repère de verre dans le halo, « Nino cherche près de chez toi »), après la date de naissance et avant la connexion : on ne montre personne sans l'âge
  * ni le coin (Ton chemin, V1). D'abord l'explication (ta zone, pas ton adresse ; jamais ta position exacte), puis un
  * seul « Continuer » qui ouvre la demande du téléphone (règle d'Apple : pas de « plus tard » avant la demande). Refusée
  * ou indisponible : on continue quand même, la ville se choisit à la main depuis l'accueil. Rien n'est envoyé ici : la
  * position du moment est relevée à la création du compte (`useOnboard`), seulement si l'accord est donné.
  */
-import type { Species } from '@blowy/domain';
-import { FeatureRow, OnboardingTemplate, Text, ZonePreview } from '@blowy/ui';
+import { OnboardingTemplate, PrimerHero, Text } from '@blowy/ui';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Platform } from 'react-native';
@@ -17,11 +16,8 @@ import { progressAt, readPosition, useDraft, useDraftGate, useStep } from '@/fea
 import { goBack } from '@/features/session';
 import { chemin } from '@/locales/chemin';
 import { common } from '@/locales/common';
-import { carte } from '@/locales/rencontres';
-import { formatNumber } from '@/locales/runtime';
 
 const t = chemin.onboarding.location;
-const OTHERS: readonly Species[] = ['suzie', 'gaston', 'pia'];
 
 export default function Localisation() {
   const gate = useDraftGate();
@@ -56,7 +52,6 @@ function LocalisationStep() {
         {...progressAt('localisation')}
         onBack={() => goBack('/(onboarding)/naissance')}
         backLabel={common.back}
-        host={{ species, line: t.question, highlight: t.highlight, seed: petName, name: petName }}
         gap={14}
         primaryLabel={t.cta}
         onPrimary={() => void next()}
@@ -67,9 +62,7 @@ function LocalisationStep() {
           </Text>
         }
       >
-        <ZonePreview species={species} others={OTHERS.filter((x) => x !== species)} radiusLabel={carte.zoneHome(formatNumber(1.5, { maximumFractionDigits: 1 }))} accessibilityLabel={t.zoneText(petName)} />
-        <FeatureRow icon="coeurs" title={t.zoneTitle} text={t.zoneText(petName)} />
-        <FeatureRow icon="gel" title={t.exactTitle} text={t.exactText} />
+        <PrimerHero species={species} objet="repere" title={t.title(petName)} text={t.text} />
       </OnboardingTemplate>
     </ScreenMotion>
   );

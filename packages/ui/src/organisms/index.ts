@@ -141,3 +141,4 @@ export { HabitCard, type HabitCardProps } from './HabitCard';
 export { GroupRow, type GroupRowProps } from './GroupRow';
 export { GroupInviteRow, type GroupInviteRowProps } from './GroupInviteRow';
 export { TogetherCard, type TogetherCardProps } from './TogetherCard';
+export { PrimerHero, type PrimerHeroProps } from './PrimerHero';

@@ -102,6 +102,7 @@ function QuestionsStep() {
           onSelect={pick}
           pet={{ species }}
           reaction={selected ? (t.reactions[selected] ?? null) : null}
+          note={t.note}
         />
       </OnboardingTemplate>
     </ScreenMotion>

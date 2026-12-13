@@ -193,10 +193,10 @@ export function SpeciesPicker({ value, onChange, species = SPECIES, names, speec
   return (
     <View>
       <View style={[styles.stage, { height: g.stage }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-        {prev ? <Halo color={craft[prev].halo} cy={0.48} /> : null}
+        {prev ? <Halo color={craft[prev].halo} cy={0.5} strength={0.6} /> : null}
         {/* Un héros par écran : la nuit et le halo du minimoa choisi, qui se lève en fondu. */}
         <Animated.View style={[StyleSheet.absoluteFill, bgIn]}>
-          <Halo color={look.halo} cy={0.48} />
+          <Halo color={look.halo} cy={0.5} strength={0.6} />
         </Animated.View>
         {/* Un calque par espèce, toujours monté (aucune image à charger au moment du saut) : le choisi saute, l'ancien rentre. */}
         {species.map((sp) => {
@@ -209,10 +209,8 @@ export function SpeciesPicker({ value, onChange, species = SPECIES, names, speec
                     species={sp}
                     mood={pose}
                     size={g.pet}
-                    rotate={4}
                     animation={role === 'hero' ? 'breathe' : 'none'}
                     accessibilityLabel={role === 'hero' ? names[sp] : undefined}
-                    style={shadow.soft}
                   />
                 </Animated.View>
               </Animated.View>
