@@ -17,4 +17,6 @@ export const APPLE_NOTIFICATION_RELAY = Symbol('APPLE_NOTIFICATION_RELAY');
 export const COMPATIBLE_NEARBY = Symbol('COMPATIBLE_NEARBY');
 export interface CompatibleNearby {
   count(userId: string): Promise<number>;
+  /** Compatibles au-delà du rayon gratuit, jusqu'au rayon de Minimoa+ (W-B8 : « N minimoas compatibles entre 10 et 20 km »). */
+  farther?(userId: string): Promise<number>;
 }

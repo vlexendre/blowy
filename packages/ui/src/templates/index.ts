@@ -6,7 +6,7 @@ export { SheetHandle, SheetTemplate, type SheetTemplateProps, useSheet } from '.
 export { HomeTemplate, type HomeTemplateProps } from './HomeTemplate';
 export { TabTemplate, type TabTemplateProps } from './TabTemplate';
 export { WelcomeTemplate, type WelcomeTemplateProps } from './WelcomeTemplate';
-export { PlusPlansTemplate, type PlusPlansTemplateProps, type PlusPlansPerk } from './PlusPlansTemplate';
+export { PlusPlansTemplate, type PlusPlansTemplateProps, type PlusPlansPerk, type PlusPlanCard, type PlusTimelineStep } from './PlusPlansTemplate';
 export { StageTemplate, type StageTemplateProps } from './StageTemplate';
 export { UpdateTemplate, type UpdateTemplateProps } from './UpdateTemplate';
 export { type MapFrame, MapTemplate, type MapTemplateProps } from './MapTemplate';

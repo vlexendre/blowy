@@ -25,6 +25,8 @@ export interface PromiseTemplateProps {
   titleLeading?: number;
   text?: string;
   textTop: number;
+  /** Petite ligne sous la phrase (W-B9 : « Gratuit jusqu’au … »). */
+  note?: string | null;
   /** Espace entre le titre et la phrase (12 ; 10 pour l'objet gagné). */
   gap?: number;
   /** Les boutons du bas. */
@@ -41,10 +43,10 @@ export interface PromiseTemplateProps {
 }
 
 /**
- * Écran de promesse des maquettes (W-A6, W-A7, W-B4, W-C2, W-D6) : un halo, le héros, le titre en capitales centré,
+ * Écran de promesse des maquettes (W-A6, W-A7, W-B4, W-B9, W-C2, W-D6) : un halo, le héros, le titre en capitales centré,
  * une phrase lavande, les boutons du bas.
  */
-export function PromiseTemplate({ onBack, backLabel, glow, hero, heroTop, kicker, title, titleSize = 34, titleLeading, text, textTop, gap = 12, actions, actionsBottom = 34, actionsRow, below, onTextPress, textHint }: PromiseTemplateProps) {
+export function PromiseTemplate({ onBack, backLabel, glow, hero, heroTop, kicker, title, titleSize = 34, titleLeading, text, textTop, note, gap = 12, actions, actionsBottom = 34, actionsRow, below, onTextPress, textHint }: PromiseTemplateProps) {
   return (
     <Canvas>
       {glow ? <Glow color={glow.color} size={glow.size} top={glow.top} opacity={glow.opacity} /> : null}
@@ -71,6 +73,11 @@ export function PromiseTemplate({ onBack, backLabel, glow, hero, heroTop, kicker
           ) : text ? (
             <Typo size={16} leading={kicker ? 1.25 : 1.45} color={kit.texte2} center>
               {text}
+            </Typo>
+          ) : null}
+          {note ? (
+            <Typo size={13} leading={1.4} color={kit.texte2} center>
+              {note}
             </Typo>
           ) : null}
         </Appear>

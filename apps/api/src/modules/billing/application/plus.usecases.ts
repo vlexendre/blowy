@@ -130,13 +130,15 @@ export class GetPaywall {
     const plusText = plusTextIn(locale);
     const plusPerkText = plusPerkTextIn(locale);
     const euros = (amountMinor: number, keepCents = false): string => formatPrice(locale, amountMinor, 'EUR', null, { keepCents });
-    const [record, trialUsed, compatible] = await Promise.all([
+    const unavailable = (err: unknown): number => {
+      this.logger.warn(`compteur de personnes compatibles indisponible : ${err instanceof Error ? err.message : 'erreur'}`);
+      return 0;
+    };
+    const [record, trialUsed, compatible, farther] = await Promise.all([
       this.subscriptions.latestForUser(userId),
       this.subscriptions.trialUsedBy(userId),
-      this.nearby.count(userId).catch((err: unknown) => {
-        this.logger.warn(`compteur de personnes compatibles indisponible : ${err instanceof Error ? err.message : 'erreur'}`);
-        return 0;
-      }),
+      this.nearby.count(userId).catch(unavailable),
+      this.nearby.farther ? this.nearby.farther(userId).catch(unavailable) : Promise.resolve(0),
     ]);
     const products = this.env.facturationAdmin.plusProducts;
     const web = this.env.webUrl;
@@ -182,7 +184,7 @@ export class GetPaywall {
         : hasPlans(this.env.appVersions)
           ? { plansPerks: PLANS_PLUS_PERKS.map((key) => ({ key, label: key === 'premium_items' ? plusPerkText.premium_items : plansText.in(locale).perks[key] })) }
           : {}),
-      teaser: { compatibleNearby: count, label: count > 0 ? plusText.teaser(count) : null },
+      teaser: { compatibleNearby: count, label: count > 0 ? plusText.teaser(count) : null, fartherCompatible: Math.max(0, Math.floor(farther)) },
       renewalNotice: plusText.renewalNotice,
       // Pages du site dans la langue de la requête (le français, qui fait foi, est à la racine).
       legal: { termsUrl: legal('conditions'), privacyUrl: legal('confidentialite'), plusTermsUrl: legal('abonnement') },
