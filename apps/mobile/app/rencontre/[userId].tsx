@@ -32,7 +32,6 @@ import {
 } from '@/features/encounters';
 import { ConfirmSheet, errorText, ReportSheet } from '@/features/links';
 import { usePet } from '@/features/pet';
-import { useMe } from '@/features/me';
 import { useBlock } from '@/features/safety';
 import { chats as chatsText, options as optionsText } from '@/locales/chats';
 import { rencontre as t, rencontres as listText } from '@/locales/rencontres';
@@ -45,7 +44,6 @@ export default function RencontreScreen() {
   const router = useRouter();
   const encounter = useEncounter(userId);
   const pet = usePet();
-  const me = useMe();
   const wave = useWave();
   const accept = useAcceptEncounter();
   const decline = useDeclineEncounter();

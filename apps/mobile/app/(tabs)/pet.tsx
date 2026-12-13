@@ -49,7 +49,6 @@ import { accueil as t } from '@/locales/accueil';
 import { autour } from '@/locales/autour';
 import { common } from '@/locales/common';
 import { careLabel } from '@/locales/content';
-import { plural } from '@/locales/runtime';
 
 /** Le besoin que comble chaque geste (le gain « + 10 » de W-Soin). */
 const NEED_OF: Record<CareAction, keyof Needs> = { feed: 'hunger', play: 'mood', nap: 'energy', cuddle: 'mood' };

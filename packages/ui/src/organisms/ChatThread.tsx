@@ -256,9 +256,10 @@ const ThreadRow = memo(
     const reportable = m.author === 'other' && m.kind !== 'event' && !!onMessageLongPress;
     const props: MessageBubbleProps = {
       message: m,
-      name,
+      // W-C5 : dans un lien à deux, ni prénom ni avatar au-dessus des bulles ; un groupe (`whoIs`) les garde.
+      name: whoIs ? name : undefined,
       pet,
-      person: isOtherSide ? sender : undefined,
+      person: isOtherSide && (whoIs || m.author !== 'other') ? sender : undefined,
       // Groupe : chaque membre se reconnaît à son minimoa (pas le disque dégradé du visage caché d'un lien).
       hiddenFace: m.author === 'other' && sender.face === 'hidden' && !who,
       continued: item.continued,

@@ -23,3 +23,4 @@ export { MeNightTemplate, type MeNightTemplateProps } from './MeNightTemplate';
 export { AROUND_RADIUS, type AroundPerson, AroundTemplate, type AroundTemplateProps } from './AroundTemplate';
 export { PresentTemplate, type PresentTemplateProps } from './PresentTemplate';
 export { HelloSentTemplate, type HelloSentTemplateProps } from './HelloSentTemplate';
+export { LinkNightTemplate, type LinkNightTemplateProps } from './LinkNightTemplate';

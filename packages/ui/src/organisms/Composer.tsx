@@ -1,3 +1,4 @@
+import { kit } from '@blowy/tokens';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -29,13 +30,13 @@ export interface ComposerProps {
   autoFocus?: boolean;
 }
 
-/** Avion en papier de la maquette (19 pt). */
+/** Flèche vers le haut de W-C5 (22 pt). */
 function SendGlyph() {
   return (
-  <Svg width={19} height={19} viewBox="0 0 24 24">
-    <Path d="M4 12l16-8-6 16-2-7z" fill={color.dark} />
-  </Svg>
-);
+    <Svg width={22} height={22} viewBox="0 0 22 22" fill="none" stroke={color.dark} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M11 18V4M5 10l6-6 6 6" />
+    </Svg>
+  );
 }
 
 /** Barre de saisie du chat : +, champ pilule, envoyer (plus de suggestions ni de bascules au-dessus du champ). */
@@ -90,7 +91,7 @@ export function Composer({
           />
         </View>
         {/* Maquette : bouton jaune plein même champ vide ; l'envoi d'un champ vide est ignoré. */}
-        <IconButton icon={<Plane ready={canSend} sending={!!sending} launch={launch} />} label={sendLabel ?? uiStrings.send} variant="accent" onPress={canSend ? send : undefined} disabled={sending} />
+        <IconButton icon={<Plane ready={canSend} sending={!!sending} launch={launch} />} label={sendLabel ?? uiStrings.send} variant="accent" size={56} onPress={canSend ? send : undefined} disabled={sending} />
       </View>
     </View>
   );
@@ -163,8 +164,9 @@ function Plane({ ready, sending, launch }: { ready: boolean; sending: boolean; l
 
 const styles = themed(() => ({
   // Maquette : padding 6 12 26 ; le gabarit pose déjà 12 au-dessus et la zone de sécurité en dessous.
-  wrap: { paddingHorizontal: space.md, gap: space.sm },
+  wrap: { paddingHorizontal: 16, gap: space.sm },
   disabled: { minHeight: size.button.lg, justifyContent: 'center', marginHorizontal: space.md, borderRadius: radius.pill, backgroundColor: veil.line },
-  field: { flex: 1, minHeight: 46, borderRadius: 23, backgroundColor: veil.line, borderWidth: 1, borderColor: veil.track, paddingLeft: space.lg, paddingRight: space.xs },
-  input: { flex: 1, minWidth: 0, color: color.white, fontSize: 15, lineHeight: 20, maxHeight: 120, paddingTop: 12, paddingBottom: 12 },
+  // W-C5 : champ de 56 pt, rayon 32, filet 0,18, texte de 16.
+  field: { flex: 1, minHeight: 56, borderRadius: 32, backgroundColor: kit.carte, borderWidth: 1, borderColor: kit.filetChamp, paddingLeft: 18, paddingRight: space.xs },
+  input: { flex: 1, minWidth: 0, color: color.white, fontSize: 16, lineHeight: 21, maxHeight: 120, paddingTop: 16, paddingBottom: 16 },
 }));

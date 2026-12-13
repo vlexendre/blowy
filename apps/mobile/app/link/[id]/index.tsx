@@ -1,34 +1,20 @@
-import { levelLabel } from '@/locales/content';
 import type { Link } from '@blowy/contract';
-import { LEVEL_KEYS } from '@blowy/domain';
 import {
-  Avatar,
   Banner,
   ChatThread,
   Composer,
-  CountTitle,
   EmptyState,
   FeatureRow,
   Glyph,
   Header,
+  LinkNightTemplate,
   LinkTemplate,
-  LevelLadder,
-  LinkHero,
-  ShareCard,
-  LinkTodayHero,
-  LinkMoodCard,
-  MemoryGrid,
-  MinimoaSwitch,
-  PetImage,
   Pressable,
   ScreenTemplate,
   SleepPanel,
   SheetTemplate,
   Skeleton,
-  Stack,
-  Stagger,
   Text,
-  TodoRow,
   Button,
   type MessageLook,
   color,
@@ -37,18 +23,15 @@ import type { Message } from '@blowy/contract';
 import { ApiError } from '@blowy/api-client';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { memo, useCallback, useEffect, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { inviteUrl, ScreenMotion } from '@/core';
+import { ScreenMotion } from '@/core';
 import { useDraft, useRefusal } from '@/features/chat';
-import { displayUrl, useMe, useStoryShare } from '@/features/me';
+import { useMe, useStoryShare } from '@/features/me';
 import { confirmAction } from '@/features/session';
 import {
   chatDayLabel,
-  chronological,
   errorText,
-  linkDayState,
-  shortDay,
   useArchiveLink,
   useLevelUps,
   useLink,
@@ -60,18 +43,17 @@ import {
   useUpdateLinkMinimoas,
   useWake,
 } from '@/features/links';
-import { croissance } from '@/locales/croissance';
+import { accueil } from '@/locales/accueil';
+import { rencontre } from '@/locales/rencontres';
 import { formatDate } from '@/locales/runtime';
 import {
   chat as chatText,
-  levels as levelsText,
   link as t,
   memories as memText,
   minimoas as minimoaText,
   options as optionsText,
   sleep as sleepText,
   today as todayText,
-  warmth as warmthText,
 } from '@/locales/chats';
 
 /**
@@ -83,10 +65,6 @@ import {
  */
 
 type Tab = 'chat' | 'lien';
-const TABS = [
-  { key: 'chat', label: t.tabs.chat },
-  { key: 'lien', label: t.tabs.lien },
-] as const;
 const tabOf = (v: unknown): Tab | null =>
   v === 'chat' ? 'chat' : v === 'lien' || v === 'today' || v === 'memories' ? 'lien' : null;
 
@@ -95,6 +73,8 @@ export default function LinkScreen() {
   const id = params.id;
   const router = useRouter();
   const link = useLink(id);
+  // « Le lien » (W-C6) : la date de la rencontre et le nombre de messages.
+  const memories = useMemories(id);
   const [tab, setTab] = useState<Tab | null>(tabOf(params.tab));
   // Un lien profond (`?tab=lien`) vers un écran déjà ouvert change d'onglet.
   useEffect(() => {
@@ -109,10 +89,6 @@ export default function LinkScreen() {
   }, [notice]);
 
   const l = link.data;
-  // Souvenirs : « Partager en story » (la carte est montée hors écran pour la capture).
-  const story = useStoryShare();
-  const me = useMe();
-  const shareUrl = me.data ? inviteUrl(me.data.inviteCode) : '';
   // Les minimoas de ce chat : accord de lecture (demandé une fois la conversation lancée), coupure, explication des rôles.
   const minimoas = useLinkMinimoas(id);
   const updateMinimoas = useUpdateLinkMinimoas(id);
@@ -181,7 +157,6 @@ export default function LinkScreen() {
 
   // Par défaut : le chat (maquettes : une ligne de la liste ouvre V6-Chat) ; un lien endormi s'ouvre sur sa sieste.
   const active: Tab = tab ?? 'chat';
-  const shareStory = () => void story.share(memText.storyMessage(shareUrl), shareUrl);
 
   // Lien endormi : écran plein, sans onglets (ancien V6-Fantome, adouci).
   if (l.warmth === 'endormi' && !awake) {
@@ -211,18 +186,50 @@ export default function LinkScreen() {
       },
     );
 
+  if (active === 'lien') {
+    const met = memories.data?.milestones.find((m) => m.kind === 'met');
+    const msgs = memories.data?.stats.messages;
+    return (
+      <ScreenMotion>
+        <LinkNightTemplate
+          onBack={() => setTab('chat')}
+          backLabel={t.back}
+          onOptions={() => router.push(`/link/${l.id}/options`)}
+          optionsLabel={t.options}
+          me={{ species: l.myPet.species, outfit: l.myPet.outfit, label: l.myPet.name }}
+          them={{ species: l.other.pet.species, outfit: l.other.pet.outfit, label: `${l.other.pet.name} · ${l.other.displayName}` }}
+          title={memText.heroTitle(l.other.displayName)}
+          subtitle={met?.on ? memText.presented(l.myPet.name, formatDate(met.on, { day: 'numeric', month: 'long' })) : memText.presentedNoDate(l.myPet.name)}
+          stats={[
+            { value: String(l.streak), label: memText.statStreak(l.streak) },
+            { value: memText.statLevel(l.level), label: memText.statLevelLabel },
+            // « % même vie » seulement avec son explication ; sinon les messages échangés (vrais chiffres).
+            ...(l.compatibility !== undefined && l.explanation
+              ? [{ value: rencontre.percent(l.compatibility), label: rencontre.sameLifeShort }]
+              : msgs !== undefined
+                ? [{ value: String(msgs), label: memText.statMessages(msgs) }]
+                : []),
+          ]}
+          together={l.explanation ? { label: memText.storyKicker, common: l.explanation.common.map((c) => c.text), explore: l.explanation.explore.text } : null}
+          primaryLabel={todayText.ctaWrite(l.other.displayName)}
+          onPrimary={() => setTab('chat')}
+        />
+      </ScreenMotion>
+    );
+  }
+
   return (
     <ScreenMotion>
       <LinkTemplate
         other={l.other}
         myPet={l.myPet}
-        levelLabel={t.level(l.level)}
-        onLevelPress={() => setTab('lien')}
+        subtitle={l.streak > 0 ? accueil.streak(l.streak) : null}
+        streak={l.streak > 0 ? { label: String(l.streak), accessibilityLabel: accueil.streak(l.streak) } : null}
+        onHeaderPress={() => setTab('lien')}
+        headerHint={memText.openLink}
         onBack={goChats}
         backLabel={t.back}
         levelUp={levelUps}
-        onOptions={() => router.push(`/link/${l.id}/options`)}
-        optionsLabel={t.options}
         notice={
           // Accord venu du réglage par défaut : la question n'est pas posée, mais l'état reste visible, en une ligne.
           active === 'chat' &&
@@ -249,70 +256,21 @@ export default function LinkScreen() {
             />
           ) : undefined
         }
-        tabs={TABS}
-        activeTab={active}
-        onTabChange={setTab}
-        scroll={active !== 'chat'}
-        refreshControl={<Refresh linkId={l.id} />}
-        footerInset={active === 'lien'}
         footer={
-          active === 'chat' ? (
-            <ChatComposer
+          <ChatComposer
               link={l}
               autoFocus={awake}
               send={chat.send}
               notice={notice}
               onNotice={setNotice}
               onRhythm={() => setRolesOpen(true)}
-              rhythm={
-                mm
-                  ? mm.muted
-                    ? chatText.rhythmMuted
-                    : mm.consent.reading
-                      ? chatText.rhythm(mm.maxPerDay)
-                      : chatText.rhythmNoReading(mm.maxPerDay)
-                  : null
-              }
+              // W-C5 : rien au-dessus du champ (le rythme des minimoas et l'accord restent dans les options du lien).
+              rhythm={null}
             />
-          ) : (
-            <Stack gap={4}>
-              <Button label={todayText.ctaWrite(l.other.displayName)} onPress={() => setTab('chat')} />
-              <Button label={memText.share} icon="share" variant="link" loading={story.busy} onPress={shareStory} />
-            </Stack>
-          )
         }
       >
-        {notice && active !== 'chat' ? (
-          <View style={styles.notice}>
-            <NoticeBanner notice={notice} onClose={() => setNotice(null)} />
-          </View>
-        ) : null}
-        {active === 'lien' ? (
-          <SouvenirsBody link={l} />
-        ) : (
-          <ChatBody link={l} chat={chat} onReport={onReport} />
-        )}
+        <ChatBody link={l} chat={chat} onReport={onReport} />
       </LinkTemplate>
-      {active === 'lien' && me.data ? (
-        <ShareCard
-          ref={story.card}
-          brand={croissance.brand}
-          kicker={memText.storyKicker}
-          title={[
-            { text: `${me.data.displayName.toUpperCase()} & ` },
-            { text: l.other.displayName.toUpperCase(), dim: true },
-          ]}
-          big={{
-            value: String(Math.max(l.bestStreak, l.streak)),
-            unit: memText.storyUnit(Math.max(l.bestStreak, l.streak)),
-          }}
-          pet={l.myPet}
-          callout={memText.storyCallout}
-          url={displayUrl(shareUrl)}
-          gradient="coral"
-          offscreen
-        />
-      ) : null}
 
 
       {/* Les rôles des minimoas, une fois, en lisant à son rythme. */}
@@ -375,24 +333,6 @@ export default function LinkScreen() {
   );
 }
 
-/** Tirer pour rafraîchir le lien et ses étapes. */
-function Refresh({ linkId, ...rest }: { linkId: string }) {
-  const link = useLink(linkId);
-  const memories = useMemories(linkId);
-  const [refreshing, setRefreshing] = useState(false);
-  return (
-    <RefreshControl
-      {...rest}
-      refreshing={refreshing}
-      tintColor={color.mute}
-      onRefresh={async () => {
-        setRefreshing(true);
-        await Promise.all([link.refetch(), memories.refetch()]);
-        setRefreshing(false);
-      }}
-    />
-  );
-}
 
 type Notice = { tone: 'success' | 'error' | 'info'; text: string };
 
@@ -409,108 +349,11 @@ function NoticeBanner({ notice, onClose }: { notice: Notice; onClose: () => void
 
 // ── Le lien : la journée, la semaine, le prochain niveau, les étapes ───────────
 // Encre sombre sur jaune, orange et rose ; blanc sur violet (docs/DESIGN.md : jamais de petit texte blanc sur corail).
-const HERO_GRADIENT = {
-  both: 'accent',
-  yourTurn: 'orange',
-  atStake: 'orange',
-  theirTurn: 'rose',
-  fresh: 'violet',
-} as const;
 
-/**
- * Souvenirs (V6-Souvenirs) : l'état du lien en une phrase (ADA-2027 item 27), le lien en bref (meilleure série,
- * messages), puis ses étapes et ses photos d'avant.
- */
-function SouvenirsBody({ link }: { link: Link }) {
-  const memories = useMemories(link.id);
-  const stats = memories.data?.stats;
-  const met = memories.data?.milestones.find((m) => m.kind === 'met');
-  return (
-    <View style={styles.body}>
-      <LinkHero
-        mine={{ species: link.myPet.species, outfit: link.myPet.outfit, name: link.myPet.name }}
-        theirs={{ species: link.other.pet.species, outfit: link.other.pet.outfit, name: link.other.pet.name }}
-        title={memText.heroTitle(link.other.displayName)}
-        subtitle={met?.on ? memText.presented(link.myPet.name, formatDate(met.on, { day: 'numeric', month: 'long' })) : memText.presentedNoDate(link.myPet.name)}
-        stats={[
-          { key: 'streak', value: String(link.streak), count: link.streak, label: memText.statStreak(link.streak) },
-          { key: 'level', value: memText.statLevel(link.level), label: memText.statLevelLabel },
-          ...(stats ? [{ key: 'messages', value: String(stats.messages), count: stats.messages, label: memText.statMessages(stats.messages) }] : []),
-        ]}
-      />
-      {link.warmth ? <LinkMoodCard warmth={link.warmth} text={warmthText[link.warmth]} help={todayText.help} /> : null}
-      {/* Les 7 niveaux du lien (l'ancien écran « niveaux » est fondu ici). */}
-      <LevelLadder level={link.level} labels={LADDER} currentLabel={levelsText.current} animateKey={link.id} />
-      <Milestones link={link} />
-    </View>
-  );
-}
 
 /** Les niveaux, titres seuls. */
-const LADDER = Object.fromEntries(
-  Object.entries(levelLabel).map(([k, v]) => [k, { title: v.title, text: '' }]),
-) as typeof levelLabel;
 
-const MILESTONE_ICON = { met: 'confettis', level: 'etoiles', streak: 'flamme' } as const;
 
-/** Les étapes du lien (rencontre, niveaux passés, paliers de série), puis ses photos d'avant s'il y en a. */
-function Milestones({ link }: { link: Link }) {
-  const memories = useMemories(link.id);
-  if (memories.isPending) {
-    return (
-      <View style={styles.steps}>
-        <Skeleton height={24} width="40%" />
-        <Skeleton height={56} radius="lg" />
-        <Skeleton height={56} radius="lg" />
-      </View>
-    );
-  }
-  if (memories.isError) {
-    return (
-      <Banner
-        tone="error"
-        title={memText.loadError}
-        text={memories.error.message}
-        actionLabel={memText.retry}
-        onAction={() => void memories.refetch()}
-      />
-    );
-  }
-  const { milestones, photos, stats } = memories.data;
-  const title = (m: (typeof milestones)[number]): string =>
-    m.kind === 'met'
-      ? memText.met
-      : m.kind === 'streak'
-        ? memText.streak(m.value)
-        : memText.level(m.value, levelLabel[LEVEL_KEYS[m.value - 1] ?? 'rendezvous'].title);
-  return (
-    <View style={styles.steps}>
-      <CountTitle title={memText.title} count={milestones.length} />
-      <Text size={13} muted>
-        {memText.stats(stats)}
-        {stats.bestStreak > 0 ? ` · ${memText.bestStreak(stats.bestStreak)}` : ''}
-      </Text>
-      {milestones.map((m) => (
-        <FeatureRow
-          key={`${m.kind}:${m.value}`}
-          icon={MILESTONE_ICON[m.kind]}
-          title={title(m)}
-          text={m.on ? shortDay(m.on) : memText.earlier}
-        />
-      ))}
-      {photos.length > 0 ? (
-        <>
-          <CountTitle
-            title={memText.photosTitle}
-            count={photos.length}
-            hint={link.level < 5 ? memText.blurredHint : undefined}
-          />
-          <MemoryGrid days={photos} dayLabel={shortDay} blurred={link.level < 5} animateKey={link.id} />
-        </>
-      ) : null}
-    </View>
-  );
-}
 
 // ── Chat ─────────────────────────────────────────────────────────────────────
 type LinkChat = ReturnType<typeof useLinkChat>;

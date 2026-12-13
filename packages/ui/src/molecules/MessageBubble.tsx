@@ -13,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Avatar } from '../atoms/Avatar';
+import { Figure } from '../atoms/Figure';
 import { Glyph } from '../atoms/Glyph';
 import { Icon } from '../atoms/Icon';
 import { Pressable } from '../atoms/Pressable';
@@ -184,10 +185,11 @@ export const MessageBubble = memo(function MessageBubble({
       ) : null}
       {role === 'guard' ? <Glyph name="lock" size={13} color={color.mute} style={styles.guardLock} /> : null}
       <Text
-        variant={isPet && role !== 'guard' ? 'bodyBold' : 'body'}
-        size={15}
+        variant={isPet && role !== 'guard' ? 'h3' : 'body'}
+        size={isPet && role !== 'guard' ? 15 : 16}
+        exact
         color={isPet ? petInk : mine ? color.dark : color.white}
-        style={styles.bodyText}
+        style={isPet && role !== 'guard' ? styles.petText : styles.bodyText}
       >
         {body ?? ''}
       </Text>
@@ -216,10 +218,11 @@ export const MessageBubble = memo(function MessageBubble({
       entering={fade ? FadeIn : undefined}
       style={[styles.row, mine ? styles.rowMine : null, entrance.row]}
     >
-      {!mine ? (
-        <Animated.View style={[styles.avatarSlot, entrance.avatar]}>
+      {!mine && (isPet || person) ? (
+        <Animated.View style={[styles.avatarSlot, isPet ? styles.petSlot : null, entrance.avatar]}>
           {continued ? null : isPet && pet ? (
-            <Avatar size={AVATAR} pet={pet} hidden bg={avatarBg ?? petTint[pet.species]} />
+            // W-C5 : le minimoa en pied (56 pt), à côté de sa réplique penchée.
+            <Figure species={pet.species} outfit={pet.outfit} w={56} h={72} flat />
           ) : person && hiddenFace ? (
             <LinearGradient
               colors={[color.rose, color.coral]}
@@ -406,14 +409,17 @@ const styles = themed(() => ({
   },
   rowMine: { alignSelf: 'flex-end', flexDirection: 'row-reverse' },
   avatarSlot: { width: AVATAR },
+  petSlot: { width: 56 },
   // `linear-gradient(140deg, #FF8FC6, #8D5CF6)` (le flou de 1,5 px de la maquette est omis).
   hiddenFace: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2 },
   column: { flexShrink: 1, minWidth: 0 },
   who: { marginBottom: 3, marginLeft: space.xs },
-  bubble: { paddingHorizontal: space.md + 1, paddingVertical: space.sm + 1, borderRadius: 20 },
-  bodyText: { lineHeight: 20 },
-  other: { backgroundColor: color.panel, borderBottomLeftRadius: 6, ...shadow.card },
-  mine: { backgroundColor: color.accent, borderBottomRightRadius: 6 },
+  // W-C5 : bulles de 22 pt de rayon, 12 × 16 de marge, texte de 16 (interligne 1,35).
+  bubble: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: 22 },
+  bodyText: { lineHeight: 22 },
+  petText: { lineHeight: 18, textTransform: 'none' },
+  other: { backgroundColor: color.panel },
+  mine: { backgroundColor: color.accent },
   petBubble: {
     backgroundColor: color.card,
     borderWidth: 1,
