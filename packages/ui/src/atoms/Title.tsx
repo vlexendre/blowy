@@ -26,12 +26,12 @@ export interface TitleProps {
   reveal?: number;
 }
 
-/** Chasse des capitales d'Allo ExtraBold (em, mesurée), pour estimer la largeur d'une ligne de titre sans la rendre. */
+/** Chasse des capitales de Bricolage Grotesque ExtraBold (em, mesurée), pour estimer la largeur d'une ligne de titre sans la rendre. */
 const ALLO: Record<string, number> = {
-  A: 0.754, B: 0.656, C: 0.736, D: 0.715, E: 0.607, F: 0.576, G: 0.751, H: 0.735, I: 0.275, J: 0.581, K: 0.724, L: 0.558, M: 0.926,
-  N: 0.752, O: 0.768, P: 0.643, Q: 0.776, R: 0.652, S: 0.646, T: 0.658, U: 0.712, V: 0.752, W: 1.046, X: 0.748, Y: 0.734, Z: 0.666,
-  '.': 0.341, ',': 0.341, '!': 0.347, '?': 0.565, ':': 0.341, '’': 0.319, "'": 0.343, ' ': 0.209, '-': 0.458, '%': 0.968, '+': 0.665,
-  '0': 0.677, '1': 0.429, '2': 0.623, '3': 0.642, '4': 0.674, '5': 0.619, '6': 0.647, '7': 0.574, '8': 0.65, '9': 0.647,
+  A: 0.712, B: 0.692, C: 0.685, D: 0.705, E: 0.632, F: 0.601, G: 0.729, H: 0.73, I: 0.303, J: 0.382, K: 0.697, L: 0.509, M: 0.955,
+  N: 0.79, O: 0.725, P: 0.654, Q: 0.726, R: 0.688, S: 0.658, T: 0.579, U: 0.733, V: 0.682, W: 1.001, X: 0.719, Y: 0.662, Z: 0.576,
+  '.': 0.252, ',': 0.212, '!': 0.303, '?': 0.425, ':': 0.262, '’': 0.219, "'": 0.187, ' ': 0.223, '-': 0.359, '%': 0.992, '+': 0.534,
+  '0': 0.67, '1': 0.36, '2': 0.613, '3': 0.611, '4': 0.638, '5': 0.615, '6': 0.662, '7': 0.517, '8': 0.661, '9': 0.658,
 };
 const glyphEm = (ch: string): number => (ALLO[ch] ?? ALLO[ch.normalize('NFD')[0] ?? ''] ?? 0.7) + displayTracking;
 
@@ -59,7 +59,7 @@ export function countWords(text: TitleContent): number {
   return countRunWords(typeof text === 'string' ? [{ text }] : text);
 }
 
-/** Titre en capitales (Allo ExtraBold), avec sa partie estompée. `size` est une taille de maquette (`displaySize`). */
+/** Titre en capitales (Bricolage Grotesque ExtraBold), avec sa partie estompée. `size` est une taille de maquette (`displaySize`). */
 export function Title({ text, variant = 'h1', size, color, center, numberOfLines, style, accessibilityLabel, reveal }: TitleProps) {
   const contextInk = useInk();
   const mute = useMute();

@@ -53,13 +53,13 @@ export interface BottomTabBarProps<K extends string = string> {
   style?: StyleProp<ViewStyle>;
 }
 
-/** `.ada-onglets` : onglets de 54 (pictogramme + libellé) + 2 × 6 de marge intérieure + 2 × 1 de bordure. */
+/** Pilule de 64 pt : onglets de 50 (pictogramme + libellé) + 2 × 6 de marge intérieure + 2 × 1 de filet. */
 const PAD = 6;
 const GAP = 4;
 const BAR_HEIGHT = ITEM_HEIGHT + 2 * PAD + 2;
 const PEEK = 52;
-/** Marge latérale de la barre. */
-const SIDE = 14;
+/** Marge latérale de la barre (charte : 16). */
+const SIDE = 16;
 
 /** Petite tête qui passe au-dessus de la barre, au-dessus de l'onglet choisi, puis replonge. */
 function TabPeek({
@@ -262,7 +262,7 @@ export function BottomTabBar<K extends string>({
 
 const styles = themed(() => ({
   floating: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  // À 14 des bords (environ 65 pt par onglet à 320 pt, 83 à 390).
+  // À 16 des bords (environ 64 pt par onglet à 320 pt, 82 à 390).
   outer: { paddingHorizontal: SIDE },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   // Onglet actif : pilule complète (décision du fondateur). En verre : une lentille claire cerclée d'un reflet.

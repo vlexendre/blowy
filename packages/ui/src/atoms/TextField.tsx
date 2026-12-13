@@ -25,12 +25,15 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
-/** Champ de saisie sombre arrondi. */
+/** Champ de saisie : une pilule prune (un champ de plusieurs lignes garde un rayon de tuile). */
 export function TextField({ label, hint, error, right, large, inset, hero, style, onFocus, onBlur, editable = true, accessibilityLabel, ref, ...rest }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   // Au focus, la bordure jaune arrive en fondu par-dessus (`FocusRing`) : le champ « s'allume ».
   const border = error ? color.danger : inset ? veil.glass : veil.glassStrong;
   const lit = focused && !error && editable;
+  // Plusieurs lignes : une pilule deviendrait un ovale, le champ prend le rayon d'une tuile.
+  const shape = rest.multiline ? styles.multiline : null;
+  const ring = rest.multiline ? radius.tile : radius.field;
   const input = (
     <TextInput
       ref={ref}
@@ -55,7 +58,7 @@ export function TextField({ label, hint, error, right, large, inset, hero, style
       {error}
     </Text>
   ) : hint ? (
-    <Text variant="small" muted size={inset ? 12 : undefined} style={[styles.hint, inset && styles.insetHint]}>
+    <Text variant="small" muted style={[styles.hint, inset && styles.insetHint]}>
       {hint}
     </Text>
   ) : null;
@@ -79,14 +82,14 @@ export function TextField({ label, hint, error, right, large, inset, hero, style
   if (inset) {
     return (
       <View style={style}>
-        <View style={[styles.inset, { borderColor: border }, !editable && styles.off]}>
+        <View style={[styles.inset, shape, { borderColor: border }, !editable && styles.off]}>
           {label ? (
-            <Text variant="label" muted size={11} style={styles.insetLabel}>
+            <Text variant="label" muted style={styles.insetLabel}>
               {label}
             </Text>
           ) : null}
           {input}
-          <FocusRing on={lit} radius={radius.field} />
+          <FocusRing on={lit} radius={ring} />
         </View>
         {note}
       </View>
@@ -99,10 +102,10 @@ export function TextField({ label, hint, error, right, large, inset, hero, style
           {label}
         </Text>
       ) : null}
-      <View style={[styles.box, layout.row, { borderColor: border }, !editable && styles.off]}>
+      <View style={[styles.box, layout.row, shape, { borderColor: border }, !editable && styles.off]}>
         {input}
         {right ? <View style={styles.right}>{right}</View> : null}
-        <FocusRing on={lit} radius={radius.field} />
+        <FocusRing on={lit} radius={ring} />
       </View>
       {note}
     </View>
@@ -125,8 +128,9 @@ const styles = themed(() => ({
   label: { fontSize: 13, lineHeight: 16, letterSpacing: 1, marginHorizontal: space.xs, marginBottom: space.xs + 2 },
   hint: { marginHorizontal: space.xs + 2, marginTop: space.sm },
   right: { alignSelf: 'center' },
-  inset: { borderRadius: radius.field, borderWidth: size.border, backgroundColor: color.card, paddingVertical: 9, paddingHorizontal: space.lg, gap: 1 },
-  insetLabel: { lineHeight: 14, letterSpacing: 1.1 },
+  inset: { borderRadius: radius.field, borderWidth: size.border, backgroundColor: color.card, paddingVertical: 9, paddingHorizontal: space.xl - 2, gap: 1 },
+  multiline: { borderRadius: radius.tile },
+  insetLabel: { lineHeight: 16, letterSpacing: 1.1 },
   insetInput: { ...type.bodyBold, fontSize: 17, lineHeight: 22 },
   insetHint: { marginTop: 10, lineHeight: 16 },
   insetPad: { paddingVertical: 0, minHeight: 23 },

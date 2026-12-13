@@ -1,8 +1,8 @@
 import { createContext, useContext } from 'react';
 
 /**
- * Rayon d'un bouton posé dans une carte (§9.15, arrondis concentriques) : `inner(rayon de la carte, marge)`. Hors
- * carte : `null`, le bouton garde son rayon de 14.
+ * Rayon intérieur d'une carte (arrondis concentriques) : `inner(rayon de la carte, marge)`, `null` hors carte. Depuis
+ * « la nuit qui brille », les boutons restent des pilules et ne le lisent plus.
  */
 export const InsetRadius = createContext<number | null>(null);
 
