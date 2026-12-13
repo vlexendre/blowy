@@ -12,66 +12,61 @@ import { alpha, color, space } from '../theme';
 export interface FilmTemplateProps {
   /** L'horloge unique du film (ms écoulées) : tous les éléments s'y calent. */
   clock: SharedValue<number>;
-  /** Sortie du film (1 → 0) : le film s'efface et laisse voir l'écran d'en dessous (fondu enchaîné). */
+  /** Présence du film (1 → 0 : il s'efface d'un coup, « Passer »). */
   presence: SharedValue<number>;
-  /** Fondu de fin, sur l'horloge (ms) : la dernière image se fond dans l'écran d'en dessous. */
-  fadeOut: { from: number; to: number };
+  /** Le fond de nuit du film s'efface sur cet intervalle (ms) : l'écran d'en dessous apparaît à travers. */
+  reveal: { from: number; to: number };
+  /** « Passer » s'efface sur cet intervalle (ms) : la dernière image n'a plus que l'écran d'en dessous. */
+  skipFade: { from: number; to: number };
+  /** Faux : les touchers passent à l'écran d'en dessous (fin du film). */
+  interactive: boolean;
   /** Ce que dit VoiceOver du film, en une phrase. */
   label: string;
   /** Libellé du bouton « Passer », visible dès la première image. */
   skipLabel: string;
   onSkip: () => void;
-  /** Bas de l'écran (le bouton de fin), au-dessus de la zone sûre. */
-  footer?: ReactNode;
-  /** Espace laissé sous le bas d'écran (pt) : le bouton de fin se pose où sera celui de l'écran d'en dessous. */
-  footerBelow?: number;
-  /** Les éléments du film (aplats, mots, halos, minimoas), placés par l'horloge. */
+  /** La toile du film, placée par l'horloge. */
   children: ReactNode;
 }
 
 /**
- * Scène plein écran d'un film d'ouverture : la nuit, les éléments du film calés sur une horloge unique, « Passer »
- * en haut à droite (44 pt au moins), un bas d'écran pour le bouton de fin. Pour VoiceOver, le film est une seule
- * image décrite par une phrase, suivie de « Passer » ; rien de l'écran d'en dessous n'est atteignable.
+ * Scène plein écran d'un film d'ouverture, posée par-dessus un écran : la nuit, la toile du film calée sur une horloge
+ * unique, « Passer » en haut à droite (44 pt au moins). À la fin, le fond s'efface et laisse voir l'écran d'en dessous,
+ * que le film a composé : retirer le film ne change rien à l'image. Pour VoiceOver, le film est une seule image
+ * décrite par une phrase, suivie de « Passer ».
  */
-export function FilmTemplate({ clock, presence, fadeOut, label, skipLabel, onSkip, footer, footerBelow = 0, children }: FilmTemplateProps) {
+export function FilmTemplate({ clock, presence, reveal, skipFade, interactive, label, skipLabel, onSkip, children }: FilmTemplateProps) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const style = useAnimatedStyle(() => ({
-    opacity: Math.min(presence.value, 1 - clamp01((clock.value - fadeOut.from) / Math.max(1, fadeOut.to - fadeOut.from))),
-  }));
+  const root = useAnimatedStyle(() => ({ opacity: presence.value }));
+  const night = useAnimatedStyle(() => ({ opacity: 1 - clamp01((clock.value - reveal.from) / Math.max(1, reveal.to - reveal.from)) }));
+  const skip = useAnimatedStyle(() => ({ opacity: 1 - clamp01((clock.value - skipFade.from) / Math.max(1, skipFade.to - skipFade.from)) }));
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, styles.root, style]} accessibilityViewIsModal>
+    <Animated.View testID="film" style={[StyleSheet.absoluteFill, styles.root, root]} pointerEvents={interactive ? 'auto' : 'none'} accessibilityViewIsModal={interactive}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.night, night]} pointerEvents="none" />
       <FilmProvider clock={clock} width={width} height={height}>
-        <View
-          style={StyleSheet.absoluteFill}
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel={label}
-          importantForAccessibility="yes"
-        >
-          <View style={styles.stage} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
+        <View style={StyleSheet.absoluteFill} accessible={interactive} accessibilityRole="image" accessibilityLabel={label} pointerEvents="none">
+          <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             {children}
           </View>
         </View>
-        {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.lg) + space.sm + footerBelow }]}>{footer}</View> : null}
-        <Pressable onPress={onSkip} accessibilityRole="button" accessibilityLabel={skipLabel} style={[styles.skip, { top: insets.top + space.sm }]}>
+      </FilmProvider>
+      <Animated.View style={[styles.skipBox, { top: insets.top + space.sm }, skip]} pointerEvents={interactive ? 'box-none' : 'none'} accessibilityElementsHidden={!interactive}>
+        <Pressable onPress={onSkip} accessibilityRole="button" accessibilityLabel={skipLabel} style={styles.skip}>
           <Text size={15} color={color.white} variant="bodyBold">
             {skipLabel}
           </Text>
         </Pressable>
-      </FilmProvider>
+      </Animated.View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { backgroundColor: color.night, zIndex: 100 },
-  stage: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden' },
-  footer: { position: 'absolute', left: space.lg, right: space.lg, bottom: 0 },
+  root: { zIndex: 100 },
+  night: { backgroundColor: color.night },
+  skipBox: { position: 'absolute', right: space.md },
   skip: {
-    position: 'absolute',
-    right: space.md,
     minHeight: 44,
     minWidth: 44,
     paddingHorizontal: space.md,

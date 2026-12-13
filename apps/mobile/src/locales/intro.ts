@@ -1,7 +1,8 @@
 /**
  * Film d'ouverture (premier lancement, avant la bienvenue) : les mots du film, dans l'ordre de la partition
  * (`features/intro/partition.ts`). Titres en capitales écrits en capitales ; un titre sur plusieurs lignes est un
- * tableau (une ligne par élément, la plus longue fixe le corps). « Nino » est le personnage de la marque.
+ * tableau (une ligne par élément). « Nino » est le personnage de la marque. Le titre de fin est celui de la bienvenue
+ * (`onboarding.welcome.title`) : le film se termine sur le vrai écran.
  */
 import { messages } from './runtime';
 
@@ -19,7 +20,6 @@ export const intro = messages({
     meet: 'VOICI NINO.',
     learns: 'Il apprend ce que tu veux de la vie.',
     introduces: 'Il te présente ceux qui veulent la même.',
-    matchmaker: ['TON', 'ENTREMETTEUR', 'SOCIAL'],
   },
   en: {
     label: 'Minimoa opening film. Nino, your social matchmaker, introduces you to people who want the same life.',
@@ -33,7 +33,6 @@ export const intro = messages({
     meet: 'MEET NINO.',
     learns: 'He learns what you want from life.',
     introduces: 'He introduces people who want the same.',
-    matchmaker: ['YOUR', 'SOCIAL', 'MATCHMAKER'],
   },
   es: {
     label: 'Película de apertura de Minimoa. Nino, tu celestino social, te presenta a quienes quieren la misma vida.',
@@ -47,7 +46,6 @@ export const intro = messages({
     meet: 'ESTE ES NINO.',
     learns: 'Aprende lo que quieres de la vida.',
     introduces: 'Te presenta a quienes quieren lo mismo.',
-    matchmaker: ['TU', 'CELESTINO', 'SOCIAL'],
   },
   pt: {
     label: 'Filme de abertura do Minimoa. Nino, seu cupido social, te apresenta quem quer a mesma vida.',
@@ -61,7 +59,6 @@ export const intro = messages({
     meet: 'ESTE É O NINO.',
     learns: 'Ele aprende o que você quer da vida.',
     introduces: 'Ele te apresenta quem quer o mesmo.',
-    matchmaker: ['SEU', 'CUPIDO', 'SOCIAL'],
   },
   nl: {
     label: 'Openingsfilm van Minimoa. Nino, jouw sociale koppelaar, stelt je voor aan mensen die hetzelfde leven willen.',
@@ -75,6 +72,5 @@ export const intro = messages({
     meet: 'DIT IS NINO.',
     learns: 'Hij leert wat jij van het leven wilt.',
     introduces: 'Hij stelt je voor aan wie hetzelfde wil.',
-    matchmaker: ['JOUW', 'SOCIALE', 'KOPPELAAR'],
   },
 });

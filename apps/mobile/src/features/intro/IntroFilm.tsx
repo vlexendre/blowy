@@ -1,81 +1,130 @@
 /**
- * Le film d'ouverture assemblé : chaque élément de la partition devient un composant du kit (`@blowy/ui`, film),
- * dans l'ordre de la partition (les derniers par-dessus), tous calés sur l'horloge `clock`.
+ * Le film d'ouverture assemblé : chaque élément de la partition devient un composant Skia du kit
+ * (`@blowy/ui/film-skia`), dans l'ordre de la partition (les derniers par-dessus), tous calés sur l'horloge du
+ * `FilmTemplate`. Module chargé seulement quand le film joue, une fois Skia prêt (sur le web : CanvasKit).
  */
-import { Button, FilmFlood, FilmGlow, FilmLines, FilmPet, FilmRise, FilmSlam, FilmTemplate, FilmText, FilmTicker } from '@blowy/ui';
-import { space, themes } from '@blowy/tokens';
-import type { SharedValue } from 'react-native-reanimated';
+import { Skia } from '@shopify/react-native-skia';
+import { filmFont } from '@blowy/tokens';
+import {
+  type FilmFaces,
+  type FilmImages,
+  FilmStage,
+  SkBands,
+  SkFall,
+  SkFlood,
+  SkGlow,
+  SkGrain,
+  SkGrowWord,
+  SkOrbit,
+  SkOutline,
+  SkPet,
+  SkRipples,
+  SkShock,
+  SkSoft,
+  SkTicker,
+  SkWindow,
+} from '@blowy/ui/film-skia';
+import { Asset } from 'expo-asset';
 
 import { intro } from '@/locales/intro';
-import { onboarding } from '@/locales/onboarding';
 
-import { BUTTON_AT, CUES, FADE_OUT, type IntroCue } from './partition';
+import { CUES, type IntroCue, PET_POSES_USED, poseKey } from './partition';
 import { introPoseImage } from './preload';
 
-const white = themes.dark.encre;
-/**
- * Sous le bouton de la bienvenue : « J’ai déjà un compte » (44 pt), la mention d'âge (une ligne de 18 pt) et leurs
- * deux écarts (4 pt) ; « Commencer » du film se pose à la même place, et le fondu enchaîné ne le fait pas sauter.
- */
-const WELCOME_BELOW_BUTTON = space.xs + 44 + space.xs + 18;
+const white = '#FFFFFF';
+
+/** Fichiers des caractères du film (noms dans `filmFont` de `@blowy/tokens`). */
+const FACE_FILES: Record<keyof typeof filmFont, number> = {
+  display: require('../../../assets/fonts/bricolage/BricolageGrotesque_800ExtraBold.ttf'),
+  condensed: require('../../../assets/fonts/bricolage/BricolageGrotesque_96pt_Condensed_800ExtraBold.ttf'),
+  serif: require('../../../assets/fonts/instrument-serif/InstrumentSerif_400Regular_Italic.ttf'),
+};
+
+async function readAsset(module: number) {
+  const asset = Asset.fromModule(module);
+  await asset.downloadAsync();
+  return Skia.Data.fromURI(asset.localUri ?? asset.uri);
+}
+
+/** Caractères et images du film, lus et décodés par Skia avant le départ. */
+export async function loadFilmAssets(): Promise<{ faces: FilmFaces; images: FilmImages }> {
+  const faceEntries = await Promise.all(
+    (Object.keys(FACE_FILES) as (keyof typeof filmFont)[]).map(async (name) => {
+      const face = Skia.Typeface.MakeFreeTypeFaceFromData(await readAsset(FACE_FILES[name]));
+      if (!face) throw new Error(`face:${filmFont[name]}`);
+      return [name, face] as const;
+    }),
+  );
+  const imageEntries = await Promise.all(
+    PET_POSES_USED.map(async ({ species, pose }) => {
+      const image = Skia.Image.MakeImageFromEncoded(await readAsset(introPoseImage(species, pose)));
+      if (!image) throw new Error(`image:${species}_${pose}`);
+      return [poseKey(species, pose), image] as const;
+    }),
+  );
+  return { faces: Object.fromEntries(faceEntries) as unknown as FilmFaces, images: Object.fromEntries(imageEntries) };
+}
+
+/** Lettre à détacher ou dans laquelle plonger : la dernière occurrence de `letter`, sinon la première lettre. */
+const letterIndex = (text: string, letter: string, last: boolean) => {
+  const chars = [...text];
+  const i = last ? chars.lastIndexOf(letter) : chars.indexOf(letter);
+  return i < 0 ? 0 : i;
+};
 
 function Cue({ cue }: { cue: IntroCue }) {
   switch (cue.kind) {
     case 'flood':
-      return <FilmFlood from={cue.from} to={cue.to} color={cue.color} />;
+      return <SkFlood from={cue.from} to={cue.to} color={cue.color} entry={cue.entry} duration={cue.duration} />;
+    case 'grain':
+      return <SkGrain from={cue.from} to={cue.to} amount={cue.amount} />;
     case 'glow':
-      return <FilmGlow kind={cue.glow} color={cue.color} size={cue.size} strength={cue.strength} track={cue.track} pulse={cue.pulse} />;
-    case 'type':
-      return <FilmText text={intro[cue.text]} from={cue.from} to={cue.to} unit={cue.unit} step={cue.step} y={cue.y} size={cue.size} exit={cue.exit} color={white} />;
-    case 'slam':
-      return <FilmSlam text={intro[cue.text]} from={cue.from} to={cue.to} entry={cue.entry} color={cue.color} y={cue.y} max={cue.max} />;
+      return <SkGlow kind={cue.glow} color={cue.color} size={cue.size} strength={cue.strength} track={cue.track} pulse={cue.pulse} />;
+    case 'ripples':
+      return <SkRipples at={cue.at} color={cue.color} reach={cue.reach} />;
+    case 'shock':
+      return <SkShock at={cue.at} color={cue.color} y={cue.y} />;
+    case 'orbit':
+      return <SkOrbit text={intro[cue.text]} from={cue.from} step={cue.step} collapse={cue.collapse} to={cue.to} color={white} radius={cue.radius} size={cue.size} />;
+    case 'bands':
+      return <SkBands text={intro[cue.text]} face={cue.face} from={cue.from} to={cue.to} snapAt={cue.snapAt} color={cue.color} onLight={cue.onLight} />;
+    case 'outline':
+      return <SkOutline text={intro[cue.text]} face={cue.face} from={cue.from} to={cue.to} fillAt={cue.fillAt} color={cue.color} tall={cue.tall} />;
+    case 'window':
+      return <SkWindow text={intro[cue.text]} face={cue.face} from={cue.from} fullAt={cue.fullAt} color={cue.color} dive={letterIndex(intro[cue.text], cue.diveInto, false)} />;
     case 'ticker':
-      return <FilmTicker text={intro[cue.text]} from={cue.from} to={cue.to} color={cue.color} />;
-    case 'lines':
-      return <FilmLines lines={intro[cue.text]} from={cue.from} step={cue.step} to={cue.to} color={cue.color} y={cue.y} max={cue.max} fit={cue.fit} />;
+      return <SkTicker text={intro[cue.text]} face={cue.face} from={cue.from} to={cue.to} color={cue.color} />;
+    case 'fall':
+      return <SkFall lines={intro[cue.text]} face={cue.face} from={cue.from} step={cue.step} to={cue.to} color={cue.color} max={cue.max} extinguish={cue.extinguish} keep={cue.keep} />;
+    case 'soft':
+      return <SkSoft text={intro[cue.text]} from={cue.from} to={cue.to} step={cue.step} color={white} size={cue.size} y={cue.y} />;
+    case 'grow':
+      return <SkGrowWord text={intro[cue.text]} face={cue.face} from={cue.from} to={cue.to} color={cue.color} y={cue.y} grow={{ index: letterIndex(intro[cue.text], cue.growLetter, true), ...cue.grow }} />;
     case 'pet':
       return (
-        <FilmPet
-          poses={cue.poses.map((p) => ({ t: p.t, source: introPoseImage(cue.species, p.pose), flip: p.flip }))}
+        <SkPet
+          poses={cue.poses.map((p) => ({ t: p.t, image: poseKey(cue.species, p.pose), flip: p.flip }))}
           size={cue.size}
           track={cue.track}
           breathe={cue.breathe}
           sway={cue.sway}
           landings={cue.landings}
+          shadow={cue.shadow}
+          glints={cue.glints}
+          trail={cue.trail}
           halo={cue.halo}
         />
       );
   }
 }
 
-export interface IntroFilmProps {
-  clock: SharedValue<number>;
-  presence: SharedValue<number>;
-  /** « Commencer » est monté : il devient touchable (et atteignable par VoiceOver). */
-  buttonReady: boolean;
-  onSkip: () => void;
-  onStart: () => void;
-}
-
-export function IntroFilm({ clock, presence, buttonReady, onSkip, onStart }: IntroFilmProps) {
+/** La toile du film (à poser dans le `FilmTemplate`). */
+export function IntroFilmStage({ faces, images }: { faces: FilmFaces; images: FilmImages }) {
   return (
-    <FilmTemplate
-      clock={clock}
-      presence={presence}
-      fadeOut={FADE_OUT}
-      label={intro.label}
-      skipLabel={intro.skip}
-      onSkip={onSkip}
-      footerBelow={WELCOME_BELOW_BUTTON}
-      footer={
-        <FilmRise from={BUTTON_AT} interactive={buttonReady}>
-          <Button label={onboarding.welcome.create} onPress={onStart} />
-        </FilmRise>
-      }
-    >
+    <FilmStage faces={faces} images={images}>
       {CUES.map((cue, i) => (
         <Cue key={i} cue={cue} />
       ))}
-    </FilmTemplate>
+    </FilmStage>
   );
 }

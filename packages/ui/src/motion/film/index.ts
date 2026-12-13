@@ -1,14 +1,9 @@
-/** Film d'ouverture : primitives calées sur une horloge unique (voir `timeline.ts`). */
+/**
+ * Film d'ouverture : horloge, temps et mesure des titres (purs), contexte de la scène. Les éléments dessinés sont en
+ * Skia, dans l'entrée séparée `@blowy/ui/film-skia`.
+ */
 export { type FilmFrame, FilmProvider, useFilm } from './context';
-export { balanceLines, displayEm, type FitOptions, fitDisplaySize } from './fit';
-export { FilmFlood, type FilmFloodProps } from './FilmFlood';
-export { FilmGlow, type FilmGlowProps } from './FilmGlow';
-export { FilmLines, type FilmLinesProps } from './FilmLines';
-export { FilmPet, type FilmPetProps, type FilmPose } from './FilmPet';
-export { FilmRise, type FilmRiseProps } from './FilmRise';
-export { FilmSlam, type FilmSlamProps } from './FilmSlam';
-export { FilmText, type FilmTextProps } from './FilmText';
-export { FilmTicker, type FilmTickerProps } from './FilmTicker';
+export { balanceLines, capEm, displayEm, type FaceName, type FitOptions, fitDisplaySize } from './fit';
 export {
   beat,
   clamp01,

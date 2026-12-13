@@ -5,7 +5,7 @@ export { SettingsTemplate, type SettingsTemplateProps } from './SettingsTemplate
 export { SheetHandle, SheetTemplate, type SheetTemplateProps, useSheet } from './SheetTemplate';
 export { HomeTemplate, type HomeTemplateProps } from './HomeTemplate';
 export { TabTemplate, type TabTemplateProps } from './TabTemplate';
-export { WelcomeTemplate, type WelcomeTemplateProps } from './WelcomeTemplate';
+export { type WelcomeEntrance, WelcomeTemplate, type WelcomeTemplateProps } from './WelcomeTemplate';
 export { PlusPlansTemplate, type PlusPlansTemplateProps, type PlusPlansPerk } from './PlusPlansTemplate';
 export { StageTemplate, type StageTemplateProps } from './StageTemplate';
 export { UpdateTemplate, type UpdateTemplateProps } from './UpdateTemplate';

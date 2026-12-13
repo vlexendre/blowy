@@ -47,7 +47,7 @@ export function shouldRemember(decision: IntroDecision, session: IntroInputs['se
 
 /** Au-delà, on n'attend plus (session ou brouillon trop longs à relire) : pas de film, l'app s'ouvre. */
 export const DECIDE_TIMEOUT_MS = 4_000;
-/** Préchargement des images : au-delà, le film part quand même (les images arrivent d'elles-mêmes). */
-export const PRELOAD_TIMEOUT_MS = 3_000;
+/** Chargement de ce que le film dessine (Skia, caractères, images) : au-delà, pas de film, la bienvenue telle quelle. */
+export const PRELOAD_TIMEOUT_MS = 5_000;
 /** Temps laissé à l'écran de lancement natif pour s'effacer avant la première image qui bouge. */
 export const START_DELAY_MS = 250;
