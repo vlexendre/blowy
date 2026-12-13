@@ -142,3 +142,4 @@ export { GroupRow, type GroupRowProps } from './GroupRow';
 export { GroupInviteRow, type GroupInviteRowProps } from './GroupInviteRow';
 export { TogetherCard, type TogetherCardProps } from './TogetherCard';
 export { PrimerHero, type PrimerHeroProps } from './PrimerHero';
+export { MeHero, type MeHeroProps } from './MeHero';

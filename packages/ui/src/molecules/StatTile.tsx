@@ -41,7 +41,7 @@ export function StatTile({ value, label, color, count, suffix, onPress, style }:
           {value}
         </Text>
       )}
-      <Text variant="small" size={12} muted numberOfLines={2}>
+      <Text variant="small" size={13} muted numberOfLines={2} center>
         {label}
       </Text>
     </Card>

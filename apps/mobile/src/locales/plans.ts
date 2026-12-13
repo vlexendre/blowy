@@ -78,6 +78,8 @@ export const plans = messages({
     /** Onglet Moi (V7-Moi) : ce que le minimoa sait de toi. */
     moi: {
       knownTitle: (pet: string): string => `Ce que ${pet} sait de toi`,
+      /** À la place de la phrase de l'API (qui parle encore des tablées des anciennes builds). */
+      knownNote: (pet: string): string => `${pet} s’en sert pour choisir qui il te présente. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun.`,
       answers: 'Tes réponses',
       edit: 'Modifier',
       answersEmpty: 'Pas encore de réponse.',
@@ -178,6 +180,7 @@ export const plans = messages({
     },
     moi: {
       knownTitle: (pet: string): string => `What ${pet} knows about you`,
+      knownNote: TODO,
       answers: 'Your answers',
       edit: 'Edit',
       answersEmpty: 'No answers yet.',
@@ -277,6 +280,7 @@ export const plans = messages({
     },
     moi: {
       knownTitle: (pet: string): string => `Lo que ${pet} sabe de ti`,
+      knownNote: TODO,
       answers: 'Tus respuestas',
       edit: 'Editar',
       answersEmpty: 'Todavía no hay respuestas.',
@@ -376,6 +380,7 @@ export const plans = messages({
     },
     moi: {
       knownTitle: (pet: string): string => `O que ${pet} sabe sobre você`,
+      knownNote: TODO,
       answers: 'Suas respostas',
       edit: 'Editar',
       answersEmpty: 'Nenhuma resposta ainda.',
@@ -475,6 +480,7 @@ export const plans = messages({
     },
     moi: {
       knownTitle: (pet: string): string => `Wat ${pet} over je weet`,
+      knownNote: TODO,
       answers: 'Je antwoorden',
       edit: 'Wijzigen',
       answersEmpty: 'Nog geen antwoorden.',
