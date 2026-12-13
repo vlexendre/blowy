@@ -14,7 +14,7 @@ export const habitudes = messages({
       row: 'Tes habitudes',
       rowSub: (n: number, limit: number): string => (n === 0 ? 'Choisis-en une, ton minimoa la suit avec toi' : `${n} sur ${limit}`),
       back: 'Retour',
-      title: [{ text: 'TES ' }, { text: 'HABITUDES', dim: true }] as TitleSegment[],
+      title: [{ text: 'HABITUDES' }] as TitleSegment[],
       count: (used: number, limit: number): string => `${used}/${limit}`,
       countA11y: (used: number, limit: number): string => `${used} sur ${limit}`,
       meta: (axis: string, streak: number, weekly: boolean): string =>
