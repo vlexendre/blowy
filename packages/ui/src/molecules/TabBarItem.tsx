@@ -12,9 +12,10 @@ import { type Indicator, useActiveInk, useIndicator } from '../motion/indicator'
 import { theme, themed } from '../theme';
 
 /**
- * Hauteur d'un onglet : pictogramme 24 pt et libellé 10 pt dessous (ADA 2027 §0 : quatre onglets avec libellés, 54 pt).
+ * Hauteur d'un onglet : pictogramme 24 pt et libellé 11 pt dessous, dans une barre de 64 pt (« la nuit qui brille » :
+ * 50 + 2 × 6 de marge intérieure + 2 × 1 de filet).
  */
-export const ITEM_HEIGHT = 54;
+export const ITEM_HEIGHT = 50;
 
 export interface TabBarItemProps {
   label: string;
@@ -98,7 +99,7 @@ function Face({ glyph, label, ink, iconInk = ink, active }: { glyph: GlyphName; 
       <NavIcon glyph={glyph} color={iconInk} active={active} />
       <Text
         variant="bodyHeavy"
-        size={10}
+        size={11}
         tabLabel
         color={ink}
         numberOfLines={1}
@@ -178,8 +179,8 @@ const styles = themed(() => ({
   base: { flex: 1, height: ITEM_HEIGHT, minWidth: 44, borderRadius: ITEM_HEIGHT / 2, alignItems: 'center', justifyContent: 'center' },
   active: { backgroundColor: theme.barreActif },
   stretch: { alignSelf: 'stretch' },
-  // `.ada-onglets a` : 10 pt, graisse 800, approche .02em.
-  label: { letterSpacing: 0.2, maxWidth: '100%' },
-  face: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 2 },
+  // Libellé d'onglet : 11 pt, graisse 600 (charte).
+  label: { letterSpacing: 0.1, maxWidth: '100%' },
+  face: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
   badge: { position: 'absolute', top: 3, left: '50%', marginLeft: 6 },
 }));
