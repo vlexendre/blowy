@@ -6,6 +6,8 @@
 
 import {
   ATurnCard,
+  CountPill,
+  Sticker,
   Appear,
   Banner,
   EmptyState,
@@ -36,6 +38,7 @@ import { autour } from '@/locales/autour';
 import { chats as t } from '@/locales/chats';
 import { rencontres as rencontresText } from '@/locales/rencontres';
 import { voisins } from '@/locales/voisins';
+import { chatsNuit } from '@/locales/chats-nuit';
 
 export default function ChatsScreen() {
   const router = useRouter();
@@ -57,6 +60,7 @@ export default function ChatsScreen() {
   const liveLinks = list.filter((l) => l.status === 'active').length;
   const unread = list.reduce((n, l) => n + l.unread, 0) + (groups.data?.groups ?? []).reduce((n, x) => n + x.unread, 0);
   const now = new Date();
+  const hellos = encounters.data?.incoming.length ?? 0;
   // Les chats qu'on a le plus de chances d'ouvrir (non lus, puis les premiers de la liste) : leurs messages sont lus
   // d'avance, le chat s'ouvre déjà rempli. Au plus 3, et pas plus d'une fois par 15 s (cache).
   const prefetch = usePrefetchLink();
@@ -79,18 +83,17 @@ export default function ChatsScreen() {
   return (
     <ScreenMotion>
       <TabTemplate
-        wash={pet.data?.pet.species}
         title={plansText.chats.heading}
         right={
-          unread > 0 ? (
-            <Text size={15} muted>
-              {plansText.chats.unread(unread)}
-            </Text>
+          // W-C4 : le nombre de liens dans une pilule, avec le cœur de verre ; les non lus sont dans l'onglet.
+          liveLinks > 0 ? (
+            <CountPill objet="coeur" label={chatsNuit.links(liveLinks)} accessibilityLabel={unread > 0 ? `${chatsNuit.links(liveLinks)}, ${plansText.chats.unread(unread)}` : chatsNuit.links(liveLinks)} />
           ) : undefined
         }
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.mute} />}
       >
-        {/* Les bonjours reçus (GET /v1/encounters), au-dessus des groupes et des liens. */}
+        {/* Les bonjours reçus (GET /v1/encounters), au-dessus des groupes et des liens ; l'autocollant les compte. */}
+        {hellos > 0 ? <Sticker label={chatsNuit.hellos(hellos)} tone="pink" rotate={-3} font="display" size="sm" /> : null}
         <EncountersBlock petName={pet.data?.pet.name ?? ''} today={false} />
 
         <GroupsBlock links={liveLinks} now={now} onOpen={(id) => router.push(`/groupe/${id}`)} onCreate={() => router.push('/groupe/nouveau')} />

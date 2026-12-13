@@ -1,5 +1,5 @@
 /** Textes de l'onglet Moi et de ses sous-écrans. */
-import { brand } from '@blowy/content';
+import { brand, TODO } from '@blowy/content';
 import { messages, plural } from './runtime';
 
 const up = (s: string): string => s.toUpperCase();
@@ -109,7 +109,7 @@ export const moi = messages({
       version: (v: string) => `Minimoa ${v}`,
     },
     notifications: {
-      title: 'NOTIFS',
+      title: 'ALERTES',
       banner: (cap: number) =>
         `${cap} notifications par jour au plus, hors messages. Plusieurs d’un coup arrivent en une seule. Rien quand tu es dans l’app. Pas de pub, sauf si tu le demandes.`,
       /** Action sur la notification elle-même (appui long) : coupe sa catégorie. */
@@ -186,7 +186,7 @@ export const moi = messages({
       nameError: 'Ton prénom ne peut pas être vide.',
     },
     bloques: {
-      title: 'BLOQUÉS',
+      title: 'BLOQUÉES',
       text: 'Une personne bloquée ne voit plus ton minimoa et ne peut plus t’écrire. Vos minimoas ne se croisent plus. Elle n’est pas prévenue.',
       unblock: 'Débloquer',
       unblockLabel: (name: string) => `Débloquer ${name}`,
@@ -263,7 +263,7 @@ export const moi = messages({
       confirmLabel: 'Écris « supprimer » pour confirmer',
       confirmWord: 'supprimer',
       cta: 'Supprimer mon compte',
-      cancel: 'Finalement, non',
+      cancel: (pet: string) => `Garder ${pet}`,
       error: 'La suppression n’a pas abouti. Réessaie.',
     },
     /** Qui tu es, ce que tu cherches (données sensibles : accord explicite). */
@@ -585,7 +585,7 @@ export const moi = messages({
       confirmLabel: 'Type “delete” to confirm',
       confirmWord: 'delete',
       cta: 'Delete my account',
-      cancel: 'Actually, no',
+      cancel: TODO,
       error: 'Deletion didn’t go through. Try again.',
     },
     identite: {
@@ -897,7 +897,7 @@ export const moi = messages({
       confirmLabel: 'Escribe «eliminar» para confirmar',
       confirmWord: 'eliminar',
       cta: 'Eliminar mi cuenta',
-      cancel: 'Mejor no',
+      cancel: TODO,
       error: 'No se pudo eliminar. Inténtalo de nuevo.',
     },
     identite: {
@@ -1205,7 +1205,7 @@ export const moi = messages({
       confirmLabel: 'Digite “excluir” para confirmar',
       confirmWord: 'excluir',
       cta: 'Excluir minha conta',
-      cancel: 'Melhor não',
+      cancel: TODO,
       error: 'Não foi possível excluir. Tente de novo.',
     },
     identite: {
@@ -1521,7 +1521,7 @@ export const moi = messages({
       confirmLabel: 'Typ “verwijderen” om te bevestigen',
       confirmWord: 'verwijderen',
       cta: 'Mijn account verwijderen',
-      cancel: 'Toch maar niet',
+      cancel: TODO,
       error: 'Verwijderen is niet gelukt. Probeer het opnieuw.',
     },
     identite: {

@@ -1,5 +1,6 @@
 import { reportReasonLabel } from '@/locales/content';
-import { REPORT_REASONS, type ReportBody } from '@blowy/contract';
+import type { ReportBody } from '@blowy/contract';
+import { REPORT_CHOICES } from '@/features/safety';
 import { Banner, Button, Card, Header, ListRow, NoteField, Radio, ScreenTemplate, SettingsSection, Shake, Skeleton, Text, Title, Toggle } from '@blowy/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -99,9 +100,9 @@ export default function ReportScreen() {
           ) : null}
           <Shake trigger={nudges}>
           <SettingsSection
-            rows={REPORT_REASONS.map((r) => ({
+            rows={REPORT_CHOICES.map((r) => ({
               key: r,
-              title: lowerFirst(reportReasonLabel[r] ?? r),
+              title: reportReasonLabel[r] ?? r,
               onPress: () => {
                 setReason(r);
                 setMissing(false);

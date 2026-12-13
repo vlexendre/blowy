@@ -2,7 +2,8 @@
  * Signalement dans un groupe (spéc. §26) : un message, un membre ou le groupe entier, avec une raison du contrat et
  * des détails facultatifs. Composition de @blowy/ui uniquement.
  */
-import { REPORT_REASONS, type ReportBody } from '@blowy/contract';
+import type { ReportBody } from '@blowy/contract';
+import { REPORT_CHOICES } from '@/features/safety';
 import { Banner, Button, Glyph, ListRow, SheetTemplate, Text, TextField } from '@blowy/ui';
 import { useEffect, useState } from 'react';
 
@@ -63,7 +64,7 @@ export function GroupReportSheet({ groupId, target, onClose, onDone }: { groupId
       <Text variant="label" muted>
         {t.reason}
       </Text>
-      {REPORT_REASONS.map((r, i) => (
+      {REPORT_CHOICES.map((r, i) => (
         <ListRow
           key={r}
           title={reportReasonLabel[r] ?? r}
@@ -74,7 +75,7 @@ export function GroupReportSheet({ groupId, target, onClose, onDone }: { groupId
           right={reason === r ? <Glyph name="check" size={18} /> : undefined}
           chevron={false}
           accessibilityLabel={`${reportReasonLabel[r] ?? r}${reason === r ? `, ${t.selected}` : ''}`}
-          divider={i < REPORT_REASONS.length - 1}
+          divider={i < REPORT_CHOICES.length - 1}
         />
       ))}
       <TextField label={t.details} value={details} onChangeText={setDetails} multiline maxLength={1000} />

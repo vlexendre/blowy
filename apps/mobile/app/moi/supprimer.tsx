@@ -50,7 +50,7 @@ export default function Supprimer() {
             loading={remove.isPending}
             onPress={confirm}
           />
-          <Button label={t.cancel} variant="ghost" onPress={back} />
+          <Button label={t.cancel(petName)} variant="ghost" onPress={back} />
         </>
       }
     >

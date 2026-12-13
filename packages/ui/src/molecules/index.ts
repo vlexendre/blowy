@@ -71,3 +71,4 @@ export { PickTiles, type PickTilesProps } from './PickTiles';
 export { RigourGauge, type RigourGaugeProps } from './RigourGauge';
 export { LifeSparks, type LifeSparksProps } from './LifeSparks';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';
+export { CountPill, type CountPillProps } from './CountPill';

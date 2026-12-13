@@ -23,14 +23,17 @@ export interface SettingsSectionProps {
 /** Groupe de réglages : titre en capitales (`.sec`), lignes dans une carte, aide. */
 export function SettingsSection({ title, rows, children, footer, variant = 'group', tone = 'panel', style }: SettingsSectionProps) {
   const plain = variant === 'plain';
+  // W-D1 : en carte, le titre est dans la carte, en casse normale ; en liste posée sur le fond, au-dessus.
+  const heading = title ? (
+    <Text variant="bodyBold" size={13} muted style={plain ? styles.sec : styles.secIn} accessibilityRole="header">
+      {title}
+    </Text>
+  ) : null;
   return (
     <View style={[styles.base, style]}>
-      {title ? (
-        <Text variant="label" size={13} muted style={styles.sec} accessibilityRole="header">
-          {title}
-        </Text>
-      ) : null}
+      {plain ? heading : null}
       <View style={plain ? null : [styles.group, tone === 'raised' && styles.raised]}>
+        {plain ? null : heading}
         {rows?.map(({ key, style: rowStyle, ...row }, i) => (
           <ListRow
             key={key}
@@ -52,7 +55,8 @@ export function SettingsSection({ title, rows, children, footer, variant = 'grou
 
 const styles = themed(() => ({
   base: { gap: space.sm },
-  sec: { fontFamily: type.bodyHeavy.fontFamily, letterSpacing: 13 * 0.08, paddingHorizontal: space.xs + 2 },
+  sec: { paddingHorizontal: space.xs + 2 },
+  secIn: { paddingTop: 12, paddingBottom: 2 },
   group: {
     backgroundColor: color.panel,
     borderWidth: size.border,

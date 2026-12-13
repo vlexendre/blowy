@@ -1,12 +1,17 @@
 import type { FaceVisibility } from '@blowy/domain';
 import { Image } from 'expo-image';
+import { useEffect, useRef, useState } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { hasOutfit } from '../assets/fit';
 import { type PetPose, petImage } from '../assets/pets';
 import { color, opacity, petTint, radius, size as sizes, theme, themed } from '../theme';
 import type { PetLook } from '../types';
+import { hapticFor } from '../lib/haptics';
+import { useReducedMotion } from '../lib/motion';
+import { PopIn } from '../motion/PopIn';
 import { PetBadge } from './PetBadge';
+import { Verre } from './Verre';
 import { Text } from './Text';
 
 export interface AvatarProps {
@@ -55,13 +60,28 @@ export function Avatar({ size = 44, uri, name, pet, face, blurred, hidden, pose 
   const bg = blurred || (isBlurred && uri) ? theme.disqueFlou : showPet && pet ? (discBg ?? petTint[pet.species]) : color.card;
   const label = accessibilityLabel ?? name ?? pet?.name;
   const showDressed = showPet && !!pet && dressed && pose === 'face' && !blurred && hasOutfit(pet.outfit);
+  // W-Animations, « Bonjour accepté » : le visage devient net en 0,8 s, puis le cœur du lien apparaît, avec une
+  // vibration légère. « Réduire les animations » : net tout de suite, sans cœur.
+  const reduced = useReducedMotion();
+  const wasBlurred = useRef(isBlurred && !!uri);
+  const [unveiled, setUnveiled] = useState(0);
+  useEffect(() => {
+    const blurNow = isBlurred && !!uri;
+    if (wasBlurred.current && !blurNow && uri && !reduced) {
+      setUnveiled((n) => n + 1);
+      const id = setTimeout(() => hapticFor('success'), UNVEIL_MS);
+      wasBlurred.current = blurNow;
+      return () => clearTimeout(id);
+    }
+    wasBlurred.current = blurNow;
+  }, [isBlurred, uri, reduced]);
   const content =
     showDressed && pet ? (
       <PetBadge species={pet.species} outfit={pet.outfit} size={size} />
     ) : showPet && pet ? (
       <Image source={petImage(pet.species, pose)} contentFit="cover" blurRadius={blurred ? Math.round(size / 6) : 0} style={styles.fill} />
     ) : uri ? (
-      <Image source={{ uri }} contentFit="cover" blurRadius={blurred ? Math.round(size / 4) : isBlurred ? SOFTEN : 0} transition={150} style={styles.fill} />
+      <Image source={{ uri }} contentFit="cover" blurRadius={blurred ? Math.round(size / 4) : isBlurred ? SOFTEN : 0} transition={unveiled ? UNVEIL_MS : 150} style={styles.fill} />
     ) : (
       <Text variant="h3" size={Math.round(size * 0.42)}>{(name ?? '?').slice(0, 1)}</Text>
     );
@@ -80,11 +100,20 @@ export function Avatar({ size = 44, uri, name, pet, face, blurred, hidden, pose 
     <View accessible={!!label} accessibilityRole={label ? 'image' : undefined} accessibilityLabel={label} style={[styles.self, dimmed && styles.dimmed, style]}>
       {node}
       {mark}
+      {unveiled && size >= MARK_MIN ? (
+        <PopIn key={unveiled} delay={UNVEIL_MS} style={styles.heart}>
+          <Verre name="coeur" size={Math.round(size * 0.42)} />
+        </PopIn>
+      ) : null}
     </View>
   );
 }
 
+/** Le visage qui devient net après un bonjour accepté (W-Animations). */
+const UNVEIL_MS = 800;
+
 const styles = themed(() => ({
+  heart: { position: 'absolute', right: -6, bottom: -6 },
   self: { alignSelf: 'flex-start' },
   gap: { padding: sizes.ring, borderRadius: radius.pill },
   disc: { borderRadius: radius.pill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },

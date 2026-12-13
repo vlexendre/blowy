@@ -10,6 +10,7 @@ import {
   type EncounterStageHandle,
   Header,
   MessageBubble,
+  PrimerHero,
   ScreenTemplate,
   SettingsSection,
   SheetTemplate,
@@ -197,6 +198,17 @@ export default function RencontreScreen() {
       }
     />
   );
+
+  // W-C2 : bonjour parti (à l'instant ou plus tôt) : l'écran le dit, et ce qui se passe ensuite.
+  if (!incoming && (suggestion?.waved || wave.isSuccess)) {
+    return (
+      <ScreenMotion>
+        <ScreenTemplate footer={<Button label={t.backTo(myPetName)} onPress={() => router.replace('/(tabs)/pet')} />}>
+          <PrimerHero species={person.pet.species} objet="main" title={t.sentTitle} text={t.sentText(person.displayName, myPetName)} />
+        </ScreenTemplate>
+      </ScreenMotion>
+    );
+  }
 
   return (
     <ScreenMotion>

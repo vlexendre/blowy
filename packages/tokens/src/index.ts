@@ -171,10 +171,11 @@ export const night: ThemeTokens = {
   },
   aToi: {
     scene: {
-      nino: { from: '#5A2418', to: '#36150E', texte2: '#F2CFC6' },
-      suzie: { from: '#5A2648', to: '#36182D', texte2: '#F2C9DF' },
-      gaston: { from: '#5A3214', to: '#361E0C', texte2: '#F2DAC6' },
-      pia: { from: '#3A2A63', to: '#231938', texte2: '#D9CFF5' },
+      // « Un héros par écran » : plus de scène colorée, la carte prune de la nuit pour toutes les espèces.
+      nino: { from: '#1B0F24', to: '#1B0F24', texte2: '#C4B5D1' },
+      suzie: { from: '#1B0F24', to: '#1B0F24', texte2: '#C4B5D1' },
+      gaston: { from: '#1B0F24', to: '#1B0F24', texte2: '#C4B5D1' },
+      pia: { from: '#1B0F24', to: '#1B0F24', texte2: '#C4B5D1' },
     },
     encre: '#FFFFFF',
     plein: '#FFB800',

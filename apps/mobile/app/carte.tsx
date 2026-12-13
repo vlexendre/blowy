@@ -267,7 +267,7 @@ export default function AutourScreen() {
             })}
           />
         )}
-        badge={beyond && !current ? <Sticker label={beyond.label} tone="white" rotate={-2} font="body" /> : undefined}
+        badge={beyond && !current ? <Sticker label={beyond.label.toLocaleUpperCase()} tone="pink" rotate={5} font="display" /> : undefined}
         bottom={fiche ?? undefined}
         sheet={
           <PeopleSheet
