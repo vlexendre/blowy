@@ -1,11 +1,11 @@
 /**
- * Jetons de design Minimoa. Depuis la direction « Crème lumineux » (docs/PLANS-MAQUETTE.md §9.13–9.16), l'app lit
- * ses couleurs dans un thème (`themes.light` / `themes.dark`, qui suit le réglage de l'iPhone). La palette V6 (`color`,
+ * Jetons de design Minimoa. Direction « la nuit qui brille » (charte du 13 décembre 2026) : l'app lit ses couleurs
+ * dans un thème de nuit unique (`night` ; `themes.light` et `themes.dark` y renvoient tous deux). La palette V6 (`color`,
  * `gradient`, `toggle`) reste exportée pour le site, l'administration, les e-mails et les widgets, qui n'ont pas encore
  * changé de direction : l'app (`packages/ui`, `apps/mobile`) ne la lit plus.
  */
 
-/** Mode d'apparence : clair par défaut, sombre quand l'iPhone l'est. */
+/** Mode d'apparence. Depuis « la nuit qui brille », les deux valeurs donnent le même thème de nuit (`night`). */
 export type Scheme = 'light' | 'dark';
 
 /** Ombre portée (iOS / web) + élévation Android. */
@@ -109,8 +109,8 @@ export interface ThemeTokens {
   readonly ombre: { readonly carte: ShadowToken; readonly flottant: ShadowToken; readonly objet: ShadowToken };
 }
 
-/** Encre des scènes et des aplats de couleur des minimoas (5,7:1 sur corail), dans les deux modes. */
-export const SCENE_INK = '#1A1626';
+/** Encre posée sur une couleur (bouton jaune, scènes et aplats des minimoas). */
+export const SCENE_INK = '#1A1203';
 
 const shadow = (o: number, r: number, y: number, e: number, c = SCENE_INK): ShadowToken => ({
   shadowColor: c,
@@ -120,100 +120,40 @@ const shadow = (o: number, r: number, y: number, e: number, c = SCENE_INK): Shad
   elevation: e,
 });
 
-/** Clair (par défaut) : « Crème lumineux ». */
-export const light: ThemeTokens = {
-  scheme: 'light',
-  fond: '#F6F1E9',
-  fondDegrade: ['#F6F1E9', '#FBF8F3'],
-  carte: '#FFFFFF',
-  surface: '#EFE8DD',
-  encre: '#1A1626',
-  texte2: '#5F5869',
-  filet: 'rgba(26,22,38,0.08)',
-  accent: '#B93C17',
-  bouton: '#1A1626',
-  boutonTexte: '#FFFFFF',
-  interrupteur: { on: '#1A1626', off: '#E3DACC', pastille: '#FFFFFF', pastilleOn: '#FFFFFF', bord: 'rgba(26,22,38,0.14)' },
-  barre: '#FFFFFF',
-  barreActif: '#EFE8DD',
-  verre: {
-    fond: 'rgba(255,255,255,0.76)',
-    lentille: 'rgba(239,232,221,0.6)',
-    lentilleBord: 'rgba(255,255,255,0.95)',
-    filet: 'rgba(26,22,38,0.08)',
-    filetFort: 'rgba(26,22,38,0.32)',
-    teinte: 'rgba(255,255,255,0.76)',
-    libelle: '#4A4455',
-  },
-  fonduBas: ['rgba(246,241,233,0)', 'rgba(246,241,233,0.86)'],
-  disqueFlou: '#EFE8DD',
-  segment: '#FFFFFF',
-  pastel: {
-    bar: '#FBE3BC',
-    cafe: '#F1DBC3',
-    restaurant: '#FAD5CA',
-    bistrot: '#F1D0C4',
-    parc: '#DAE7D0',
-    cinema: '#EBD6E5',
-    musee: '#D6DFEA',
-    marche: '#F5E6B3',
-    jeux: '#FCDAC6',
-    lilas: '#E9DDF8',
-    encre: '#1A1626',
-    texte2: '#4E4757',
-    trait: '#6F6879',
-  },
-  aToi: {
-    scene: {
-      nino: { from: '#FF5A3C', to: '#FF8F6B', texte2: '#3F1A13' },
-      suzie: { from: '#FF8FC6', to: '#FFC4DF', texte2: '#4A2A3E' },
-      gaston: { from: '#FF7A2E', to: '#FFA24D', texte2: '#3F2410' },
-      pia: { from: '#A98BFF', to: '#CDBBFF', texte2: '#2E2250' },
-    },
-    encre: '#1A1626',
-    plein: '#1A1626',
-    pleinTexte: '#FFFFFF',
-    bord: 'transparent',
-  },
-  // 0,24 : le texte secondaire reste ≥ 4,5:1 sur le haut du lavis (4,7:1 sur corail).
-  lavis: 0.24,
-  voile: 'rgba(26,22,38,0.38)',
-  danger: '#C62828',
-  ok: '#1E7F4F',
-  encreScene: SCENE_INK,
-  barreStatut: 'dark',
-  // « 0 1px 2px rgba(26,22,38,.06), 0 8px 24px rgba(26,22,38,.06) » : une seule ombre en React Native, la plus large.
-  ombre: { carte: shadow(0.07, 12, 6, 2), flottant: shadow(0.12, 18, 8, 6), objet: shadow(0.16, 10, 6, 0) },
-};
-
-/** Sombre : suit le réglage de l'iPhone. */
-export const dark: ThemeTokens = {
+/**
+ * « La nuit qui brille » (charte du 13 décembre 2026) : l'app est de nuit, seulement. Fond nuit, cartes prune, une
+ * seule couleur d'interface (le jaune `color.accent`, #FFB800) pour le bouton principal, la sélection, les progressions
+ * et les interrupteurs. Les couleurs des minimoas ne vivent que dans leur halo (`speciesHalo`).
+ * Libellé inactif de la barre de verre : lilas sur le pire fond passé dessous (bouton jaune vu à travers un verre à
+ * 0,80) ≥ 5,4:1, sans compter le flou.
+ */
+export const night: ThemeTokens = {
   scheme: 'dark',
-  fond: '#0E0E12',
-  fondDegrade: ['#0E0E12', '#0E0E12'],
-  carte: '#1C1C22',
-  surface: '#2A2A32',
-  encre: '#F5F3F7',
-  texte2: '#A3A3AD',
-  filet: 'rgba(245,243,247,0.08)',
-  accent: '#FF8A65',
-  bouton: '#FFFFFF',
-  boutonTexte: '#0E0E12',
-  interrupteur: { on: '#FFFFFF', off: '#3A3A44', pastille: '#F5F3F7', pastilleOn: '#0E0E12', bord: 'rgba(245,243,247,0.16)' },
-  barre: '#1C1C22',
-  barreActif: '#2A2A32',
+  fond: '#0C010F',
+  fondDegrade: ['#0C010F', '#0C010F'],
+  carte: '#1B0F24',
+  surface: '#2A1A36',
+  encre: '#FFFFFF',
+  texte2: '#C4B5D1',
+  filet: 'rgba(255,255,255,0.12)',
+  accent: '#FFB800',
+  bouton: '#FFB800',
+  boutonTexte: '#1A1203',
+  interrupteur: { on: '#FFB800', off: '#3A2A48', pastille: '#E9E0F0', pastilleOn: '#1A1203', bord: 'rgba(255,255,255,0.14)' },
+  barre: '#1B0F24',
+  barreActif: '#3D2E48',
   verre: {
-    fond: 'rgba(28,28,34,0.8)',
-    lentille: 'rgba(255,255,255,0.08)',
-    lentilleBord: 'rgba(255,255,255,0.22)',
-    filet: 'rgba(245,243,247,0.12)',
-    filetFort: 'rgba(245,243,247,0.42)',
-    teinte: 'rgba(28,28,34,0.8)',
-    libelle: '#C4C4CC',
+    fond: 'rgba(43,26,54,0.8)',
+    lentille: 'rgba(255,255,255,0.14)',
+    lentilleBord: 'rgba(255,255,255,0.18)',
+    filet: 'rgba(255,255,255,0.14)',
+    filetFort: 'rgba(255,255,255,0.42)',
+    teinte: 'rgba(43,26,54,0.8)',
+    libelle: '#C4B5D1',
   },
-  fonduBas: ['rgba(14,14,18,0)', 'rgba(14,14,18,0.86)'],
-  disqueFlou: '#2A2A32',
-  segment: '#4A4A55',
+  fonduBas: ['rgba(12,1,15,0)', 'rgba(12,1,15,0.86)'],
+  disqueFlou: '#2A1A36',
+  segment: '#3D2E48',
   pastel: {
     bar: '#3B2A12',
     cafe: '#35261B',
@@ -224,10 +164,10 @@ export const dark: ThemeTokens = {
     musee: '#1C2533',
     marche: '#332B12',
     jeux: '#3B2519',
-    lilas: '#2E2440',
-    encre: '#F5F3F7',
-    texte2: '#CFC9D6',
-    trait: '#9C95A6',
+    lilas: '#2E1F40',
+    encre: '#FFFFFF',
+    texte2: '#D9CCE4',
+    trait: '#A08FB0',
   },
   aToi: {
     scene: {
@@ -236,21 +176,28 @@ export const dark: ThemeTokens = {
       gaston: { from: '#5A3214', to: '#361E0C', texte2: '#F2DAC6' },
       pia: { from: '#3A2A63', to: '#231938', texte2: '#D9CFF5' },
     },
-    encre: '#F5F3F7',
-    plein: '#FFFFFF',
-    pleinTexte: '#1A1626',
+    encre: '#FFFFFF',
+    plein: '#FFB800',
+    pleinTexte: '#1A1203',
     bord: 'rgba(255,255,255,0.14)',
   },
   lavis: 0.22,
-  voile: 'rgba(0,0,0,0.55)',
+  voile: 'rgba(0,0,0,0.6)',
   danger: '#FF6B6B',
   ok: '#3DDC97',
   encreScene: SCENE_INK,
   barreStatut: 'light',
-  ombre: { carte: shadow(0, 0, 0, 0, '#000000'), flottant: shadow(0.45, 18, 8, 6, '#000000'), objet: shadow(0.4, 10, 6, 0, '#000000') },
+  ombre: { carte: shadow(0, 0, 0, 0, '#000000'), flottant: shadow(0.5, 18, 8, 6, '#000000'), objet: shadow(0.4, 10, 6, 0, '#000000') },
 };
 
-export const themes: Readonly<Record<Scheme, ThemeTokens>> = { light, dark };
+/**
+ * Anciens modes, gardés pour la forme de l'API (`themes.light`, `themes.dark`, `Scheme`) : tous deux donnent la nuit.
+ * Il n'y a plus de thème clair, l'app ne suit plus le réglage de l'iPhone.
+ */
+export const light: ThemeTokens = night;
+export const dark: ThemeTokens = night;
+
+export const themes: Readonly<Record<Scheme, ThemeTokens>> = { light: night, dark: night };
 
 /** Palette V6 : site, administration, e-mails, widgets seulement (l'app lit `themes`). */
 export const color = {
@@ -307,6 +254,16 @@ export const speciesColor = {
   gaston: color.orange,
   pia: '#A98BFF',
 } as const;
+/**
+ * Halo de chaque minimoa (« la nuit qui brille ») : la lueur radiale derrière le héros, et rien d'autre (jamais une
+ * couleur d'interface). Les dessins actuels gardent `speciesColor` jusqu'à leur remplacement.
+ */
+export const speciesHalo = {
+  nino: '#C8F31D',
+  suzie: '#FF4FB8',
+  gaston: '#FF8A1F',
+  pia: '#B866FF',
+} as const;
 /** Aplat de la scène de chaque minimoa (encre `SCENE_INK` dessus, dans les deux modes). */
 export const speciesGradient = {
   nino: 'coral',
@@ -317,20 +274,20 @@ export const speciesGradient = {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 /**
- * Rayons (§9.15), concentriques : un élément posé dans un autre prend `inner(rayonParent, marge)`.
- * `scene` scène du minimoa et feuille · `card` carte · `compact` ligne de liste dans une carte · `button` bouton
- * principal hors carte · `field` champ et puce de choix · `chip` pastille de texte · `tabBar` barre d'onglets et son
- * onglet actif (pilules complètes, décision du fondateur). Anciennes clés : `sm` = champ, `md` = compacte,
- * `lg` = scène, `xl` = scène (le site garde ses propres valeurs).
+ * Rayons (« la nuit qui brille »), concentriques : un élément posé dans un autre prend `inner(rayonParent, marge)`.
+ * `scene` scène du minimoa · `sheet` feuille · `card` carte (32) · `tile` tuile (28) · `compact` ligne de liste dans
+ * une carte (32 − 12) · `button`, `field`, `chip`, `tabBar` : pilules complètes (boutons, champs, puces, barre
+ * d'onglets et son onglet actif). Anciennes clés : `sm`, `md`, `lg`, `xl` (l'administration lit `sm` et `md`).
  */
 export const radius = {
   scene: 28,
-  sheet: 28,
-  card: 22,
-  compact: 18,
-  button: 14,
-  field: 12,
-  chip: 10,
+  sheet: 32,
+  card: 32,
+  tile: 28,
+  compact: 20,
+  button: 999,
+  field: 999,
+  chip: 999,
   tabBar: 999,
   sm: 12,
   md: 18,
@@ -343,14 +300,14 @@ export const radius = {
 export const inner = (rayonParent: number, marge: number): number => Math.max(6, rayonParent - marge);
 
 /**
- * Polices de l'app : Allo partout (Josh Puckett, SIL OFL 1.1, `apps/mobile/assets/fonts/allo` ; 400 et 600 tirés de
- * la police variable de l'administration, mêmes chasses). Graisses plus fines (§9.13) : titres Allo Bold 700 en
- * capitales, corps 400, emphase 600 ; 800 seulement pour le nom du minimoa (`poster`). Le site garde sa propre famille
- * de titres (`web.display`).
+ * Polices de l'app (« la nuit qui brille ») : titres en Bricolage Grotesque 800 (SIL OFL 1.1,
+ * `apps/mobile/assets/fonts/bricolage`), en capitales, interlignage serré, approche −0,02 em ; texte en Allo
+ * (Josh Puckett, SIL OFL 1.1, `apps/mobile/assets/fonts/allo`), grotesque neutre de la même famille qu'Inter : corps
+ * 400, emphase 600. Le site garde sa propre famille de titres (`web.display`).
  */
 export const font = {
-  /** Titres : Allo Bold, en capitales, chasse un peu resserrée (`displayTracking`). */
-  display: 'Allo_700Bold',
+  /** Titres : Bricolage Grotesque 800, en capitales, chasse resserrée (`displayTracking`). */
+  display: 'BricolageGrotesque_800ExtraBold',
   body: 'Allo_400Regular',
   /** Emphase (600). */
   bodyBold: 'Allo_600SemiBold',
@@ -358,21 +315,23 @@ export const font = {
   bodyHeavy: 'Allo_600SemiBold',
   medium: 'Allo_500Medium',
   /** Nom du minimoa et chiffre héros, un seul par écran (§9.12). */
-  poster: 'Allo_800ExtraBold',
+  poster: 'BricolageGrotesque_800ExtraBold',
   web: { display: "'Anton', sans-serif", body: "'Allo', sans-serif" },
 } as const;
 
 /** Fichiers de police que l'app charge (nom → graisse) ; `apps/mobile/app/_layout.tsx` les déclare tous. */
-export const FONT_FILES = ['Allo_400Regular', 'Allo_500Medium', 'Allo_600SemiBold', 'Allo_700Bold', 'Allo_800ExtraBold'] as const;
+export const FONT_FILES = ['Allo_400Regular', 'Allo_500Medium', 'Allo_600SemiBold', 'Allo_700Bold', 'Allo_800ExtraBold', 'BricolageGrotesque_800ExtraBold'] as const;
 
 /**
  * Toute taille de titre écrite dans le code (`size={40}`) est une taille « de maquette » V6 : elle est rendue à
- * `DISPLAY_SCALE` près (`displaySize`). Depuis §9.11–9.12, un titre d'écran (`h1`, maquette 40) sort à 24 px, une
- * carte (`h2`) à 17, le nom du minimoa (maquette 56–66) autour de 34–40.
+ * `DISPLAY_SCALE` près (`displaySize`). Depuis « la nuit qui brille », un titre d'écran (`h1`, maquettes 40 à 55) sort
+ * à 32 px, une carte (`h2`) à 18, le nom du minimoa (maquette 56–66) autour de 34–40.
  */
 export const DISPLAY_SCALE = 0.6;
-/** Titre d'écran : 22–24 px, quelle que soit la taille de maquette (§9.11–9.12). */
-export const SCREEN_TITLE_MAX = 24;
+/** Titre d'écran : 32 px (charte : 28 à 40), quelle que soit la taille de maquette entre 40 et 55. */
+export const SCREEN_TITLE_MAX = 32;
+/** À partir de cette taille de maquette, un titre est un titre d'écran. */
+export const SCREEN_TITLE_FROM = 40;
 /** Affiche (nom du minimoa, chiffre héros) : 40 px au plus, un seul par écran (§9.12). */
 export const POSTER_MAX = 40;
 
@@ -380,10 +339,11 @@ export const POSTER_MAX = 40;
 export const POSTER_FROM = 56;
 
 /**
- * Taille réellement rendue d'un titre écrit à la taille de maquette `n` : `n × DISPLAY_SCALE`, plafonnée à 24 px pour
- * un titre d'écran (maquettes 40 à 55) et à 40 px pour une affiche (`POSTER_FROM` et plus).
+ * Taille réellement rendue d'un titre écrit à la taille de maquette `n` : `n × DISPLAY_SCALE` sous 40, 32 px pour un
+ * titre d'écran (maquettes 40 à 55), `n × DISPLAY_SCALE` plafonné à 40 px pour une affiche (`POSTER_FROM` et plus).
  */
-export const displaySize = (n: number): number => Math.min(Math.round(n * DISPLAY_SCALE), n < POSTER_FROM ? SCREEN_TITLE_MAX : POSTER_MAX);
+export const displaySize = (n: number): number =>
+  n >= POSTER_FROM ? Math.min(Math.round(n * DISPLAY_SCALE), POSTER_MAX) : n >= SCREEN_TITLE_FROM ? SCREEN_TITLE_MAX : Math.round(n * DISPLAY_SCALE);
 /** Approche des titres (em) : légèrement resserrée, pour garder l'impact des capitales. */
 export const displayTracking = -0.02;
 /** Interlignage des titres (proportion du corps rendu). */
@@ -403,7 +363,7 @@ const display = (n: number) => {
 export const type = {
   /** 40 px : nom du minimoa, chiffre héros (affiche, un seul par écran). */
   hero: { ...display(66), fontFamily: font.poster },
-  /** 24 px : titre d'écran. */
+  /** 32 px : titre d'écran. */
   h1: display(40),
   /** 18 px : titre de carte. */
   h2: display(30),
@@ -413,10 +373,11 @@ export const type = {
   bodyBold: { fontFamily: font.bodyBold, fontSize: 16, lineHeight: 22 },
   bodyHeavy: { fontFamily: font.bodyHeavy, fontSize: 16, lineHeight: 22 },
   small: { fontFamily: font.body, fontSize: 13, lineHeight: 18 },
+  /** Étiquette en capitales : 13 px, le plus petit texte permis (hors libellés d'onglets, 11 px). */
   label: {
     fontFamily: font.bodyHeavy,
-    fontSize: 12,
-    lineHeight: 15,
+    fontSize: 13,
+    lineHeight: 16,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
   },
