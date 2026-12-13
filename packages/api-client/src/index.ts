@@ -31,6 +31,7 @@ import {
   MapZ,
   type VisionAnswer,
   VisionProfileZ,
+  VisionPreviewZ,
   VisionTestZ,
   visionRoutes,
   PetViewZ,
@@ -317,6 +318,8 @@ export function createApiClient(opts: ApiClientOptions) {
       test: () => call('GET', visionRoutes.visionTest(), VisionTestZ),
       /** Repasser le test : les réponses remplacent les précédentes. */
       retakeTest: (answers: VisionAnswer[]) => call('POST', visionRoutes.visionTest(), VisionProfileZ, { answers }),
+      /** Aperçu du test repassé au fil des réponses (rien n'est enregistré). */
+      previewTest: (answers: VisionAnswer[]) => call('POST', visionRoutes.visionTestPreview(), VisionPreviewZ, { answers }),
       /** Ta vision, pour l'instant (5 axes, confiance, formulations). */
       mine: () => call('GET', visionRoutes.vision(), VisionProfileZ),
       /** Position relevée à l'ouverture de l'app ; `consent: true` la première fois. */

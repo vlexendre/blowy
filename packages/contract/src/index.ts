@@ -130,6 +130,8 @@ export const PetViewZ = z.object({
     /** Minimoa+ : aucune attente entre deux changements. */
     unlimited: z.boolean(),
   }),
+  /** `POST /v1/pet/care` seulement : étoiles gagnées par ce geste (10 le premier geste de ce type du jour, sinon 0). Absent ailleurs et d'une API plus ancienne. */
+  starsEarned: z.number().int().min(0).optional(),
 });
 export type PetView = z.infer<typeof PetViewZ>;
 

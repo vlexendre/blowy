@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { textOf, visionText } from '@blowy/content';
-import { type VisionAnswer, testAnswersState } from '@blowy/domain';
+import { type VisionAnswer, type VisionProfile, testAnswersState } from '@blowy/domain';
 import { DomainError } from '../../../shared/errors';
 import { PROFILES } from '../../../shared/tokens';
 import type { ProfilesRepository } from '../../me/ports';
@@ -31,5 +31,12 @@ export class MyVision {
     if (!(await this.profiles.findById(userId))) throw new DomainError('not_onboarded');
     checkAnswers(answers);
     return this.recorder.answerTest(userId, answers);
+  }
+
+  async previewTest(userId: string, answers: readonly VisionAnswer[]): Promise<{ before: VisionProfile; after: VisionProfile }> {
+    if (!(await this.profiles.findById(userId))) throw new DomainError('not_onboarded');
+    // Aperçu au fil du test : une partie des réponses suffit, une question inconnue reste refusée.
+    if (testAnswersState(answers) === 'unknown_question') throw new DomainError('invalid', textOf(visionText, (t) => t.errors.unknownQuestion));
+    return this.recorder.previewTest(userId, answers);
   }
 }

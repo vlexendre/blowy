@@ -38,6 +38,14 @@ export class VisionRecorder implements VisionSignals, VisionReader {
     return this.refresh(userId);
   }
 
+  /** Aperçu du test repassé : la vision avec ces réponses à la place du test d'avant (rien n'est enregistré). */
+  async previewTest(userId: string, answers: readonly VisionAnswer[]): Promise<{ before: VisionProfile; after: VisionProfile }> {
+    const signals = await this.store.listSignals(userId, SIGNAL_WINDOW);
+    const now = this.clock.now();
+    const kept = signals.filter((s) => s.source !== 'test');
+    return { before: visionProfile(kept, now), after: visionProfile([...kept, ...testSignals(answers, now.toISOString())], now) };
+  }
+
   /** « Repartir de zéro » : les observations d'une source sont oubliées, le profil recalculé. */
   async forget(userId: string, source: VisionSignal['source']): Promise<void> {
     await this.store.removeSource(userId, source);

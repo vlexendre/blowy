@@ -143,6 +143,18 @@ export const VisionAxisReadingZ = z.object({
   /** Formulation : « Plutôt fonder un foyer. » */
   line: z.string(),
 });
+/** Confiance de chaque axe (0 à 100), telle que le calcul de la vision la donne (W-A3 : « Ta vision se précise »). */
+const Confidence = z.number().int().min(0).max(100);
+export const AxisConfidencesZ = z.object({ foyer: Confidence, ancrage: Confidence, elan: Confidence, rythme: Confidence, cap: Confidence });
+export type AxisConfidences = z.infer<typeof AxisConfidencesZ>;
+
+/**
+ * Aperçu du test repassé (`POST /v1/vision/test/preview`, rien n'est enregistré) : la vision qu'on aurait avec ces
+ * réponses à la place du test d'avant, le reste des observations gardé. Avant le test et après ces réponses.
+ */
+export const VisionPreviewZ = z.object({ before: AxisConfidencesZ, after: AxisConfidencesZ });
+export type VisionPreview = z.infer<typeof VisionPreviewZ>;
+
 export const VisionProfileZ = z.object({
   /** « Ta vision, pour l'instant ». */
   title: z.string(),
@@ -150,6 +162,8 @@ export const VisionProfileZ = z.object({
   note: z.string(),
   axes: z.array(VisionAxisReadingZ).length(5),
   testDone: z.boolean(),
+  /** Test repassé (`POST`) : étoiles gagnées par ces réponses (3 par réponse). Absent ailleurs et d'une API plus ancienne. */
+  starsEarned: z.number().int().min(0).optional(),
 });
 export type VisionProfileDto = z.infer<typeof VisionProfileZ>;
 
@@ -203,6 +217,8 @@ export type MapAround = z.infer<typeof MapAroundZ>;
 export const visionRoutes = {
   /** GET, public : le test. POST (connecté) : le repasser. */
   visionTest: () => '/v1/vision/test',
+  /** POST (`VisionTestBody`) : aperçu du test repassé, rien n'est enregistré. */
+  visionTestPreview: () => '/v1/vision/test/preview',
   /** GET : ta vision, pour l'instant. */
   vision: () => '/v1/vision',
   /** POST : position relevée (app ouverte) · DELETE : oublier la position et retirer l'accord. */

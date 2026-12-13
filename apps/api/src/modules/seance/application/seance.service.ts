@@ -28,8 +28,7 @@ import {
   seanceWeek,
   seanceWeeks,
   type SeanceDayState,
-  entitlements,
-} from '@blowy/domain';
+  entitlements, axisConfidences, starsForAnswers } from '@blowy/domain';
 import type { Env } from '../../../config/env';
 import type { Clock } from '../../../shared/clock';
 import type { ClientAppInfo } from '../../../shared/client-app';
@@ -150,6 +149,7 @@ export class SeanceService {
     // Une réponse déjà écrite (envoi précédent interrompu) ne change pas : on n'ajoute que les manquantes.
     const known = new Set(existing.map((r) => r.questionId));
     const fresh = rows.filter((r) => !known.has(r.questionId));
+    const before = axisConfidences(await this.vision.profileOf(userId));
     const written = await this.answers.addMissing(fresh);
     // Série sobre : un jour compte quand la séance est faite (écrite par ce passage seulement).
     if (written.length > 0 && seanceComplete(seance.questionIds, await this.answers.listForDay(userId, day))) {
@@ -160,7 +160,10 @@ export class SeanceService {
       userId,
       written.flatMap((r): VisionSignal[] => (r.axis && r.signal !== null ? [{ axis: r.axis as VisionAxis, value: r.signal, source: 'daily', at }] : [])),
     );
-    return this.result(userId, day, await this.answers.listForDay(userId, day), false, locale);
+    // W-B5b : les étoiles de ces réponses (« je passe » exclu) et la vision avant / après.
+    const after = axisConfidences(await this.vision.profileOf(userId));
+    const result = await this.result(userId, day, await this.answers.listForDay(userId, day), false, locale);
+    return { ...result, starsEarned: starsForAnswers(written.filter((r) => !r.skipped).length), vision: { before, after } };
   }
 
   /**

@@ -27,3 +27,4 @@ export * from './chemin';
 export * from './progression';
 export * from './plans';
 export * from './seance';
+export * from './stars';
