@@ -2,7 +2,7 @@
  * Contrat « vision » : qui est la personne, sa vision de la vie (5 axes), la compatibilité expliquée et la carte. Ce fichier ne dépend que de zod et du domaine (pas de `../index`, pour éviter un import
  * circulaire) ; les schémas qui ont besoin d'une personne (`PersonZ`) sont dans `index.ts` (SuggestionZ, MapZ).
  */
-import { AXIS_SIDES, AXIS_STRENGTHS, GENDERS, LOCALES, VISION_AXES } from '@blowy/domain';
+import { AXIS_SIDES, AXIS_STRENGTHS, GENDERS, LOCALES, SPECIES, VISION_AXES } from '@blowy/domain';
 import { z } from 'zod';
 
 const Iso = z.string();
@@ -195,6 +195,8 @@ export const MapAroundZ = z.object({
   count: z.number().int().min(0),
   label: z.string(),
   blurred: z.array(LatLngZ),
+  /** L'espèce du minimoa de chaque silhouette, même ordre que `blurred` (médaillons de W-Carte) ; ni visage ni nom. Absent d'une API plus ancienne. */
+  species: z.array(z.enum(SPECIES)).optional(),
 });
 export type MapAround = z.infer<typeof MapAroundZ>;
 

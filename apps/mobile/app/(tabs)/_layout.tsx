@@ -46,17 +46,15 @@ export default function TabsLayout() {
       label: tabs.rencontres,
       glyph: 'pin',
       objet: 'main',
-      // Les bonjours reçus attendent une réponse dans Rencontres (et en tête de Chats).
-      badge: hellos,
-      accessibilityLabel: hellos > 0 ? tabs.badgeA11y.rencontres(tabs.rencontres, hellos) : undefined,
     },
     {
       key: 'chats',
       label: tabs.chats,
       glyph: 'chat',
       objet: 'bulle',
-      badge: unread,
-      accessibilityLabel: unread > 0 ? tabs.badgeA11y.chats(tabs.chats, unread) : undefined,
+      // Les bonjours reçus attendent une réponse en tête de Chats (W-C4) : la pastille les compte avec les non lus.
+      badge: unread + hellos,
+      accessibilityLabel: unread + hellos > 0 ? tabs.badgeA11y.chats(tabs.chats, unread + hellos) : undefined,
     },
     { key: 'moi', label: tabs.moi, glyph: 'person', objet: 'coeur' },
   ];

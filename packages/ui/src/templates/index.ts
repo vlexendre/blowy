@@ -20,3 +20,4 @@ export { type HomeCare, HomeNightTemplate, type HomeNightTemplateProps } from '.
 export { WardrobeTemplate, type WardrobeTemplateProps, type WardrobeTile } from './WardrobeTemplate';
 export { ListTemplate, type ListTemplateProps } from './ListTemplate';
 export { MeNightTemplate, type MeNightTemplateProps } from './MeNightTemplate';
+export { AROUND_RADIUS, type AroundPerson, AroundTemplate, type AroundTemplateProps } from './AroundTemplate';

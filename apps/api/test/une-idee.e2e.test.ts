@@ -90,6 +90,9 @@ describe('build « une idée »', () => {
     for (const id of [near.id, far.id]) expect(json).not.toContain(id);
     expect(json).not.toMatch(/Près|Loin/);
     expect(map.around?.blurred.some((p) => p.latitude === AT_5_KM.latitude && p.longitude === AT_5_KM.longitude)).toBe(false);
+    // W-Carte : l'espèce du minimoa de chaque silhouette (même ordre), rien d'autre sur la personne.
+    expect(map.around?.species).toEqual(['nino']);
+    expect(map.around?.species).toHaveLength(map.around?.blurred.length ?? -1);
 
     // Ancienne build : sa carte de zone, sans `around`.
     const old = await app(ana.id, OLD_BUILD).vision.map();

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { textOf, visionText } from '@blowy/content';
-import { BLUR_GRID_METERS, type GeoPoint, MATCH_RADIUS_KM, ZONE_RADIUS_KM, dayOf, entitlements, farSummary, snapToGrid } from '@blowy/domain';
+import { BLUR_GRID_METERS, type GeoPoint, MATCH_RADIUS_KM, type Species, ZONE_RADIUS_KM, dayOf, entitlements, farSummary, snapToGrid } from '@blowy/domain';
 import type { Env } from '../../../config/env';
 import { isLean } from '../../../shared/lean-build';
 import type { Clock } from '../../../shared/clock';
@@ -51,7 +51,8 @@ export interface MapResult {
   /** Au-delà de la zone (gratuit) : vraies personnes compatibles, dont `strong` à 85 % ou plus ; positions grossières. */
   beyond: { count: number; strong: number; blurred: GeoPoint[] };
   /** Sans Minimoa+ (builds « une idée ») : compatibles dans le rayon, en silhouettes et un nombre ; `pins` vide. */
-  around?: { count: number; blurred: GeoPoint[] };
+  /** `species` : l'espèce du minimoa de chaque silhouette (même ordre que `blurred`), pour un médaillon sans visage ni nom. */
+  around?: { count: number; blurred: GeoPoint[]; species?: Species[] };
   discreet: boolean;
   canChangeCity: boolean;
 }
@@ -139,19 +140,33 @@ export class GetMap {
     const profiles = await this.audience.visible(userId, [...inside, ...outside].map((m) => m.userId), 'map');
     const visible = new Map(profiles.map((p) => [p.id, p]));
     const shownOutside = outside.filter((m) => visible.has(m.userId));
-    const blurOf = (list: readonly CachedMatch[]): GeoPoint[] => {
-      const cells = new Map<string, GeoPoint>();
+    /** Une silhouette par maille (~2 km), et la personne dont elle vient (pour l'espèce de son minimoa seulement). */
+    const cellsOf = (list: readonly CachedMatch[]): { point: GeoPoint; userId: string }[] => {
+      const cells = new Map<string, { point: GeoPoint; userId: string }>();
       for (const m of list) {
         if (cells.size >= BLUR_CAP) break;
         const cell = snapToGrid(m.shown, BLUR_GRID_METERS);
-        cells.set(`${cell.lat},${cell.lng}`, cell);
+        const key = `${cell.lat},${cell.lng}`;
+        if (!cells.has(key)) cells.set(key, { point: cell, userId: m.userId });
       }
       return [...cells.values()];
     };
+    const blurOf = (list: readonly CachedMatch[]): GeoPoint[] => cellsOf(list).map((c) => c.point);
     const beyond = { count: shownOutside.length, strong: farSummary(shownOutside.map((m) => m.score)).strong, blurred: blurOf(shownOutside) };
     if (silhouettes) {
       const around = inside.filter((m) => visible.has(m.userId));
-      return { ...base, status: 'ok', center, radiusKm, pins: [], around: { count: around.length, blurred: blurOf(around) }, beyond };
+      const cells = cellsOf(around);
+      const kinds = new Map((await this.pets.findByOwners(cells.map((c) => c.userId))).map((p) => [p.ownerId, p.species]));
+      const species = cells.map((c) => kinds.get(c.userId) ?? null);
+      return {
+        ...base,
+        status: 'ok',
+        center,
+        radiusKm,
+        pins: [],
+        around: { count: around.length, blurred: cells.map((c) => c.point), ...(species.every((x): x is Species => x !== null) ? { species } : {}) },
+        beyond,
+      };
     }
     const shownInside = inside.filter((m) => visible.has(m.userId)).slice(0, PIN_CAP);
 
