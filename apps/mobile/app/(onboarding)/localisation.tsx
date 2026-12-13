@@ -42,13 +42,12 @@ function LocalisationStep() {
     setAsking(true);
     const answer = await askLocationPermission();
     useDraft.getState().set({ locationAnswer: Platform.OS === 'web' && answer.status !== 'granted' ? 'unavailable' : answer.status === 'granted' ? 'granted' : 'denied' });
-    // Position accordée, pas encore de compte : l'aperçu des plans de ce soir (V7-Apercu), le point ne servant qu'à
-    // trouver la ville et le quartier (jamais gardé). Refusée : la connexion directement (rien d'inventé).
+    // Position accordée, pas encore de compte : le point est gardé en mémoire pour la création (jamais sur l'appareil).
     const point = answer.status === 'granted' && !session ? await readPosition() : null;
     if (point) useDraft.getState().set({ location: point });
     setAsking(false);
     // Déjà connecté (compte sans minimoa) : pas besoin de repasser par la connexion.
-    router.push(session ? '/(onboarding)/preparation' : point ? '/(onboarding)/apercu' : '/(onboarding)/connexion');
+    router.push(session ? '/(onboarding)/preparation' : '/(onboarding)/connexion');
   };
 
   return (

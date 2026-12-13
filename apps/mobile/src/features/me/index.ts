@@ -147,3 +147,4 @@ export function maskEmail(email: string): string {
 }
 
 export { legalUrl, openLegal, type LegalPage } from './links';
+export { useSelfie } from './selfie';

@@ -16,7 +16,7 @@ import { ScreenMotion } from '@/core';
 import { errorText } from '@/features/links';
 import { useMe } from '@/features/me';
 import { openLegal } from '@/features/me/links';
-import { useSelfie } from '@/features/plans';
+import { useSelfie } from '@/features/me';
 import { plans } from '@/locales/plans';
 
 const t = plans.verif;

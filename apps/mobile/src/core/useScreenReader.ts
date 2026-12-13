@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 
-/** VoiceOver (ou TalkBack) allumé : l'onglet Quartier ouvre alors sa vue en liste, l'alternative à la carte. */
+/** VoiceOver (ou TalkBack) allumé : la carte « Autour de toi » ouvre alors sa vue en liste, l'alternative à la carte. */
 export function useScreenReader(): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {

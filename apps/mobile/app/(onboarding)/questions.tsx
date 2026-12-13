@@ -11,9 +11,8 @@ import { OnboardingTemplate, type ObjetName, TasteCard, useReducedMotion } from 
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
-import { ScreenMotion } from '@/core';
+import { ScreenMotion, useScreenReader } from '@/core';
 import { progressAt, useDraft, useDraftGate, useStep } from '@/features/onboarding';
-import { useScreenReader } from '@/features/plans/useScreenReader';
 import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
 import { onboarding } from '@/locales/onboarding';

@@ -1,5 +1,5 @@
 /**
- * Photo prise sur le moment (V7-Verif, ADR §9) : la photo de la caméra frontale est envoyée par le ticket existant,
+ * Photo prise sur le moment (V7-Verif) : la photo de la caméra frontale est envoyée par le ticket existant,
  * puis enregistrée comme photo de profil. Le serveur la contrôle (`selfie_retry` : visage pas entier ou illisible ;
  * `content_refused` : photo inappropriée) ; « vérifiée » veut dire « prise sur le moment et contrôlée ».
  */

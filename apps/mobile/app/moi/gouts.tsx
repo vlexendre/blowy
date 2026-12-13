@@ -5,7 +5,7 @@
 import { AnswerRow, Banner, SettingsTemplate, Skeleton, Stack, Text, announce } from '@blowy/ui';
 
 import { ScreenMotion } from '@/core';
-import { useAnswerTastes, useTastes } from '@/features/plans';
+import { useAnswerTastes, useTastes } from '@/features/tastes';
 import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
 import { plans } from '@/locales/plans';
