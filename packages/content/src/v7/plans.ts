@@ -35,48 +35,48 @@ export const plansText = defineMessages({
     /** Les cinq questions de l'inscription (maquette §3.12) : la question, et pour chaque choix son libellé et sa ligne. */
     tastes: {
       envie: {
-        text: 'Ce soir, tu as envie de quoi ?',
+        text: 'Ce que tu veux de ta vie, en ce moment ?',
         choices: {
-          verre: { label: 'Un verre qui s’éternise', hint: 'On refait le monde, on rentre tard.' },
-          activite: { label: 'Un truc à faire', hint: 'Un jeu, une expo, une balade. On parle après.' },
+          verre: { label: 'Du temps pour les gens', hint: 'Des soirées longues, des liens qui durent.' },
+          activite: { label: 'Des projets à mener', hint: 'Avancer, construire, voir le chemin parcouru.' },
         },
       },
       table: {
-        text: 'À une table de six, tu fais quoi ?',
+        text: 'Une grande décision arrive. Tu fais comment ?',
         choices: {
-          lance: { label: 'Je lance les sujets', hint: 'Le silence, très peu pour moi.' },
-          ecoute: { label: 'J’écoute d’abord', hint: 'Puis je place la bonne phrase.' },
+          lance: { label: 'Je fonce', hint: 'Je verrai bien en route.' },
+          ecoute: { label: 'Je prends le temps', hint: 'J’écoute, je pèse, puis je choisis.' },
         },
       },
       quartier: {
-        text: 'Ton quartier, tu le connais comment ?',
+        text: 'Dans cinq ans, tu te vois où ?',
         choices: {
-          par_coeur: { label: 'Par cœur', hint: 'J’ai mes adresses, je les donne.' },
-          arrive: { label: 'Je viens d’arriver', hint: 'Montrez-moi tout.' },
+          par_coeur: { label: 'Ici, avec mes repères', hint: 'Mon quartier, mes gens, mes adresses.' },
+          arrive: { label: 'Ailleurs, peut-être', hint: 'Une autre ville, un autre pays : je garde la porte ouverte.' },
         },
       },
       curiosite: {
-        text: 'Un inconnu te parle de sa passion pour les trains.',
+        text: 'Une vie réussie, c’est plutôt…',
         choices: {
-          tout_savoir: { label: 'Je veux tout savoir', hint: 'Les horaires aussi.' },
-          sortie: { label: 'Je cherche la sortie', hint: 'Poliment.' },
+          tout_savoir: { label: 'Tout essayer', hint: 'Plusieurs métiers, plusieurs vies.' },
+          sortie: { label: 'Bien choisir', hint: 'Peu de choses, mais à fond.' },
         },
       },
       fin: {
-        text: 'Un bon plan, ça finit quand ?',
+        text: 'Ton avenir, tu le prépares comment ?',
         choices: {
-          tot: { label: 'Tôt, je me lève demain', hint: 'Et je l’assume.' },
-          on_verra: { label: 'On verra bien', hint: 'Personne ne regarde l’heure.' },
+          tot: { label: 'Je prévois', hint: 'Un cap, des étapes, et je m’y tiens.' },
+          on_verra: { label: 'Au jour le jour', hint: 'Le reste suivra.' },
         },
       },
     },
     /** « Ce que Nino sait de toi » : une puce par réponse (maquette §3.12, `fin`). */
     summary: {
-      envie: { verre: 'Un verre qui s’éternise', activite: 'Un truc à faire' },
-      table: { lance: 'Tu lances les sujets', ecoute: 'Tu écoutes d’abord' },
-      quartier: { par_coeur: 'Tu connais ton quartier par cœur', arrive: 'Tu viens d’arriver dans le quartier' },
-      curiosite: { tout_savoir: 'Tu veux tout savoir', sortie: 'Tu choisis tes sujets' },
-      fin: { tot: 'Tu rentres tôt', on_verra: 'Tu ne regardes pas l’heure' },
+      envie: { verre: 'Du temps pour les gens', activite: 'Des projets à mener' },
+      table: { lance: 'Tu fonces', ecoute: 'Tu prends le temps de choisir' },
+      quartier: { par_coeur: 'Tu te vois ici dans cinq ans', arrive: 'Tu te vois peut-être ailleurs' },
+      curiosite: { tout_savoir: 'Tu veux tout essayer', sortie: 'Tu choisis peu, mais à fond' },
+      fin: { tot: 'Tu prépares ton avenir', on_verra: 'Tu vis au jour le jour' },
     },
     /** Titre refusé : la vraie raison (maquette §9.10, 4), sans jamais répéter le titre. */
     titleRefused: {
@@ -174,7 +174,7 @@ export const plansText = defineMessages({
       balade: 'Une balade',
     },
     known: {
-      intro: 'Nino s’en sert pour composer tes tablées. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun.',
+      intro: 'Nino s’en sert pour te présenter des gens qui veulent la même vie. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun.',
       seances: (n: number): string => (n === 0 ? 'Pas encore de séance ces 30 derniers jours.' : n === 1 ? '1 séance ces 30 derniers jours.' : `${n} séances ces 30 derniers jours.`),
       notYet: 'Nino ne sait pas encore comment tu t’occupes de lui : il faut une semaine de soins.',
       care: {
@@ -218,47 +218,47 @@ export const plansText = defineMessages({
     },
     tastes: {
       envie: {
-        text: 'Tonight, what are you in the mood for?',
+        text: 'What do you want from life right now?',
         choices: {
-          verre: { label: 'A drink that lasts forever', hint: 'We fix the world and get home late.' },
-          activite: { label: 'Something to do', hint: 'A game, an exhibition, a walk. We talk after.' },
+          verre: { label: 'Time for people', hint: 'Long evenings, friendships that last.' },
+          activite: { label: 'Projects to build', hint: 'Moving forward, making things, seeing how far you’ve come.' },
         },
       },
       table: {
-        text: 'At a table of six, what do you do?',
+        text: 'A big decision is coming. How do you handle it?',
         choices: {
-          lance: { label: 'I get the conversation going', hint: 'Silence isn’t my thing.' },
-          ecoute: { label: 'I listen first', hint: 'Then I drop the right line.' },
+          lance: { label: 'I go for it', hint: 'I’ll figure it out on the way.' },
+          ecoute: { label: 'I take my time', hint: 'I listen, I weigh it up, then I choose.' },
         },
       },
       quartier: {
-        text: 'How well do you know your neighbourhood?',
+        text: 'Five years from now, where do you see yourself?',
         choices: {
-          par_coeur: { label: 'By heart', hint: 'I have my spots, and I share them.' },
-          arrive: { label: 'I just moved here', hint: 'Show me everything.' },
+          par_coeur: { label: 'Here, close to my roots', hint: 'My neighborhood, my people, my places.' },
+          arrive: { label: 'Somewhere else, maybe', hint: 'Another city, another country: I keep the door open.' },
         },
       },
       curiosite: {
-        text: 'A stranger tells you about their passion for trains.',
+        text: 'A good life is more about…',
         choices: {
-          tout_savoir: { label: 'I want to know everything', hint: 'Timetables included.' },
-          sortie: { label: 'I look for the exit', hint: 'Politely.' },
+          tout_savoir: { label: 'Trying everything', hint: 'Several jobs, several lives.' },
+          sortie: { label: 'Choosing well', hint: 'A few things, all in.' },
         },
       },
       fin: {
-        text: 'When does a good plan end?',
+        text: 'How do you plan for the future?',
         choices: {
-          tot: { label: 'Early, I’m up tomorrow', hint: 'And I own it.' },
-          on_verra: { label: 'We’ll see', hint: 'Nobody checks the time.' },
+          tot: { label: 'I plan ahead', hint: 'A direction, some steps, and I stick to them.' },
+          on_verra: { label: 'One day at a time', hint: 'The rest will follow.' },
         },
       },
     },
     summary: {
-      envie: { verre: 'A drink that lasts forever', activite: 'Something to do' },
-      table: { lance: 'You get the conversation going', ecoute: 'You listen first' },
-      quartier: { par_coeur: 'You know your neighbourhood by heart', arrive: 'You just moved to the neighbourhood' },
-      curiosite: { tout_savoir: 'You want to know everything', sortie: 'You pick your topics' },
-      fin: { tot: 'You head home early', on_verra: 'You don’t check the time' },
+      envie: { verre: 'Time for people', activite: 'Projects to build' },
+      table: { lance: 'You go for it', ecoute: 'You take your time to choose' },
+      quartier: { par_coeur: 'You see yourself here in five years', arrive: 'You may see yourself elsewhere' },
+      curiosite: { tout_savoir: 'You want to try everything', sortie: 'You choose a few things, all in' },
+      fin: { tot: 'You plan ahead', on_verra: 'You live one day at a time' },
     },
     titleRefused: {
       length: 'A title of 3 to 60 characters.',
@@ -350,7 +350,7 @@ export const plansText = defineMessages({
       balade: 'A walk',
     },
     known: {
-      intro: 'Nino uses this to put your tables together. He never repeats your answers: he only says what you have in common.',
+      intro: 'Nino uses this to introduce you to people who want the same life. He never repeats your answers: he only says what you have in common.',
       seances: (n: number): string => (n === 0 ? 'No session in the last 30 days yet.' : n === 1 ? '1 session in the last 30 days.' : `${n} sessions in the last 30 days.`),
       notYet: 'Nino doesn’t know yet how you look after him: it takes a week of care.',
       care: {
@@ -394,47 +394,47 @@ export const plansText = defineMessages({
     },
     tastes: {
       envie: {
-        text: 'Esta noche, ¿qué te apetece?',
+        text: '¿Qué quieres de la vida ahora mismo?',
         choices: {
-          verre: { label: 'Una copa que se alarga', hint: 'Arreglamos el mundo y volvemos tarde.' },
-          activite: { label: 'Algo que hacer', hint: 'Un juego, una expo, un paseo. Hablamos después.' },
+          verre: { label: 'Tiempo para la gente', hint: 'Noches largas, amistades que duran.' },
+          activite: { label: 'Proyectos que sacar adelante', hint: 'Avanzar, construir, ver el camino recorrido.' },
         },
       },
       table: {
-        text: 'En una mesa de seis, ¿qué haces?',
+        text: 'Llega una gran decisión. ¿Cómo lo haces?',
         choices: {
-          lance: { label: 'Saco los temas', hint: 'El silencio no va conmigo.' },
-          ecoute: { label: 'Primero escucho', hint: 'Luego suelto la frase justa.' },
+          lance: { label: 'Me lanzo', hint: 'Ya veré por el camino.' },
+          ecoute: { label: 'Me tomo mi tiempo', hint: 'Escucho, peso y luego elijo.' },
         },
       },
       quartier: {
-        text: '¿Cuánto conoces tu barrio?',
+        text: 'Dentro de cinco años, ¿dónde te ves?',
         choices: {
-          par_coeur: { label: 'De memoria', hint: 'Tengo mis sitios y los comparto.' },
-          arrive: { label: 'Acabo de llegar', hint: 'Enseñádmelo todo.' },
+          par_coeur: { label: 'Aquí, con mis raíces', hint: 'Mi barrio, mi gente, mis sitios.' },
+          arrive: { label: 'En otro lugar, quizá', hint: 'Otra ciudad, otro país: dejo la puerta abierta.' },
         },
       },
       curiosite: {
-        text: 'Alguien a quien no conoces te habla de su pasión por los trenes.',
+        text: 'Una vida lograda es más bien…',
         choices: {
-          tout_savoir: { label: 'Quiero saberlo todo', hint: 'Los horarios también.' },
-          sortie: { label: 'Busco la salida', hint: 'Con educación.' },
+          tout_savoir: { label: 'Probarlo todo', hint: 'Varios oficios, varias vidas.' },
+          sortie: { label: 'Elegir bien', hint: 'Pocas cosas, pero a fondo.' },
         },
       },
       fin: {
-        text: 'Un buen plan, ¿cuándo termina?',
+        text: 'Tu futuro, ¿cómo lo preparas?',
         choices: {
-          tot: { label: 'Pronto, mañana madrugo', hint: 'Y lo digo sin problema.' },
-          on_verra: { label: 'Ya veremos', hint: 'Nadie mira la hora.' },
+          tot: { label: 'Lo planeo', hint: 'Un rumbo, unos pasos, y los cumplo.' },
+          on_verra: { label: 'Día a día', hint: 'Lo demás ya llegará.' },
         },
       },
     },
     summary: {
-      envie: { verre: 'Una copa que se alarga', activite: 'Algo que hacer' },
-      table: { lance: 'Sacas los temas', ecoute: 'Primero escuchas' },
-      quartier: { par_coeur: 'Conoces tu barrio de memoria', arrive: 'Acabas de llegar al barrio' },
-      curiosite: { tout_savoir: 'Quieres saberlo todo', sortie: 'Eliges tus temas' },
-      fin: { tot: 'Vuelves pronto', on_verra: 'No miras la hora' },
+      envie: { verre: 'Tiempo para la gente', activite: 'Proyectos que sacar adelante' },
+      table: { lance: 'Te lanzas', ecoute: 'Te tomas tu tiempo para elegir' },
+      quartier: { par_coeur: 'Te ves aquí dentro de cinco años', arrive: 'Quizá te ves en otro lugar' },
+      curiosite: { tout_savoir: 'Quieres probarlo todo', sortie: 'Eliges pocas cosas, pero a fondo' },
+      fin: { tot: 'Preparas tu futuro', on_verra: 'Vives día a día' },
     },
     titleRefused: {
       length: 'Un título de 3 a 60 caracteres.',
@@ -528,7 +528,7 @@ export const plansText = defineMessages({
       balade: 'Un paseo',
     },
     known: {
-      intro: 'Nino lo usa para formar tus mesas. Nunca repite tus respuestas: solo dice lo que tenéis en común.',
+      intro: 'Nino lo usa para presentarte a gente que quiere la misma vida. Nunca repite tus respuestas: solo dice lo que tenéis en común.',
       seances: (n: number): string => (n === 0 ? 'Aún ninguna sesión en los últimos 30 días.' : n === 1 ? '1 sesión en los últimos 30 días.' : `${n} sesiones en los últimos 30 días.`),
       notYet: 'Nino aún no sabe cómo lo cuidas: hace falta una semana de cuidados.',
       care: {
@@ -572,47 +572,47 @@ export const plansText = defineMessages({
     },
     tastes: {
       envie: {
-        text: 'Hoje à noite, você está a fim de quê?',
+        text: 'O que você quer da vida agora?',
         choices: {
-          verre: { label: 'Um drink que não acaba', hint: 'A gente conserta o mundo e volta tarde.' },
-          activite: { label: 'Alguma coisa para fazer', hint: 'Um jogo, uma exposição, um passeio. A conversa vem depois.' },
+          verre: { label: 'Tempo para as pessoas', hint: 'Noites longas, amizades que duram.' },
+          activite: { label: 'Projetos para tocar', hint: 'Avançar, construir, ver o caminho percorrido.' },
         },
       },
       table: {
-        text: 'Numa mesa de seis, o que você faz?',
+        text: 'Vem aí uma grande decisão. Como você faz?',
         choices: {
-          lance: { label: 'Eu puxo os assuntos', hint: 'Silêncio não é comigo.' },
-          ecoute: { label: 'Primeiro eu escuto', hint: 'Depois solto a frase certa.' },
+          lance: { label: 'Eu vou', hint: 'Descubro no caminho.' },
+          ecoute: { label: 'Eu levo meu tempo', hint: 'Escuto, peso, depois escolho.' },
         },
       },
       quartier: {
-        text: 'Quanto você conhece o seu bairro?',
+        text: 'Daqui a cinco anos, onde você se vê?',
         choices: {
-          par_coeur: { label: 'De cor', hint: 'Tenho meus lugares e passo adiante.' },
-          arrive: { label: 'Acabei de chegar', hint: 'Me mostrem tudo.' },
+          par_coeur: { label: 'Aqui, com minhas raízes', hint: 'Meu bairro, minha gente, meus lugares.' },
+          arrive: { label: 'Em outro lugar, talvez', hint: 'Outra cidade, outro país: deixo a porta aberta.' },
         },
       },
       curiosite: {
-        text: 'Uma pessoa que você não conhece fala da paixão dela por trens.',
+        text: 'Uma vida que deu certo é mais…',
         choices: {
-          tout_savoir: { label: 'Quero saber tudo', hint: 'Os horários também.' },
-          sortie: { label: 'Procuro a saída', hint: 'Com educação.' },
+          tout_savoir: { label: 'Experimentar de tudo', hint: 'Várias profissões, várias vidas.' },
+          sortie: { label: 'Escolher bem', hint: 'Poucas coisas, mas de verdade.' },
         },
       },
       fin: {
-        text: 'Um bom plano termina quando?',
+        text: 'Seu futuro, como você se prepara?',
         choices: {
-          tot: { label: 'Cedo, amanhã eu acordo cedo', hint: 'E assumo.' },
-          on_verra: { label: 'Vamos ver', hint: 'Ninguém olha a hora.' },
+          tot: { label: 'Eu planejo', hint: 'Um rumo, umas etapas, e eu sigo.' },
+          on_verra: { label: 'Um dia de cada vez', hint: 'O resto vem depois.' },
         },
       },
     },
     summary: {
-      envie: { verre: 'Um drink que não acaba', activite: 'Alguma coisa para fazer' },
-      table: { lance: 'Você puxa os assuntos', ecoute: 'Você escuta primeiro' },
-      quartier: { par_coeur: 'Você conhece o seu bairro de cor', arrive: 'Você acabou de chegar no bairro' },
-      curiosite: { tout_savoir: 'Você quer saber tudo', sortie: 'Você escolhe seus assuntos' },
-      fin: { tot: 'Você volta cedo', on_verra: 'Você não olha a hora' },
+      envie: { verre: 'Tempo para as pessoas', activite: 'Projetos para tocar' },
+      table: { lance: 'Você vai com tudo', ecoute: 'Você leva seu tempo para escolher' },
+      quartier: { par_coeur: 'Você se vê aqui daqui a cinco anos', arrive: 'Talvez você se veja em outro lugar' },
+      curiosite: { tout_savoir: 'Você quer experimentar de tudo', sortie: 'Você escolhe pouco, mas de verdade' },
+      fin: { tot: 'Você prepara seu futuro', on_verra: 'Você vive um dia de cada vez' },
     },
     titleRefused: {
       length: 'Um título de 3 a 60 caracteres.',
@@ -703,7 +703,7 @@ export const plansText = defineMessages({
       balade: 'Um passeio',
     },
     known: {
-      intro: 'Nino usa isso para montar suas mesas. Ele nunca repete suas respostas: só diz o que vocês têm em comum.',
+      intro: 'Nino usa isso para te apresentar pessoas que querem a mesma vida. Ele nunca repete suas respostas: só diz o que vocês têm em comum.',
       seances: (n: number): string => (n === 0 ? 'Nenhuma sessão nos últimos 30 dias ainda.' : n === 1 ? '1 sessão nos últimos 30 dias.' : `${n} sessões nos últimos 30 dias.`),
       notYet: 'Nino ainda não sabe como você cuida dele: leva uma semana de cuidados.',
       care: {
@@ -747,47 +747,47 @@ export const plansText = defineMessages({
     },
     tastes: {
       envie: {
-        text: 'Waar heb je vanavond zin in?',
+        text: 'Wat wil je nu van het leven?',
         choices: {
-          verre: { label: 'Een drankje dat uitloopt', hint: 'We verbeteren de wereld en gaan laat naar huis.' },
-          activite: { label: 'Iets om te doen', hint: 'Een spel, een expo, een wandeling. Daarna praten we.' },
+          verre: { label: 'Tijd voor mensen', hint: 'Lange avonden, vriendschappen die blijven.' },
+          activite: { label: 'Projecten om te bouwen', hint: 'Vooruitgaan, iets maken, zien hoe ver je bent gekomen.' },
         },
       },
       table: {
-        text: 'Aan een tafel van zes, wat doe jij?',
+        text: 'Er komt een grote beslissing aan. Hoe pak je het aan?',
         choices: {
-          lance: { label: 'Ik begin over iets', hint: 'Stilte is niets voor mij.' },
-          ecoute: { label: 'Ik luister eerst', hint: 'Dan zeg ik precies het goede.' },
+          lance: { label: 'Ik ga ervoor', hint: 'Ik zie onderweg wel.' },
+          ecoute: { label: 'Ik neem de tijd', hint: 'Ik luister, ik weeg af, dan kies ik.' },
         },
       },
       quartier: {
-        text: 'Hoe goed ken je je buurt?',
+        text: 'Waar zie je jezelf over vijf jaar?',
         choices: {
-          par_coeur: { label: 'Uit mijn hoofd', hint: 'Ik heb mijn adresjes en deel ze graag.' },
-          arrive: { label: 'Ik woon hier net', hint: 'Laat me alles zien.' },
+          par_coeur: { label: 'Hier, dicht bij mijn wortels', hint: 'Mijn buurt, mijn mensen, mijn plekken.' },
+          arrive: { label: 'Ergens anders, misschien', hint: 'Een andere stad, een ander land: de deur blijft open.' },
         },
       },
       curiosite: {
-        text: 'Iemand die je niet kent vertelt over zijn passie voor treinen.',
+        text: 'Een geslaagd leven is vooral…',
         choices: {
-          tout_savoir: { label: 'Ik wil alles weten', hint: 'De dienstregeling ook.' },
-          sortie: { label: 'Ik zoek de uitgang', hint: 'Beleefd.' },
+          tout_savoir: { label: 'Alles proberen', hint: 'Meerdere banen, meerdere levens.' },
+          sortie: { label: 'Goed kiezen', hint: 'Weinig dingen, maar helemaal.' },
         },
       },
       fin: {
-        text: 'Wanneer is een goed plan afgelopen?',
+        text: 'Hoe bereid je je toekomst voor?',
         choices: {
-          tot: { label: 'Vroeg, ik moet morgen op', hint: 'En daar sta ik achter.' },
-          on_verra: { label: 'We zien wel', hint: 'Niemand kijkt op de klok.' },
+          tot: { label: 'Ik plan vooruit', hint: 'Een richting, een paar stappen, en daar hou ik me aan.' },
+          on_verra: { label: 'Van dag tot dag', hint: 'De rest volgt vanzelf.' },
         },
       },
     },
     summary: {
-      envie: { verre: 'Een drankje dat uitloopt', activite: 'Iets om te doen' },
-      table: { lance: 'Jij begint over iets', ecoute: 'Jij luistert eerst' },
-      quartier: { par_coeur: 'Je kent je buurt uit je hoofd', arrive: 'Je woont net in de buurt' },
-      curiosite: { tout_savoir: 'Je wilt alles weten', sortie: 'Je kiest je onderwerpen' },
-      fin: { tot: 'Je gaat vroeg naar huis', on_verra: 'Je kijkt niet op de klok' },
+      envie: { verre: 'Tijd voor mensen', activite: 'Projecten om te bouwen' },
+      table: { lance: 'Je gaat ervoor', ecoute: 'Je neemt de tijd om te kiezen' },
+      quartier: { par_coeur: 'Je ziet jezelf hier over vijf jaar', arrive: 'Misschien zie je jezelf ergens anders' },
+      curiosite: { tout_savoir: 'Je wilt alles proberen', sortie: 'Je kiest weinig, maar helemaal' },
+      fin: { tot: 'Je plant vooruit', on_verra: 'Je leeft van dag tot dag' },
     },
     titleRefused: {
       length: 'Een titel van 3 tot 60 tekens.',
@@ -879,7 +879,7 @@ export const plansText = defineMessages({
       balade: 'Een wandeling',
     },
     known: {
-      intro: 'Nino gebruikt dit om je tafels samen te stellen. Hij herhaalt nooit je antwoorden: hij zegt alleen wat jullie gemeen hebben.',
+      intro: 'Nino gebruikt dit om je voor te stellen aan mensen die hetzelfde leven willen. Hij herhaalt nooit je antwoorden: hij zegt alleen wat jullie gemeen hebben.',
       seances: (n: number): string => (n === 0 ? 'Nog geen sessie in de afgelopen 30 dagen.' : n === 1 ? '1 sessie in de afgelopen 30 dagen.' : `${n} sessies in de afgelopen 30 dagen.`),
       notYet: 'Nino weet nog niet hoe je voor hem zorgt: daar is een week zorg voor nodig.',
       care: {
