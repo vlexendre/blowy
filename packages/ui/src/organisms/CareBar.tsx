@@ -45,6 +45,13 @@ export interface CareBarProps {
    */
   row?: boolean;
   hideLabels?: boolean;
+  /**
+   * Tuiles de verre en rangée (W-Soin) : une tuile de 84 pt par soin, libellé dedans, puis `extra` (« Habiller ») ;
+   * `selected` : le dernier geste, filet jaune.
+   */
+  tiles?: boolean;
+  selected?: CareAction | null;
+  extra?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -52,8 +59,33 @@ export interface CareBarProps {
 export const CARE_OBJETS: Record<CareAction, VerreName> = { feed: 'bol', play: 'balle', nap: 'lune', cuddle: 'coeur' };
 
 /** Les quatre soins (nourrir, jouer, sieste, câlin) dans une carte, en disques ronds centrés sur leur objet (V6-Accueil). */
-export function CareBar({ labels, available, onCare, onRefused, hot, busy, lure, levels, size = 56, actions = CARE_ACTIONS, icons, carry, compact = false, row = false, hideLabels = false, style }: CareBarProps) {
+export function CareBar({ labels, available, onCare, onRefused, hot, busy, lure, levels, size = 56, actions = CARE_ACTIONS, icons, carry, compact = false, row = false, hideLabels = false, tiles = false, selected = null, extra, style }: CareBarProps) {
   const object = Math.round(size * (row ? 0.75 : 0.66));
+  if (tiles) {
+    return (
+      <View style={[styles.tiles, style]}>
+        {actions.map((a) => (
+          <CareButton
+            key={a}
+            tile
+            selected={selected === a}
+            label={labels[a].action}
+            icon={icons?.[a] ?? <Verre name={CARE_OBJETS[a]} size={48} />}
+            carry={carry?.[a] ? <Image source={propImage(carry[a] as CareProp)} contentFit="contain" style={{ width: 40, height: 40 }} /> : undefined}
+            size={48}
+            refused={!available[a]}
+            refusedLabel={labels[a].refused}
+            onRefusedPress={onRefused ? () => onRefused(a) : undefined}
+            loading={busy === a}
+            disabled={!!busy && busy !== a}
+            onPress={() => onCare(a)}
+            lure={lure}
+          />
+        ))}
+        {extra}
+      </View>
+    );
+  }
   return (
     <View style={[row ? [styles.row, { gap: hideLabels ? 24 : 16 }] : compact ? styles.pill : styles.card, style]}>
       {actions.map((a) => {
@@ -94,6 +126,7 @@ export function CareBar({ labels, available, onCare, onRefused, hot, busy, lure,
 
 const styles = themed(() => ({
   row: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start' },
+  tiles: { flexDirection: 'row', gap: 10, alignItems: 'stretch' },
   // Soins posés sur la scène : disques blancs translucides, sans pastille autour (§9.11).
   pill: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 0, borderRadius: radius.pill },
   // `.card.row`, à l'échelle de densité, aérée en hauteur : padding 16 4, rayon des cartes.

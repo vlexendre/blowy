@@ -24,6 +24,8 @@ export { StreakPill, type StreakPillProps } from './StreakPill';
 export { TodoRow, type TodoRowProps } from './TodoRow';
 export { TabBarItem, type TabBarItemProps } from './TabBarItem';
 export { CareButton, type CareButtonProps, type CareLevel } from './CareButton';
+export { GLASS_TILE_HEIGHT, GlassTile, GlassTileFace } from './GlassTile';
+export { type NeedGauge, NeedGauges, type NeedGaugeTone } from './NeedGauges';
 export { ItemTile, type ItemTileProps, type ItemTileState } from './ItemTile';
 export { needColor, NeedMeter, type NeedMeterProps } from './NeedMeter';
 export { SlotTabs, type SlotTabsProps } from './SlotTabs';

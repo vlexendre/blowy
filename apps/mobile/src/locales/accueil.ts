@@ -33,6 +33,12 @@ export const accueil = messages({
     answer: 'Répondre',
     /** Jauge sous un soin (W-Soin) : « Faim : 82 % ». */
     needA11y: (name: string, value: number): string => `${name} : ${value} %`,
+    /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
+    tiles: { feed: 'Nourrir', play: 'Jouer', nap: 'Coucher', cuddle: 'Câlin' },
+    dress: 'Habiller',
+    dressA11y: (name: string): string => `Habiller ${name}`,
+    /** Les trois jauges de W-Soin. */
+    gauges: { hunger: 'Faim', mood: 'Jeu', energy: 'Sommeil' },
     seanceDone: 'Séance faite',
     seanceError: 'La séance du jour ne s’affiche pas pour l’instant.',
     /** Retour dans l'app (rare) : il fait coucou. */
@@ -86,6 +92,12 @@ export const accueil = messages({
     seanceQuestions: TODO,
     answer: TODO,
     needA11y: TODO,
+    /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
+    tiles: { feed: 'Feed', play: 'Play', nap: 'Bedtime', cuddle: 'Cuddle' },
+    dress: 'Dress up',
+    dressA11y: (name: string): string => `Dress up ${name}`,
+    /** Les trois jauges de W-Soin. */
+    gauges: { hunger: 'Hunger', mood: 'Play', energy: 'Sleep' },
     seanceDone: 'Session done',
     seanceError: 'Today’s session can’t be shown right now.',
     hello: 'You’re back!',
@@ -132,6 +144,12 @@ export const accueil = messages({
     seanceQuestions: TODO,
     answer: TODO,
     needA11y: TODO,
+    /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
+    tiles: { feed: 'Comer', play: 'Jugar', nap: 'Dormir', cuddle: 'Mimos' },
+    dress: 'Vestir',
+    dressA11y: (name: string): string => `Vestir a ${name}`,
+    /** Les trois jauges de W-Soin. */
+    gauges: { hunger: 'Hambre', mood: 'Juego', energy: 'Sueño' },
     seanceDone: 'Sesión hecha',
     seanceError: 'La sesión del día no se puede mostrar ahora mismo.',
     hello: '¡Ya volviste!',
@@ -178,6 +196,12 @@ export const accueil = messages({
     seanceQuestions: TODO,
     answer: TODO,
     needA11y: TODO,
+    /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
+    tiles: { feed: 'Comer', play: 'Brincar', nap: 'Dormir', cuddle: 'Carinho' },
+    dress: 'Vestir',
+    dressA11y: (name: string): string => `Vestir ${name}`,
+    /** Les trois jauges de W-Soin. */
+    gauges: { hunger: 'Fome', mood: 'Brincar', energy: 'Sono' },
     seanceDone: 'Sessão feita',
     seanceError: 'A sessão do dia não aparece agora.',
     hello: 'Você voltou!',
@@ -224,6 +248,12 @@ export const accueil = messages({
     seanceQuestions: TODO,
     answer: TODO,
     needA11y: TODO,
+    /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
+    tiles: { feed: 'Eten', play: 'Spelen', nap: 'Slapen', cuddle: 'Knuffel' },
+    dress: 'Aankleden',
+    dressA11y: (name: string): string => `${name} aankleden`,
+    /** Les trois jauges de W-Soin. */
+    gauges: { hunger: 'Honger', mood: 'Spel', energy: 'Slaap' },
     seanceDone: 'Sessie gedaan',
     seanceError: 'De sessie van vandaag is nu niet te zien.',
     hello: 'Daar ben je weer!',

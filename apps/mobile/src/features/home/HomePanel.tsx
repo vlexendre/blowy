@@ -1,7 +1,8 @@
 import type { Pet } from '@blowy/contract';
-import { CARE_ACTIONS } from '@blowy/domain';
-import { CareBar, formBodyPose, PetStage, usePetLure } from '@blowy/ui';
-import { useMemo } from 'react';
+import type { CareAction } from '@blowy/domain';
+import { CareBar, formBodyPose, GLASS_TILE_HEIGHT, GlassTile, NeedGauges, PetStage, usePetLure, Verre } from '@blowy/ui';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
 
 import { SESSION_SIZE } from '@/features/chemin';
 
@@ -19,12 +20,22 @@ import type { PetPlay } from './play';
  * l'humeur en un mot, « Garde-robe » et la bulle en haut à droite, le minimoa centré et posé au sol, les quatre soins
  * (objets réels) en rangée à cheval sur le bas de la scène (sans libellé sur petit écran, le mot reste lu), « Le
  * réveiller » à leur place quand il dort. Toucher le minimoa : un câlin.
+ * Sous la scène (W-Soin) : les trois jauges (faim, jeu, sommeil) dans une carte, puis quatre tuiles de verre :
+ * nourrir, jouer, coucher, et « Habiller » (la garde-robe) ; le dernier geste garde un filet jaune.
  */
-/** Jauge d'un besoin sous son soin (W-Soin : faim, jeu, sommeil, remplies au geste). */
-const level = (need: 'hunger' | 'mood' | 'energy', value: number) => {
-  const v = Math.round(Math.max(0, Math.min(100, value)));
-  return { value: v, accessibilityLabel: t.needA11y(needLabel[need]?.name ?? need, v) };
-};
+/** Soins en tuiles : le câlin se fait en touchant le minimoa. */
+const TILE_ACTIONS: readonly CareAction[] = ['feed', 'play', 'nap'];
+/** Hauteur de la carte des jauges (12 + 18 + 6 + 10 + 12, filets compris). */
+const GAUGES_HEIGHT = 60;
+/** Espace entre la scène, la carte et les tuiles. */
+const GAP = 12;
+const gauge = (key: 'hunger' | 'mood' | 'energy', tone: 'faim' | 'jeu' | 'sommeil', value: number) => ({
+  key,
+  tone,
+  value,
+  label: t.gauges[key],
+  accessibilityLabel: t.needA11y(t.gauges[key] ?? needLabel[key]?.name ?? key, Math.round(Math.max(0, Math.min(100, value)))),
+});
 
 export function HomePanel({
   pet,
@@ -45,8 +56,11 @@ export function HomePanel({
 }) {
   const small = useHomeCompact();
   const lure = usePetLure();
-  // Tuiles de verre des soins (W-Accueil) : 68 pt (52 sur petit écran).
-  const careSize = small ? 52 : 68;
+  const [last, setLast] = useState<CareAction | null>(null);
+  const labels = useMemo(
+    () => Object.fromEntries((Object.keys(careLabel) as CareAction[]).map((a) => [a, { ...careLabel[a], action: t.tiles[a] ?? careLabel[a]?.action ?? a }])) as typeof careLabel,
+    [],
+  );
   const height = small ? 276 : 360;
   const pose = formBodyPose(pet.form);
   // Les phrases qui restent affichées dans la bulle (questions, repos, sieste, coucou) : la plus contraignante fixe la
@@ -67,7 +81,7 @@ export function HomePanel({
       speechSamples={speechSamples}
       height={height}
       petSize={petSize}
-      scene={{ straddle: small ? 28 : 54, careSize }}
+      scene={{ straddle: GAP + GAUGES_HEIGHT + GAP + GLASS_TILE_HEIGHT, careSize: 0 }}
       mood={pose}
       sleep={{ after: sleepAfter, wakeLabel: t.wake, wakeA11y: t.wakeA11y(pet.name), onSleepChange }}
       action={{ label: t.wardrobe, onPress: onWardrobe, accessibilityLabel: t.wardrobeA11y, verre: 'couronne' }}
@@ -78,24 +92,25 @@ export function HomePanel({
       onPetPress={play.onPetPress}
       lure={lure}
       care={
-        <CareBar
-          row
-          hideLabels={small}
-          actions={CARE_ACTIONS}
-          labels={careLabel}
-          available={careAvailable(pet.needs)}
-          size={careSize}
-          busy={null}
-          onCare={play.onCare}
-          onRefused={play.onRefused}
-          lure={lure}
-          carry={play.carry}
-          levels={{
-            feed: level('hunger', pet.needs.hunger),
-            play: level('mood', pet.needs.mood),
-            nap: level('energy', pet.needs.energy),
-          }}
-        />
+        <View style={{ alignSelf: 'stretch', paddingTop: GAP, gap: GAP }} pointerEvents="box-none">
+          <NeedGauges items={[gauge('hunger', 'faim', pet.needs.hunger), gauge('mood', 'jeu', pet.needs.mood), gauge('energy', 'sommeil', pet.needs.energy)]} />
+          <CareBar
+            tiles
+            actions={TILE_ACTIONS}
+            labels={labels}
+            available={careAvailable(pet.needs)}
+            busy={null}
+            selected={last}
+            onCare={(a) => {
+              setLast(a);
+              play.onCare(a);
+            }}
+            onRefused={play.onRefused}
+            lure={lure}
+            carry={play.carry}
+            extra={<GlassTile icon={<Verre name="couronne" size={48} />} label={t.dress} accessibilityLabel={t.dressA11y(pet.name)} onPress={onWardrobe} />}
+          />
+        </View>
       }
     />
   );

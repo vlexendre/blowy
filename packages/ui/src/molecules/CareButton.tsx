@@ -14,6 +14,7 @@ import { InkProvider } from '../lib/ink';
 import { ease, springs, useReducedMotion } from '../lib/motion';
 import { useScrollLock } from '../lib/scroll-lock';
 import { lureHits, type PetLure } from '../motion/pets/lure';
+import { GLASS_TILE_HEIGHT } from './GlassTile';
 import { Pulse } from '../motion/PopIn';
 import { alpha, color, motion, opacity, shadow, size as sizes, theme, veil, themed } from '../theme';
 
@@ -58,6 +59,10 @@ export interface CareButtonProps {
    * (`refused`) garde son objet en pleine couleur et prend une coche, sans être estompé ; il reste inerte.
    */
   raised?: boolean;
+  /** Tuile de verre (W-Soin) : l'objet au-dessus du libellé dans une tuile de 84 pt (`GlassTileFace`). */
+  tile?: boolean;
+  /** Tuile choisie (le dernier geste) : filet jaune. */
+  selected?: boolean;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -84,6 +89,8 @@ export function CareButton({
   hideLabel = false,
   onScene = false,
   raised = false,
+  tile = false,
+  selected = false,
   onPress,
   hot,
   refused,
@@ -240,8 +247,25 @@ export function CareButton({
       accessibilityLabel={[label, level?.accessibilityLabel, refused ? refusedLabel : null].filter(Boolean).join(', ')}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!inactive || !!refused, busy: !!loading }}
-      style={[styles.root, refused && !raised && styles.off, disabled && !loading && styles.inactive, lifted && styles.lifted, style]}
+      style={[styles.root, refused && !raised && !tile && styles.off, disabled && !loading && styles.inactive, lifted && styles.lifted, style]}
     >
+      {tile ? (
+        <View style={[styles.tile, selected ? styles.tileOn : null]}>
+          <Animated.View pointerEvents="none" style={[styles.token, { width: size, height: size }, carried]}>
+            {loading ? <Loader color={color.white} size={7} /> : lifted && carry ? carry : icon}
+          </Animated.View>
+          <Text variant="bodyHeavy" size={13} center numberOfLines={1} color={color.white}>
+            {label}
+          </Text>
+          {refused ? (
+            <View style={[styles.done, styles.tileDone]} pointerEvents="none">
+              <Glyph name="check" size={10} color={color.pure} />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+      {tile ? null : (
+      <>
       {/* Conseillé : deux battements pour attirer l'œil, puis repos. */}
       <Pulse active={!!lit && !lifted} beats={2} delay={700}>
         <Animated.View style={[styles.disc, onScene ? styles.discScene : null, raised ? styles.discRaised : null, { width: size, height: size, borderRadius: raised ? Math.round(size * 0.4) : size / 2 }, lit ? styles.hot : null, anim]}>
@@ -275,6 +299,8 @@ export function CareButton({
           <ProgressBar value={level.value / 100} height={5} color={level.value < (level.lowAt ?? 40) ? color.danger : color.accent} />
         </View>
       ) : null}
+      </>
+      )}
     </Pressable>
   );
   if (!lure) return button;
@@ -311,6 +337,9 @@ const styles = themed(() => ({
     elevation: 8,
   },
   token: { alignItems: 'center', justifyContent: 'center' },
+  tile: { alignSelf: 'stretch', height: GLASS_TILE_HEIGHT, borderRadius: 30, borderWidth: 1, borderColor: theme.verre.filet, backgroundColor: color.panel, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  tileOn: { borderWidth: 2, borderColor: color.accent },
+  tileDone: { right: 8, top: 8, bottom: undefined },
   tokenOn: { backgroundColor: color.card, borderWidth: sizes.border, borderColor: veil.glassStrong },
   tokenHot: { backgroundColor: color.accent },
   // `.care.off` : opacité .38.
