@@ -22,15 +22,17 @@ export interface CanvasProps {
   flowBottom?: number;
   /** Posé par-dessus, hors défilement (bouton du bas, barre de saisie). */
   fixed?: ReactNode;
+  /** Hauteur réservée en bas, hors défilement (boutons fixes) : le contenu qui défile s'arrête au-dessus, jamais dessous. */
+  reserveBottom?: number;
   /** Couleur du fond (défaut : la nuit ; le plan de la carte a le sien). */
   background?: string;
 }
 
-function Flow({ top, gap, bottom, head, children }: { top: number; gap: number; bottom: number; head?: ReactNode; children?: ReactNode }) {
+function Flow({ top, gap, bottom, head, children, reserve = 0 }: { top: number; gap: number; bottom: number; head?: ReactNode; children?: ReactNode; reserve?: number }) {
   const { height } = useWindowDimensions();
   const t = useCanvasTop(top);
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ minHeight: height, paddingTop: t, paddingBottom: bottom }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <ScrollView style={{ flex: 1, marginBottom: reserve }} contentContainerStyle={{ minHeight: height - reserve, paddingTop: t, paddingBottom: bottom }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       {head}
       <View style={{ marginHorizontal: 16, gap }}>{children}</View>
     </ScrollView>
@@ -41,12 +43,12 @@ function Flow({ top, gap, bottom, head, children }: { top: number; gap: number; 
  * Gabarit des écrans rendus à l'identique d'une maquette W-* (390 × 844) : le fond de nuit, les blocs aux
  * coordonnées de la maquette (décalés de la seule marge du téléphone en plus), ou une colonne qui défile.
  */
-export function Canvas({ children, scroll, head, flowTop = 132, gap = 12, flowBottom = 120, fixed, background = kit.fond }: CanvasProps) {
+export function Canvas({ children, scroll, head, flowTop = 132, gap = 12, flowBottom = 120, fixed, reserveBottom, background = kit.fond }: CanvasProps) {
   return (
     <CanvasShiftProvider>
       <View style={{ flex: 1, backgroundColor: background, overflow: 'hidden' }}>
         {scroll ? (
-          <Flow top={flowTop} gap={gap} bottom={flowBottom} head={head}>
+          <Flow top={flowTop} gap={gap} bottom={flowBottom} head={head} reserve={reserveBottom}>
             {children}
           </Flow>
         ) : (

@@ -69,7 +69,9 @@ export function GroupNightTemplate({ onBack, backLabel, icon, glow, title, subti
       scroll
       head={head}
       flowTop={296}
-      flowBottom={110}
+      // Les deux boutons du bas (56 pt à 34 du bas) gardent leur place : le défilement s'arrête au-dessus.
+      reserveBottom={34 + 56 + 12}
+      flowBottom={24}
       fixed={
         <BottomBar row>
           <CtaButton label={write.label} tone="outline" flex onPress={write.onPress} />
@@ -96,7 +98,7 @@ export function GroupNightTemplate({ onBack, backLabel, icon, glow, title, subti
           />
         ))}
       </NightCard>
-      <View style={{ gap: 12 }}>{below}</View>
+      {below ? <View style={{ gap: 12, marginTop: 12 }}>{below}</View> : null}
     </Canvas>
   );
 }

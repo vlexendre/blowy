@@ -4,7 +4,7 @@ import { Redirect, Tabs, useIsFocused } from 'expo-router';
 import { useEncounters } from '@/features/encounters';
 import { totalUnread, useLinks } from '@/features/links';
 import { useMe } from '@/features/me';
-import { usePet } from '@/features/pet';
+import { useCareMode, usePet } from '@/features/pet';
 import { useGate } from '@/features/session';
 import { useWidgetSync } from '@/features/widgets';
 import { useNotificationsBridge } from '@/features/notifications';
@@ -34,6 +34,7 @@ export default function TabsLayout() {
   const links = useLinks();
   const encounters = useEncounters();
   const pet = usePet().data?.pet;
+  const careMode = useCareMode((st) => st.on);
   const me = useMe(gate === 'ready').data;
   // Faux quand un écran est poussé par-dessus les onglets (lien, garde-robe…) : aucun pet décoratif alors.
   const focused = useIsFocused();
@@ -70,6 +71,8 @@ export default function TabsLayout() {
       <Tabs
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.night } }}
         tabBar={({ state, navigateToTab }) => {
+          // W-Soin : pas de barre d'onglets pendant qu'on s'occupe du minimoa.
+          if (careMode) return null;
           const current = state.routes[state.index]?.name;
           return (
             <BottomTabBar

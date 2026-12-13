@@ -10,7 +10,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Typo } from '../atoms/Typo';
 import { Verre } from '../atoms/Verre';
 import { useCanvasTop } from '../lib/canvas';
-import { CtaButton, NightCard, speciesRing, TiltTag } from '../molecules/NightKit';
+import { BackDisc, CtaButton, NightCard, speciesRing, TiltTag } from '../molecules/NightKit';
 import { Canvas } from './Canvas';
 
 /** Rayon du cercle des 10 km (W-Carte), en points ; centre à 390 du haut. */
@@ -45,6 +45,12 @@ export interface AroundTemplateProps {
   strip?: { title: string; text: string; ctaLabel?: string; onCta?: () => void } | null;
   /** Sous le titre (bannières d'erreur ou de mode discret). */
   notice?: ReactNode;
+  /** Écran poussé (`/carte`) : le disque retour, le titre décalé à droite. */
+  back?: { onPress: () => void; label: string } | null;
+  /** Bas de l'écran, à la place de la poignée (fiche d'une personne touchée). */
+  bottom?: ReactNode;
+  /** Poignée d'une feuille fermée par défaut (« Aujourd’hui · 3 personnes ») : la toucher ou la tirer l'ouvre. */
+  pull?: { title: string; text?: string; onOpen: () => void; accessibilityLabel: string } | null;
 }
 
 const STREETS: readonly [number, number, number, number, number][] = [
@@ -91,7 +97,7 @@ function Medal({ p, i }: { p: AroundPerson; i: number }) {
  * position exacte : mailles de ~2 km du serveur), toi au centre, les silhouettes floues au-delà et « 12 PLUS LOIN »,
  * puis le bandeau « 3 minimoas compatibles ici » et Minimoa+ au-dessus des onglets.
  */
-export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farLabel, strip, notice }: AroundTemplateProps) {
+export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farLabel, strip, notice, back, bottom, pull }: AroundTemplateProps) {
   const { width, height } = useWindowDimensions();
   const cx = width / 2;
   const cy = useCanvasTop(CENTER_Y);
@@ -109,8 +115,9 @@ export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farL
           <Circle key={i} cx={cx + f.dx} cy={cy + f.dy} r={20} fill={kit.plan.silhouette} opacity={0.55} />
         ))}
       </Svg>
-      <At top={58} left={16} right={16} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flexShrink: 1, maxWidth: 170 }}>
+      {back ? <BackDisc onPress={back.onPress} accessibilityLabel={back.label} /> : null}
+      <At top={58} left={back ? 72 : 16} right={16} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexShrink: 1, maxWidth: back ? 150 : 170 }}>
           <Typo size={34} weight="display" upper accessibilityRole="header">
             {title}
           </Typo>
@@ -172,6 +179,27 @@ export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farL
             </View>
             {strip.ctaLabel && strip.onCta ? <CtaButton label={strip.ctaLabel} onPress={strip.onCta} tone="white" height={48} size={15} style={{ paddingHorizontal: 16 }} /> : null}
           </NightCard>
+        </At>
+      ) : null}
+      {bottom ? (
+        <At bottom={34} left={16} right={16}>
+          {bottom}
+        </At>
+      ) : pull ? (
+        <At bottom={34} left={16} right={16}>
+          <Pressable onPress={pull.onOpen} accessibilityRole="button" accessibilityLabel={pull.accessibilityLabel} scaleTo={0.99}>
+            <NightCard glass padding={14} gap={4} style={{ alignItems: 'center' }}>
+              <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: kit.barre, marginBottom: 6 }} />
+              <Typo size={16} weight={700} center>
+                {pull.title}
+              </Typo>
+              {pull.text ? (
+                <Typo size={13} color={kit.texte2} center>
+                  {pull.text}
+                </Typo>
+              ) : null}
+            </NightCard>
+          </Pressable>
         </At>
       ) : null}
     </Canvas>

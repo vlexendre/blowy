@@ -4,7 +4,7 @@
  * rappel part vraiment (`BillingJobs`, deux jours avant), le jour du rappel. « Voir qui est autour » ouvre la carte.
  */
 import { MATCH_RADIUS_KM, trialReminderAt } from '@blowy/domain';
-import { CtaButton, Figure, PromiseTemplate } from '@blowy/ui';
+import { CtaButton, PetImage, PromiseTemplate } from '@blowy/ui';
 import { kit } from '@blowy/tokens';
 import { router } from 'expo-router';
 
@@ -34,8 +34,9 @@ export default function PlusOuvert() {
     <ScreenMotion>
       <PromiseTemplate
         glow={{ color: kit.or, size: 640, top: 60, opacity: 0.34 }}
-        heroTop={150}
-        hero={<Figure species={pet?.species ?? 'nino'} outfit={pet?.outfit} pose="amour" crop="reaction" w={300} h={300} accessibilityLabel={t.petA11y(petName)} />}
+        // Pose « amour » de l'espèce (`nino_amour`…), calée sur l'image de la maquette (300 × 300 à 150).
+        heroTop={105}
+        hero={<PetImage species={pet?.species ?? 'nino'} mood="amour" size={340} accessibilityLabel={t.petA11y(petName)} />}
         title={t.title}
         titleSize={40}
         titleLeading={0.95}

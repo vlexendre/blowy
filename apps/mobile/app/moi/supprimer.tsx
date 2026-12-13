@@ -55,7 +55,8 @@ export default function Supprimer() {
             <CtaButton label={t.nuit.forever} tone="danger" height={52} onPress={confirm} loading={remove.isPending} />
           </>
         }
-        below={null}
+        // Le détail de ce qui est effacé et gardé, en lien visible (et en touchant la phrase).
+        below={<CtaButton label={t.nuit.detailLink} tone="text" height={44} size={14} accessibilityHint={t.nuit.detailHint} onPress={() => setDetail(true)} />}
       />
       <SheetTemplate visible={detail} onClose={() => setDetail(false)} title={t.erasedTitle} closeLabel={common.close} scroll>
         <SettingsSection rows={t.items(links.data ? links.data.length : null).map((r) => ({ ...r, chevron: false }))} />

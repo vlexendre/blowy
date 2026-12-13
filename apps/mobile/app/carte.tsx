@@ -1,51 +1,35 @@
 /**
- * « Autour de toi » (W-Carte), ouverte depuis Rencontres : la carte de ta zone (épingles fixes et arrondies du serveur,
- * mode discret), avec une feuille à crans « Aujourd'hui · 3 personnes » (bonjours reçus et présentations du jour).
- * Sans Minimoa+ : le cercle de tes 10 km, des silhouettes floues et un nombre (`MapZ.around`, puis `beyond` jusqu'à
- * 20 km), jamais un minimoa ni une position, et l'entrée de Minimoa+. Minimoa+ : les minimoas compatibles jusqu'à 20 km,
- * toute la carte et « Changer de ville ». Une API ou une build plus ancienne (sans `around`) : les repères de la zone.
- * Sans position : la liste seule, avec une seule action (« Activer », ou « Choisir ma ville » si l'accès est refusé).
- * VoiceOver : la vue en liste s'ouvre d'elle-même, et la pilule « Liste » la propose à tous. Distance toujours en
- * bandes (« dans ton quartier »), jamais au mètre ; photos floues pour tout le monde jusqu'au lien noué.
+ * « Autour de toi » en grand (W-Carte), ouverte par la pastille de zone de Rencontres et par « Voir qui est autour »
+ * après l'achat (W-B9) : le même gabarit que l'onglet (plan dessiné, cercle, médaillons, étiquettes penchées), sans le
+ * bandeau Minimoa+. Avec Minimoa+ : le cercle de 20 km et les minimoas compatibles en médaillons (repères arrondis et
+ * décalés du serveur), un médaillon touché ouvre la fiche de la personne. Sans Minimoa+ : les silhouettes de tes 10 km
+ * (espèce seulement) ; une silhouette touchée ouvre Minimoa+. Les personnes du jour (bonjours reçus, présentations)
+ * sont dans une feuille fermée par défaut, ouverte depuis la poignée du bas ; « Changer de ville » (Minimoa+) est au
+ * pied de cette liste et derrière la pastille de zone (sans Minimoa+ : la feuille Minimoa+, « Change de ville » en tête). Le mode discret se règle dans Réglages. Sans position : une
+ * seule action (« Activer », ou « Choisir ma ville » si l'accès est refusé). Jamais une distance exacte.
  */
 import { entitlements } from '@blowy/domain';
-import {
-  Banner,
-  Button,
-  ChoiceGrid,
-  MapPlusStrip,
-  MapTemplate,
-  MapZoneBar,
-  PeopleSheet,
-  PillToggle,
-  ScreenTemplate,
-  SettingsTemplate,
-  SheetTemplate,
-  Skeleton,
-  Stack,
-  Sticker,
-  Text,
-  useFirstTime,
-} from '@blowy/ui';
+import { AROUND_RADIUS, AroundTemplate, type AroundPerson, Banner, Button, ChoiceGrid, SheetTemplate, Text, titleText } from '@blowy/ui';
 import { useMemo, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 
-import { ScreenMotion, useScreenReader } from '@/core';
+import { ScreenMotion } from '@/core';
 import { isWaveLimit, useLiveEncounters, useWave, useWaveBlock } from '@/features/encounters';
 import { errorText } from '@/features/links';
-import { AreaSheet, CITIES, useCity, useDiscreet, useFreshPosition } from '@/features/map';
-import { MapLayer } from '@/features/map/MapLayer';
+import { AreaSheet, CITIES, useCity, useFreshPosition } from '@/features/map';
 import { useMe } from '@/features/me';
 import { openPlus } from '@/features/plus';
-import { NeighborFiche, QuartierList, quartierPeople, useQuartierMap } from '@/features/autour';
+import { layoutMedals, NeighborFiche, projectOnCircle, QuartierList, quartierPeople, useQuartierMap } from '@/features/autour';
 import { goBack } from '@/features/session';
 import { useDailySeance, useSeanceResults } from '@/features/seance';
 import { autour } from '@/locales/autour';
 import { chats as chatsText } from '@/locales/chats';
-import { chemin } from '@/locales/chemin';
 import { formatNumber } from '@/locales/runtime';
 import { carte as t, rencontres as listText } from '@/locales/rencontres';
 import { voisins as v } from '@/locales/voisins';
+
+/** Au plus sept médaillons dans le cercle (la liste du bas dit le reste). */
+const MAX_MEDALS = 7;
 
 export default function AutourScreen() {
   const me = useMe();
@@ -57,16 +41,12 @@ export default function AutourScreen() {
   const wave = useWave();
   // Trop de coucous (plafond du jour, coucous en attente) : « Saluer » désactivé, la fiche dit pourquoi.
   const waveBlock = useWaveBlock(wave.error);
-  const discreet = useDiscreet();
   const city = useCity();
-  const reader = useScreenReader();
-  const [listChoice, setListChoice] = useState<boolean | null>(null);
-  const listView = listChoice ?? reader;
   const [selected, setSelected] = useState<string | null>(null);
+  const [list, setList] = useState(false);
   const [citySheet, setCitySheet] = useState(false);
   const [areaSheet, setAreaSheet] = useState(false);
-  const [sheetVisible, setSheetVisible] = useState(0);
-  const land = useFirstTime('carte:land');
+  const { width, height } = useWindowDimensions();
 
   const plus = !!m && entitlements(m.plus).mapEverywhere;
   const petName = m?.pet.name ?? chatsText.yourPet;
@@ -79,210 +59,106 @@ export default function AutourScreen() {
     [encounters.data, q.pins, from, dayPerson],
   );
   const current = selected ? (people.byId.get(selected) ?? null) : null;
-  const select = (id: string) => setSelected((s) => (s === id ? null : id));
-  const fiche = current ? <NeighborFiche person={current} plus={plus} wave={wave} waveBlock={waveBlock} onClose={() => setSelected(null)} /> : null;
+  const select = (id: string) => {
+    setList(false);
+    setSelected((s) => (s === id ? null : id));
+  };
+  const back = () => goBack('/(tabs)/rencontres');
+
+  const radiusKm = m ? entitlements(m.plus).matchRadiusKm : 10;
+  const km = formatNumber(radiusKm, { maximumFractionDigits: 1 });
+  const center = data?.center ?? q.zone?.center ?? null;
+  const noLocation = !!data && (data.status === 'no_location' || !center);
+  const bounds = { halfWidth: width / 2, up: 300, down: height - 390 - 190 };
+
+  const medals: AroundPerson[] = !center || !data
+    ? []
+    : data.around
+      ? data.around.blurred.slice(0, MAX_MEDALS).map((p, i) => ({
+          key: `a${i}`,
+          ...projectOnCircle(center, p, radiusKm, AROUND_RADIUS, true, bounds),
+          species: data.around?.species?.[i] ?? null,
+          accessibilityLabel: autour.map.silhouetteA11y,
+          onPress: () => openPlus('map'),
+        }))
+      : q.pins.slice(0, MAX_MEDALS).map((p) => ({
+          key: p.user.id,
+          ...projectOnCircle(center, p.position, radiusKm, AROUND_RADIUS, true, bounds),
+          species: p.user.pet.species,
+          outfit: p.user.pet.outfit,
+          accessibilityLabel: autour.map.pinA11y(p.user.displayName),
+          onPress: () => select(p.user.id),
+        }));
+  const far = !center || !data ? [] : data.beyond.blurred.slice(0, 8).map((p) => projectOnCircle(center, p, radiusKm, AROUND_RADIUS, false, bounds));
+
+  const chosen = m?.identity.location.chosenCity;
+  const cityActive = !!m?.identity.location.chosenCityActive && !!chosen;
+  const manual = m?.identity.location.manualArea?.label ?? null;
+  const zoneLabel = cityActive && chosen ? chosen.label : (manual ?? t.zoneHome(km));
+  const denied = (location.permission?.status === 'denied' && !location.permission.canAskAgain) || location.result === 'denied';
   const sheetTitle = v.sheetTitle(people.today.length);
 
   const banners = (
     <>
-      {m?.identity.discreet && !listView ? <Banner tone="info" text={t.discreetOn} /> : null}
-      {discreet.isError ? <Banner tone="error" text={listText.actionError} onClose={() => discreet.reset()} /> : null}
       {wave.isError && !isWaveLimit(wave.error) ? <Banner tone="error" text={errorText(wave.error, listText.actionError)} onClose={() => wave.reset()} /> : null}
     </>
   );
+  const noLocationBanner = noLocation ? (
+    <Banner
+      tone="info"
+      title={listText.noLocation.title}
+      text={location.result === 'unavailable' ? listText.noLocation.unavailable : denied ? (Platform.OS === 'web' ? listText.noLocation.deniedWeb : listText.noLocation.denied) : listText.noLocation.text(petName)}
+      // Une seule action : activer ; refusée, choisir sa ville à la main (gratuit, App Review 5.1.1(iv)).
+      actionLabel={denied ? v.chooseCity : v.activate}
+      onAction={denied ? () => setAreaSheet(true) : () => void location.enable()}
+      actionBelow
+    />
+  ) : null;
 
-  // ── Chargement, erreur ──────────────────────────────────────────────────
-  if (!m || !data) {
-    const failed = me.isError || q.map.isError;
-    return (
-      <ScreenMotion>
-        <ScreenTemplate>
-          {failed ? (
-            <Banner
-              tone="error"
-              title={t.loadError}
-              text={v.loadErrorText}
-              actionLabel={t.retry}
-              onAction={() => void Promise.all([me.refetch(), q.map.refetch()])}
-            />
+  return (
+    <ScreenMotion>
+      <AroundTemplate
+        title={autour.map.heading}
+        back={{ onPress: back, label: autour.map.back }}
+        // La pastille de zone : changer de ville (Minimoa+), sinon la feuille Minimoa+ ouverte sur « Change de ville ».
+        zone={{ label: zoneLabel, onPress: () => (plus ? setCitySheet(true) : openPlus('change_city')), accessibilityHint: titleText(t.cityTitle) }}
+        radiusLabel={autour.map.radius(km)}
+        me={{ species: m?.pet.species ?? 'nino', outfit: m?.pet.outfit, label: autour.map.you, accessibilityLabel: autour.map.youA11y(petName) }}
+        people={layoutMedals(medals, AROUND_RADIUS)}
+        far={far}
+        farLabel={data && data.beyond.count > 0 ? data.beyond.label.toLocaleUpperCase() : null}
+        strip={null}
+        notice={
+          q.map.isError || me.isError ? (
+            <Banner tone="error" title={t.loadError} text={v.loadErrorText} actionLabel={t.retry} onAction={() => void Promise.all([me.refetch(), q.map.refetch()])} />
           ) : (
-            <Stack top={6}>
-              <Skeleton height={56} width="70%" radius="md" />
-              <Skeleton height={420} radius="xl" />
-            </Stack>
-          )}
-        </ScreenTemplate>
-      </ScreenMotion>
-    );
-  }
-
-  const zone = q.zone;
-  const noLocation = data.status === 'no_location' || !data.center || !zone;
-  const back = () => goBack('/(tabs)/rencontres');
-  const listToggle = (
-    <PillToggle label={v.list} value={listView} onValueChange={(on) => (setListChoice(on), setSelected(null))} accessibilityLabel={v.listA11y(listView)} />
-  );
-
-  // ── La liste seule : sans position (une seule action), ou vue en liste (VoiceOver) ─────────────────────────
-  if (noLocation || listView || !zone) {
-    const denied = (location.permission?.status === 'denied' && !location.permission.canAskAgain) || location.result === 'denied';
-    const web = Platform.OS === 'web';
-    const place = noLocation ? (
-      <Banner
-        tone="info"
-        title={listText.noLocation.title}
-        text={
-          location.result === 'unavailable'
-            ? listText.noLocation.unavailable
-            : denied
-              ? web
-                ? listText.noLocation.deniedWeb
-                : listText.noLocation.denied
-              : listText.noLocation.text(petName)
+            noLocationBanner
+          )
         }
-        // Une seule action : activer ; refusée, choisir sa ville à la main (gratuit, App Review 5.1.1(iv)).
-        actionLabel={denied ? v.chooseCity : v.activate}
-        onAction={denied ? () => setAreaSheet(true) : () => void location.enable()}
-        actionBelow
+        bottom={current ? <NeighborFiche person={current} plus={plus} wave={wave} waveBlock={waveBlock} onClose={() => setSelected(null)} /> : null}
+        pull={m && !noLocation ? { title: sheetTitle, text: v.sheetNote, onOpen: () => setList(true), accessibilityLabel: `${sheetTitle}. ${v.expandA11y}` } : null}
       />
-    ) : null;
-    return (
-      <ScreenMotion>
-        <SettingsTemplate title={autour.map.title} onBack={back} backLabel={autour.map.back} right={noLocation ? undefined : listToggle}>
+
+      {/* Les personnes du jour : fermée par défaut, on la tire (ou la touche) depuis le bas. */}
+      <SheetTemplate visible={list} onClose={() => setList(false)} title={sheetTitle} closeLabel={v.collapseA11y} scroll>
+        {m ? (
           <QuartierList
             me={m}
             people={people}
-            showAround={!noLocation}
-            selected={selected}
-            fiche={fiche}
             onSelect={select}
             waveBlock={waveBlock}
             header={
               <>
-                {place}
-                {noLocation ? null : <Text size={15} muted>{`${sheetTitle} · ${v.sheetNote}`}</Text>}
+                <Text size={15} muted>
+                  {v.sheetNote}
+                </Text>
                 {banners}
               </>
             }
+            footer={plus ? <Button label={t.city} variant="glass" size="md" onPress={() => (setList(false), setCitySheet(true))} /> : undefined}
           />
-        </SettingsTemplate>
-        <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} />
-      </ScreenMotion>
-    );
-  }
-
-  // ── La carte et sa feuille ────────────────────────────────────────────────
-  const km = formatNumber(zone.radiusKm, { maximumFractionDigits: 1 });
-  const chosen = m.identity.location.chosenCity;
-  const cityActive = m.identity.location.chosenCityActive && !!chosen;
-  const manual = m.identity.location.manualArea?.label ?? null;
-  // Où l'on est : ta zone, la ville choisie (Minimoa+), ou ailleurs (Minimoa+ a déplacé la carte).
-  const panned = plus && !!q.at;
-  const recenter = () => {
-    setSelected(null);
-    q.recenter();
-  };
-  const backHome = () => city.clear.mutate(undefined, { onSuccess: recenter });
-  const privacy = chemin.carte.privacy;
-  const zoneBar = panned ? (
-    <MapZoneBar label={t.zoneAway} away note={privacy} actionLabel={t.recenter} actionA11y={t.recenterA11y} onAction={recenter} />
-  ) : cityActive && chosen ? (
-    <MapZoneBar label={t.zoneCity(chosen.label, km)} away note={privacy} actionLabel={t.cityBack} onAction={backHome} actionLoading={city.clear.isPending} />
-  ) : (
-    <MapZoneBar label={manual ? t.zoneHomeNamed(manual, km) : t.zoneHome(km)} note={privacy} />
-  );
-  // Les silhouettes et leur nombre viennent du serveur : rien à zéro. Sans Minimoa+ (`around`), aucun repère : les
-  // silhouettes de tes 10 km et celles d'au-delà, jusqu'à 20 km.
-  const beyond = data.beyond.count > 0 ? data.beyond : null;
-  const around = data.around ?? null;
-  const blurred = [...(around?.blurred ?? []), ...(beyond?.blurred ?? [])];
-  // Minimoa+ : un seul bouton (revenir à sa zone se fait depuis la pilule de zone, en haut). Gratuit : la proposition
-  // de la carte, que la liste ne montre que si elle n'en a pas déjà une, et jamais quand elle est vide.
-  const footer = plus ? <Button label={t.city} variant="glass" size="md" onPress={() => setCitySheet(true)} /> : undefined;
-  const plusOffer = plus ? undefined : around ? (
-    <MapPlusStrip title={around.count > 0 ? around.label : autour.map.plusEmpty} text={autour.map.plusText} ctaLabel={autour.map.plusCta} onPress={() => openPlus('map')} />
-  ) : beyond ? (
-    <MapPlusStrip title={t.plusFar(beyond.count)} text={t.plusFarText(beyond.strong)} ctaLabel={t.plusCta} onPress={() => openPlus('far_away')} />
-  ) : (
-    <MapPlusStrip title={t.plusTitle} text={t.plusText} ctaLabel={t.plusCta} onPress={() => openPlus('map')} />
-  );
-
-  return (
-    <ScreenMotion>
-      <MapTemplate
-        title={autour.map.title}
-        zone={zoneBar}
-        onBack={back}
-        backLabel={autour.map.back}
-        right={
-          <Stack direction="row" gap={8} align="center">
-            {listToggle}
-            <PillToggle
-              label={t.discreet}
-              value={m.identity.discreet}
-              onValueChange={(on) => discreet.mutate(on)}
-              accessibilityLabel={t.discreetA11y(m.identity.discreet)}
-              disabled={discreet.isPending}
-            />
-          </Stack>
-        }
-        map={(frame) => (
-          <MapLayer
-            center={zone.center}
-            radiusKm={zone.radiusKm}
-            free={!plus}
-            onRegionChange={plus ? q.onRegionChange : undefined}
-            land={land}
-            insetTop={frame.top}
-            insetBottom={frame.bottom}
-            safeTop={frame.safeTop}
-            safeBottom={frame.safeBottom}
-            measured={frame.measured}
-            focusKey={q.focus}
-            clusterA11y={t.cluster}
-            onClusterPress={plus ? undefined : () => openPlus('map')}
-            me={{ pet: m.pet, label: t.me, accessibilityLabel: t.meA11y(m.pet.name) }}
-            // Toi : au centre de ta zone, même quand Minimoa+ regarde ailleurs (sauf ville choisie : tu y es « sans bouger »).
-            mePosition={cityActive ? undefined : (m.identity.location.zone?.center ?? undefined)}
-            blurred={blurred}
-            pins={q.pins.map((p) => {
-              const n = people.byId.get(p.user.id);
-              const band = n?.band ? chemin.carte.band[n.band] : '';
-              const hot = !!n?.presented;
-              return {
-                key: p.user.id,
-                position: p.position,
-                pet: p.user.pet,
-                label: band ? chemin.carte.pin(p.user.displayName, band) : p.user.displayName,
-                hot,
-                // Sur la carte, le serveur n'envoie que la vignette très floue (`face: 'blurred'`, décision 7), ou rien
-                // (`hidden`) : l'épingle montre alors le minimoa. Pastille verte s'il est venu aujourd'hui.
-                photo: p.user.face === 'hidden' ? null : p.user.avatarUrl,
-                blurred: p.user.face === 'blurred',
-                online: p.activeToday ?? false,
-                accessibilityLabel: hot ? chemin.carte.pinA11yHot(p.user.displayName, band) : t.pinA11y(p.user.pet.name, p.user.displayName),
-                selected: p.user.id === selected,
-                onPress: () => select(p.user.id),
-              };
-            })}
-          />
-        )}
-        badge={beyond && !current ? <Sticker label={beyond.label.toLocaleUpperCase()} tone="pink" rotate={5} font="display" /> : undefined}
-        bottom={fiche ?? undefined}
-        sheet={
-          <PeopleSheet
-            title={sheetTitle}
-            subtitle={v.sheetNote}
-            hidden={!!current}
-            expandA11y={v.expandA11y}
-            collapseA11y={v.collapseA11y}
-            onVisibleChange={setSheetVisible}
-          >
-            <QuartierList me={m} people={people} onSelect={select} waveBlock={waveBlock} header={banners} footer={footer} plusOffer={plusOffer} />
-          </PeopleSheet>
-        }
-        sheetVisible={current ? 0 : sheetVisible}
-      />
+        ) : null}
+      </SheetTemplate>
 
       {/* Minimoa+ : changer de ville sans bouger. */}
       <SheetTemplate
@@ -296,7 +172,7 @@ export default function AutourScreen() {
             <Button
               label={t.cityBack}
               variant="ghost"
-              onPress={() => city.clear.mutate(undefined, { onSuccess: () => (recenter(), setCitySheet(false)) })}
+              onPress={() => city.clear.mutate(undefined, { onSuccess: () => (q.recenter(), setCitySheet(false)) })}
               loading={city.clear.isPending}
             />
           ) : undefined
@@ -311,14 +187,12 @@ export default function AutourScreen() {
           onSelect={(id) => {
             const c = CITIES.find((x) => x.id === id);
             if (!c) return;
-            city.choose.mutate(
-              { label: t.cities[c.id], latitude: c.latitude, longitude: c.longitude },
-              { onSuccess: () => (recenter(), setCitySheet(false)) },
-            );
+            city.choose.mutate({ label: t.cities[c.id], latitude: c.latitude, longitude: c.longitude }, { onSuccess: () => (q.recenter(), setCitySheet(false)) });
           }}
         />
         {city.choose.isError ? <Banner tone="error" text={t.cityError} /> : null}
       </SheetTemplate>
+      <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} />
     </ScreenMotion>
   );
 }

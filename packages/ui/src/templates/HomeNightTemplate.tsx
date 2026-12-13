@@ -93,7 +93,8 @@ export function HomeNightTemplate({ mode, kicker, name, chip, species, outfit, p
   );
   return (
     <Canvas scroll head={head} flowTop={care ? 780 : 656} gap={12}>
-      <View style={{ gap: 12 }}>{children}</View>
+      {/* W-Soin : rien sous les tuiles pendant le soin. */}
+      {care ? null : <View style={{ gap: 12 }}>{children}</View>}
     </Canvas>
   );
 }

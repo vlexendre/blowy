@@ -15,7 +15,7 @@ import { useState } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 
 import { ScreenMotion } from '@/core';
-import { projectOnCircle, useQuartierMap } from '@/features/autour';
+import { layoutMedals, projectOnCircle, useQuartierMap } from '@/features/autour';
 import { useLiveEncounters } from '@/features/encounters';
 import { AreaSheet, useFreshPosition } from '@/features/map';
 import { useMe } from '@/features/me';
@@ -28,22 +28,6 @@ import { voisins as v } from '@/locales/voisins';
 
 /** Au plus six médaillons dans le cercle (au-delà, le nombre du bandeau dit le reste). */
 const MAX_MEDALS = 6;
-
-/** Écarte deux médaillons qui se chevauchent (tourne le second autour du centre). */
-function spread(list: AroundPerson[]): AroundPerson[] {
-  const out: AroundPerson[] = [];
-  for (const p of list) {
-    let { dx, dy } = p;
-    for (let k = 0; k < 8 && out.some((o) => Math.hypot(o.dx - dx, o.dy - dy) < 74); k++) {
-      const r = Math.hypot(dx, dy);
-      const a = Math.atan2(dy, dx) + Math.PI / 4;
-      dx = Math.round(Math.cos(a) * r);
-      dy = Math.round(Math.sin(a) * r);
-    }
-    out.push({ ...p, dx, dy });
-  }
-  return out;
-}
 
 export default function RencontresScreen() {
   const router = useRouter();
@@ -116,7 +100,7 @@ export default function RencontresScreen() {
         zone={{ label: zoneLabel, onPress: () => router.push('/carte'), accessibilityHint: autour.map.zoneHint }}
         radiusLabel={autour.map.radius(km)}
         me={{ species, outfit: m?.pet.outfit, label: autour.map.you, accessibilityLabel: autour.map.youA11y(petName) }}
-        people={spread(people)}
+        people={layoutMedals(people, AROUND_RADIUS)}
         far={far}
         farLabel={data && data.beyond.count > 0 ? data.beyond.label.toLocaleUpperCase() : null}
         strip={strip}

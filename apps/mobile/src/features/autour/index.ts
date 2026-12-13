@@ -3,6 +3,7 @@ export { NeighborFiche } from './Fiche';
 export { canWave, type Neighbor, type QuartierPeople, quartierPeople } from './people';
 export { QuartierList, type QuartierListProps } from './QuartierList';
 export { useQuartierMap } from './useQuartierMap';
+export { layoutMedals } from './layout';
 
 /**
  * Place d'un point du serveur (déjà arrondi en mailles de ~2 km) sur le cercle dessiné de W-Carte : décalage en

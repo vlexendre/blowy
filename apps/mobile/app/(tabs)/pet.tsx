@@ -39,7 +39,7 @@ import { SESSION_SIZE } from '@/features/chemin';
 import { homeState, usePetPlay } from '@/features/home';
 import { errorText } from '@/features/links';
 import { usePushIntroOnce, usePushPermission } from '@/features/notifications';
-import { careAvailable, useLivePet, usePetSleep, useUnlocks } from '@/features/pet';
+import { careAvailable, useCareMode, useLivePet, usePetSleep, useUnlocks } from '@/features/pet';
 import { useEncounters } from '@/features/encounters';
 import { useDailySeance, useRetrySkips, useSeanceResults, useSetAside, visiblePeople } from '@/features/seance';
 import { useBlocks } from '@/features/safety';
@@ -55,7 +55,8 @@ const NEED_OF: Record<CareAction, keyof Needs> = { feed: 'hunger', play: 'mood',
 /** La pose du minimoa pendant un geste (W-Soin : il mange, joue, dort). */
 const POSE_OF: Record<CareAction, 'mange' | 'joue' | 'dodo' | 'joie'> = { feed: 'mange', play: 'joue', nap: 'dodo', cuddle: 'joie' };
 /** Après le dernier geste, l'accueil reprend sa forme de repos. */
-const CARE_MS = 20_000;
+/** W-Soin : on revient à l'accueil après 8 s sans geste (chaque geste relance l'attente). */
+const CARE_MS = 8_000;
 /** Sans geste ni toucher, il s'endort au repos (le jour seulement, `usePetSleep`). */
 const DISCS: readonly { action: 'feed' | 'play' | 'nap'; icon: 'bol' | 'balle' | 'lune' }[] = [
   { action: 'feed', icon: 'bol' },
@@ -95,6 +96,11 @@ export default function PetHome() {
   useEffect(() => {
     if (!focused) setCare(null);
   }, [focused]);
+  const setCareMode = useCareMode((st) => st.set);
+  useEffect(() => {
+    setCareMode(care !== null);
+    return () => setCareMode(false);
+  }, [care, setCareMode]);
   // Il s'endort au repos (le jour), se réveille au premier geste ou au toucher.
   const touched = useRef(Date.now());
   useEffect(() => {
