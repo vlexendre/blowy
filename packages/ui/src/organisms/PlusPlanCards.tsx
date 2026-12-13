@@ -41,7 +41,7 @@ const GAP = space.sm;
 const PAD = 10;
 const CHECK = 22;
 
-/** Corps du montant pour qu'il tienne sur une ligne dans la carte (Allo ExtraBold, chasse mesurée). */
+/** Corps du montant pour qu'il tienne sur une ligne dans la carte (police des titres, chasse mesurée). */
 function amountSize(amount: string, width: number, max: number): number {
   const em = titleWidthEm(amount) / DISPLAY_SCALE;
   if (em <= 0) return max;
