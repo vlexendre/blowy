@@ -133,6 +133,7 @@ export { NoticePanel, type NoticePanelProps } from './NoticePanel';
 export { CameraOval, type CameraOvalProps, VerifCompare, type VerifCompareProps } from './VerifParts';
 export { TasteCard, type TasteCardProps, type TasteChoice } from './TasteCard';
 export { HabitCard, type HabitCardProps } from './HabitCard';
+export { HabitRow, type HabitRowProps } from './HabitRow';
 export { GroupRow, type GroupRowProps } from './GroupRow';
 export { GroupInviteRow, type GroupInviteRowProps } from './GroupInviteRow';
 export { TogetherCard, type TogetherCardProps } from './TogetherCard';

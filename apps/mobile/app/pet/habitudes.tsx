@@ -13,7 +13,7 @@ import {
   Chip,
   EmptyState,
   Glyph,
-  HabitCard,
+  HabitRow,
   ListRow,
   type Milestone,
   MilestoneTrack,
@@ -42,7 +42,6 @@ import { upperFirst } from '@/locales/runtime';
 import { entitlements } from '@blowy/domain';
 
 const t = habitudes.habits;
-const GRADIENTS = ['accent', 'violet', 'orange', 'coral', 'rose', 'wine'] as const;
 
 export default function HabitsScreen() {
   const router = useRouter();
@@ -141,6 +140,7 @@ export default function HabitsScreen() {
         titleSize={40}
         onBack={back}
         backLabel={t.back}
+        intro={t.kicker(name)}
         right={<Chip label={t.count(h.habits.length, h.limit)} tone="accent" accessibilityLabel={t.countA11y(h.habits.length, h.limit)} />}
         footer={
           canOpenCatalogue ? <Button label={t.add} icon="plus" variant={h.habits.length ? 'glass' : 'accent'} onPress={() => setPicking(true)} /> : undefined
@@ -160,20 +160,15 @@ export default function HabitsScreen() {
           const askNow = x.today.askNow && !x.today.doneToday;
           return (
             <Appear key={x.ref} once={`habits:${x.ref}`} delay={staggerDelay(i)}>
-              <HabitCard
+              <HabitRow
                 title={x.label}
                 emoji={t.emoji[x.habitId]}
-                meta={t.meta(axisName(cat.habits.find((d) => d.id === x.habitId)?.axis ?? 'rythme'), x.streak, weekly)}
-                gradient={GRADIENTS[i % GRADIENTS.length]}
-                progress={{
-                  value: x.today.target > 0 ? x.today.doneThisWeek / x.today.target : 0,
-                  label: x.today.doneToday ? t.doneToday : t.week(x.today.doneThisWeek, x.today.target),
-                  itemId: nextHabitItem?.id ?? null,
-                }}
+                subtitle={x.rhythmLabel}
+                action={(x.today.due || askNow) && !x.today.doneToday ? { label: t.validate, onPress: () => done.mutate(x.ref), loading: done.isPending } : null}
+                doneLabel={x.today.doneToday ? t.doneChip : null}
+                week={{ filled: x.today.doneThisWeek, total: x.today.target, accessibilityLabel: t.weekA11y(x.today.doneThisWeek, x.today.target) }}
                 line={x.today.line}
-                rigour={x.rigour ? rigourView(x.rigour) : null}
-                action={(x.today.due || askNow) && !x.today.doneToday ? { label: t.done, onPress: () => done.mutate(x.ref) } : null}
-                remove={{ label: t.settings, accessibilityLabel: t.settingsA11y(x.label), onPress: () => openEdit(x.ref, x.label) }}
+                settings={{ label: t.settings, accessibilityLabel: t.settingsA11y(x.label), onPress: () => openEdit(x.ref, x.label) }}
               />
             </Appear>
           );

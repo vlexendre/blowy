@@ -1,10 +1,9 @@
-import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
 
-import { Button } from '../atoms/Button';
-import { Card } from '../atoms/Card';
+import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
-import { layout } from '../lib/styles';
-import { space } from '../theme';
+import { Verre } from '../atoms/Verre';
+import { color, radius, theme, themed } from '../theme';
 
 export interface TogetherCardProps {
   /** Emoji de l'habitude. */
@@ -24,39 +23,45 @@ export interface TogetherCardProps {
 }
 
 /** Suggestion « la tenir ensemble » (spéc. §26) : un nombre de personnes, jamais d'identité ; une action. */
-export function TogetherCard({ emoji, text, state, stateLine, actionLabel, onAction, loading, style }: TogetherCardProps) {
+export function TogetherCard({ text, state, stateLine, actionLabel, onAction, loading, style }: TogetherCardProps) {
+  // W-B6 : carte en pointillé, la main de verre, la phrase de l'API, un bouton pilule à droite (contour au repos).
   return (
-    <Card padding="none" style={[styles.card, style]}>
-      <View style={[layout.rowTop, styles.head]}>
-        {emoji ? (
-          <Text size={24} importantForAccessibility="no" accessibilityElementsHidden style={styles.emoji}>
-            {emoji}
+    <View style={[styles.card, style]}>
+      <Verre name="main" size={52} />
+      <View style={styles.texts}>
+        <Text variant="bodyHeavy" size={15}>
+          {text}
+        </Text>
+        {stateLine && state !== 'idle' ? (
+          <Text size={13} color={color.mute}>
+            {stateLine}
           </Text>
         ) : null}
-        <View style={layout.grow}>
-          <Text variant="bodyBold" size={15}>
-            {text}
-          </Text>
-          {stateLine && state !== 'idle' ? (
-            <Text size={13} muted>
-              {stateLine}
-            </Text>
-          ) : null}
-        </View>
       </View>
-      <Button
-        label={actionLabel}
-        size="sm"
-        variant={state === 'idle' ? 'white' : state === 'started' ? 'accent' : 'glass'}
-        onPress={onAction}
-        loading={loading}
-      />
-    </Card>
+      <Pressable onPress={onAction} disabled={loading} accessibilityLabel={actionLabel} accessibilityState={{ busy: !!loading }} style={[styles.action, state === 'started' ? styles.actionOn : null]}>
+        <Text variant="bodyHeavy" size={14} color={state === 'started' ? color.dark : color.white} numberOfLines={2} center>
+          {actionLabel}
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  card: { padding: 14, gap: space.sm + 2 },
-  head: { gap: space.md },
-  emoji: { lineHeight: 30 },
-});
+const styles = themed(() => ({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    paddingRight: 14,
+    paddingLeft: 10,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: theme.verre.filetFort,
+    backgroundColor: color.panel,
+  },
+  texts: { flex: 1, minWidth: 0, gap: 2 },
+  action: { minHeight: 44, maxWidth: 130, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: theme.verre.filetFort, alignItems: 'center', justifyContent: 'center' },
+  actionOn: { backgroundColor: color.accent, borderColor: color.accent },
+}));
