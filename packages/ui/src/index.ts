@@ -9,7 +9,7 @@ export * from './molecules';
 export * from './organisms';
 export * from './templates';
 export * from './motion';
-export { alpha, color, extra, gradient, inner, onGradient, radius, SCENE_INK, type Scheme, shadow, space, theme, themed, type ThemeTokens, toggle, veil } from './theme';
+export { alpha, color, extra, gradient, inner, onGradient, radius, SCENE_INK, type Scheme, shadow, speciesHalo, space, theme, themed, type ThemeTokens, toggle, veil } from './theme';
 export { ThemeProvider, type ThemeProviderProps, useTheme } from './lib/theme-context';
 export type * from './types';
 export { type UiStrings, UiStringsProvider, useUiStrings } from './lib/strings';

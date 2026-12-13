@@ -6,7 +6,7 @@
  * séance (`/chemin/fin?day=…`, un seul écran : le plan de ce soir). Tout le contenu vient du serveur.
  */
 import { ApiError } from '@blowy/api-client';
-import { Banner, Button, EmptyState, type MascotMoment, mascotMomentFor, ScreenTemplate, SeanceBar, SeanceQuestion, Skeleton, Stack, useReducedMotion } from '@blowy/ui';
+import { Banner, Button, EmptyState, type MascotMoment, mascotMomentFor, ScreenTemplate, SeanceBar, SeanceQuestion, Skeleton, speciesHalo, Stack, useReducedMotion } from '@blowy/ui';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
@@ -218,6 +218,8 @@ export default function Seance() {
           mascot={mascot}
           mascotMoment={mascotMoment}
           mascotKey={mascotKey}
+          halo={speciesHalo[p.species]}
+          footnote={t.footnote(Math.min(done + 1, total), total)}
         />
         {answer.isError && answer.error instanceof ApiError && answer.error.code === 'not_found' ? (
           <Banner tone="info" text={common.errorTitle} actionLabel={t.backHome} onAction={close} />

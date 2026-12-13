@@ -19,6 +19,8 @@ export const chemin = messages({
     seance: {
       close: 'Fermer la séance',
       progress: (i: number, n: number): string => `Question ${i} sur ${n}`,
+      /** Sous les réponses (W-B5). */
+      footnote: (i: number, n: number): string => `Question ${i} sur ${n} · chaque réponse précise ta vision`,
       kicker: (unit: string): string => `Ton chemin · ${unit}`,
       reviewKicker: 'Ton chemin · révision',
       validate: 'Continuer',
@@ -147,6 +149,8 @@ export const chemin = messages({
     seance: {
       close: 'Close the session',
       progress: (i: number, n: number): string => `Question ${i} of ${n}`,
+      /** Sous les réponses (W-B5). */
+      footnote: (i: number, n: number): string => `Question ${i} of ${n} · every answer sharpens your vision`,
       kicker: (unit: string): string => `Your path · ${unit}`,
       reviewKicker: 'Your path · once more',
       validate: 'Continue',
@@ -270,6 +274,8 @@ export const chemin = messages({
     seance: {
       close: 'Cerrar la sesión',
       progress: (i: number, n: number): string => `Pregunta ${i} de ${n}`,
+      /** Sous les réponses (W-B5). */
+      footnote: (i: number, n: number): string => `Pregunta ${i} de ${n} · cada respuesta afina tu visión`,
       kicker: (unit: string): string => `Tu camino · ${unit}`,
       reviewKicker: 'Tu camino · repaso',
       validate: 'Confirmar',
@@ -392,6 +398,8 @@ export const chemin = messages({
     seance: {
       close: 'Fechar a sessão',
       progress: (i: number, n: number): string => `Pergunta ${i} de ${n}`,
+      /** Sous les réponses (W-B5). */
+      footnote: (i: number, n: number): string => `Pergunta ${i} de ${n} · cada resposta deixa sua visão mais clara`,
       kicker: (unit: string): string => `Seu caminho · ${unit}`,
       reviewKicker: 'Seu caminho · revisão',
       validate: 'Confirmar',
@@ -516,6 +524,8 @@ export const chemin = messages({
     seance: {
       close: 'Sessie sluiten',
       progress: (i: number, n: number): string => `Vraag ${i} van ${n}`,
+      /** Sous les réponses (W-B5). */
+      footnote: (i: number, n: number): string => `Vraag ${i} van ${n} · elk antwoord scherpt je visie aan`,
       kicker: (unit: string): string => `Jouw pad · ${unit}`,
       reviewKicker: 'Jouw pad · herhaling',
       validate: 'Bevestigen',

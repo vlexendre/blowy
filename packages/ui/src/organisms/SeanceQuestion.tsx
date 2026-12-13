@@ -1,11 +1,13 @@
 import type { Outfit, Species } from '@blowy/domain';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon } from '../atoms/Icon';
 import { DressedPet, dressedHeadroom } from '../atoms/DressedPet';
 import { RENDER_RATIO } from '../assets/pets';
 import { announce } from '../lib/a11y';
+import { Halo } from '../atoms/Halo';
+import { Title } from '../atoms/Title';
 import { Text } from '../atoms/Text';
 import { ICON_NAMES, type IconName } from '../assets/pets';
 import { AnswerSlider, type AnswerSliderProps } from '../molecules/AnswerSlider';
@@ -14,7 +16,7 @@ import { AnswerRow } from '../molecules/AnswerRow';
 import { Appear } from '../motion/Appear';
 import { PopIn } from '../motion/PopIn';
 import type { MascotMoment, MascotSource } from '../motion/mascot';
-import { color, shadow, themed, veil } from '../theme';
+import { color, themed } from '../theme';
 
 export interface SeanceOption {
   id: string;
@@ -49,6 +51,10 @@ export interface SeanceQuestionProps {
   /** Moment joué à chaque nouvelle `mascotKey` (réfléchir à l'arrivée d'une question, rire à une réponse). */
   mascotMoment?: MascotMoment | null;
   mascotKey?: number;
+  /** Sous les réponses, centré en petit (W-B5 : « Question 2 sur 3 · chaque réponse précise ta vision »). */
+  footnote?: string | null;
+  /** Couleur du halo derrière le minimoa (`speciesHalo`). */
+  halo?: string;
 }
 
 /** Une icône d'option : une illustration de l'app si le nom est connu, sinon l'emoji tel quel. */
@@ -61,10 +67,10 @@ export const optionIcon = (icon: string): { emoji?: string; icon?: IconName } =>
  * puis les réponses : des cartes de 64 pt (picto, libellé, rond) ou un curseur entre deux bouts écrits dessous.
  * Les réponses entrent en cascade (coupée par « Réduire les animations »).
  */
-/** Largeur du minimoa de la séance (96 pt, comme la maquette). */
-const HOST = 96;
+/** Largeur du minimoa de la séance (W-B5 : 150 pt, centré sur son halo). */
+const HOST = 150;
 
-export function SeanceQuestion({ kicker, text, pet, format, options, picked, onPick, slider, reaction, reactKey, questionKey, note, mascot, mascotMoment, mascotKey }: SeanceQuestionProps) {
+export function SeanceQuestion({ kicker, text, pet, format, options, picked, onPick, slider, reaction, reactKey, questionKey, note, mascot, mascotMoment, mascotKey, footnote, halo }: SeanceQuestionProps) {
   const low = options[0];
   const high = options[options.length - 1];
   // Le couvre-chef (et la respiration) dépassent au-dessus de la toile : leur place est réservée, rien ne couvre la ligne d'au-dessus.
@@ -75,20 +81,8 @@ export function SeanceQuestion({ kicker, text, pet, format, options, picked, onP
   }, [reaction, reactKey]);
   return (
     <View style={styles.wrap}>
-      {kicker ? (
-        <Text variant="label" muted>
-          {kicker}
-        </Text>
-      ) : null}
-      <Appear key={`q:${questionKey}`} replay={questionKey} distance={10} duration={220}>
-        <Text variant="bodyBold" size={22} style={styles.question} accessibilityRole="header" lineBreakStrategyIOS="push-out">
-          {text}
-        </Text>
-      </Appear>
-      <Text size={13} muted style={styles.note}>
-        {note ?? ''}
-      </Text>
       <View style={styles.host}>
+        {halo ? <Halo color={halo} strength={0.3} cy={0.4} r={0.5} style={styles.halo} /> : null}
         <View style={{ paddingTop: room }}>
           <AnimatedMascot
             source={mascot}
@@ -99,16 +93,32 @@ export function SeanceQuestion({ kicker, text, pet, format, options, picked, onP
             fallback={<DressedPet species={pet.species} outfit={pet.outfit ?? null} pose="joie" size={HOST} animated />}
           />
         </View>
+      </View>
+      {/* La réaction du minimoa, en pastille jaune sous lui ; sa place est gardée (rien ne saute). */}
+      <View style={styles.bubbleSlot}>
         {reaction ? (
-          <PopIn key={reactKey} from={0.9} style={[styles.bubbleWrap, { paddingTop: room }]}>
+          <PopIn key={reactKey} from={0.9}>
             <View style={styles.bubble}>
-              <Text variant="bodyBold" size={17} style={styles.bubbleText}>
+              <Text variant="bodyHeavy" size={16} center color={color.dark} style={styles.bubbleText}>
                 {reaction}
               </Text>
             </View>
           </PopIn>
         ) : null}
       </View>
+      {kicker ? (
+        <Text variant="label" muted center>
+          {kicker}
+        </Text>
+      ) : null}
+      <Appear key={`q:${questionKey}`} replay={questionKey} distance={10} duration={220}>
+        <Title text={text.toLocaleUpperCase()} variant="h2" size={40} center numberOfLines={4} style={styles.question} />
+      </Appear>
+      {note ? (
+        <Text size={13} muted center style={styles.note}>
+          {note}
+        </Text>
+      ) : null}
       <Appear key={questionKey} replay={questionKey} delay={120} style={styles.answers}>
         {format === 'slider' && slider && low && high ? (
           <AnswerSlider {...slider} low={{ label: low.label }} high={{ label: high.label }} />
@@ -127,30 +137,25 @@ export function SeanceQuestion({ kicker, text, pet, format, options, picked, onP
           })
         )}
       </Appear>
+      {footnote ? (
+        <Text size={13} muted center style={styles.footnote}>
+          {footnote}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 const styles = themed(() => ({
-  wrap: { gap: 8, paddingTop: 12 },
-  // Zone fixe de deux lignes (22 / 27) : rien ne saute d'une question à l'autre ; elle grandit en très grand texte.
-  question: { minHeight: 54, lineHeight: 27, letterSpacing: -0.2 },
-  note: { minHeight: 17, lineHeight: 17 },
-  // Hauteur réelle du minimoa en pied (toile 900 × 1000) : ses pieds ne sont jamais rognés.
-  host: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: Math.round(HOST / RENDER_RATIO), marginTop: 4 },
-  bubbleWrap: { flexShrink: 1 },
-  bubble: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderTopLeftRadius: 4,
-    borderTopRightRadius: 14,
-    borderBottomRightRadius: 14,
-    borderBottomLeftRadius: 14,
-    backgroundColor: color.panel,
-    borderWidth: 1,
-    borderColor: veil.line,
-    ...shadow.card,
-  },
-  bubbleText: { lineHeight: 21 },
-  answers: { gap: 8, marginTop: 8 },
+  wrap: { gap: 12, paddingTop: 4 },
+  question: { lineHeight: 32 },
+  note: { lineHeight: 17 },
+  // Le minimoa en pied (toile 900 × 1000), centré ; ses pieds ne sont jamais rognés ; la réaction en pastille jaune dessous.
+  host: { alignItems: 'center', minHeight: Math.round(HOST / RENDER_RATIO) },
+  halo: { position: 'absolute', left: -140, right: -140, top: -150, bottom: -150 },
+  bubbleSlot: { minHeight: 38, alignItems: 'center', marginTop: -8 },
+  bubble: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 14, backgroundColor: color.accent },
+  bubbleText: { lineHeight: 20 },
+  answers: { gap: 12, marginTop: 4 },
+  footnote: { marginTop: 4 },
 }));
