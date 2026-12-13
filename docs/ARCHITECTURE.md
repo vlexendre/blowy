@@ -12,7 +12,8 @@ planificateur (Railway cron ou pg_cron) ── POST /internal/tick toutes les 5 
 
 ## Règles
 1. **Un seul écrivain** : l'API. L'app ne parle à Supabase que pour la session et pour s'abonner en temps réel aux
-   tables `messages`, `links`, `group_messages`, `plan_messages` et `plan_seats` : seules politiques RLS, lecture par
+   tables `messages`, `links` et `group_messages` (`plan_messages` et `plan_seats` : anciennes builds seulement, l'app
+   « une idée » n'a plus de plans) : seules politiques RLS, lecture par
    les membres du lien (un garde-fou n'est livré qu'à la personne concernée), du groupe (`group_members` : ses propres
    lignes, pour la politique des messages ; docs/GROUPES.md) ou par les places confirmées d'un plan (`plan_seats` : ses
    propres places ; docs/adr/0001-plans.md). Toutes les autres tables ont la RLS sans politique (profil, vision, positions,
