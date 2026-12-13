@@ -35,8 +35,6 @@ export const accueil = messages({
     needA11y: (name: string, value: number): string => `${name} : ${value} %`,
     /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
     tiles: { feed: 'Nourrir', play: 'Jouer', nap: 'Coucher', cuddle: 'Câlin' },
-    dress: 'Habiller',
-    dressA11y: (name: string): string => `Habiller ${name}`,
     /** Les trois jauges de W-Soin. */
     gauges: { hunger: 'Faim', mood: 'Jeu', energy: 'Sommeil' },
     seanceDone: 'Séance faite',
@@ -94,8 +92,6 @@ export const accueil = messages({
     needA11y: (name: string, value: number): string => `${name}: ${value}%`,
     /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
     tiles: { feed: 'Feed', play: 'Play', nap: 'Bedtime', cuddle: 'Cuddle' },
-    dress: 'Dress up',
-    dressA11y: (name: string): string => `Dress up ${name}`,
     /** Les trois jauges de W-Soin. */
     gauges: { hunger: 'Hunger', mood: 'Play', energy: 'Sleep' },
     seanceDone: 'Session done',
@@ -146,8 +142,6 @@ export const accueil = messages({
     needA11y: (name: string, value: number): string => `${name}: ${value} %`,
     /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
     tiles: { feed: 'Comer', play: 'Jugar', nap: 'Dormir', cuddle: 'Mimos' },
-    dress: 'Vestir',
-    dressA11y: (name: string): string => `Vestir a ${name}`,
     /** Les trois jauges de W-Soin. */
     gauges: { hunger: 'Hambre', mood: 'Juego', energy: 'Sueño' },
     seanceDone: 'Sesión hecha',
@@ -198,8 +192,6 @@ export const accueil = messages({
     needA11y: (name: string, value: number): string => `${name}: ${value}%`,
     /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
     tiles: { feed: 'Comer', play: 'Brincar', nap: 'Dormir', cuddle: 'Carinho' },
-    dress: 'Vestir',
-    dressA11y: (name: string): string => `Vestir ${name}`,
     /** Les trois jauges de W-Soin. */
     gauges: { hunger: 'Fome', mood: 'Brincar', energy: 'Sono' },
     seanceDone: 'Sessão feita',
@@ -250,8 +242,6 @@ export const accueil = messages({
     needA11y: (name: string, value: number): string => `${name}: ${value}%`,
     /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
     tiles: { feed: 'Eten', play: 'Spelen', nap: 'Slapen', cuddle: 'Knuffel' },
-    dress: 'Aankleden',
-    dressA11y: (name: string): string => `${name} aankleden`,
     /** Les trois jauges de W-Soin. */
     gauges: { hunger: 'Honger', mood: 'Spel', energy: 'Slaap' },
     seanceDone: 'Sessie gedaan',

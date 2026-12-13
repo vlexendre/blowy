@@ -89,6 +89,13 @@ export function loadAppVersionsEnv(source: Record<string, string | undefined>): 
     ios: { minSupportedBuild: e.APP_IOS_MIN_SUPPORTED_BUILD, latestBuild: e.APP_IOS_LATEST_BUILD, storeUrl: e.APP_IOS_STORE_URL ?? DEFAULT_IOS_STORE_URL, cheminBuild: e.APP_IOS_CHEMIN_BUILD, adaBuild: e.APP_IOS_ADA_BUILD, plansBuild: e.APP_IOS_PLANS_BUILD, citiesBuild: e.APP_IOS_CITIES_BUILD, leanBuild: e.APP_IOS_LEAN_BUILD },
     android: { minSupportedBuild: e.APP_ANDROID_MIN_SUPPORTED_BUILD, latestBuild: e.APP_ANDROID_LATEST_BUILD, storeUrl: e.APP_ANDROID_STORE_URL ?? null, cheminBuild: e.APP_ANDROID_CHEMIN_BUILD, adaBuild: e.APP_ANDROID_ADA_BUILD, plansBuild: e.APP_ANDROID_PLANS_BUILD, citiesBuild: e.APP_ANDROID_CITIES_BUILD, leanBuild: e.APP_ANDROID_LEAN_BUILD },
   };
+  for (const v of Object.values(out)) {
+    // L'app « une idée » est bâtie sur « Plans » (séance du jour `/v1/seance`, villes) et sur la version simplifiée :
+    // son seuil seul suffit, sans quoi un seuil oublié lui fermerait la séance du jour (404).
+    v.plansBuild = Math.min(v.plansBuild, v.leanBuild);
+    v.citiesBuild = Math.min(v.citiesBuild, v.leanBuild);
+    v.adaBuild = Math.min(v.adaBuild, v.plansBuild);
+  }
   for (const [platform, v] of Object.entries(out)) {
     // Un minimum au-dessus du dernier build publié bloquerait tout le monde, même les personnes à jour.
     if (v.latestBuild > 0 && v.minSupportedBuild > v.latestBuild) {
