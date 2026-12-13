@@ -13,7 +13,7 @@ import {
   Header,
   LinkTemplate,
   LevelLadder,
-  MemoryRecap,
+  LinkHero,
   ShareCard,
   LinkTodayHero,
   LinkMoodCard,
@@ -25,6 +25,7 @@ import {
   SleepPanel,
   SheetTemplate,
   Skeleton,
+  Stack,
   Stagger,
   Text,
   TodoRow,
@@ -60,6 +61,7 @@ import {
   useWake,
 } from '@/features/links';
 import { croissance } from '@/locales/croissance';
+import { formatDate } from '@/locales/runtime';
 import {
   chat as chatText,
   levels as levelsText,
@@ -252,6 +254,7 @@ export default function LinkScreen() {
         onTabChange={setTab}
         scroll={active !== 'chat'}
         refreshControl={<Refresh linkId={l.id} />}
+        footerInset={active === 'lien'}
         footer={
           active === 'chat' ? (
             <ChatComposer
@@ -272,7 +275,10 @@ export default function LinkScreen() {
               }
             />
           ) : (
-            <Button label={memText.share} icon="share" loading={story.busy} onPress={shareStory} />
+            <Stack gap={4}>
+              <Button label={todayText.ctaWrite(l.other.displayName)} onPress={() => setTab('chat')} />
+              <Button label={memText.share} icon="share" variant="link" loading={story.busy} onPress={shareStory} />
+            </Stack>
           )
         }
       >
@@ -418,20 +424,21 @@ const HERO_GRADIENT = {
 function SouvenirsBody({ link }: { link: Link }) {
   const memories = useMemories(link.id);
   const stats = memories.data?.stats;
+  const met = memories.data?.milestones.find((m) => m.kind === 'met');
   return (
     <View style={styles.body}>
-      {link.warmth ? <LinkMoodCard warmth={link.warmth} text={warmthText[link.warmth]} help={todayText.help} /> : null}
-      <MemoryRecap
-        title={memText.recapTitle}
-        line={
-          stats
-            ? stats.bestStreak > 0
-              ? memText.recapStreak(stats.bestStreak)
-              : memText.recapMessages(stats.messages)
-            : undefined
-        }
-        pets={[link.myPet, link.other.pet]}
+      <LinkHero
+        mine={{ species: link.myPet.species, outfit: link.myPet.outfit, name: link.myPet.name }}
+        theirs={{ species: link.other.pet.species, outfit: link.other.pet.outfit, name: link.other.pet.name }}
+        title={memText.heroTitle(link.other.displayName)}
+        subtitle={met?.on ? memText.presented(link.myPet.name, formatDate(met.on, { day: 'numeric', month: 'long' })) : memText.presentedNoDate(link.myPet.name)}
+        stats={[
+          { key: 'streak', value: String(link.streak), count: link.streak, label: memText.statStreak(link.streak) },
+          { key: 'level', value: memText.statLevel(link.level), label: memText.statLevelLabel },
+          ...(stats ? [{ key: 'messages', value: String(stats.messages), count: stats.messages, label: memText.statMessages(stats.messages) }] : []),
+        ]}
       />
+      {link.warmth ? <LinkMoodCard warmth={link.warmth} text={warmthText[link.warmth]} help={todayText.help} /> : null}
       {/* Les 7 niveaux du lien (l'ancien écran « niveaux » est fondu ici). */}
       <LevelLadder level={link.level} labels={LADDER} currentLabel={levelsText.current} animateKey={link.id} />
       <Milestones link={link} />
