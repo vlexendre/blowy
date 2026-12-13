@@ -16,3 +16,4 @@ export { type UiStrings, UiStringsProvider, useUiStrings } from './lib/strings';
 export { announce, useReduceTransparency, useIncreasedContrast } from './lib/a11y';
 export { useTabBarFade, useTabBarFadeOff } from './lib/tab-bar-fade';
 export { balanceTitle } from './lib/balance';
+export { titleText } from './lib/canvas';

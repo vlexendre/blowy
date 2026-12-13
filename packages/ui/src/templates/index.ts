@@ -17,3 +17,4 @@ export { QuestionTemplate, type QuestionTemplateProps } from './QuestionTemplate
 export { VisionTemplate, type VisionAxisLine, type VisionTemplateProps } from './VisionTemplate';
 export { PromiseTemplate, type PromiseTemplateProps } from './PromiseTemplate';
 export { type HomeCare, HomeNightTemplate, type HomeNightTemplateProps } from './HomeNightTemplate';
+export { WardrobeTemplate, type WardrobeTemplateProps, type WardrobeTile } from './WardrobeTemplate';

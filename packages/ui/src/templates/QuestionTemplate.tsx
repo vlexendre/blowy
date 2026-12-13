@@ -6,7 +6,7 @@ import { At } from '../atoms/At';
 import { Figure } from '../atoms/Figure';
 import { Glow } from '../atoms/Glow';
 import { Typo } from '../atoms/Typo';
-import { AnswerPill, BackDisc, Segments, speciesRing } from '../molecules/NightKit';
+import { AnswerPill, BackDisc, CtaButton, Segments, speciesRing } from '../molecules/NightKit';
 import { Appear } from '../motion/Appear';
 import { Canvas } from './Canvas';
 
@@ -31,6 +31,10 @@ export interface QuestionTemplateProps {
   /** En bas (« Il n’y a pas de bonne réponse. »). */
   note?: string;
   disabled?: boolean;
+  /** Sous les réponses : un curseur (question servie en curseur), une bannière. */
+  extra?: React.ReactNode;
+  /** Bouton du bas, seulement quand le choix ne fait pas avancer seul (curseur, envoi raté). */
+  action?: { label: string; onPress: () => void; loading?: boolean; disabled?: boolean } | null;
 }
 
 /**
@@ -38,7 +42,7 @@ export interface QuestionTemplateProps {
  * 150 pt sur son halo, la situation en titre de 30 pt centré, les réponses en pilules pleine largeur (la choisie
  * cerclée de jaune), la mention en bas.
  */
-export function QuestionTemplate({ onBack, backLabel, close, segments, counter, species, heroLabel, question, questionKey, answers, selected, onSelect, note, disabled }: QuestionTemplateProps) {
+export function QuestionTemplate({ onBack, backLabel, close, segments, counter, species, heroLabel, question, questionKey, answers, selected, onSelect, note, disabled, extra, action }: QuestionTemplateProps) {
   return (
     <Canvas>
       <Glow color={speciesRing[species]} size={420} top={60} opacity={0.3} />
@@ -66,9 +70,14 @@ export function QuestionTemplate({ onBack, backLabel, close, segments, counter, 
               <AnswerPill key={a.key} label={a.label} selected={selected === a.key} onPress={() => onSelect(a.key)} disabled={disabled} />
             ))}
           </View>
+          {extra ? <View style={{ marginTop: 12, gap: 12 }}>{extra}</View> : null}
         </Appear>
       </At>
-      {note ? (
+      {action ? (
+        <At bottom={34} left={16} right={16}>
+          <CtaButton label={action.label} onPress={action.onPress} loading={action.loading} disabled={action.disabled} />
+        </At>
+      ) : note ? (
         <At bottom={40} left={24} right={24}>
           <Typo size={13} color={kit.texte2} center>
             {note}
