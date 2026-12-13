@@ -5,7 +5,9 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./film-pure": "./src/motion/film/pure.ts",
+    "./film-skia": "./src/motion/film/skia/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -17,6 +19,7 @@
   },
   "peerDependencies": {
     "@masko/player-react-native": "*",
+    "@shopify/react-native-skia": "*",
     "expo": "*",
     "expo-blur": "*",
     "expo-glass-effect": "*",
@@ -31,6 +34,7 @@
   },
   "devDependencies": {
     "@masko/player-react-native": "^0.1.21",
+    "@shopify/react-native-skia": "2.14.0",
     "@types/react": "~19.3.0",
     "expo": "~58.0.22",
     "expo-blur": "~58.0.6",

@@ -495,7 +495,7 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'TU CELESTINO SOCIAL' }],
+      title: [{ text: 'TU CONECTOR SOCIAL' }],
       subtitle: 'Cría a tu minimoa. Aprende lo que quieres de la vida y te presenta a las personas adecuadas, cerca de casa.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,
@@ -720,7 +720,7 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'SEU CASAMENTEIRO SOCIAL' }],
+      title: [{ text: 'SEU ELO SOCIAL' }],
       subtitle: 'Cuide do seu minimoa. Ele aprende o que você quer da vida e te apresenta as pessoas certas, perto de você.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,

@@ -13,6 +13,7 @@ import { UiStringsProvider } from '@blowy/ui';
 import { ui } from '@/locales/ui';
 import { SessionBridges } from '@/features/session';
 import { AppUpdateBridge } from '@/features/app-update';
+import { IntroOverlay, useIntroSplashHold } from '@/features/intro';
 import { init } from '@amplitude/analytics-react-native';
 import { analyticsConsentLoaded } from '@/features/analytics';
 
@@ -59,9 +60,12 @@ export default function RootLayout() {
     BricolageGrotesque_800ExtraBold: require('../assets/fonts/bricolage/BricolageGrotesque_800ExtraBold.ttf'),
   });
 
+  // Au premier lancement, l'écran de lancement attend aussi le film d'ouverture (décision, images chargées) : sa
+  // première image est la même (la nuit, le point jaune).
+  const introHold = useIntroSplashHold();
   useEffect(() => {
-    if (fontsReady || fontError) void SplashScreen.hideAsync();
-  }, [fontsReady, fontError]);
+    if ((fontsReady || fontError) && !introHold) void SplashScreen.hideAsync();
+  }, [fontsReady, fontError, introHold]);
 
   if (!fontsReady && !fontError) return null;
 
@@ -91,6 +95,8 @@ export default function RootLayout() {
                 </Stack>
                 {/* Écran « Mets à jour Minimoa » quand ce build n'est plus servi ; bandeau quand une version plus récente est publiée. */}
                 <AppUpdateBridge />
+                {/* Film d'ouverture : premier lancement sans session, par-dessus la bienvenue (features/intro). */}
+                <IntroOverlay />
               </MotionHost>
             </UiStringsProvider>
           </LocaleRoot>

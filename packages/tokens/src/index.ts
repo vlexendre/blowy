@@ -321,6 +321,16 @@ export const font = {
 } as const;
 
 /** Fichiers de police que l'app charge (nom → graisse) ; `apps/mobile/app/_layout.tsx` les déclare tous. */
+/**
+ * Caractères du film d'ouverture seulement (SIL OFL 1.1, fichiers et licences dans `apps/mobile/assets/fonts`) :
+ * les titres de la marque, leur version étroite en corps optique 96 (instance de la version variable de Bricolage
+ * Grotesque, `apps/mobile/scripts/film-fonts.py`) et Open Runde 400, droit et arrondi, pour les phrases douces.
+ */
+export const filmFont = {
+  display: 'BricolageGrotesque_800ExtraBold',
+  condensed: 'BricolageGrotesque_96pt_Condensed_800ExtraBold',
+  soft: 'OpenRunde_400Regular',
+} as const;
 export const FONT_FILES = ['Allo_400Regular', 'Allo_500Medium', 'Allo_600SemiBold', 'Allo_700Bold', 'Allo_800ExtraBold', 'BricolageGrotesque_800ExtraBold'] as const;
 
 /**

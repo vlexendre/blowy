@@ -5,7 +5,7 @@ export { SettingsTemplate, type SettingsTemplateProps } from './SettingsTemplate
 export { SheetHandle, SheetTemplate, type SheetTemplateProps, useSheet } from './SheetTemplate';
 export { HomeTemplate, type HomeTemplateProps } from './HomeTemplate';
 export { TabTemplate, type TabTemplateProps } from './TabTemplate';
-export { WelcomeTemplate, type WelcomeTemplateProps } from './WelcomeTemplate';
+export { type WelcomeEntrance, WelcomeTemplate, type WelcomeTemplateProps } from './WelcomeTemplate';
 export { PlusPlansTemplate, type PlusPlansTemplateProps, type PlusPlansPerk, type PlusPlanCard, type PlusTimelineStep } from './PlusPlansTemplate';
 export { StageTemplate, type StageTemplateProps } from './StageTemplate';
 export { UpdateTemplate, type UpdateTemplateProps } from './UpdateTemplate';
@@ -27,3 +27,4 @@ export { LinkNightTemplate, type LinkNightTemplateProps } from './LinkNightTempl
 export { type GroupNightMember, GroupNightTemplate, type GroupNightTemplateProps } from './GroupNightTemplate';
 export { BilanTemplate, type BilanGauge, type BilanTemplateProps } from './BilanTemplate';
 export { SearchingTemplate, type SearchingTemplateProps } from './SearchingTemplate';
+export { FilmTemplate, type FilmTemplateProps } from './FilmTemplate';

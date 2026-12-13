@@ -57,6 +57,29 @@ la tête, et met les boucles en pause quand l'app passe en arrière-plan. Chaque
 (`src/core/motion.tsx`, `useIsFocused` d'expo-router → `MotionFocus`) pour couper ses boucles quand il n'est plus au
 premier plan. Mode d'emploi détaillé et recettes : `packages/ui/README.md` → « Mouvement ».
 
+## Film d'ouverture (`packages/ui/src/motion/film/`, `features/intro`)
+Premier lancement sans session, avant la bienvenue : un film de 19 s (120 bpm) entièrement codé, dessiné avec **Skia**
+(`@shopify/react-native-skia` : shaders SkSL, glyphes un à un, contours, masques, flous ; sur le web, CanvasKit chargé
+avant le film par `features/intro/skia.web.ts`). **Une seule horloge** (`withTiming` linéaire de 0 à 19 000 ms) ;
+chaque élément calcule son état à l'instant `t` (images clés, ressorts en forme exacte, impulsions : `timeline.ts`),
+si bien que tout reste calé et qu'un même `t` donne la même image.
+- Kit (`@blowy/ui/film-skia`, entrée séparée : chargée seulement par le film) : `SkFlood` (coupe ou jaillissement
+  liquide), `SkGrain`, `SkGlow` (point, halo, anneau), `SkRipples`, `SkShock`, `SkBands` (mot en bandes qui se
+  recalent), `SkOutline` (contour puis remplissage, lettre par lettre), `SkWindow` (le mot, fenêtre sur l'aplat
+  suivant), `SkTicker` (colonne d'affiche), `SkFall` (lettres qui tombent, s'empilent, s'éteignent), `SkOrbit` (texte
+  sur un cercle), `SkSoft` (phrase qui sort du flou), `SkGrowWord` (une lettre devient un anneau), `SkPet` (poses en
+  verre, ombre portée de couleur, reflet, traînées). Gabarit `FilmTemplate` (« Passer », une phrase pour VoiceOver).
+- Caractères du film (OFL, noms dans `filmFont` de `@blowy/tokens`) : Bricolage Grotesque 800, sa version étroite
+  Condensed corps optique 96 (instance écrite par `apps/mobile/scripts/film-fonts.py`, qui vérifie les accents des
+  cinq langues) et Open Runde 400 (droit, arrondi, approche −1 %) pour les phrases douces. Chasses mesurées : `displayMetrics.ts` (`packages/ui/scripts/display-metrics.py`).
+- Partition (scènes, temps, mots par clé de `locales/intro.ts`, une idée par scène) : `features/intro/partition.ts` ;
+  ses tests vérifient la durée, l'ordre, les cinq langues, les mots qui tiennent et la règle « jamais plus de trois
+  changements d'aplat par seconde ».
+- La fin n'imite pas la bienvenue : le film compose le **vrai** écran Bienvenue posé dessous (`WelcomeTemplate`,
+  prop `entrance`, une progression par élément, rendu au repos inchangé), efface son fond, et se retire sans qu'un
+  pixel change. Jamais joué avec « Réduire les animations », ni pour une personne connectée ; l'écran de lancement
+  natif est sa première image (`splash-dot.png`).
+
 ## Les pets jouent avec l'écran (`PetActor`, `PetPeek`, `PetRefresh`, `KeyboardPeek`, `HelloPeek`, `PetEntrance`, `PetRise`)
 - **Poses du pack** (`PetActor` dès 96 pt ou habillé) : chaque humeur est une pose en pied (même ligne de sol) ; on
   passe de l'une à l'autre en fondu-enchaîné de 130 ms au creux d'un petit rebond (fondu seul en animations réduites).

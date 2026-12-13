@@ -12,6 +12,11 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 export const SPLASH_LIGHT = '#0C010F';
 export const SPLASH_DARK = '#0C010F';
 /**
+ * Point jaune de l'écran de lancement, en points : la première image du film d'ouverture (même point, même place, au
+ * centre), pour que l'un s'enchaîne à l'autre sans couture. Image écrite par `scripts/splash-dot.mts`.
+ */
+export const SPLASH_DOT_PT = 16;
+/**
  * Identité de l'app selon l'environnement, relue à chaque appel (les tests changent l'environnement).
  * `BLOWY_APP_ENV=dev` (profil EAS `dev`) : app « Minimoa Dev », branchée sur l'API et le Supabase de dev, installable à
  * côté de l'app publiée : son propre identifiant (`app.blowy.dev`), son icône marquée « DEV », son schéma `minimoa-dev`
@@ -203,7 +208,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     'expo-font',
     // Pas de Face ID : rien n'est protégé par la biométrie (sinon un texte d'autorisation anglais générique est ajouté).
     ['expo-secure-store', { faceIDPermission: false }],
-    ['expo-splash-screen', { image: './assets/images/splash-pet.png', imageWidth: 220, resizeMode: 'contain', backgroundColor: SPLASH_LIGHT, dark: { backgroundColor: SPLASH_DARK } }],
+    ['expo-splash-screen', { image: './assets/images/splash-dot.png', imageWidth: SPLASH_DOT_PT, resizeMode: 'contain', backgroundColor: SPLASH_LIGHT, dark: { backgroundColor: SPLASH_DARK } }],
     [
       'expo-image-picker',
       {
