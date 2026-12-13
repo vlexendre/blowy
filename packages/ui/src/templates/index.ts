@@ -16,3 +16,4 @@ export { StepTemplate, type StepTemplateProps } from './StepTemplate';
 export { QuestionTemplate, type QuestionTemplateProps } from './QuestionTemplate';
 export { VisionTemplate, type VisionAxisLine, type VisionTemplateProps } from './VisionTemplate';
 export { PromiseTemplate, type PromiseTemplateProps } from './PromiseTemplate';
+export { type HomeCare, HomeNightTemplate, type HomeNightTemplateProps } from './HomeNightTemplate';

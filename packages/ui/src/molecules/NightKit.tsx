@@ -98,6 +98,8 @@ export interface CtaButtonProps {
   accessibilityHint?: string;
   /** Taille du libellé (défaut : 19 en titre pour `primary`, 16 sinon, 14 pour un petit). */
   size?: number;
+  /** Graisse du libellé (600 ou 700 selon la maquette). */
+  weight?: 600 | 700;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -105,7 +107,7 @@ export interface CtaButtonProps {
  * Les boutons des maquettes : plein jaune (titre 19), contour (filet 0,22, 16 gras), texte seul, rouge (contour ou
  * texte), atténué, blanc, petits boutons de ligne (44 pt).
  */
-export function CtaButton({ label, onPress, tone = 'primary', height, width, flex, disabled, loading, accessibilityLabel, accessibilityHint, size, style }: CtaButtonProps) {
+export function CtaButton({ label, onPress, tone = 'primary', height, width, flex, disabled, loading, accessibilityLabel, accessibilityHint, size, weight, style }: CtaButtonProps) {
   const small = tone === 'small' || tone === 'smallOutline';
   const h = height ?? (small ? 44 : tone === 'text' || tone === 'dangerText' ? 48 : 56);
   const bg = tone === 'primary' || tone === 'small' ? kit.jaune : tone === 'muted' ? kit.surface : tone === 'white' ? kit.blanc : 'transparent';
@@ -129,7 +131,7 @@ export function CtaButton({ label, onPress, tone = 'primary', height, width, fle
         style,
       ]}
     >
-      <Typo size={px} weight={title ? 'display' : tone === 'danger' || tone === 'outline' || tone === 'muted' || small || tone === 'dangerText' || tone === 'text' || tone === 'white' ? 700 : 600} color={ink} numberOfLines={1} leading={1.15}>
+      <Typo size={px} weight={title ? 'display' : weight ? weight : tone === 'danger' || tone === 'outline' || tone === 'muted' || small || tone === 'dangerText' || tone === 'text' || tone === 'white' ? 700 : 600} color={ink} numberOfLines={1} leading={1.15}>
         {label}
       </Typo>
     </Pressable>

@@ -1,40 +1,45 @@
 /**
- * Accueil, onglet Minimoa (W-Accueil) : trois blocs dans un seul défilement. 1. la scène du minimoa (`HomePanel` :
- * nom, humeur, « Garde-robe », bulle, soins à cheval sur le bas, « Le réveiller » en sieste) ; 2. les questions du jour
- * (`GET /v1/seance`, `SeanceTodayCard` : « Commencer », le seul bouton principal, ou « Séance faite », avec la série
- * sobre) ; 3. « J’ai quelqu’un pour toi » : ta personne du jour (fin de séance), sinon la première personne présentée
- * aujourd'hui (`GET /v1/encounters`) → sa fiche. Un objet gagné s'y fête (`UnlockCelebration`, une feuille à la
- * fois). `blowy://chemin` ouvre la séance s'il y en a une à faire (`?chemin=1`).
+ * Accueil, onglet Minimoa, au point près de W-Accueil : « Ton minimoa » / NINO, la pastille de la série (flamme), le
+ * minimoa sur son halo, sa bulle jaune, trois disques de soin (nourrir, jouer, coucher), puis la carte des questions du
+ * jour (« Répondre ») et « J’ai quelqu’un pour toi » (ta personne du jour, sinon la première présentation du jour pas
+ * encore saluée). Juste après un soin, l'écran passe dans l'état de W-Soin : « Tu t’occupes de », le gain réel du geste
+ * (« + 10 », lu dans la réponse du serveur, absent sinon), le minimoa dans la pose du geste, sa réaction, la carte des
+ * trois jauges et quatre tuiles de verre (dont « Habiller » → la garde-robe), la dernière cerclée. Toucher le minimoa :
+ * un câlin. Un objet gagné s'y fête (`UnlockCelebration`). `blowy://chemin` ouvre la séance s'il y en a une à faire.
  */
 import { ApiError } from '@blowy/api-client';
-import { SESSION_SIZE } from '@/features/chemin';
+import type { CareAction, Needs } from '@blowy/domain';
+import { kit } from '@blowy/tokens';
 import {
   Banner,
   Button,
-  DayTimeline,
-  StreakHead,
-  HomeTemplate,
+  CountChip,
+  formBodyPose,
+  HomeNightTemplate,
+  ItemRow,
+  Medallion,
+  NightCard,
   PetHomeSkeleton,
-  PetRefresh,
-  PresentCard,
-  SeanceTodayCard,
   SheetTemplate,
   Skeleton,
+  speciesRing,
   Stack,
-  StreakDots,
+  StreakHead,
   type StreakDayState,
   StreakWeeks,
   Text,
-  Title,
+  TodayCard,
+  Typo,
 } from '@blowy/ui';
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ScreenMotion } from '@/core';
-import { HomePanel, homeState, useHomeCompact, usePetPlay } from '@/features/home';
+import { SESSION_SIZE } from '@/features/chemin';
+import { homeState, usePetPlay } from '@/features/home';
 import { errorText } from '@/features/links';
 import { usePushIntroOnce, usePushPermission } from '@/features/notifications';
-import { useLivePet, usePetSleep, useUnlocks } from '@/features/pet';
+import { careAvailable, useLivePet, usePetSleep, useUnlocks } from '@/features/pet';
 import { useEncounters } from '@/features/encounters';
 import { useDailySeance, useRetrySkips, useSeanceResults, useSetAside, visiblePeople } from '@/features/seance';
 import { useBlocks } from '@/features/safety';
@@ -43,6 +48,21 @@ import { UnlockCelebration } from '@/features/pet/UnlockCelebration';
 import { accueil as t } from '@/locales/accueil';
 import { autour } from '@/locales/autour';
 import { common } from '@/locales/common';
+import { careLabel } from '@/locales/content';
+import { plural } from '@/locales/runtime';
+
+/** Le besoin que comble chaque geste (le gain « + 10 » de W-Soin). */
+const NEED_OF: Record<CareAction, keyof Needs> = { feed: 'hunger', play: 'mood', nap: 'energy', cuddle: 'mood' };
+/** La pose du minimoa pendant un geste (W-Soin : il mange, joue, dort). */
+const POSE_OF: Record<CareAction, 'mange' | 'joue' | 'dodo' | 'joie'> = { feed: 'mange', play: 'joue', nap: 'dodo', cuddle: 'joie' };
+/** Après le dernier geste, l'accueil reprend sa forme de repos. */
+const CARE_MS = 20_000;
+/** Sans geste ni toucher, il s'endort au repos (le jour seulement, `usePetSleep`). */
+const DISCS: readonly { action: 'feed' | 'play' | 'nap'; icon: 'bol' | 'balle' | 'lune' }[] = [
+  { action: 'feed', icon: 'bol' },
+  { action: 'play', icon: 'balle' },
+  { action: 'nap', icon: 'lune' },
+];
 
 export default function PetHome() {
   const router = useRouter();
@@ -62,10 +82,31 @@ export default function PetHome() {
     focused,
     hello: t.hello,
   });
-  const unlocksWaiting = useUnlocks((s) => s.queue.length > 0);
+  const unlocksWaiting = useUnlocks((st) => st.queue.length > 0);
   const push = usePushPermission();
-  const compact = useHomeCompact();
-  const [refreshing, setRefreshing] = useState(false);
+
+  // État « S'occuper » (W-Soin) : le dernier geste, les besoins juste avant, et le gain lu dans la réponse du serveur.
+  const [care, setCare] = useState<{ action: CareAction; before: Needs; at: number } | null>(null);
+  const gain = care && play.care.isSuccess && play.care.data ? play.care.data.pet.needs[NEED_OF[care.action]] - care.before[NEED_OF[care.action]] : 0;
+  useEffect(() => {
+    if (!care) return;
+    const id = setTimeout(() => setCare(null), CARE_MS);
+    return () => clearTimeout(id);
+  }, [care]);
+  useEffect(() => {
+    if (!focused) setCare(null);
+  }, [focused]);
+  // Il s'endort au repos (le jour), se réveille au premier geste ou au toucher.
+  const touched = useRef(Date.now());
+  useEffect(() => {
+    if (sleep.sleepAfter === null || asleep || care) return;
+    const id = setTimeout(() => setAsleep(true), Math.max(0, sleep.sleepAfter - (Date.now() - touched.current)));
+    return () => clearTimeout(id);
+  }, [sleep.sleepAfter, asleep, care]);
+  const wake = () => {
+    touched.current = Date.now();
+    setAsleep(false);
+  };
 
   const cm = chemin.data;
   // « Ta personne du jour » : la fin de séance que l'API garde pour la journée (D11), sinon celle de cet appareil.
@@ -98,58 +139,25 @@ export default function PetHome() {
   // Notifications : l'écran d'avant-demande monte une fois, au premier passage calme (aucune fête en cours).
   usePushIntroOnce(push.permission, focused && !!p && !!chemin.data && !unlocksWaiting);
 
-  const refresh = async () => {
-    setRefreshing(true);
-    await Promise.all([pet.refetch(), chemin.refetch(), encounters.refetch()]);
-    setRefreshing(false);
-  };
-
   if (!p) {
     return (
       <ScreenMotion>
-        <HomeTemplate compact={compact}>
+        <NightCard style={{ margin: 16, marginTop: 120 }}>
           {pet.isPending ? (
             <PetHomeSkeleton />
           ) : (
-            <Banner
-              tone="error"
-              title={t.loadError}
-              text={t.loadErrorText}
-              actionLabel={t.retry}
-              onAction={() => void pet.refetch()}
-            />
+            <Banner tone="error" title={t.loadError} text={t.loadErrorText} actionLabel={t.retry} onAction={() => void pet.refetch()} />
           )}
-        </HomeTemplate>
+        </NightCard>
       </ScreenMotion>
     );
   }
 
-  // La série se montre à partir de 2 jours, jamais une perte.
   const streakDays = cm?.streak?.current ?? 0;
-  const streak =
-    streakDays >= 2
-      ? {
-          label: t.streak(streakDays),
-          accessibilityLabel: t.streakA11y(streakDays),
-          onPress: () => router.push('/pet/serie'),
-        }
-      : null;
-  // Série compacte (passe « chaleur ») : l'allumette, le nombre, la semaine en 7 points ; la feuille Série au toucher.
   const week = cm?.streak?.week ?? [];
   // Le jour de la séance (serveur), pas l'horloge du téléphone.
   const todayIdx = cm?.day ? (new Date(`${cm.day}T12:00:00Z`).getUTCDay() + 6) % 7 : (new Date().getDay() + 6) % 7;
   const ch = plansText.chaleur;
-  const streakSlot =
-    streakDays >= 2 && week.length === 7 ? (
-      <StreakDots
-        count={streakDays}
-        week={week}
-        today={todayIdx}
-        accessibilityLabel={ch.streakA11y(streakDays, week.filter(Boolean).length)}
-        accessibilityHint={ch.streakHint}
-        onPress={() => setSerie(true)}
-      />
-    ) : null;
   // Feuille Série : les trois semaines de l'API (D12, la dernière = en cours ; « à venir » aujourd'hui = pas encore
   // faite), sinon la semaine seule (ancienne API). `none` : avant l'inscription, pastille neutre.
   const fromApi = (d: string, i: number, current: boolean): StreakDayState =>
@@ -173,130 +181,115 @@ export default function PetHome() {
             ? autour.home.speech
             : t.restLine
           : null);
-  const careError =
-    play.care.isError && !(play.care.error instanceof ApiError && play.care.error.code === 'already_done');
+  const careError = play.care.isError && !(play.care.error instanceof ApiError && play.care.error.code === 'already_done');
+  const available = careAvailable(p.needs);
+  const doCare = (action: CareAction) => {
+    wake();
+    if (!available[action]) {
+      play.onRefused(action);
+      return;
+    }
+    setCare({ action, before: p.needs, at: Date.now() });
+    play.onCare(action);
+  };
+  const onHero = () => {
+    wake();
+    play.onPetPress();
+  };
+  const cares = DISCS.map((d) => ({
+    key: d.action,
+    icon: d.icon,
+    label: t.tiles[d.action] ?? d.action,
+    accessibilityLabel: t.careA11y[d.action](p.name),
+    onPress: () => doCare(d.action),
+    selected: care?.action === d.action,
+  }));
+  const careMode = care !== null;
+  const chip = careMode ? (
+    gain > 0 ? <CountChip icon="etoile" label={t.gain(gain)} accessibilityLabel={t.gainA11y(t.gauges[NEED_OF[care.action] as 'hunger' | 'mood' | 'energy'] ?? careLabel[care.action]?.action ?? '', gain)} /> : null
+  ) : streakDays >= 1 ? (
+    <CountChip icon="flamme" label={t.streakChip(streakDays)} accessibilityLabel={t.streakA11y(streakDays)} onPress={() => setSerie(true)} />
+  ) : null;
+  const pose = asleep ? 'dodo' : careMode ? POSE_OF[care.action] : formBodyPose(p.form);
+  const pct = (v: number) => `${Math.round(Math.max(0, Math.min(100, v)))} %`;
 
   return (
     <ScreenMotion>
-      <PetRefresh species={p.species} refreshing={refreshing} onRefresh={() => void refresh()}>
-        {(scroll) => (
-          <HomeTemplate {...scroll} compact={compact}>
-            <HomePanel
-              pet={p}
-              mood={state.mood}
-              speech={speech}
-              play={play}
-              sleepAfter={sleep.sleepAfter}
-              onSleepChange={setAsleep}
-              onWardrobe={() => router.push('/pet/garde-robe')}
-            />
-            {careError ? (
-              <Banner
-                tone="error"
-                text={errorText(play.care.error, t.careError)}
-                onClose={() => play.care.reset()}
-              />
-            ) : null}
-            {/* « Ta journée » : les questions du jour, puis la personne que ton minimoa te présente, reliées par un fil. */}
-            <DayTimeline
-              items={[
-                {
-                  key: 'seance',
-                  peek: 0,
-                  state: state.seance === 'done' ? 'done' : 'current',
-                  node:
-                    state.seance === null ? (
-                      chemin.isError ? (
-                        <Banner
-                          tone="info"
-                          text={t.seanceError}
-                          actionLabel={t.retry}
-                          onAction={() => void chemin.refetch()}
-                        />
-                      ) : (
-                        <Skeleton height={compact ? 150 : 180} radius="lg" />
-                      )
-                    ) : (
-                      <SeanceTodayCard
-                        compact={compact}
-                        doneLabel={t.seanceDone}
-                        streak={streak}
-                        streakSlot={streakSlot}
-                        todo={
-                          state.seance === 'todo'
-                            ? {
-                                kicker: cm?.title || t.seanceTitle,
-                                title: t.seanceQuestions(SESSION_SIZE),
-                                line: t.seanceLine,
-                                startLabel: t.answer,
-                                onStart: openSeance,
-                              }
-                            : null
-                        }
-                      />
-                    ),
-                },
-                ...(person
-                  ? [
-                      {
-                        key: 'personne',
-                        peek: 26,
-                        state: 'current' as const,
-                        node: (
-                          <PresentCard
-                            kicker={autour.home.kicker}
-                            title={ch.presentTitle(p.name, person.suggestion.user.displayName)}
-                            line={person.together.points[0] ?? person.line}
-                            person={person.suggestion.user}
-                            onPress={() =>
-                              router.push({
-                                pathname: '/presente/[userId]',
-                                params: { userId: person.suggestion.user.id },
-                              })
-                            }
-                            accessibilityLabel={ch.presentA11y(
-                              p.name,
-                              person.suggestion.user.displayName,
-                              person.together.points[0] ?? person.line,
-                            )}
-                          />
-                        ),
-                      },
-                    ]
-                  : []),
-                ...(introduced
-                  ? [
-                      {
-                        key: 'presente',
-                        peek: 26,
-                        state: 'current' as const,
-                        node: (
-                          <PresentCard
-                            kicker={autour.home.kicker}
-                            title={autour.home.title(p.name, introduced.user.displayName)}
-                            line={introduced.explanation.common[0]?.text ?? introduced.intro}
-                            person={introduced.user}
-                            onPress={() => router.push({ pathname: '/rencontre/[userId]', params: { userId: introduced.user.id } })}
-                            accessibilityLabel={autour.home.a11y(p.name, introduced.user.displayName, introduced.explanation.common[0]?.text ?? introduced.intro)}
-                          />
-                        ),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          </HomeTemplate>
+      <HomeNightTemplate
+        mode={careMode ? 'care' : 'home'}
+        kicker={careMode ? t.careKicker : t.homeKicker}
+        name={p.name}
+        chip={chip}
+        species={p.species}
+        outfit={p.outfit}
+        pose={pose}
+        heroLabel={asleep ? t.wakeA11y(p.name) : t.petA11yCuddle(p.name)}
+        onHeroPress={onHero}
+        bubble={speech}
+        cares={
+          careMode
+            ? [
+                ...cares,
+                { key: 'dress', icon: 'couronne', label: t.dress, accessibilityLabel: t.careA11y.dress(p.name), onPress: () => router.push('/pet/garde-robe') },
+              ]
+            : cares
+        }
+        gauges={[
+          { key: 'hunger', label: t.gauges.hunger, value: p.needs.hunger, percent: pct(p.needs.hunger), tint: kit.lime },
+          { key: 'mood', label: t.gauges.mood, value: p.needs.mood, percent: pct(p.needs.mood), tint: kit.violet },
+          { key: 'energy', label: t.gauges.energy, value: p.needs.energy, percent: pct(p.needs.energy), tint: kit.or },
+        ]}
+      >
+        {careError ? <Banner tone="error" text={errorText(play.care.error, t.careError)} onClose={() => play.care.reset()} /> : null}
+        {state.seance === null ? (
+          chemin.isError ? (
+            <Banner tone="info" text={t.seanceError} actionLabel={t.retry} onAction={() => void chemin.refetch()} />
+          ) : (
+            <Skeleton height={76} radius="lg" />
+          )
+        ) : state.seance === 'todo' ? (
+          <TodayCard title={t.seanceQuestions(SESSION_SIZE)} line={t.seanceLine} actionLabel={t.answer} onAction={openSeance} />
+        ) : (
+          <TodayCard
+            title={t.seanceQuestions(SESSION_SIZE)}
+            line={streakDays >= 1 ? t.streak(streakDays) : null}
+            right={
+              <Typo size={13} weight={700} color={kit.jaune}>
+                {t.seanceDone}
+              </Typo>
+            }
+          />
         )}
-      </PetRefresh>
-      {/* Feuille Série (passe « chaleur ») : trois semaines (D12), sinon la semaine en cours. */}
+        {person ? (
+          <NightCard>
+            <ItemRow
+              left={<Medallion species={person.suggestion.user.pet.species} outfit={person.suggestion.user.pet.outfit} size={56} ring={speciesRing[person.suggestion.user.pet.species]} />}
+              title={autour.home.kicker}
+              subtitle={ch.presentTitle(p.name, person.suggestion.user.displayName)}
+              chevron
+              onPress={() => router.push({ pathname: '/presente/[userId]', params: { userId: person.suggestion.user.id } })}
+              accessibilityLabel={ch.presentA11y(p.name, person.suggestion.user.displayName, person.together.points[0] ?? person.line)}
+            />
+          </NightCard>
+        ) : introduced ? (
+          <NightCard>
+            <ItemRow
+              left={<Medallion species={introduced.user.pet.species} outfit={introduced.user.pet.outfit} size={56} ring={speciesRing[introduced.user.pet.species]} />}
+              title={autour.home.kicker}
+              subtitle={autour.home.title(p.name, introduced.user.displayName)}
+              chevron
+              onPress={() => router.push({ pathname: '/rencontre/[userId]', params: { userId: introduced.user.id } })}
+              accessibilityLabel={autour.home.a11y(p.name, introduced.user.displayName, introduced.explanation.common[0]?.text ?? introduced.intro)}
+            />
+          </NightCard>
+        ) : null}
+      </HomeNightTemplate>
+      {/* Feuille Série : trois semaines (D12), sinon la semaine en cours. */}
       <SheetTemplate
         visible={serie}
         onClose={() => setSerie(false)}
         closeLabel={common.close}
-        header={
-          // L'allumette, le chiffre et la fermeture sur une ligne : la feuille reste sous 55 % de l'écran.
-          <StreakHead count={streakDays} label={ch.streakDays(streakDays)} closeLabel={common.close} onClose={() => setSerie(false)} />
-        }
+        header={<StreakHead count={streakDays} label={ch.streakDays(streakDays)} closeLabel={common.close} onClose={() => setSerie(false)} />}
         footer={<Button label={ch.gotIt} block onPress={() => setSerie(false)} />}
       >
         <Stack gap={12}>
@@ -311,7 +304,7 @@ export default function PetHome() {
           </Stack>
         </Stack>
       </SheetTemplate>
-      {/* Un objet gagné se fête ici, une feuille à la fois (V6-Debloque). */}
+      {/* Un objet gagné se fête ici, une feuille à la fois (W-B4). */}
       <UnlockCelebration />
     </ScreenMotion>
   );
