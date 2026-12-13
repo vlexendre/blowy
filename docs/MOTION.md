@@ -57,6 +57,20 @@ la tête, et met les boucles en pause quand l'app passe en arrière-plan. Chaque
 (`src/core/motion.tsx`, `useIsFocused` d'expo-router → `MotionFocus`) pour couper ses boucles quand il n'est plus au
 premier plan. Mode d'emploi détaillé et recettes : `packages/ui/README.md` → « Mouvement ».
 
+## Film d'ouverture (`packages/ui/src/motion/film/`, `features/intro`)
+Premier lancement sans session, avant la bienvenue : un film de 19 s (120 bpm) entièrement codé. **Une seule horloge**
+(`withTiming` linéaire de 0 à 19 000 ms) ; chaque élément calcule son état à l'instant `t` (images clés, ressorts en
+forme exacte, impulsions : `timeline.ts`), si bien que tout reste calé et qu'un même `t` donne la même image.
+Primitives : `FilmFlood` (aplat en coupe sèche), `FilmGlow` (point, halo), `FilmSlam` (mot qui claque : `crush`,
+`swipe` avec échos de vitesse), `FilmTicker` (colonne d'affiche qui défile), `FilmLines` (titre ligne à ligne,
+`poster` : chaque ligne remplit la largeur), `FilmText` (texte courant lettre à lettre ou mot à mot, lignes équilibrées),
+`FilmPet` (poses en verre enchaînées, écrasement aux pieds, respiration, balancement, halo), `FilmRise`, et le gabarit
+`FilmTemplate` (« Passer », une phrase pour VoiceOver). Corps des titres calculé sur la largeur à partir de la chasse
+de la police (`displayMetrics.ts`, écrit par `packages/ui/scripts/display-metrics.py`). La partition (scènes, temps,
+mots par clé de `locales/intro.ts`) est `features/intro/partition.ts` ; ses tests vérifient la durée, l'ordre, les cinq
+langues et la règle « jamais plus de trois changements d'aplat par seconde ». Jamais joué avec « Réduire les
+animations », ni pour une personne connectée ; l'écran de lancement natif est sa première image (`splash-dot.png`).
+
 ## Les pets jouent avec l'écran (`PetActor`, `PetPeek`, `PetRefresh`, `KeyboardPeek`, `HelloPeek`, `PetEntrance`, `PetRise`)
 - **Poses du pack** (`PetActor` dès 96 pt ou habillé) : chaque humeur est une pose en pied (même ligne de sol) ; on
   passe de l'une à l'autre en fondu-enchaîné de 130 ms au creux d'un petit rebond (fondu seul en animations réduites).

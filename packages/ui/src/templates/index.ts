@@ -11,3 +11,4 @@ export { StageTemplate, type StageTemplateProps } from './StageTemplate';
 export { UpdateTemplate, type UpdateTemplateProps } from './UpdateTemplate';
 export { type MapFrame, MapTemplate, type MapTemplateProps } from './MapTemplate';
 export { GroupTemplate, type GroupTemplateProps } from './GroupTemplate';
+export { FilmTemplate, type FilmTemplateProps } from './FilmTemplate';
