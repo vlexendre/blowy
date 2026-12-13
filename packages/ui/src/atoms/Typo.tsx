@@ -6,7 +6,7 @@ import { Text } from './Text';
 
 export type TypoWeight = 400 | 500 | 600 | 700 | 800 | 'display';
 
-export interface TypoProps extends Pick<RNTextProps, 'numberOfLines' | 'accessibilityLabel' | 'accessibilityRole' | 'accessible' | 'adjustsFontSizeToFit'> {
+export interface TypoProps extends Pick<RNTextProps, 'numberOfLines' | 'accessibilityLabel' | 'accessibilityRole' | 'accessible' | 'adjustsFontSizeToFit' | 'accessibilityLiveRegion' | 'accessibilityElementsHidden' | 'importantForAccessibility'> {
   children?: ReactNode;
   /** Corps en points, tel que dans la maquette (plancher de 13 pt du kit, sauf `tab`). */
   size: number;

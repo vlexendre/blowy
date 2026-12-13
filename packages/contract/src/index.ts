@@ -198,6 +198,8 @@ export const MeZ = z.object({
   showHabits: z.boolean().optional(),
   /** Plans (ADR 0001) : photo, « Tu es », cinq questions, limites ; absent des anciennes API et pour les anciennes builds. */
   plans: MePlansZ.optional(),
+  /** Ton âge aujourd'hui (Paris), tiré de ta date de naissance (jamais envoyée) : « ALEX, 30 ANS » (W-B7). Absent des anciennes API. */
+  age: z.number().int().min(0).optional(),
 });
 export type Me = z.infer<typeof MeZ>;
 

@@ -5,18 +5,11 @@ import { View } from 'react-native';
 import { At } from '../atoms/At';
 import { Medallion } from '../atoms/Medallion';
 import { Typo } from '../atoms/Typo';
-import { BackDisc, BottomBar, CtaButton, NightCard, Segments, speciesRing } from '../molecules/NightKit';
+import { BackDisc, BottomBar, CtaButton, Segments, speciesRing } from '../molecules/NightKit';
+import { type VisionAxisLine, VisionAxesCard } from '../organisms/VisionAxesCard';
 import { Canvas } from './Canvas';
 
-export interface VisionAxisLine {
-  key: string;
-  name: string;
-  low: string;
-  high: string;
-  /** De −100 à 100. */
-  value: number;
-  accessibilityLabel: string;
-}
+export type { VisionAxisLine };
 
 export interface VisionTemplateProps {
   onBack: () => void;
@@ -53,41 +46,7 @@ export function VisionTemplate({ onBack, backLabel, segments, species, title, su
         </View>
       </At>
       <At top={214} left={16} right={16}>
-        <NightCard>
-          <View style={{ gap: 18 }}>
-            {axes.map((a) => (
-              <View key={a.key} style={{ gap: 6 }} accessible accessibilityRole="image" accessibilityLabel={a.accessibilityLabel}>
-                <Typo size={15} weight={700}>
-                  {a.name}
-                </Typo>
-                <View style={{ height: 10, borderRadius: 5, backgroundColor: kit.surface }}>
-                  <View
-                    style={{
-                      position: 'absolute',
-                      left: `${(Math.max(-100, Math.min(100, a.value)) + 100) / 2}%`,
-                      marginLeft: -9,
-                      top: -4,
-                      width: 18,
-                      height: 18,
-                      borderRadius: 9,
-                      backgroundColor: kit.jaune,
-                      borderWidth: 3,
-                      borderColor: kit.fond,
-                    }}
-                  />
-                </View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-                  <Typo size={13} color={kit.texte2}>
-                    {a.low}
-                  </Typo>
-                  <Typo size={13} color={kit.texte2} style={{ textAlign: 'right' }}>
-                    {a.high}
-                  </Typo>
-                </View>
-              </View>
-            ))}
-          </View>
-        </NightCard>
+        <VisionAxesCard axes={axes} />
       </At>
       <BottomBar>
         {notice}

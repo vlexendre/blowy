@@ -237,7 +237,7 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
             const trialDays = sellable && s && s.trialDays > 0 && (s.introEligible ?? false) && (data?.trial.eligible ?? false) ? s.trialDays : 0;
             const name = n.tile[o.period];
             const line = trialDays > 0 ? n.trialLine(trialDays) : n.noTrial;
-            return [{ key: o.plan, productId: o.productId, period: o.period, trialDays, name, amount, line, badge: null, renewal: n.renewal[o.period](amount), accessibilityLabel: t.plans.offerA11y(name, amount, line, null) }];
+            return [{ key: o.plan, productId: o.productId, period: o.period, trialDays, name, amount, line, badge: trialDays > 0 ? line : null, renewal: n.renewal[o.period](amount), accessibilityLabel: t.plans.offerA11y(name, amount, line, null) }];
           });
   const chosenTile = tiles.find((x) => x.key === plan) ?? tiles.find((x) => x.key === data?.defaultPlan) ?? tiles[0];
   const retry = () => {

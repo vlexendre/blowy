@@ -143,3 +143,4 @@ export { LinkHero, type LinkHeroProps } from './LinkHero';
 export { SpeciesGrid, type SpeciesGridProps } from './SpeciesGrid';
 export { TodayCard, type TodayCardProps } from './TodayCard';
 export { HabitNightCard, type HabitNightCardProps, TogetherNightCard, type TogetherNightCardProps } from './HabitNight';
+export { type VisionAxisLine, VisionAxesCard } from './VisionAxesCard';
