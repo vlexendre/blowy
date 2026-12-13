@@ -18,22 +18,40 @@ import { resolve } from 'node:path';
 import { DEPARTEMENT_RE, PLAN_CITIES, type PlanCity } from '@blowy/domain';
 import { DEPARTEMENTS, type OverpassElement, overpassDepartementQuery, overpassQuery, placesFromOverpass, placesSql } from '../src/modules/plans/infrastructure/osm-import';
 
-const OVERPASS_URL = process.env.OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter';
+/** Serveurs Overpass publics, essayés à tour de rôle (OVERPASS_URL : un ou plusieurs, séparés par des virgules). */
+const OVERPASS_URLS = (
+  process.env.OVERPASS_URL ??
+  'https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter,https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+)
+  .split(',')
+  .map((u) => u.trim())
+  .filter(Boolean);
+const RETRYABLE = new Set([429, 500, 502, 503, 504]);
+const MAX_ATTEMPTS = 8;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Interroge Overpass ; trop de demandes ou délai dépassé : réessaie trois fois en attendant de plus en plus. */
+/**
+ * Interroge Overpass. Serveur surchargé (429, 5xx) ou coupure réseau : passe au serveur suivant
+ * et réessaie en attendant de plus en plus (30 s, 60 s… jusqu'à 5 min), huit essais au plus.
+ */
 async function overpass(query: string): Promise<{ elements: OverpassElement[] }> {
-  for (let attempt = 0; ; attempt++) {
-    const res = await fetch(OVERPASS_URL, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'minimoa-places-import' }, body: `data=${encodeURIComponent(query)}` });
-    if (res.ok) return (await res.json()) as { elements: OverpassElement[] };
-    if ((res.status === 429 || res.status === 504) && attempt < 3) {
-      const wait = 60_000 * (attempt + 1);
-      console.warn(`Overpass ${res.status} : nouvel essai dans ${wait / 1000} s`);
-      await sleep(wait);
-      continue;
+  let last = '';
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const url = OVERPASS_URLS[attempt % OVERPASS_URLS.length]!;
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'minimoa-places-import' }, body: `data=${encodeURIComponent(query)}` });
+      if (res.ok) return (await res.json()) as { elements: OverpassElement[] };
+      last = `${new URL(url).host} a répondu ${res.status}`;
+      if (!RETRYABLE.has(res.status)) throw new Error(`Overpass : ${last}`);
+    } catch (e) {
+      if (e instanceof Error && e.message.startsWith('Overpass :')) throw e;
+      last = `${new URL(url).host} injoignable (${e instanceof Error ? e.message : String(e)})`;
     }
-    throw new Error(`Overpass a répondu ${res.status}`);
+    const wait = Math.min(30_000 * (attempt + 1), 300_000);
+    console.warn(`${last} : nouvel essai dans ${wait / 1000} s (essai ${attempt + 2}/${MAX_ATTEMPTS})`);
+    await sleep(wait);
   }
+  throw new Error(`Overpass : ${last}, abandon après ${MAX_ATTEMPTS} essais. Relance la commande : elle reprend là où elle s'est arrêtée.`);
 }
 
 function write(out: string, key: string, label: string, elements: readonly OverpassElement[], scope: PlanCity | { departement: string }): void {
