@@ -10,6 +10,8 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 
+import { STARS_PER_ANSWER } from '@blowy/domain';
+import { useBilan } from '@/features/bilan';
 import { ScreenMotion } from '@/core';
 import { trackChemin } from '@/features/analytics';
 import { type AnswerPick, answerQuestion, currentQuestionId, type SeanceProgress, seanceDone, startSeance } from '@/features/chemin';
@@ -62,8 +64,14 @@ export default function Seance() {
     answer.mutate(dailyAnswersBody(session, p), {
       onSuccess: (res) => {
         if (!res.alreadyRecorded) trackChemin('Seance Completed', { unit: session.title, answers: Object.keys(p.answers).length, slot: 'daily' });
-        // Séance finie : un seul écran, le plan de ce soir.
-        router.replace({ pathname: '/chemin/fin', params: { day: res.day } });
+        // Séance finie : le bilan des réponses (W-B5b, étoiles et axes du serveur), puis la fin de séance.
+        const fin = `/chemin/fin?day=${res.day}`;
+        if (!res.alreadyRecorded && res.vision && res.starsEarned !== undefined) {
+          // Réponses enregistrées par le serveur (« je passe » exclu) : ses étoiles, 3 par réponse.
+          const answered = Math.round(res.starsEarned / STARS_PER_ANSWER);
+          useBilan.getState().set({ answers: answered, stars: res.starsEarned, before: res.vision.before, after: res.vision.after, total: null, next: fin });
+          router.replace('/bilan');
+        } else router.replace({ pathname: '/chemin/fin', params: { day: res.day } });
       },
     });
   };

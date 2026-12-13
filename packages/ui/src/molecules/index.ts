@@ -113,3 +113,5 @@ export {
   TiltTag,
   type TiltTagProps,
 } from './NightKit';
+export { BeforeAfterGauge, type BeforeAfterGaugeProps } from './BeforeAfterGauge';
+export { VisionSharpnessCard, type SharpnessAxis, type VisionSharpnessCardProps } from './VisionSharpnessCard';

@@ -25,7 +25,7 @@ export * from './permissions';
  * chemin), connexion, préparation, « tout est prêt » (ou « Nino a quelqu'un pour toi »). Les notifications se demandent
  * au moment où elles servent (accueil), les invitations depuis l'accueil.
  */
-export const RESUMABLE = ['craft', 'questions', 'prenom', 'naissance', 'localisation', 'connexion'] as const;
+export const RESUMABLE = ['craft', 'questions', 'test', 'prenom', 'naissance', 'localisation', 'connexion'] as const;
 export type OnboardingStep = (typeof RESUMABLE)[number];
 
 export type PermissionAnswer = 'granted' | 'denied' | 'unavailable';
@@ -141,7 +141,7 @@ export const tastesDone = (t: Partial<TastesAnswers> | undefined): t is TastesAn
   !!t && (Object.keys(TASTE_QUESTIONS) as (keyof TastesAnswers)[]).every((k) => typeof t[k] === 'string');
 
 export function isDraftComplete(d: DraftData = useDraft.getState()): boolean {
-  return !!d.petName.trim() && !!d.displayName.trim() && isValidBirthdate(d.birthdate) && tastesDone(d.tastes);
+  return !!d.petName.trim() && !!d.displayName.trim() && isValidBirthdate(d.birthdate) && visionDone(d.visionAnswers);
 }
 
 /** Le brouillon a un minimoa (sinon, l'inscription repart de la création). */
@@ -274,7 +274,7 @@ export function useVisionTest() {
  */
 const FLOW: readonly [OnboardingStep, number][] = [
   ['craft', 1],
-  ['questions', 5],
+  ['test', 12],
   ['prenom', 1],
   ['localisation', 1],
   ['connexion', 1],

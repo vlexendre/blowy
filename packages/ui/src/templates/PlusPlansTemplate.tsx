@@ -1,6 +1,6 @@
 import type { Species } from '@blowy/domain';
 import { kit } from '@blowy/tokens';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import type { VerreName } from '../assets/verre';
 import { At } from '../atoms/At';
@@ -9,6 +9,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Typo } from '../atoms/Typo';
 import { Verre } from '../atoms/Verre';
 import { BackDisc, CtaButton, NightCard } from '../molecules/NightKit';
+import { useCanvasTop } from '../lib/canvas';
 import { Canvas } from './Canvas';
 import { useSheet } from './SheetTemplate';
 
@@ -25,8 +26,9 @@ export interface PlusPlanCard<K extends string> {
   key: K;
   /** Nom de l'abonnement et durée. */
   name: string;
-  /** Essai offert (jaune), sinon rien. */
+  /** Sous le nom : l'essai offert (jaune, « 7 jours offerts ») ou « Payé aujourd’hui » (lavande). */
   line?: string | null;
+  lineHighlight?: boolean;
   /** Montant facturé, localisé par le magasin : la mention la plus visible de la carte. */
   amount: string;
   /** Équivalent mensuel, subordonné (annuel seulement). */
@@ -160,8 +162,42 @@ export function PlusPlansTemplate<K extends string>({
       </At>
     </>
   );
+  // Le bouton et les mentions restent à 652 (W-B8) ; la colonne des formules défile au-dessus, sans passer dessous.
+  const { height } = useWindowDimensions();
+  const reserve = Math.max(0, height - useCanvasTop(652) + 8);
+  const fixedBlock = (
+        <View style={{ gap: 10 }}>
+        {status ? (
+          <Typo size={14} weight={600} color={STATUS_TINT[status.tone]} center accessibilityLiveRegion="polite">
+            {status.text}
+          </Typo>
+        ) : null}
+        {!member && ctaLabel ? <CtaButton label={ctaLabel} onPress={onCta} disabled={ctaDisabled || !onCta} loading={ctaLoading} size={19} /> : null}
+        {!member && legalLine ? (
+          <Typo size={14} leading={1.4} center>
+            {legalLine}
+          </Typo>
+        ) : null}
+        <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: -10 }}>
+          {legal.map((l, i) => (
+            <View key={l.label} style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {i > 0 ? (
+                <Typo size={13} accessibilityElementsHidden importantForAccessibility="no">
+                  ·
+                </Typo>
+              ) : null}
+              <Pressable onPress={l.onPress} disabled={l.restore && restoreLoading} accessibilityRole={l.restore ? 'button' : 'link'} accessibilityLabel={l.label} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 3 }}>
+                <Typo size={13} style={{ textDecorationLine: 'underline' }}>
+                  {l.label}
+                </Typo>
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      </View>
+  );
   return (
-    <Canvas scroll head={head} flowTop={210} gap={0} flowBottom={34}>
+    <Canvas scroll head={head} flowTop={210} gap={0} flowBottom={16} reserveBottom={reserve} fixed={<At top={652} left={16} right={16}>{fixedBlock}</At>}>
       <NightCard gap={2} padding={0}>
         <View style={{ paddingVertical: 10, paddingHorizontal: 12, gap: 2 }}>
           {perks.map((p) => (
@@ -199,7 +235,7 @@ export function PlusPlansTemplate<K extends string>({
           </NightCard>
         </View>
       ) : offers?.length ? (
-        <View accessibilityRole="radiogroup" accessibilityLabel={offersLabel} style={{ marginTop: 8, gap: 8 }}>
+        <View accessibilityRole="radiogroup" accessibilityLabel={offersLabel} style={{ marginTop: timeline?.length ? 8 : 12, gap: 8 }}>
           {offers.map((o) => {
             const on = o.key === selected;
             return (
@@ -226,7 +262,7 @@ export function PlusPlansTemplate<K extends string>({
                     {o.name}
                   </Typo>
                   {o.line ? (
-                    <Typo size={13} color={kit.jaune}>
+                    <Typo size={13} color={o.lineHighlight ? kit.jaune : kit.texte2}>
                       {o.line}
                     </Typo>
                   ) : null}
@@ -258,35 +294,6 @@ export function PlusPlansTemplate<K extends string>({
           {devNote}
         </Typo>
       ) : null}
-      <View style={{ marginTop: !member && moreLabel && onMore ? 4 : 16, gap: 10 }}>
-        {status ? (
-          <Typo size={14} weight={600} color={STATUS_TINT[status.tone]} center accessibilityLiveRegion="polite">
-            {status.text}
-          </Typo>
-        ) : null}
-        {!member && ctaLabel ? <CtaButton label={ctaLabel} onPress={onCta} disabled={ctaDisabled || !onCta} loading={ctaLoading} size={19} /> : null}
-        {!member && legalLine ? (
-          <Typo size={14} leading={1.4} center>
-            {legalLine}
-          </Typo>
-        ) : null}
-        <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: -10 }}>
-          {legal.map((l, i) => (
-            <View key={l.label} style={{ flexDirection: 'row', alignItems: 'center' }}>
-              {i > 0 ? (
-                <Typo size={13} accessibilityElementsHidden importantForAccessibility="no">
-                  ·
-                </Typo>
-              ) : null}
-              <Pressable onPress={l.onPress} disabled={l.restore && restoreLoading} accessibilityRole={l.restore ? 'button' : 'link'} accessibilityLabel={l.label} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 3 }}>
-                <Typo size={13} style={{ textDecorationLine: 'underline' }}>
-                  {l.label}
-                </Typo>
-              </Pressable>
-            </View>
-          ))}
-        </View>
-      </View>
     </Canvas>
   );
 }

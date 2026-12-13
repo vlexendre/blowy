@@ -48,6 +48,7 @@ import { UnlockCelebration } from '@/features/pet/UnlockCelebration';
 import { accueil as t } from '@/locales/accueil';
 import { autour } from '@/locales/autour';
 import { common } from '@/locales/common';
+import { etoiles } from '@/locales/etoiles';
 import { careLabel } from '@/locales/content';
 
 /** Le besoin que comble chaque geste (le gain « + 10 » de W-Soin). */
@@ -87,7 +88,8 @@ export default function PetHome() {
 
   // État « S'occuper » (W-Soin) : le dernier geste, les besoins juste avant, et le gain lu dans la réponse du serveur.
   const [care, setCare] = useState<{ action: CareAction; before: Needs; at: number } | null>(null);
-  const gain = care && play.care.isSuccess && play.care.data ? play.care.data.pet.needs[NEED_OF[care.action]] - care.before[NEED_OF[care.action]] : 0;
+  // W-Soin « + 10 » : les étoiles que ce geste a rapportées (réponse du serveur : 10 au premier geste de ce type du jour, sinon 0).
+  const gain = care && play.care.isSuccess && play.care.data ? (play.care.data.starsEarned ?? 0) : 0;
   useEffect(() => {
     if (!care) return;
     const id = setTimeout(() => setCare(null), CARE_MS);
@@ -211,7 +213,7 @@ export default function PetHome() {
   }));
   const careMode = care !== null;
   const chip = careMode ? (
-    gain > 0 ? <CountChip icon="etoile" label={t.gain(gain)} accessibilityLabel={t.gainA11y(t.gauges[NEED_OF[care.action] as 'hunger' | 'mood' | 'energy'] ?? careLabel[care.action]?.action ?? '', gain)} /> : null
+    gain > 0 ? <CountChip icon="etoile" label={t.gain(gain)} accessibilityLabel={etoiles.bilan.a11y(gain)} /> : null
   ) : streakDays >= 1 ? (
     <CountChip icon="flamme" label={t.streakChip(streakDays)} accessibilityLabel={t.streakA11y(streakDays)} onPress={() => setSerie(true)} />
   ) : null;

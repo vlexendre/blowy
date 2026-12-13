@@ -8,6 +8,7 @@ import { Glow } from '../atoms/Glow';
 import { Typo } from '../atoms/Typo';
 import { AnswerPill, BackDisc, CtaButton, Segments, speciesRing } from '../molecules/NightKit';
 import { Appear } from '../motion/Appear';
+import { Pulse } from '../motion/PopIn';
 import { Canvas } from './Canvas';
 
 export interface QuestionTemplateProps {
@@ -33,6 +34,12 @@ export interface QuestionTemplateProps {
   disabled?: boolean;
   /** Sous les réponses : un curseur (question servie en curseur), une bannière. */
   extra?: React.ReactNode;
+  /**
+   * W-A3 (test de vision) : la carte « Ta vision se précise » à 664 ; le minimoa plus petit (124 pt) à 108, le titre à
+   * 286, les réponses à 430. `reactKey` : changer cette valeur fait réagir le minimoa (un battement).
+   */
+  card?: React.ReactNode;
+  reactKey?: string | number;
   /** Bouton du bas, seulement quand le choix ne fait pas avancer seul (curseur, envoi raté). */
   action?: { label: string; onPress: () => void; loading?: boolean; disabled?: boolean } | null;
 }
@@ -42,7 +49,55 @@ export interface QuestionTemplateProps {
  * 150 pt sur son halo, la situation en titre de 30 pt centré, les réponses en pilules pleine largeur (la choisie
  * cerclée de jaune), la mention en bas.
  */
-export function QuestionTemplate({ onBack, backLabel, close, segments, counter, species, heroLabel, question, questionKey, answers, selected, onSelect, note, disabled, extra, action }: QuestionTemplateProps) {
+export function QuestionTemplate({ onBack, backLabel, close, segments, counter, species, heroLabel, question, questionKey, answers, selected, onSelect, note, disabled, extra, action, card, reactKey }: QuestionTemplateProps) {
+  if (card) {
+    return (
+      <Canvas>
+        <Glow color={speciesRing[species]} size={420} top={60} opacity={0.3} />
+        <BackDisc onPress={onBack} accessibilityLabel={backLabel} close={close} />
+        <Segments total={segments.total} done={segments.done} accessibilityLabel={segments.label} />
+        {counter ? (
+          <At top={98} right={20}>
+            <Typo size={13} weight={600} color={kit.texte2}>
+              {counter}
+            </Typo>
+          </At>
+        ) : null}
+        <At top={108} center>
+          <Pulse trigger={reactKey} active={reactKey !== undefined} beats={1} scale={1.1} delay={0}>
+            <Figure species={species} w={124} h={160} animated accessibilityLabel={heroLabel} />
+          </Pulse>
+        </At>
+        <At top={286} left={24} right={24}>
+          <Appear key={questionKey} distance={10}>
+            <Typo size={30} weight="display" upper center leading={1.05} accessibilityRole="header">
+              {question}
+            </Typo>
+          </Appear>
+        </At>
+        <At top={430} left={16} right={16}>
+          <Appear key={questionKey} distance={10} delay={60}>
+            <View accessibilityRole="radiogroup" style={{ gap: 12 }}>
+              {answers.map((a) => (
+                <AnswerPill key={a.key} label={a.label} selected={selected === a.key} onPress={() => onSelect(a.key)} disabled={disabled} />
+              ))}
+            </View>
+            {extra ? <View style={{ marginTop: 12, gap: 12 }}>{extra}</View> : null}
+          </Appear>
+        </At>
+        <At top={664} left={16} right={16}>
+          {card}
+        </At>
+        {note ? (
+          <At bottom={28} left={24} right={24}>
+            <Typo size={13} color={kit.texte2} center>
+              {note}
+            </Typo>
+          </At>
+        ) : null}
+      </Canvas>
+    );
+  }
   return (
     <Canvas>
       <Glow color={speciesRing[species]} size={420} top={60} opacity={0.3} />

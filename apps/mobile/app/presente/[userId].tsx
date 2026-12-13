@@ -19,13 +19,15 @@ import { usePet } from '@/features/pet';
 import { useDailySeance, useSeanceResults, useSetAside, useSkipPerson } from '@/features/seance';
 import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
+import { etoiles } from '@/locales/etoiles';
 import { plans } from '@/locales/plans';
 import { rencontre as rt, rencontres } from '@/locales/rencontres';
 
 const t = plans.chaleur;
 
 export default function Presente() {
-  const { userId } = useLocalSearchParams<{ userId: string }>();
+  // `suite` : premier bonjour de l'inscription (W-A8) : « Plus tard » et, après le bonjour, « Continuer » y mènent.
+  const { userId, suite } = useLocalSearchParams<{ userId: string; suite?: string }>();
   const pet = usePet().data?.pet;
   const fromSeance = useSeanceResults((s) => Object.values(s.results).flatMap((r) => r.people ?? []).find((p) => p.suggestion.user.id === userId));
   const fromEncounters = useEncounters().data?.suggestions.find((s) => s.user.id === userId);
@@ -70,8 +72,8 @@ export default function Presente() {
           them={{ species: s.user.pet.species, outfit: s.user.pet.outfit, label: rt.them(s.user.pet.name, name) }}
           title={rt.sentTitle}
           text={rt.sentText(name, petName)}
-          actionLabel={rt.backTo(petName)}
-          onAction={() => router.replace('/(tabs)/pet')}
+          actionLabel={suite ? etoiles.first.cta : rt.backTo(petName)}
+          onAction={() => router.replace((suite ?? '/(tabs)/pet') as never)}
         />
       </ScreenMotion>
     );
@@ -93,7 +95,7 @@ export default function Presente() {
         }}
         common={reasons.slice(0, 3)}
         explore={s.explanation.explore.text}
-        secondary={{
+        secondary={suite ? { label: etoiles.first.later, onPress: () => router.replace(suite as never) } : {
           label: rt.pass,
           onPress: () => {
             // Masquée tout de suite ; envoyée à l'API (réessai si l'envoi échoue), puis la séance est relue.

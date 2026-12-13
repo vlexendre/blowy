@@ -62,7 +62,7 @@ function CraftStep() {
         onPrimary={() => {
           set({ petName: shown });
           if (fix) router.replace('/(onboarding)/preparation');
-          else router.push('/(onboarding)/questions');
+          else router.push('/(onboarding)/test');
         }}
       >
         {/* Le nom se change plus tard (Mon compte › Renommer) : le premier changement est libre. */}

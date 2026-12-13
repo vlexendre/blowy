@@ -235,11 +235,11 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
             // L'essai n'est montré que si le magasin le propose à cette personne et que l'API l'offre encore.
             const trialDays = sellable && s && s.trialDays > 0 && (s.introEligible ?? false) && (data?.trial.eligible ?? false) ? s.trialDays : 0;
             const name = n.planName(n.tile[o.period]);
-            const line = trialDays > 0 ? n.trialLine(trialDays) : null;
+            const line = trialDays > 0 ? n.trialLine(trialDays) : n.paidToday;
             // « soit 5,00 € par mois » : l'annuelle seulement, subordonné au montant facturé.
             const perMonth = o.period === 'year' ? n.perMonth(formatPrice(monthlyEquivalentMinor({ ...OFFERS[o.plan], amountMinor }), currency, { keepCents: hasCents(amountMinor) })) : null;
             const renewal = n.renewal[o.period](amount);
-            return [{ key: o.plan, productId: o.productId, trialDays, name, line, amount, sub: perMonth, renewal, accessibilityLabel: [name, amount, perMonth, line].filter(Boolean).join(', ') }];
+            return [{ key: o.plan, productId: o.productId, trialDays, name, line, lineHighlight: trialDays > 0, amount, sub: perMonth, renewal, accessibilityLabel: [name, amount, perMonth, line].filter(Boolean).join(', ') }];
           });
   const chosenTile = tiles.find((x) => x.key === plan) ?? tiles.find((x) => x.key === data?.defaultPlan) ?? tiles[0];
   const visible = expanded ? tiles : chosenTile ? [chosenTile] : [];

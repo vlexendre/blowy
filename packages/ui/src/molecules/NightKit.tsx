@@ -125,7 +125,7 @@ export function CtaButton({ label, onPress, tone = 'primary', height, width, fle
       style={[
         { height: h, minHeight: 44, borderRadius: 999, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: small ? 16 : 20 },
         border ? { borderWidth: 1, borderColor: border } : null,
-        width !== undefined ? { width } : null,
+        width !== undefined ? { width, paddingHorizontal: 8 } : null,
         flex ? { flex: 1 } : null,
         disabled ? { opacity: 0.45 } : null,
         style,

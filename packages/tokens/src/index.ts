@@ -397,6 +397,10 @@ export const kit = {
   blanc: '#FFFFFF',
   texte2: '#C4B5D1',
   jaune: '#FFB800',
+  /** Ancienne valeur d'une jauge avant / après (W-B5b). */
+  jauneSombre: '#8A6400',
+  /** Les trois cercles qui s'éloignent du minimoa qui cherche (W-A8b). */
+  anneaux: ['rgba(255,184,0,0.5)', 'rgba(255,184,0,0.3)', 'rgba(255,184,0,0.16)'] as const,
   encreJaune: '#1A1203',
   rose: '#FF4FB8',
   encreRose: '#1A0512',
