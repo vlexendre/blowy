@@ -5,7 +5,6 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -41,13 +40,14 @@ if (!amplitudeKey) {
 /** Écran présenté en feuille : modale transparente, l'écran fait sa feuille lui-même (`SheetTemplate asScreen`). */
 const SHEET = { presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } } as const;
 
-/** Barre de statut du mode (texte sombre sur le crème, clair en sombre). */
+/** Barre de statut : texte clair sur la nuit. */
 function ThemedStatusBar() {
   return <StatusBar style={useTheme().barreStatut} />;
 }
 
 export default function RootLayout() {
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  // L'app est de nuit, seulement (« la nuit qui brille ») : le réglage clair ou sombre de l'iPhone n'est plus suivi.
+  const scheme = 'dark';
   const [fontsReady, fontError] = useFonts({
     // Allo (SIL OFL 1.1, licence jointe dans assets/fonts/allo/OFL.txt).
     Allo_400Regular: require('../assets/fonts/allo/Allo-Regular.ttf'),
@@ -55,6 +55,8 @@ export default function RootLayout() {
     Allo_600SemiBold: require('../assets/fonts/allo/Allo-SemiBold.ttf'),
     Allo_700Bold: require('../assets/fonts/allo/Allo-Bold.otf'),
     Allo_800ExtraBold: require('../assets/fonts/allo/Allo-ExtraBold.otf'),
+    // Titres : Bricolage Grotesque ExtraBold (SIL OFL 1.1, licence jointe dans assets/fonts/bricolage/OFL.txt).
+    BricolageGrotesque_800ExtraBold: require('../assets/fonts/bricolage/BricolageGrotesque_800ExtraBold.ttf'),
   });
 
   useEffect(() => {
@@ -69,7 +71,7 @@ export default function RootLayout() {
         <CoreProvider>
           {/* Calque des animations (vols, explosions, pets qui passent la tête) + pause des boucles en arrière-plan. */}
           {/* Langue du téléphone : à chaque changement, l'arbre est remonté et relit ses textes. */}
-          {/* Clair ou sombre selon l'iPhone : à chaque changement, l'arbre est remonté et relit ses couleurs. */}
+          {/* Thème de nuit, le seul. */}
           <ThemeProvider scheme={scheme}>
           <LocaleRoot>
             <UiStringsProvider value={ui}>

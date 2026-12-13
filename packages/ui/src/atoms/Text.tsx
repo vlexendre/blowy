@@ -31,7 +31,7 @@ export interface TextProps extends RNTextProps {
  */
 export const MIN_TEXT_SIZE = 13;
 
-/** Les styles de titre (Allo ExtraBold en capitales). */
+/** Les styles de titre (Bricolage Grotesque ExtraBold en capitales). */
 export const isDisplayVariant = (v: TypeName): boolean => v === 'hero' || v === 'h1' || v === 'h2' || v === 'h3';
 
 /**
@@ -102,10 +102,10 @@ const NATURAL_LINE: Record<string, number> = { [font.body]: 1.21, [font.medium]:
 const ACCENT_ROOM = 0.12;
 
 /**
- * Allo ExtraBold, mesuré dans la police (2048 unités par em) : ascendante 1984, descendante 494 ; le haut des capitales
- * accentuées (É Ê È À Ô…) monte à 1982, la cédille de Ç descend à −416.
+ * Bricolage Grotesque ExtraBold, mesuré dans la police (1000 unités par em) : ascendante 930, descendante 270 ; le haut
+ * des capitales accentuées (É Ê È À Ô…) monte à 914, la cédille de Ç descend à −230.
  */
-const DISPLAY = { ascent: 1984 / 2048, descent: 494 / 2048, markTop: 1982 / 2048, markBottom: 416 / 2048 } as const;
+const DISPLAY = { ascent: 930 / 1000, descent: 270 / 1000, markTop: 914 / 1000, markBottom: 230 / 1000 } as const;
 
 /** Un titre : la police des titres en capitales (la même graisse en minuscules reste un texte ordinaire). */
 const isDisplayStyle = (flat: TextStyle): boolean => flat.fontFamily === font.display && flat.textTransform === 'uppercase';
