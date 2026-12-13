@@ -45,3 +45,24 @@ export function isRetiredNotification(kind: NotificationKindKey, vars: Readonly<
   if (kind === 'first_steps') return RETIRED_FIRST_STEPS.has(firstStepOf(vars.step ?? ''));
   return false;
 }
+
+/**
+ * Revenus dans la build « une idée » (décision du 13 déc. 2026 : habitudes et groupes de retour, `shared/lean-build.ts`) :
+ * les notifications des habitudes et des groupes, et les premiers pas qui y mènent. Ligue, bilans, défi hors chemin
+ * restent retirés.
+ */
+const BACK_IN_LEAN: ReadonlySet<NotificationKindKey> = new Set<NotificationKindKey>([
+  'habit_proof',
+  'group_invite',
+  'together_proposal',
+  'group_message',
+  'group_life_lost',
+  'group_asleep',
+  'group_joined',
+]);
+
+export function isBackInLean(kind: NotificationKindKey, vars: Readonly<Record<string, string>>): boolean {
+  if (BACK_IN_LEAN.has(kind)) return true;
+  if (kind === 'first_steps') return RETIRED_FIRST_STEPS.has(firstStepOf(vars.step ?? ''));
+  return false;
+}

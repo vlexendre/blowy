@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLUS_PERKS, entitlements } from './entitlements';
+import { FREE_MATCH_RADIUS_KM, MATCH_RADIUS_KM } from './vision';
 import { PREMIUM_ITEM_IDS, cleanOutfit, ownedWith, withoutPremium } from './items';
 
 describe('entitlements', () => {
@@ -8,6 +9,8 @@ describe('entitlements', () => {
       habits: 2,
       jokersPerWeek: 1,
       mapEverywhere: false,
+      seeAround: false,
+      matchRadiusKm: 10,
       changeCity: false,
       freeRename: false,
       detailedReview: false,
@@ -27,6 +30,8 @@ describe('entitlements', () => {
       habits: 6,
       jokersPerWeek: 3,
       mapEverywhere: true,
+      seeAround: true,
+      matchRadiusKm: 20,
       changeCity: true,
       freeRename: true,
       detailedReview: true,
@@ -47,6 +52,9 @@ describe('entitlements', () => {
     expect(plus.habits).toBeGreaterThan(free.habits);
     expect(plus.jokersPerWeek).toBeGreaterThan(free.jokersPerWeek);
     expect(plus.encounterBonus).toBeGreaterThan(free.encounterBonus);
+    expect(plus.matchRadiusKm).toBeGreaterThan(free.matchRadiusKm);
+    expect(plus.matchRadiusKm).toBe(MATCH_RADIUS_KM);
+    expect(free.matchRadiusKm).toBe(FREE_MATCH_RADIUS_KM);
     expect(PLUS_PERKS).toHaveLength(7);
   });
   it('les limites sont figées (personne ne les modifie par erreur)', () => {

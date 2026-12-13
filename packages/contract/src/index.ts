@@ -22,6 +22,7 @@ import {
   IdentityZ,
   LatLngZ,
   MapBeyondZ,
+  MapAroundZ,
   MatchExplanationZ,
   OnboardIdentityFields,
   UpdateIdentityFields,
@@ -532,6 +533,11 @@ export const MapZ = z.object({
   pins: z.array(MapPinZ),
   /** Au-delà du rayon visible (gratuit) : un nombre et des silhouettes floues. Vide avec Minimoa+. */
   beyond: MapBeyondZ,
+  /**
+   * Sans Minimoa+ (builds « une idée ») : les minimoas compatibles dans le rayon visible, en silhouettes et un nombre ;
+   * `pins` est alors vide. Absent avec Minimoa+, pour les anciennes builds et d'une API plus ancienne.
+   */
+  around: MapAroundZ.optional(),
   /** Tu es en mode discret : tu n'apparais sur la carte de personne. */
   discreet: z.boolean(),
   canChangeCity: z.boolean(),

@@ -12,8 +12,15 @@ export interface Entitlements {
   habits: 2 | 6;
   /** Jokers de série offerts chaque semaine. */
   jokersPerWeek: 1 | 3;
-  /** Toute la carte (sinon : sa zone seulement, ~1,5 km, carte fixe). */
+  /** Toute la carte (sinon : sa zone seulement, ~1,5 km, carte fixe). Anciennes builds ; voir `seeAround` pour la carte d'aujourd'hui. */
   mapEverywhere: boolean;
+  /**
+   * La carte « Autour de toi » (décision du 13 déc. 2026) : voir les minimoas compatibles autour de soi. Sans Minimoa+ :
+   * des silhouettes floues et un compteur, jamais un minimoa ni une position.
+   */
+  seeAround: boolean;
+  /** Rayon des présentations autour de sa zone, en km (10 en gratuit, 20 avec Minimoa+). */
+  matchRadiusKm: 10 | 20;
   /** Changer de ville sur la carte sans bouger. */
   changeCity: boolean;
   /** Renommer son minimoa sans attendre 60 jours. */
@@ -44,6 +51,8 @@ const FREE: Entitlements = Object.freeze({
   habits: 2,
   jokersPerWeek: 1,
   mapEverywhere: false,
+  seeAround: false,
+  matchRadiusKm: 10,
   changeCity: false,
   freeRename: false,
   detailedReview: false,
@@ -62,6 +71,8 @@ const PLUS: Entitlements = Object.freeze({
   habits: 6,
   jokersPerWeek: 3,
   mapEverywhere: true,
+  seeAround: true,
+  matchRadiusKm: 20,
   changeCity: true,
   freeRename: true,
   detailedReview: true,
@@ -89,6 +100,12 @@ export const PLUS_PERKS = ['more_encounters', 'map_everywhere', 'streak_jokers',
  */
 export const PLANS_PLUS_PERKS = ['plan_faces', 'other_cities', 'plans_daily', 'people_of_day', 'premium_items'] as const;
 export type PlansPlusPerk = (typeof PLANS_PLUS_PERKS)[number];
+/**
+ * Avantages montrés aux builds « une idée » (décision du 13 déc. 2026 : plus de plans) : voir qui est autour, jusqu'à
+ * 20 km au lieu de 10, plus de présentations, changer de ville, puis le reste. Les anciennes builds gardent les leurs.
+ */
+export const LEAN_PLUS_PERKS = ['people_around', 'wider_radius', 'more_presentations', 'change_city', 'more_habits', 'more_groups', 'premium_items'] as const;
+export type LeanPlusPerk = (typeof LEAN_PLUS_PERKS)[number];
 export type PlusPerk = (typeof PLUS_PERKS)[number];
 /** Ancien nom gardé pour les textes des anciennes builds. */
 export type LegacyPlusPerk = PlusPerk;

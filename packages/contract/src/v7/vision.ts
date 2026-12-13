@@ -187,6 +187,17 @@ export const MapBeyondZ = z.object({
   blurred: z.array(LatLngZ),
 });
 
+/**
+ * Carte « Autour de toi » sans Minimoa+ (builds « une idée », décision du 13 déc. 2026) : les minimoas compatibles dans
+ * le rayon visible, en un nombre et des silhouettes floues (~2 km), sans identité ni position exacte.
+ */
+export const MapAroundZ = z.object({
+  count: z.number().int().min(0),
+  label: z.string(),
+  blurred: z.array(LatLngZ),
+});
+export type MapAround = z.infer<typeof MapAroundZ>;
+
 export const visionRoutes = {
   /** GET, public : le test. POST (connecté) : le repasser. */
   visionTest: () => '/v1/vision/test',
