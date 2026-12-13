@@ -4,7 +4,7 @@
  * connexion, préparation, « tout est prêt », invitations ; puis l'écran « compte suspendu ». Minimoa+ : `locales/plus.ts`.
  * À partir de la création, c'est le minimoa qui parle : il pose les questions (première personne, tutoiement).
  */
-import { visionText } from '@blowy/content';
+import { TODO, visionText } from '@blowy/content';
 import type { VisionAxis } from '@blowy/domain';
 import { liveMessages, messages } from './runtime';
 
@@ -216,7 +216,7 @@ export const onboarding = messages({
       cta: 'On y va',
       /** Fin de l'inscription V7 : un seul bouton. */
       ready: (name: string): string => (name ? `Tout est prêt, ${name}.` : 'Tout est prêt.'),
-      readyLine: (pet: string): string => `${pet} t’attend. Ta séance du jour, puis les plans de ce soir.`,
+      readyLine: (pet: string): string => `${pet} t’attend. Ta séance du jour, puis quelqu’un à rencontrer.`,
       find: (pet: string): string => `Retrouver ${pet}`,
     },
     invite: {
@@ -431,7 +431,7 @@ export const onboarding = messages({
       text: (pet: string) => `${pet} has arrived. It’ll introduce you to people near you who see life like you do.`,
       cta: 'Let’s go',
       ready: (name: string): string => (name ? `All set, ${name}.` : 'All set.'),
-      readyLine: (pet: string): string => `${pet} is waiting for you. Today’s session, then tonight’s plans.`,
+      readyLine: TODO,
       find: (pet: string): string => `Go to ${pet}`,
     },
     invite: {
@@ -645,7 +645,7 @@ export const onboarding = messages({
       text: (pet: string) => `${pet} ya está aquí. Te presentará a gente cerca de ti que ve la vida como tú.`,
       cta: 'Vamos',
       ready: (name: string): string => (name ? `Todo listo, ${name}.` : 'Todo listo.'),
-      readyLine: (pet: string): string => `${pet} te espera. Tu sesión del día y luego los planes de esta noche.`,
+      readyLine: TODO,
       find: (pet: string): string => `Ir con ${pet}`,
     },
     invite: {
@@ -859,7 +859,7 @@ export const onboarding = messages({
       text: (pet: string) => `${pet} chegou. Ele vai te apresentar gente perto de você que vê a vida como você.`,
       cta: 'Vamos lá',
       ready: (name: string): string => (name ? `Tudo pronto, ${name}.` : 'Tudo pronto.'),
-      readyLine: (pet: string): string => `${pet} está te esperando. Sua sessão do dia e depois os planos de hoje à noite.`,
+      readyLine: TODO,
       find: (pet: string): string => `Encontrar ${pet}`,
     },
     invite: {
@@ -1073,7 +1073,7 @@ export const onboarding = messages({
       text: (pet: string) => `${pet} is er. Hij gaat je mensen in je buurt voorstellen die het leven zien zoals jij.`,
       cta: 'Daar gaan we',
       ready: (name: string): string => (name ? `Alles klaar, ${name}.` : 'Alles klaar.'),
-      readyLine: (pet: string): string => `${pet} wacht op je. Je sessie van vandaag, daarna de plannen van vanavond.`,
+      readyLine: TODO,
       find: (pet: string): string => `Naar ${pet}`,
     },
     invite: {
