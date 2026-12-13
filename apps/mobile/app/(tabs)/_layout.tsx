@@ -92,6 +92,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="moi" options={{ title: tabs.moi }} />
         {/* Écrans sous les onglets sans onglet à eux (W-B6, W-C7) : la barre (faite main) ne les montre pas, l’onglet parent reste allumé. `href: null` les rendrait inaccessibles sur le web. */}
         <Tabs.Screen name="habitudes" options={{ title: tabs.pet }} />
+        <Tabs.Screen name="groupes" options={{ title: tabs.chats }} />
       </Tabs>
       {/* Retour dans l'app : le salut est joué par le minimoa de l'accueil lui-même (`useHelloWave`), rien par-dessus le contenu. */}
     </>
