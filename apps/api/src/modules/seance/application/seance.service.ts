@@ -28,7 +28,7 @@ import {
   seanceWeek,
   seanceWeeks,
   type SeanceDayState,
-  entitlements, axisConfidences, starsForAnswers } from '@blowy/domain';
+  entitlements, axisConfidences } from '@blowy/domain';
 import type { Env } from '../../../config/env';
 import type { Clock } from '../../../shared/clock';
 import type { ClientAppInfo } from '../../../shared/client-app';
@@ -46,6 +46,7 @@ import { PlansUseCases } from '../../plans/application/plans.usecases';
 import { VisionRecorder } from '../../vision/application/vision-recorder';
 import type { DailySeanceRecord, DailySeancesRepository, SeanceAnswerRecord, SeanceAnswersRepository, SeancePeopleRepository, SeanceStreaksRepository } from '../ports';
 import { DAILY_SEANCES, SEANCE_ANSWERS, SEANCE_PEOPLE, SEANCE_STREAKS } from '../tokens';
+import { Stars } from '../../stars/application/stars.service';
 
 @Injectable()
 export class SeanceService {
@@ -61,6 +62,7 @@ export class SeanceService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ENV) private readonly env: Env,
     @Inject(PersonOfDayService) private readonly personOfDay: PersonOfDayService,
+    @Inject(Stars) private readonly stars: Stars,
     @Inject(SEANCE_PEOPLE) private readonly people$: SeancePeopleRepository,
   ) {}
 
@@ -163,7 +165,9 @@ export class SeanceService {
     // W-B5b : les étoiles de ces réponses (« je passe » exclu) et la vision avant / après.
     const after = axisConfidences(await this.vision.profileOf(userId));
     const result = await this.result(userId, day, await this.answers.listForDay(userId, day), false, locale);
-    return { ...result, starsEarned: starsForAnswers(written.filter((r) => !r.skipped).length), vision: { before, after } };
+    // Étoiles : 3 par réponse réellement écrite (clé `seance:<jour>:<question>`, écrite une fois).
+    const starsEarned = await this.stars.seance(userId, day, written.filter((r) => !r.skipped).map((r) => r.questionId));
+    return { ...result, starsEarned, vision: { before, after } };
   }
 
   /**

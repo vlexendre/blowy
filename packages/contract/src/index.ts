@@ -202,6 +202,8 @@ export const MeZ = z.object({
   plans: MePlansZ.optional(),
   /** Ton âge aujourd'hui (Paris), tiré de ta date de naissance (jamais envoyée) : « ALEX, 30 ANS » (W-B7). Absent des anciennes API. */
   age: z.number().int().min(0).optional(),
+  /** Tes étoiles en tout (registre des gains : réponses, soins). Absent des anciennes API. */
+  stars: z.number().int().min(0).optional(),
 });
 export type Me = z.infer<typeof MeZ>;
 

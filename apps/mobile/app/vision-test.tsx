@@ -55,9 +55,11 @@ export default function VisionTestScreen() {
         error={retake.isError ? vt.saveError : null}
         onFinish={(answers) => {
           const before = confidencesOf(mine.data);
+          const from = me.data?.stars;
           retake.mutate(answers, {
             onSuccess: (profile) => {
-              useBilan.getState().set({ answers: answers.length, stars: profile.starsEarned ?? 0, before, after: confidencesOf(profile), total: null, next: '/moi/vision' });
+              const stars = profile.starsEarned ?? 0;
+              useBilan.getState().set({ answers: answers.length, stars, before, after: confidencesOf(profile), total: from === undefined ? null : { from, to: from + stars }, next: '/moi/vision' });
               router.replace('/bilan');
             },
           });

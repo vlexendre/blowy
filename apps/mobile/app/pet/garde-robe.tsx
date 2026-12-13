@@ -30,6 +30,8 @@ import { openPlus } from '@/features/plus';
 import { goBack } from '@/features/session';
 import { wardrobe as t } from '@/locales/pet';
 import { formatDate, upperFirst } from '@/locales/runtime';
+import { useMe } from '@/features/me';
+import { etoiles } from '@/locales/etoiles';
 
 /** Objets liés à des fonctions retirées de l'app (défis, habitudes) : visibles seulement s'ils sont déjà possédés. */
 const RETIRED_STATS: readonly StatKey[] = ['challenges', 'habitsKept'];
@@ -75,6 +77,7 @@ export default function WardrobeScreen() {
   const shown = w ? (tryItem ? { ...w.outfit, [tryItem.slot]: tryItem.id } : w.outfit) : {};
   const items = (w?.items ?? []).filter((i) => !isRetired(i));
   const owned = items.filter((i) => i.state === 'owned').length;
+  const stars = useMe().data?.stars;
 
   const select = (item: WardrobeItem) => {
     if (!w) return;
@@ -151,7 +154,14 @@ export default function WardrobeScreen() {
       ) : (
         <WardrobeTemplate
           title={titleText(t.title)}
-          chip={<CountChip icon="etoile" label={String(owned)} accessibilityLabel={t.ownedA11y(owned)} />}
+          // Tes étoiles en tout (`Me.stars`) ; une API plus ancienne sans total : le nombre d'objets à toi, comme avant.
+          chip={
+            stars !== undefined ? (
+              <CountChip icon="etoile" label={String(stars)} accessibilityLabel={etoiles.bilan.total(stars)} />
+            ) : (
+              <CountChip icon="etoile" label={String(owned)} accessibilityLabel={t.ownedA11y(owned)} />
+            )
+          }
           species={p.species}
           outfit={shown}
           petLabel={t.petA11y(p.name)}

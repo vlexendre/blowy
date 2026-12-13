@@ -10,9 +10,11 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 
+import type { Me } from '@blowy/contract';
 import { STARS_PER_ANSWER } from '@blowy/domain';
+import { useQueryClient } from '@tanstack/react-query';
 import { useBilan } from '@/features/bilan';
-import { ScreenMotion } from '@/core';
+import { keys, ScreenMotion } from '@/core';
 import { trackChemin } from '@/features/analytics';
 import { type AnswerPick, answerQuestion, currentQuestionId, type SeanceProgress, seanceDone, startSeance } from '@/features/chemin';
 import { dailyAnswersBody, handledCount, useAnswerDaily, useDailySeance } from '@/features/seance';
@@ -28,6 +30,7 @@ export default function Seance() {
   const query = useDailySeance();
   const pet = usePet();
   const answer = useAnswerDaily();
+  const qc = useQueryClient();
   const [progress, setProgress] = useState<SeanceProgress | null>(null);
   const [draft, setDraft] = useState<AnswerPick | null>(null);
   const reduced = useReducedMotion();
@@ -69,7 +72,10 @@ export default function Seance() {
         if (!res.alreadyRecorded && res.vision && res.starsEarned !== undefined) {
           // Réponses enregistrées par le serveur (« je passe » exclu) : ses étoiles, 3 par réponse.
           const answered = Math.round(res.starsEarned / STARS_PER_ANSWER);
-          useBilan.getState().set({ answers: answered, stars: res.starsEarned, before: res.vision.before, after: res.vision.after, total: null, next: fin });
+          // Le total d'avant (`Me.stars`, relu ensuite) et le nouveau : le compteur roule de l'un à l'autre.
+          const from = qc.getQueryData<Me>(keys.me)?.stars;
+          useBilan.getState().set({ answers: answered, stars: res.starsEarned, before: res.vision.before, after: res.vision.after, total: from === undefined ? null : { from, to: from + res.starsEarned }, next: fin });
+          void qc.invalidateQueries({ queryKey: keys.me });
           router.replace('/bilan');
         } else router.replace({ pathname: '/chemin/fin', params: { day: res.day } });
       },

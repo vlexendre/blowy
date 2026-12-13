@@ -21,6 +21,7 @@ import { LeagueJobs } from '../progression/application/league.jobs';
 import { PlanJobs } from '../plans/application/plan.jobs';
 import { PlanFeaturedJobs } from '../plans/application/plan-featured.jobs';
 import { SeanceJobs } from '../seance/application/seance.jobs';
+import { StarsJobs } from '../stars/application/stars.jobs';
 import type { TickJobClass } from './tick-job';
 
 export const TICK_JOBS: ReadonlyArray<{ name: string; job: TickJobClass }> = [
@@ -42,4 +43,5 @@ export const TICK_JOBS: ReadonlyArray<{ name: string; job: TickJobClass }> = [
   { name: 'plans', job: PlanJobs },
   { name: 'plan-featured', job: PlanFeaturedJobs },
   { name: 'seance', job: SeanceJobs },
+  { name: 'etoiles', job: StarsJobs },
 ];

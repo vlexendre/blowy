@@ -42,6 +42,7 @@ import { groupsRepositories } from './modules/groups/infrastructure/providers';
 import { plansRepositories } from './modules/plans/infrastructure/providers';
 import { seanceRepositories } from './modules/seance/infrastructure/providers';
 import { fideliteProviders } from './modules/fidelite/infrastructure/providers';
+import { starsProviders } from './modules/stars/infrastructure/providers';
 import { progressionProviders } from './modules/progression/infrastructure/providers';
 import { growthProviders } from './modules/growth/infrastructure/providers';
 import { quartierRepositories } from './modules/quartiers/infrastructure/providers';
@@ -105,6 +106,8 @@ export class CoreModule {
       ...plansRepositories(env.adapters),
       ...seanceRepositories(env.adapters),
       ...fideliteProviders(env.adapters),
+      // Étoiles : registre des gains et reprise de l'historique (W-B5b, W-GardeRobe, W-Soin).
+      ...starsProviders(env.adapters),
       // Progression : étincelles, ligue, trophées (lecture des compteurs existants).
       ...progressionProviders(env.adapters),
       // Croissance : source d'arrivée, étapes de l'entonnoir, compteurs (docs/VIRALITE.md).

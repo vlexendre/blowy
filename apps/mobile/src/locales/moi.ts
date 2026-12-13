@@ -242,7 +242,7 @@ export const moi = messages({
         {
           key: 'pet',
           title: 'Ton minimoa',
-          subtitle: 'Sa vision, son style, ses objets, ta série',
+          subtitle: 'Sa vision, son style, ses objets, ta série, tes étoiles',
         },
         { key: 'place', title: 'Ta position', subtitle: 'Arrondie, et ta zone ou ta ville choisie' },
         {
@@ -613,7 +613,7 @@ export const moi = messages({
         {
           key: 'pet',
           title: 'Your minimoa',
-          subtitle: 'Its vision, its style, its items, your streak',
+          subtitle: 'Its vision, its style, its items, your streak, your stars',
         },
         { key: 'place', title: 'Your location', subtitle: 'Rounded, and your area or chosen city' },
         {
@@ -966,7 +966,7 @@ export const moi = messages({
         {
           key: 'pet',
           title: 'Tu minimoa',
-          subtitle: 'Su visión, su estilo, sus objetos, tu racha',
+          subtitle: 'Su visión, su estilo, sus objetos, tu racha, tus estrellas',
         },
         { key: 'place', title: 'Tu ubicación', subtitle: 'Redondeada, y tu zona o la ciudad elegida' },
         {
@@ -1323,7 +1323,7 @@ export const moi = messages({
         {
           key: 'pet',
           title: 'Seu minimoa',
-          subtitle: 'A visão, o estilo e os itens dele, sua sequência',
+          subtitle: 'A visão, o estilo e os itens dele, sua sequência, suas estrelas',
         },
         { key: 'place', title: 'Sua localização', subtitle: 'Arredondada, e sua área ou a cidade escolhida' },
         {
@@ -1680,7 +1680,7 @@ export const moi = messages({
         {
           key: 'pet',
           title: 'Je minimoa',
-          subtitle: 'Zijn visie, zijn stijl, zijn items, je reeks',
+          subtitle: 'Zijn visie, zijn stijl, zijn items, je reeks, je sterren',
         },
         { key: 'place', title: 'Je locatie', subtitle: 'Afgerond, en je gebied of gekozen stad' },
         {

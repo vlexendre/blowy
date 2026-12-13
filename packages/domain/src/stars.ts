@@ -35,3 +35,42 @@ export const visionSharpness = (profile: VisionProfile | Record<VisionAxis, numb
 /** Axes dont la confiance a monté entre deux lectures (« plus net »), dans l'ordre des axes. */
 export const sharperAxes = (before: Record<VisionAxis, number>, after: Record<VisionAxis, number>): VisionAxis[] =>
   VISION_AXES.filter((a) => after[a] > before[a]);
+
+// ── Le registre des gains (`star_grants`) ───────────────────────────────────
+
+/** Un gain : clé idempotente par personne (la même action ne rapporte jamais deux fois) et ses étoiles. */
+export interface StarGrant {
+  key: string;
+  stars: number;
+}
+
+/** Clés des gains : les mêmes pour un gain du moment et pour la reprise de l'historique (aucun double comptage). */
+export const starKeys = {
+  care: (action: CareAction, day: string): string => `care:${action}:${day}`,
+  seance: (day: string, questionId: string): string => `seance:${day}:${questionId}`,
+  /** `passage` : instant ISO du test (celui de ses observations). */
+  test: (passage: string, questionId: string): string => `test:${new Date(passage).toISOString()}:${questionId}`,
+};
+
+export const careGrant = (action: CareAction, day: string): StarGrant => ({ key: starKeys.care(action, day), stars: STARS_PER_CARE });
+export const seanceGrants = (day: string, questionIds: readonly string[]): StarGrant[] =>
+  questionIds.map((q) => ({ key: starKeys.seance(day, q), stars: STARS_PER_ANSWER }));
+export const testGrants = (passage: string, questionIds: readonly string[]): StarGrant[] =>
+  questionIds.map((q) => ({ key: starKeys.test(passage, q), stars: STARS_PER_ANSWER }));
+
+/**
+ * Reprise de l'historique : les gains qu'on peut recalculer de ce qui est gardé. Soins : un par geste et par jour
+ * (événements `care_*`, jour de Paris) ; réponses du jour non passées ; réponses du test actuel (le test complet,
+ * à l'instant de ses observations). Les tests repassés avant n'ont plus leurs réponses : ils ne comptent pas.
+ */
+export function historyGrants(h: {
+  care: readonly { action: CareAction; day: string }[];
+  seance: readonly { day: string; questionId: string; skipped: boolean }[];
+  test: { passage: string; questionIds: readonly string[] } | null;
+}): StarGrant[] {
+  const out = new Map<string, StarGrant>();
+  for (const c of h.care) out.set(starKeys.care(c.action, c.day), careGrant(c.action, c.day));
+  for (const a of h.seance) if (!a.skipped) out.set(starKeys.seance(a.day, a.questionId), { key: starKeys.seance(a.day, a.questionId), stars: STARS_PER_ANSWER });
+  if (h.test) for (const g of testGrants(h.test.passage, h.test.questionIds)) out.set(g.key, g);
+  return [...out.values()];
+}
