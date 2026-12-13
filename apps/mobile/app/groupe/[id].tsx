@@ -10,7 +10,6 @@
 import { ApiError } from '@blowy/api-client';
 import type { GroupDetail, GroupMember, GroupMessage, MemberDayStatusDto } from '@blowy/contract';
 import { GROUP_NAME_MAX, missingMembers } from '@blowy/domain';
-import { color } from '@blowy/tokens';
 import {
   Avatar,
   Banner,
@@ -20,6 +19,7 @@ import {
   type ChipTone,
   Composer,
   EmptyState,
+  GroupNightTemplate,
   GroupTemplate,
   Header,
   Icon,
@@ -36,7 +36,7 @@ import {
 } from '@blowy/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ScreenMotion } from '@/core';
 import {
@@ -47,7 +47,6 @@ import {
   useGroupJoker,
   useLeaveGroup,
   useMarkGroupRead,
-  useGroupLink,
   useRenameGroup,
   useResetGroupLink,
   useShareGroupInvite,
@@ -62,6 +61,9 @@ import { chat as chatText, chats as chatsText, today as todayText } from '@/loca
 import { groupes } from '@/locales/groupes';
 import { rituels } from '@/locales/rituels';
 
+import { kit } from '@blowy/tokens';
+import { habitVerre, useHabits, useMarkHabitDone } from '@/features/habits';
+
 const t = groupes.group;
 type Tab = 'chat' | 'groupe';
 const TABS = [
@@ -74,7 +76,10 @@ export default function GroupScreen() {
   const id = params.id;
   const router = useRouter();
   const group = useGroup(id);
-  const [tab, setTab] = useState<Tab>(params.tab === 'groupe' ? 'groupe' : 'chat');
+  // W-C8 : le groupe d'abord ; son chat s'ouvre par « Écrire au groupe » (`?tab=chat` pour y aller directement).
+  const [tab, setTab] = useState<Tab>(params.tab === 'chat' ? 'chat' : 'groupe');
+  const habits = useHabits();
+  const markDone = useMarkHabitDone();
   const [report, setReport] = useState<GroupReportTarget | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
@@ -113,6 +118,58 @@ export default function GroupScreen() {
   const caption =
     g.status === 'forming' ? t.forming(g.memberCount) : g.status === 'asleep' ? t.asleep : g.status === 'closed' ? t.closed : g.habit ? undefined : groupes.list.members(g.memberCount);
 
+  if (tab === 'groupe') {
+    const h = g.habit;
+    const mine = h ? habits.data?.habits.find((x) => x.habitId === h.habitId) : undefined;
+    const kept = (st: string | null | undefined) => st === 'kept' || st === 'joker';
+    const members = [...g.members].sort((a, b) => Number(b.me) - Number(a.me));
+    return (
+      <ScreenMotion>
+        <GroupNightTemplate
+          onBack={goChats}
+          backLabel={t.back}
+          icon={h ? habitVerre(h.habitId) : 'bulle'}
+          glow={kit.violet}
+          title={g.name}
+          subtitle={g.status === 'forming' ? groupes.list.formingLine(Math.max(0, 3 - g.memberCount)) : h ? groupes.list.line(g.memberCount, h.streak) : groupes.list.lineFree(g.memberCount)}
+          members={members.map((m) => {
+            const status = h ? m.today : null;
+            const done = kept(status);
+            const name = m.me ? t.you : m.person.displayName;
+            return {
+              key: m.person.id,
+              name,
+              line: h ? (done ? t.lineDone : t.lineWait) : undefined,
+              status: h ? (done ? t.chipDone : t.chipWait) : null,
+              done,
+              species: m.person.pet.species,
+              outfit: m.person.pet.outfit,
+              // Toucher un autre membre : le signaler (la modération voit le groupe et ses messages autour).
+              onPress: m.me ? undefined : () => setReport({ kind: 'member', userId: m.person.id, name: m.person.displayName }),
+              accessibilityLabel: [name, h ? (done ? t.lineDone : t.lineWait) : null].filter(Boolean).join(', '),
+            };
+          })}
+          write={{ label: t.write, onPress: () => setTab('chat') }}
+          done={
+            h && mine && g.status === 'active'
+              ? { label: t.doneToday, disabled: kept(h.today.mine) || mine.today.doneToday, loading: markDone.isPending, onPress: () => (kept(h.today.mine) || mine.today.doneToday ? undefined : markDone.mutate(mine.ref, { onSuccess: () => void group.refetch() })) }
+              : null
+          }
+          below={<GroupBody group={g} onReport={setReport} onLeft={() => router.replace('/(tabs)/chats')} hideMembers />}
+        />
+        <GroupReportSheet
+          groupId={g.id}
+          target={report}
+          onClose={() => setReport(null)}
+          onDone={() => {
+            setReport(null);
+            setNotice(groupes.report.done);
+          }}
+        />
+      </ScreenMotion>
+    );
+  }
+
   return (
     <ScreenMotion>
       <GroupTemplate
@@ -129,16 +186,11 @@ export default function GroupScreen() {
         tabs={TABS}
         activeTab={tab}
         onTabChange={setTab}
-        scroll={tab === 'groupe'}
-        refreshControl={<Refresh id={g.id} />}
+        scroll={false}
         notice={notice ? <Banner tone="success" text={notice} onClose={() => setNotice(null)} closeLabel={t.cancel} /> : undefined}
-        footer={tab === 'chat' ? <GroupComposer group={g} send={chat.send} /> : undefined}
+        footer={<GroupComposer group={g} send={chat.send} />}
       >
-        {tab === 'chat' ? (
-          <ChatBody group={g} chat={chat} onReport={onReportMessage} />
-        ) : (
-          <GroupBody group={g} onReport={setReport} onLeft={() => router.replace('/(tabs)/chats')} />
-        )}
+        <ChatBody group={g} chat={chat} onReport={onReportMessage} />
       </GroupTemplate>
       <GroupReportSheet
         groupId={g.id}
@@ -153,22 +205,6 @@ export default function GroupScreen() {
   );
 }
 
-function Refresh({ id, ...rest }: { id: string }) {
-  const group = useGroup(id);
-  const [refreshing, setRefreshing] = useState(false);
-  return (
-    <RefreshControl
-      {...rest}
-      refreshing={refreshing}
-      tintColor={color.mute}
-      onRefresh={async () => {
-        setRefreshing(true);
-        await group.refetch();
-        setRefreshing(false);
-      }}
-    />
-  );
-}
 
 // ── Chat ─────────────────────────────────────────────────────────────────────
 type GroupChat = ReturnType<typeof useGroupChat>;
@@ -299,7 +335,7 @@ const WEEK_STATUS: Record<GroupDetail['week'][number]['outcome'], StreakDayStatu
 /** Lundi = 0 (les lettres de la semaine de la série commencent le lundi). */
 const weekdayOf = (day: string): number => (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7;
 
-function GroupBody({ group, onReport, onLeft }: { group: GroupDetail; onReport: (t: GroupReportTarget) => void; onLeft: () => void }) {
+function GroupBody({ group, onReport, onLeft, hideMembers }: { group: GroupDetail; onReport: (t: GroupReportTarget) => void; onLeft: () => void; hideMembers?: boolean }) {
   const me = useMe();
   const invite = useShareGroupInvite(group);
   const resetLink = useResetGroupLink(group.id);
@@ -388,7 +424,9 @@ function GroupBody({ group, onReport, onLeft }: { group: GroupDetail; onReport: 
         {invite.failed ? <Banner key="inviteError" tone="error" text={croissance.groupInvite.error} onClose={invite.reset} closeLabel={t.cancel} /> : null}
         {resetLink.isSuccess ? <Banner key="linkReset" tone="success" text={croissance.groupInvite.resetDone} onClose={() => resetLink.reset()} closeLabel={t.cancel} /> : null}
 
-        {h ? (
+        {hideMembers ? (
+          jokerRow ? <SettingsSection key="joker" rows={[jokerRow]} footer={group.transparency ?? undefined} /> : null
+        ) : h ? (
           <SettingsSection
             key="today"
             title={asleep ? `${t.membersTitle} · ${group.memberCount}` : `${t.todayTitle} · ${t.todayCount(h.today.upToDate, h.today.due)}`}
