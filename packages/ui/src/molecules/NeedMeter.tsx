@@ -51,7 +51,7 @@ export function NeedMeter({ label, value, lowText, lowAt = 40, accessibilityLabe
       style={[styles.tile, label.length > 5 && styles.tileTight, style]}
     >
       <View style={layout.rowBetween}>
-        <Text variant="bodyHeavy" size={11} muted numberOfLines={1} style={[styles.label, label.length > 5 && styles.labelTight]}>
+        <Text variant="bodyHeavy" size={13} muted numberOfLines={1} style={[styles.label, label.length > 5 && styles.labelTight]}>
           {label}
         </Text>
         <CountUp value={v} from={0} variant="bodyHeavy" size={11} style={styles.value} />

@@ -232,7 +232,7 @@ export function SpeciesPicker({ value, onChange, species = SPECIES, names, speec
         ) : null}
         {badge ? (
           <View style={styles.badge}>
-            <Text variant="bodyHeavy" size={12} color={color.dark} style={styles.badgeText}>
+            <Text variant="bodyHeavy" size={13} color={color.dark} style={styles.badgeText}>
               {badge}
             </Text>
           </View>

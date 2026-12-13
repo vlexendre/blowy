@@ -59,7 +59,7 @@ export function ItemDetail({ id, title, text, goal, note, action, secondary, clo
           </View>
           <ProgressBar value={goal.need > 0 ? goal.have / goal.need : 0} height={9} style={styles.bar} />
           {goal.hint ? (
-            <Text size={12} muted style={styles.hint}>
+            <Text size={13} muted style={styles.hint}>
               {goal.hint}
             </Text>
           ) : null}

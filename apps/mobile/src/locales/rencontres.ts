@@ -1,5 +1,6 @@
 /** Textes des rencontres, du détail d'une rencontre et de la carte. */
 import type { TitleSegment } from '@blowy/ui';
+import { TODO } from '@blowy/content';
 import { messages } from './runtime';
 
 export const rencontres = messages({
@@ -424,6 +425,10 @@ export const rencontre = messages({
   fr: {
     back: 'Retour',
     presentedBy: (pet: string): string => `Présentée par ${pet}`,
+    /** W-C1 : « Nino te présente », « SUZIE ET LÉA », « 86 % même vie » (toujours avec son explication dessous). */
+    presents: (pet: string): string => `${pet} te présente`,
+    pair: (pet: string, name: string): string => `${pet} et ${name}`.toUpperCase(),
+    sameLife: (n: number): string => `${n} % même vie`,
     shareTitle: 'Ce que vous partagez',
     differTitle: 'Là où vous différez',
     sayHi: 'Dire bonjour',
@@ -455,6 +460,9 @@ export const rencontre = messages({
   en: {
     back: 'Back',
     presentedBy: (pet: string): string => `Introduced by ${pet}`,
+    presents: TODO,
+    pair: TODO,
+    sameLife: TODO,
     shareTitle: 'What you share',
     differTitle: 'Where you differ',
     sayHi: 'Say hello',
@@ -484,6 +492,9 @@ export const rencontre = messages({
   es: {
     back: 'Atrás',
     presentedBy: (pet: string): string => `Presentada por ${pet}`,
+    presents: TODO,
+    pair: TODO,
+    sameLife: TODO,
     shareTitle: 'Lo que compartís',
     differTitle: 'En lo que diferís',
     sayHi: 'Decir hola',
@@ -513,6 +524,9 @@ export const rencontre = messages({
   pt: {
     back: 'Voltar',
     presentedBy: (pet: string): string => `Apresentada por ${pet}`,
+    presents: TODO,
+    pair: TODO,
+    sameLife: TODO,
     shareTitle: 'O que vocês compartilham',
     differTitle: 'Onde vocês diferem',
     sayHi: 'Dizer olá',
@@ -542,6 +556,9 @@ export const rencontre = messages({
   nl: {
     back: 'Terug',
     presentedBy: (pet: string): string => `Voorgesteld door ${pet}`,
+    presents: TODO,
+    pair: TODO,
+    sameLife: TODO,
     shareTitle: 'Wat jullie delen',
     differTitle: 'Waar jullie verschillen',
     sayHi: 'Hallo zeggen',

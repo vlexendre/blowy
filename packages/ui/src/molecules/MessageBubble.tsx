@@ -240,7 +240,7 @@ export const MessageBubble = memo(function MessageBubble({
       ) : null}
       <View style={styles.column}>
         {showHead && name ? (
-          <Text variant="bodyHeavy" size={11} color={nameColor} style={styles.who}>
+          <Text variant="bodyHeavy" size={13} color={nameColor} style={styles.who}>
             {name}
           </Text>
         ) : null}
@@ -292,7 +292,7 @@ function SendState({
         haptic="light"
         style={styles.state}
       >
-        <Text variant="bodyBold" size={12} color={color.coral}>
+        <Text variant="bodyBold" size={13} color={color.coral}>
           {failedLabel ?? ''}
         </Text>
       </Pressable>
@@ -305,7 +305,7 @@ function SendState({
       style={styles.state}
       accessibilityLiveRegion="polite"
     >
-      <Text size={12} muted>
+      <Text size={13} muted>
         {sendingLabel}
       </Text>
     </Animated.View>
@@ -322,33 +322,25 @@ const PET_WASH = {
 } as const;
 
 /**
- * Bulle d'un minimoa (V6-GChat) : pleine, dans le dégradé du minimoa, encre des scènes. La relance garde un
- * bord pointillé ; le garde-fou reste nuit calme avec un cadenas (visible par toi seul).
+ * Bulle d'un minimoa (W-C5) : un autocollant blanc à l'encre sombre, penché de 2°, posé dans le chat. La relance garde
+ * un bord pointillé (blanc, sur la nuit) ; le garde-fou reste nuit calme avec un cadenas (visible par toi seul).
  */
 function roleLook(
   role: PetRoleLook | null,
-  tint: string,
-  species: keyof typeof PET_WASH,
+  _tint: string,
+  _species: keyof typeof PET_WASH,
 ): { bubble: object; wash?: readonly [string, string]; ink: string } {
-  const ink = color.scene;
   if (role === 'guard')
     return {
       bubble: { borderColor: veil.glassStrong, backgroundColor: color.panel, paddingLeft: space.md + 18 },
       ink: color.white,
     };
-  const wash = PET_WASH[species] as readonly [string, string];
   if (role === 'nudge')
     return {
-      bubble: {
-        borderColor: color.scene,
-        borderWidth: 1.5,
-        borderStyle: 'dashed',
-        backgroundColor: 'transparent',
-      },
-      wash,
-      ink,
+      bubble: { borderColor: color.white, borderWidth: 1.5, borderStyle: 'dashed', backgroundColor: 'transparent' },
+      ink: color.white,
     };
-  return { bubble: { borderWidth: 0, backgroundColor: tint }, wash, ink };
+  return { bubble: { borderWidth: 0, backgroundColor: color.pure, transform: [{ rotate: '-2deg' }] }, ink: color.scene };
 }
 
 /**

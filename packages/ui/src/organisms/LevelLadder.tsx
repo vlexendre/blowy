@@ -121,7 +121,7 @@ export function LevelLadder({
                 {title}
               </Text>
               {text ? (
-                <Text variant="body" size={12} muted>
+                <Text variant="body" size={13} muted>
                   {text}
                 </Text>
               ) : null}

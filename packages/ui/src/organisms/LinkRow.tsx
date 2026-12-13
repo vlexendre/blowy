@@ -92,7 +92,7 @@ export const LinkRow = memo(function LinkRow({
           </Text>
           {newLabel ? <Chip label={newLabel} tone="coral" size="sm" /> : null}
           {timeLabel ? (
-            <Text variant="bodyBold" size={12} muted style={styles.time}>
+            <Text variant="bodyBold" size={13} muted style={styles.time}>
               {timeLabel}
             </Text>
           ) : null}

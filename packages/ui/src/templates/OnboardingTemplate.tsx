@@ -143,7 +143,7 @@ export function OnboardingTemplate({
     kicker ? (
       // Une ligne au-dessus de la bulle de l'hôte (« Ton chemin · Étape 1 »).
       <View>
-        <Text variant="label" size={11} color={color.accent} style={[styles.kicker, styles.hostKicker]}>
+        <Text variant="label" size={13} color={color.accent} style={[styles.kicker, styles.hostKicker]}>
           {kicker}
         </Text>
         <HostBubble {...host} />
@@ -154,7 +154,7 @@ export function OnboardingTemplate({
   ) : kicker || title || text ? (
       <View style={[styles.heading, dense && styles.headingDense]}>
         {kicker ? (
-          <Text variant="label" size={11} color={color.accent} style={styles.kicker}>
+          <Text variant="label" size={13} color={color.accent} style={styles.kicker}>
             {kicker}
           </Text>
         ) : null}

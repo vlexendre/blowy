@@ -350,7 +350,7 @@ export const plusGradient = live((t) => ({ colors: [t.carte, t.carte] as readonl
 export const plusBackdrop = live((t) => ({ colors: [t.fond, t.fond, t.fond] as const, locations: [0, 0.38, 0.7] as const }));
 
 /** Couleur d'un minimoa dans les conversations (disque d'avatar, nom au-dessus des bulles) : sa couleur d'espèce. */
-export const petTint = { nino: speciesColor.nino, suzie: speciesColor.suzie, gaston: speciesColor.gaston, pia: speciesColor.pia } as const;
+export const petTint = { nino: speciesHalo.nino, suzie: speciesHalo.suzie, gaston: speciesHalo.gaston, pia: speciesHalo.pia } as const;
 
 /** Teinte pastel d'un type de lieu (passe « chaleur ») : jetons `pastel` du mode courant. */
 type PastelKey = 'bar' | 'cafe' | 'restaurant' | 'bistrot' | 'parc' | 'cinema' | 'musee' | 'marche' | 'jeux';

@@ -207,13 +207,11 @@ export default function RencontreScreen() {
             waveKey={waves}
             onBack={back}
             backLabel={t.back}
-            heading={[
-              { text: person.displayName.toUpperCase() },
-              { text: ` & ${person.pet.name.toUpperCase()}`, dim: true },
-            ]}
-            subtitle={via ?? undefined}
-            compat={incoming ? undefined : t.presentedBy(myPetName)}
-            compatLabel={incoming ? undefined : t.presentedBy(myPetName)}
+            heading={[{ text: t.pair(person.pet.name, person.displayName) }]}
+            subtitle={incoming ? (via ?? undefined) : t.presents(myPetName)}
+            // Le pourcentage ne s'affiche qu'avec son explication (les points communs, dessous).
+            compat={explanation ? t.sameLife(compat) : undefined}
+            compatLabel={explanation ? t.sameLife(compat) : undefined}
             onMore={() => setSheet('menu')}
             moreLabel={t.more}
             me={myPet ? { pet: myPet, label: t.me(myPetName) } : undefined}

@@ -28,7 +28,7 @@ export function NotifPreview({ species, app, items, accessibilityLabel }: NotifP
             <Avatar size={40} pet={{ name: species, species }} />
             <View style={layout.grow}>
               <View style={layout.rowBetween}>
-                <Text variant="label" size={11} muted>
+                <Text variant="label" size={13} muted>
                   {app}
                 </Text>
                 <Text size={13} muted>

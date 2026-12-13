@@ -40,7 +40,7 @@ export function StepProgress({ step, total, pending, showCount = true, accessibi
       </View>
       {showCount ? (
         <PopIn trigger={step} onMount={false} style={styles.count}>
-          <Text variant="bodyHeavy" size={12} style={styles.countText}>{`${step} / ${total}`}</Text>
+          <Text variant="bodyHeavy" size={13} style={styles.countText}>{`${step} / ${total}`}</Text>
         </PopIn>
       ) : null}
     </View>

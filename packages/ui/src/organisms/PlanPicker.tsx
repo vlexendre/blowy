@@ -45,7 +45,7 @@ export function PlanPicker<K extends string>({ plans, value, onChange }: PlanPic
             style={[styles.card, { flex: i === 0 ? 1.25 : 1 }, on ? styles.on : styles.off]}
           >
             <InkProvider value={on ? color.dark : color.white}>
-              <Text variant="label" size={11} style={styles.title}>
+              <Text variant="label" size={13} style={styles.title}>
                 {p.title}
               </Text>
               <Text variant="bodyHeavy" size={22} style={styles.price}>
@@ -64,7 +64,7 @@ export function PlanPicker<K extends string>({ plans, value, onChange }: PlanPic
             </InkProvider>
             {p.badge ? (
               <View style={styles.badge}>
-                <Text variant="bodyHeavy" size={12} color={color.white}>
+                <Text variant="bodyHeavy" size={13} color={color.white}>
                   {p.badge}
                 </Text>
               </View>

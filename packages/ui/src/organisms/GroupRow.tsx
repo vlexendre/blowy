@@ -56,7 +56,7 @@ export const GroupRow = memo(function GroupRow({ name, pets = [], emoji, preview
             {name}
           </Text>
           {timeLabel ? (
-            <Text variant="bodyBold" size={12} muted style={styles.time}>
+            <Text variant="bodyBold" size={13} muted style={styles.time}>
               {timeLabel}
             </Text>
           ) : null}

@@ -89,7 +89,7 @@ export function MemoryGrid({ days, stats, statLabels, dayLabel, blurred, columns
                   <Half uri={d.theirPhotoUrl} blurred={blurred} />
                 </View>
                 <View style={styles.label}>
-                  <Text variant="bodyHeavy" size={10} color={color.white} numberOfLines={1}>
+                  <Text variant="bodyHeavy" size={13} color={color.white} numberOfLines={1}>
                     {dayLabel(d.day)}
                   </Text>
                 </View>
