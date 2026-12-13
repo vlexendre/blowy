@@ -1,6 +1,8 @@
 import { POSTER_FROM } from '@blowy/tokens';
 import type { ObjetName } from '../assets/objets';
 import { Objet } from '../atoms/Objet';
+import { Verre } from '../atoms/Verre';
+import type { VerreName } from '../assets/verre';
 import type { Mood } from '@blowy/domain';
 import { Image } from 'expo-image';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -34,6 +36,8 @@ export interface PetStageAction {
   accessibilityLabel?: string;
   /** Objet réel devant le libellé (§9.16 : cintre pour la garde-robe). */
   objet?: ObjetName;
+  /** Objet de verre devant le libellé (la couronne pour la garde-robe) ; prioritaire sur `objet`. */
+  verre?: VerreName;
 }
 
 /**
@@ -252,7 +256,7 @@ export function PetStage({
                 variant="onScene"
                 size="sm"
                 labelSize={15}
-                icon={<Glyph name="hanger" size={18} color={color.pure} />}
+                icon={action.verre ? <Verre name={action.verre} size={26} /> : <Glyph name="hanger" size={18} color={color.pure} />}
                 block={false}
                 style={styles.sceneAction}
               />

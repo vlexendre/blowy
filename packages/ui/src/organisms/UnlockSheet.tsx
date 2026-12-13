@@ -17,7 +17,7 @@ import { useOverlay } from '../lib/overlay';
 import { layout } from '../lib/styles';
 import { Burst } from '../motion/Burst';
 import { PetActor, type PetActorHandle } from '../motion/pets/PetActor';
-import { alpha, color, motion, radius, shadow, speciesGradient, themed } from '../theme';
+import { alpha, color, motion, radius, shadow, speciesGradient, themed, veil } from '../theme';
 import type { TitleContent } from '../types';
 
 export interface UnlockSheetProps {
@@ -155,7 +155,6 @@ export function UnlockSheet({ visible, itemId, itemName, pet, kicker, title, tex
             <Animated.View style={[styles.grow, panelStyle]}>
               <Panel gradient={speciesGradient[pet.species]} radius={radius.scene} padding="none" style={styles.grow}>
                 <View style={styles.panel}>
-                  <Chip label={kicker} tone="dark" style={styles.kicker} />
                   <View style={styles.stage}>
                     <PetActor
                       ref={actor}
@@ -171,10 +170,13 @@ export function UnlockSheet({ visible, itemId, itemName, pet, kicker, title, tex
                     </Animated.View>
                     <Burst kind="confetti" trigger={confetti} count={16} size={12} spread={190} seed={itemId} style={styles.burst} />
                   </View>
-                  <Title text={title} size={52} center style={styles.title} reveal={shown >= words ? undefined : shown} />
+                  <Text size={13} center color={color.mute} style={styles.kickerText}>
+                    {kicker}
+                  </Text>
+                  <Title text={title} size={56} center style={styles.title} reveal={shown >= words ? undefined : shown} />
                   {text ? (
                     <Animated.View style={tailStyle}>
-                      <Text variant="bodyBold" size={15} center style={styles.text}>
+                      <Text size={16} center color={color.mute} style={styles.text}>
                         {text}
                       </Text>
                     </Animated.View>
@@ -183,8 +185,8 @@ export function UnlockSheet({ visible, itemId, itemName, pet, kicker, title, tex
               </Panel>
             </Animated.View>
             <Animated.View style={[styles.actions, actStyle]}>
-              <Button label={wearLabel} onPress={onWear} loading={wearing} />
-              <Button label={closeLabel} variant="ghost" onPress={onClose} disabled={wearing} />
+              <Button label={closeLabel} variant="ghost" onPress={onClose} disabled={wearing} block={false} style={styles.later} />
+              <Button label={wearLabel} onPress={onWear} loading={wearing} block={false} style={styles.grow} />
             </Animated.View>
           </View>
         </GestureHandlerRootView>
@@ -216,14 +218,16 @@ const styles = themed(() => ({
     borderRadius: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: alpha(color.pure, 0.85),
-    borderWidth: 3,
-    borderColor: color.pure,
+    backgroundColor: color.panel,
+    borderWidth: 1,
+    borderColor: veil.line,
     transformOrigin: '50% 100%',
   },
   burst: { position: 'absolute', top: 44, right: 38 },
   title: { marginTop: 8 },
   text: { marginTop: 6 },
-  // Boutons : écart 8, 26 au-dessus du bas.
-  actions: { gap: 8 },
+  // W-B4 : « Plus tard » (contour) et « Porter » (jaune) côte à côte.
+  actions: { flexDirection: 'row', gap: 10 },
+  later: { minWidth: 112, paddingHorizontal: 20, backgroundColor: 'transparent', borderWidth: 1, borderColor: veil.line },
+  kickerText: { marginTop: 8 },
 }));

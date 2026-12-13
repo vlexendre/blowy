@@ -33,6 +33,7 @@ import { BODY_POSES, type BodyPose, bodyPoseFor, isFullBody, type PetPose, petBo
 import { type CareProp, PROP_RATIO, propImage } from '../../assets/misc';
 import { DressedPet } from '../../atoms/DressedPet';
 import { Icon } from '../../atoms/Icon';
+import { Verre } from '../../atoms/Verre';
 import { hapticFor } from '../../lib/haptics';
 import { ease, fadeTo, springs, useMotionActive, useReducedMotion } from '../../lib/motion';
 import { useScrollLock } from '../../lib/scroll-lock';
@@ -298,7 +299,7 @@ export const PetActor = forwardRef<PetActorHandle, PetActorProps>(function PetAc
   const [expr, setExpr] = useState<PetPose | BodyPose | null>(null);
   const [asleep, setAsleep] = useState(false);
   const [napping, setNapping] = useState(false);
-  const [prop, setProp] = useState<'food' | 'ball' | null>(null);
+  const [prop, setProp] = useState<'food' | 'ball' | 'bowl' | null>(null);
   const [hearts, setHearts] = useState(0);
   const [love, setLove] = useState(0);
   const [stars, setStars] = useState(0);
@@ -326,6 +327,8 @@ export const PetActor = forwardRef<PetActorHandle, PetActorProps>(function PetAc
   const lagY = useSharedValue(0);
   const lagR = useSharedValue(0);
   const foodP = useSharedValue(0);
+  /** Bol de verre du repas (W-Animations, « Nourrir ») : 0 caché sous le minimoa, 1 à sa bouche. */
+  const bowlP = useSharedValue(0);
   const ballX = useSharedValue(0);
   const ballY = useSharedValue(0);
   const ballR = useSharedValue(0);
@@ -423,11 +426,13 @@ export const PetActor = forwardRef<PetActorHandle, PetActorProps>(function PetAc
       breath.value = withTiming(0, { duration: motion.fast });
       return;
     }
-    const half = asleep ? 2100 : motion.breath;
-    amp.value = withTiming(asleep ? 1.6 : 1, { duration: motion.slow });
+    // W-Animations : au repos, une respiration de 3,2 s ; endormi ou en sieste, plus lente et plus ample (5 s).
+    const sleeping = asleep || napping;
+    const half = sleeping ? SLEEP_BREATH_HALF : REST_BREATH_HALF;
+    amp.value = withTiming(sleeping ? 1.6 : 1, { duration: motion.slow });
     breath.value = withRepeat(withSequence(withTiming(1, { duration: half, easing: ease.inOut }), withTiming(0, { duration: half, easing: ease.inOut })), -1);
     return () => cancelAnimation(breath);
-  }, [active, reduced, asleep, breath, amp]);
+  }, [active, reduced, asleep, napping, breath, amp]);
 
   // — Suiveurs en retard : chapeaux et signes au-dessus de la tête suivent le corps avec un temps de retard.
   useAnimatedReaction(
@@ -640,10 +645,18 @@ export const PetActor = forwardRef<PetActorHandle, PetActorProps>(function PetAc
       switch (kind) {
         case 'feed': {
           if (body) {
-            // En pied : il ouvre la bouche, puis croque la pomme (pose « mange »), à petits coups.
+            // En pied (W-Animations, « Nourrir ») : le bol de verre monte vers lui en 0,4 s avec un rebond, il mange
+            // (pose « mange »), puis le bol redescend et il revient au repos.
             express('surpris', 0);
+            setProp('bowl');
+            bowlP.value = 0;
+            bowlP.value = withSpring(1, { damping: 11, stiffness: 190, mass: 0.8 });
+            later(1500, () => {
+              bowlP.value = withTiming(0, { duration: 260, easing: ease.in });
+            });
+            later(1800, () => setProp(null));
             sy.value = withTiming(1.04, { duration: 220 });
-            later(220, () => {
+            later(400, () => {
               express('mange', 1500);
               hapticFor('press');
               const c = (v: number) => withTiming(v, { duration: 110, easing: ease.inOut });
@@ -688,12 +701,39 @@ export const PetActor = forwardRef<PetActorHandle, PetActorProps>(function PetAc
             ballY.value = withSequence(b(0, 300, false), b(-size * 0.3, 260, true), b(-size * 0.12, 340, false));
             ballO.value = withDelay(C - 60, withTiming(0, { duration: 90 }));
             express('surpris', 0);
+            // W-Animations, « Jouer » : il saute pour attraper la balle, 0,9 s en tout : écrasement à l'appel,
+            // étirement en l'air, rebond à l'arrivée.
+            const J = { crouch: 140, up: 300, down: 260, land: 200 };
+            const jumpAt = C - J.crouch - J.up;
+            sy.value = withDelay(
+              jumpAt,
+              withSequence(
+                withTiming(0.82, { duration: J.crouch, easing: ease.out }),
+                withTiming(1.14, { duration: J.up, easing: ease.out }),
+                withTiming(1.04, { duration: J.down, easing: ease.in }),
+                withTiming(0.86, { duration: 80, easing: ease.out }),
+                withSpring(1, PLUSH),
+              ),
+            );
+            sx.value = withDelay(
+              jumpAt,
+              withSequence(
+                withTiming(1.12, { duration: J.crouch, easing: ease.out }),
+                withTiming(0.9, { duration: J.up, easing: ease.out }),
+                withTiming(0.98, { duration: J.down, easing: ease.in }),
+                withTiming(1.1, { duration: 80, easing: ease.out }),
+                withSpring(1, PLUSH),
+              ),
+            );
+            y.value = withDelay(
+              jumpAt + J.crouch,
+              withSequence(withTiming(-size * 0.2, { duration: J.up, easing: ease.out }), withTiming(0, { duration: J.down, easing: ease.in })),
+            );
             later(C - 80, () => {
               express('joue', 1700);
               hapticFor('press');
-              squish(0);
             });
-            later(C + 500, () => hop(size * 0.12));
+            later(C + J.down, () => hapticFor('land'));
             later(C + 900, () => setSparkles((n) => n + 1));
             later(C + 120, () => setProp(null));
             done(C + 1800);
@@ -915,7 +955,7 @@ export const PetActor = forwardRef<PetActorHandle, PetActorProps>(function PetAc
         }
       }
     },
-    [reduced, express, showBang, showWorry, clearTimers, later, armSleep, hop, squish, size, dressed, body, foodP, ballO, ballX, ballY, ballR, rot, sx, sy, x, y, amp],
+    [reduced, express, showBang, showWorry, clearTimers, later, armSleep, hop, squish, size, dressed, body, foodP, bowlP, ballO, ballX, ballY, ballR, rot, sx, sy, x, y, amp],
   );
 
   const strike = useCallback(
@@ -1342,6 +1382,13 @@ export const PetActor = forwardRef<PetActorHandle, PetActorProps>(function PetAc
       transform: [{ translateX: x.value }, { translateY: y0 + (y1 - y0) * fall }, { rotate: `${fall * 40}deg` }, { scale: 1 - eaten }],
     };
   });
+  const bowlSize = size * 0.34;
+  const bowlStyle = useAnimatedStyle(() => {
+    const p = bowlP.value;
+    const y0 = ground.y * h + size * 0.1;
+    const y1 = mouth.y * h - bowlSize * 0.2;
+    return { opacity: Math.min(1, p * 3), transform: [{ translateX: x.value }, { translateY: y0 + (y1 - y0) * p }] };
+  });
   const ballSize = size * 0.17;
   const ballStyle = useAnimatedStyle(() => ({
     opacity: ballO.value,
@@ -1546,6 +1593,17 @@ export const PetActor = forwardRef<PetActorHandle, PetActorProps>(function PetAc
           />
         </>
       ) : null}
+      {prop === 'bowl' ? (
+        <Animated.View pointerEvents="none" style={[styles.abs, { left: mouth.x * size - bowlSize / 2, top: 0 }, bowlStyle]}>
+          <Verre name="bol" size={bowlSize} />
+        </Animated.View>
+      ) : null}
+      {(asleep || napping) && !reduced ? (
+        // W-Animations, « Coucher » : la lune de verre flotte au-dessus de lui.
+        <View pointerEvents="none" style={[styles.abs, { left: Math.min(size * 0.78, sleepHead.x * size + size * 0.2), top: Math.max(0, sleepHead.y * h - size * 0.3) }]}>
+          <Verre name="lune" size={size * 0.18} float />
+        </View>
+      ) : null}
       {prop === 'food' ? (
         <Animated.View pointerEvents="none" style={[styles.abs, { left: mouth.x * size - foodSize / 2, top: 0 }, foodStyle]}>
           <Strawberry size={foodSize} />
@@ -1556,7 +1614,7 @@ export const PetActor = forwardRef<PetActorHandle, PetActorProps>(function PetAc
           {item && item !== 'balle' ? (
             <Image source={propImage(item)} contentFit="contain" style={{ width: ballSize * 1.2, height: ballSize * 1.2 }} />
           ) : (
-            <Icon name="balle" size={ballSize} />
+            <Verre name="balle" size={ballSize} />
           )}
         </Animated.View>
       ) : null}
@@ -1573,6 +1631,10 @@ export const PetActor = forwardRef<PetActorHandle, PetActorProps>(function PetAc
     </View>
   );
 });
+
+/** Demi-cycles de respiration (W-Animations) : 3,2 s au repos, 5 s endormi. */
+const REST_BREATH_HALF = 1600;
+const SLEEP_BREATH_HALF = 2500;
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },

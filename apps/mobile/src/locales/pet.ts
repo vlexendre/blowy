@@ -1,6 +1,7 @@
 /** Textes de l'accueil (Mon minimoa) et de la garde-robe. */
 import type { ItemSlot, PetForm, StatKey } from '@blowy/domain';
 import type { TitleSegment } from '@blowy/ui';
+import { TODO } from '@blowy/content';
 import { messages } from './runtime';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ? many : one}`;
@@ -217,7 +218,7 @@ export const pet = messages({
 export const unlock = messages({
   fr: {
     kicker: 'Nouveau !',
-    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()}\n` }, { text: `POUR ${pet.toUpperCase()}.`, dim: true }],
+    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()} POUR ${pet.toUpperCase()}` }],
     /** Ce qui l'a débloqué, au passé. */
     reason: {
       careDays: (n: number): string => `${plural(n, 'jour', 'jours')} de soins. C’est mérité.`,
@@ -229,13 +230,13 @@ export const unlock = messages({
       referrals: (): string => 'Tu as fait venir quelqu’un, ou quelqu’un t’a fait venir. Merci.',
       founded: (): string => 'Tu as invité parmi les premiers : ton quartier t’en remercie.',
     } as Partial<Record<StatKey, (n: number) => string>>,
-    fallback: 'Il est rangé dans sa garde-robe.',
-    wear: 'Il le porte',
-    store: 'Ranger dans la garde-robe',
+    fallback: 'C’est dans sa garde-robe.',
+    wear: 'Porter',
+    store: 'Plus tard',
   },
   en: {
     kicker: 'New!',
-    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()}\n` }, { text: `FOR ${pet.toUpperCase()}.`, dim: true }],
+    title: TODO,
     reason: {
       careDays: (n: number): string => `${count(n, 'day', 'days')} of care. Well deserved.`,
       links: (n: number): string => `${count(n, 'link created', 'links created')}. Nice one.`,
@@ -246,13 +247,13 @@ export const unlock = messages({
       referrals: (): string => 'You brought someone along, or someone brought you. Thanks.',
       founded: (): string => 'You were among the first to invite: your neighbourhood thanks you.',
     },
-    fallback: 'It’s in its wardrobe.',
-    wear: 'Put it on',
-    store: 'Put in the wardrobe',
+    fallback: TODO,
+    wear: TODO,
+    store: TODO,
   },
   es: {
     kicker: '¡Nuevo!',
-    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()}\n` }, { text: `PARA ${pet.toUpperCase()}.`, dim: true }],
+    title: TODO,
     reason: {
       careDays: (n: number): string => `${count(n, 'día', 'días')} de cuidados. Bien merecido.`,
       links: (n: number): string => `${count(n, 'vínculo creado', 'vínculos creados')}. Bien hecho.`,
@@ -263,13 +264,13 @@ export const unlock = messages({
       referrals: (): string => 'Has traído a alguien, o alguien te ha traído. Gracias.',
       founded: (): string => 'Invitaste entre los primeros: tu barrio te lo agradece.',
     },
-    fallback: 'Está guardado en su armario.',
-    wear: 'Ponérselo',
-    store: 'Guardar en el armario',
+    fallback: TODO,
+    wear: TODO,
+    store: TODO,
   },
   pt: {
     kicker: 'Novo!',
-    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()}\n` }, { text: `PARA ${pet.toUpperCase()}.`, dim: true }],
+    title: TODO,
     reason: {
       careDays: (n: number): string => `${count(n, 'dia', 'dias')} de cuidados. Merecido.`,
       links: (n: number): string => `${count(n, 'vínculo criado', 'vínculos criados')}. Mandou bem.`,
@@ -280,13 +281,13 @@ export const unlock = messages({
       referrals: (): string => 'Você trouxe alguém, ou alguém trouxe você. Valeu.',
       founded: (): string => 'Você convidou entre os primeiros: seu bairro agradece.',
     },
-    fallback: 'Está guardado no guarda-roupa dele.',
-    wear: 'Vestir',
-    store: 'Guardar no guarda-roupa',
+    fallback: TODO,
+    wear: TODO,
+    store: TODO,
   },
   nl: {
     kicker: 'Nieuw!',
-    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()}\n` }, { text: `VOOR ${pet.toUpperCase()}.`, dim: true }],
+    title: TODO,
     reason: {
       careDays: (n: number): string => `${count(n, 'dag', 'dagen')} verzorging. Verdiend.`,
       links: (n: number): string => `${count(n, 'band gemaakt', 'banden gemaakt')}. Goed gedaan.`,
@@ -297,9 +298,9 @@ export const unlock = messages({
       referrals: (): string => 'Je hebt iemand meegenomen, of iemand nam jou mee. Dank je.',
       founded: (): string => 'Je nodigde als een van de eersten uit: je buurt bedankt je.',
     },
-    fallback: 'Het ligt in zijn garderobe.',
-    wear: 'Aantrekken',
-    store: 'In de garderobe leggen',
+    fallback: TODO,
+    wear: TODO,
+    store: TODO,
   },
 });
 

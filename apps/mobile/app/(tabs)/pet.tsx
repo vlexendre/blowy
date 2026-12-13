@@ -12,7 +12,6 @@ import {
   Banner,
   Button,
   DayTimeline,
-  Greeting,
   StreakHead,
   HomeTemplate,
   PetHomeSkeleton,
@@ -32,8 +31,7 @@ import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'e
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ScreenMotion } from '@/core';
-import { HomePanel, homeState, isEvening, useHomeCompact, usePetPlay } from '@/features/home';
-import { useMe } from '@/features/me';
+import { HomePanel, homeState, useHomeCompact, usePetPlay } from '@/features/home';
 import { errorText } from '@/features/links';
 import { usePushIntroOnce, usePushPermission } from '@/features/notifications';
 import { useLivePet, usePetSleep, useUnlocks } from '@/features/pet';
@@ -76,7 +74,6 @@ export default function PetHome() {
   useRetrySkips();
   const blocked = new Set((useBlocks().data ?? []).map((b) => b.userId));
   const todayPeople = visiblePeople((cm?.state === 'done' ? cm.result?.people : undefined) ?? stored, cm?.day, setAside, blocked);
-  const me = useMe().data;
   const [serie, setSerie] = useState(false);
   const state = homeState({ today: cm?.state ?? null, asleep, shape: p?.shape ?? '' });
   const openSeance = useCallback(() => router.push('/chemin/seance'), [router]);
@@ -183,8 +180,7 @@ export default function PetHome() {
     <ScreenMotion>
       <PetRefresh species={p.species} refreshing={refreshing} onRefresh={() => void refresh()}>
         {(scroll) => (
-          <HomeTemplate {...scroll} compact={compact} wash={p.species}>
-            <Greeting text={t.greet(isEvening(), me?.displayName ?? '')} />
+          <HomeTemplate {...scroll} compact={compact}>
             <HomePanel
               pet={p}
               mood={state.mood}
@@ -229,10 +225,10 @@ export default function PetHome() {
                         todo={
                           state.seance === 'todo'
                             ? {
-                                kicker: t.seanceKicker,
-                                title: cm?.title || t.seanceTitle,
+                                kicker: cm?.title || t.seanceTitle,
+                                title: t.seanceQuestions(SESSION_SIZE),
                                 line: t.seanceLine,
-                                startLabel: t.start,
+                                startLabel: t.answer,
                                 onStart: openSeance,
                               }
                             : null

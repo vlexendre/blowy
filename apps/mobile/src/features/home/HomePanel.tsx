@@ -7,8 +7,7 @@ import { SESSION_SIZE } from '@/features/chemin';
 
 import { careAvailable } from '@/features/pet';
 import { accueil as t } from '@/locales/accueil';
-import { careLabel } from '@/locales/content';
-import { plans } from '@/locales/plans';
+import { careLabel, needLabel } from '@/locales/content';
 
 import { useHomeCompact } from './compact';
 import { type HomeMood, homePanelGradient } from './logic';
@@ -21,6 +20,12 @@ import type { PetPlay } from './play';
  * (objets réels) en rangée à cheval sur le bas de la scène (sans libellé sur petit écran, le mot reste lu), « Le
  * réveiller » à leur place quand il dort. Toucher le minimoa : un câlin.
  */
+/** Jauge d'un besoin sous son soin (W-Soin : faim, jeu, sommeil, remplies au geste). */
+const level = (need: 'hunger' | 'mood' | 'energy', value: number) => {
+  const v = Math.round(Math.max(0, Math.min(100, value)));
+  return { value: v, accessibilityLabel: t.needA11y(needLabel[need]?.name ?? need, v) };
+};
+
 export function HomePanel({
   pet,
   mood,
@@ -40,7 +45,8 @@ export function HomePanel({
 }) {
   const small = useHomeCompact();
   const lure = usePetLure();
-  const careSize = small ? 48 : 56;
+  // Tuiles de verre des soins (W-Accueil) : 68 pt (52 sur petit écran).
+  const careSize = small ? 52 : 68;
   const height = small ? 276 : 360;
   const pose = formBodyPose(pet.form);
   // Les phrases qui restent affichées dans la bulle (questions, repos, sieste, coucou) : la plus contraignante fixe la
@@ -61,10 +67,10 @@ export function HomePanel({
       speechSamples={speechSamples}
       height={height}
       petSize={petSize}
-      scene={{ straddle: small ? 24 : 46, careSize }}
+      scene={{ straddle: small ? 28 : 54, careSize }}
       mood={pose}
       sleep={{ after: sleepAfter, wakeLabel: t.wake, wakeA11y: t.wakeA11y(pet.name), onSleepChange }}
-      action={{ label: t.wardrobe, onPress: onWardrobe, accessibilityLabel: t.wardrobeA11y }}
+      action={{ label: t.wardrobe, onPress: onWardrobe, accessibilityLabel: t.wardrobeA11y, verre: 'couronne' }}
       reaction={play.reaction}
       reactionKey={play.reactionKey}
       reactionItem={play.reactionItem}
@@ -84,6 +90,11 @@ export function HomePanel({
           onRefused={play.onRefused}
           lure={lure}
           carry={play.carry}
+          levels={{
+            feed: level('hunger', pet.needs.hunger),
+            play: level('mood', pet.needs.mood),
+            nap: level('energy', pet.needs.energy),
+          }}
         />
       }
     />
