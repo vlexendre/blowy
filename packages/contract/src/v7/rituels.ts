@@ -254,6 +254,8 @@ export const HabitZ = z.object({
   }),
   /** Jours (tous les jours) ou semaines (3 fois par semaine) d’affilée. */
   streak: z.number().int(),
+  /** Les sept derniers jours, du plus ancien à aujourd'hui : tenue ou non (W-B6). Absent des anciennes API. */
+  last7: z.array(z.boolean()).length(7).optional(),
   since: Iso,
   /** Rigueur sur 28 jours (spéc §25) ; absente des réponses des anciennes API. */
   rigour: RigourZ.optional(),

@@ -4,6 +4,7 @@
  */
 import type { HabitDoneResult, Habits } from '@blowy/contract';
 import { itemById } from '@blowy/domain';
+import type { VerreName } from '@blowy/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { keys, optimistic, patch, rollback, useApi } from '@/core';
@@ -104,3 +105,20 @@ export function useMarkHabitDone() {
     onSuccess: (r) => apply(r),
   });
 }
+
+/** L'objet de verre de chaque habitude (W-B6 : sport = balle, dormir = lune) ; pas d'emoji à l'écran. */
+export const HABIT_VERRE: Record<string, VerreName> = {
+  marcher: 'repere',
+  sport: 'balle',
+  voir_un_ami: 'main',
+  appeler_un_proche: 'bulle',
+  cuisiner: 'bol',
+  lire: 'etoile',
+  creer: 'etoile',
+  apprendre: 'trophee',
+  se_coucher_tot: 'lune',
+  planifier: 'flamme',
+  decouvrir: 'repere',
+  plantes: 'coeur',
+};
+export const habitVerre = (habitId: string): VerreName => HABIT_VERRE[habitId] ?? 'etoile';

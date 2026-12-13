@@ -34,7 +34,7 @@ export const onboarding = messages({
     /** V7-Welcome : prends soin de ton minimoa, il te met à la bonne table. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'DES GENS QUI VEULENT LA MÊME VIE' }],
+      title: [{ text: 'TON ENTREMETTEUR SOCIAL' }],
       subtitle: 'Élève ton minimoa. Il apprend ce que tu veux de la vie et te présente les bonnes personnes, près de chez toi.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,
@@ -270,7 +270,7 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'PEOPLE WHO WANT THE SAME LIFE' }],
+      title: [{ text: 'YOUR SOCIAL MATCHMAKER' }],
       subtitle: 'Raise your minimoa. It learns what you want from life and introduces you to the right people, close to home.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,
@@ -495,7 +495,7 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'GENTE QUE QUIERE LA MISMA VIDA' }],
+      title: [{ text: 'TU CELESTINO SOCIAL' }],
       subtitle: 'Cría a tu minimoa. Aprende lo que quieres de la vida y te presenta a las personas adecuadas, cerca de casa.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,
@@ -720,7 +720,7 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'PESSOAS QUE QUEREM A MESMA VIDA' }],
+      title: [{ text: 'SEU CASAMENTEIRO SOCIAL' }],
       subtitle: 'Cuide do seu minimoa. Ele aprende o que você quer da vida e te apresenta as pessoas certas, perto de você.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,
@@ -945,7 +945,7 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'MENSEN DIE HETZELFDE LEVEN WILLEN' }],
+      title: [{ text: 'JOUW SOCIALE KOPPELAAR' }],
       subtitle: 'Voed je minimoa op. Hij leert wat je van het leven wilt en stelt je voor aan de juiste mensen, dicht bij huis.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,

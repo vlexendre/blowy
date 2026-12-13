@@ -51,7 +51,7 @@ export function WelcomeTemplate({ title, subtitle, pets, primaryLabel, onPrimary
       </At>
       <At top={456} left={24} right={24} gap={14}>
         <Appear delay={150} distance={12} style={{ gap: 14 }}>
-          <Typo size={46} weight="display" upper center leading={0.95} accessibilityRole="header">
+          <Typo size={42} weight="display" upper center leading={0.95} accessibilityRole="header">
             {titleText(title)}
           </Typo>
           {subtitle ? (

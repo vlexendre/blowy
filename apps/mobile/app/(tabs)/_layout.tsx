@@ -16,6 +16,8 @@ export const unstable_settings = { initialRouteName: 'pet' };
 type TabKey = 'pet' | 'rencontres' | 'chats' | 'moi';
 const KEYS: readonly TabKey[] = ['pet', 'rencontres', 'chats', 'moi'];
 const isTab = (name: string | undefined): name is TabKey => KEYS.includes(name as TabKey);
+/** Onglet allumé pour un écran sans onglet à lui (Habitudes : Minimoa ; Groupes : Chats). */
+const PARENT: Record<string, TabKey> = { habitudes: 'pet', groupes: 'chats' };
 
 /**
  * Onglets principaux (décision du 13 déc. 2026) : Minimoa · Rencontres · Chats · Moi, chacun avec son libellé visible
@@ -74,13 +76,13 @@ export default function TabsLayout() {
           return (
             <BottomTabBar
               items={items}
-              activeKey={isTab(current) ? current : 'pet'}
+              activeKey={isTab(current) ? current : (current && PARENT[current]) || 'pet'}
               accessibilityLabel={tabs.a11y}
               // Rarement, le pet passe la tête au-dessus de l'onglet choisi (budget dans @blowy/ui : ~1 sur 10, 3 min de pause).
               peek={pet && focused ? { species: pet.species, mood: 'joie', seed: pet.id } : undefined}
               onPress={(key) => {
                 const route = state.routes.find((r) => r.name === key);
-                if (route && current !== key) navigateToTab(route.key);
+                if (route && (current !== key)) navigateToTab(route.key);
               }}
             />
           );
@@ -90,6 +92,8 @@ export default function TabsLayout() {
         <Tabs.Screen name="rencontres" options={{ title: tabs.rencontres }} />
         <Tabs.Screen name="chats" options={{ title: tabs.chats }} />
         <Tabs.Screen name="moi" options={{ title: tabs.moi }} />
+        {/* Écrans sous les onglets sans onglet à eux (W-B6, W-C7) : la barre (faite main) ne les montre pas, l’onglet parent reste allumé. `href: null` les rendrait inaccessibles sur le web. */}
+        <Tabs.Screen name="habitudes" options={{ title: tabs.pet }} />
       </Tabs>
       {/* Retour dans l'app : le salut est joué par le minimoa de l'accueil lui-même (`useHelloWave`), rien par-dessus le contenu. */}
     </>

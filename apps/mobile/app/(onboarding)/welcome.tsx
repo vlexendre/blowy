@@ -1,5 +1,5 @@
 /**
- * Bienvenue (W-A1) : trois minimoas dans le halo de Nino, « Des gens qui veulent la même vie », la promesse en une
+ * Bienvenue (W-A1) : trois minimoas dans le halo de Nino, « Ton entremetteur social », la promesse en une
  * phrase, « Commencer », « J’ai déjà un compte », la mention d'âge.
  */
 import { type PetLook, WelcomeTemplate } from '@blowy/ui';
