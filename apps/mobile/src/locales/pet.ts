@@ -313,6 +313,10 @@ export const wardrobe = messages({
     countA11y: (owned: number, total: number): string => `${owned} objets sur ${total}`,
     empty: 'Rien',
     worn: 'Porté',
+    /** État d'un objet possédé (W-GardeRobe). */
+    owned: 'À toi',
+    /** Bouton du bas (W-GardeRobe) : garder la tenue (déjà enregistrée à chaque geste) et revenir. */
+    keep: 'Garder cette tenue',
     new: 'Nouveau',
     /** Étiquette des objets inclus dans Minimoa+ (possédés ou non). */
     premium: 'Minimoa+',
@@ -394,6 +398,10 @@ export const wardrobe = messages({
     countA11y: (owned: number, total: number): string => `${owned} items out of ${total}`,
     empty: 'None',
     worn: 'Worn',
+    /** État d'un objet possédé (W-GardeRobe). */
+    owned: 'Yours',
+    /** Bouton du bas (W-GardeRobe) : garder la tenue (déjà enregistrée à chaque geste) et revenir. */
+    keep: 'Keep this outfit',
     new: 'New',
     premium: 'Minimoa+',
     hints: { owned: 'Tap to put it on', worn: 'Tap to take it off', locked: 'Tap to see how to earn it', premium: 'Tap to see Minimoa+' },
@@ -466,6 +474,10 @@ export const wardrobe = messages({
     countA11y: (owned: number, total: number): string => `${owned} objetos de ${total}`,
     empty: 'Nada',
     worn: 'Puesto',
+    /** État d'un objet possédé (W-GardeRobe). */
+    owned: 'Tuyo',
+    /** Bouton du bas (W-GardeRobe) : garder la tenue (déjà enregistrée à chaque geste) et revenir. */
+    keep: 'Quedarme este look',
     new: 'Nuevo',
     premium: 'Minimoa+',
     hints: { owned: 'Toca para ponérselo', worn: 'Toca para quitárselo', locked: 'Toca para ver cómo ganarlo', premium: 'Toca para ver Minimoa+' },
@@ -538,6 +550,10 @@ export const wardrobe = messages({
     countA11y: (owned: number, total: number): string => `${owned} itens de ${total}`,
     empty: 'Nada',
     worn: 'Em uso',
+    /** État d'un objet possédé (W-GardeRobe). */
+    owned: 'Seu',
+    /** Bouton du bas (W-GardeRobe) : garder la tenue (déjà enregistrée à chaque geste) et revenir. */
+    keep: 'Ficar com este visual',
     new: 'Novo',
     premium: 'Minimoa+',
     hints: { owned: 'Toque para vestir', worn: 'Toque para tirar', locked: 'Toque para ver como ganhar', premium: 'Toque para ver o Minimoa+' },
@@ -610,6 +626,10 @@ export const wardrobe = messages({
     countA11y: (owned: number, total: number): string => `${owned} items van ${total}`,
     empty: 'Niets',
     worn: 'Aan',
+    /** État d'un objet possédé (W-GardeRobe). */
+    owned: 'Van jou',
+    /** Bouton du bas (W-GardeRobe) : garder la tenue (déjà enregistrée à chaque geste) et revenir. */
+    keep: 'Deze outfit houden',
     new: 'Nieuw',
     premium: 'Minimoa+',
     hints: { owned: 'Tik om aan te trekken', worn: 'Tik om uit te trekken', locked: 'Tik om te zien hoe je het verdient', premium: 'Tik om Minimoa+ te bekijken' },
