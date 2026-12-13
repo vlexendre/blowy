@@ -52,7 +52,6 @@ export { PointRow, type PointRowProps } from './PointRow';
 export { StreakStrip, type StreakStripProps, type StreakStripStatus } from './StreakStrip';
 export { AvatarStack, type AvatarStackProps } from './AvatarStack';
 export { ChipChoice, type ChipChoiceOption, type ChipChoiceProps } from './ChipChoice';
-export { PerkLine, type PerkLineProps } from './PerkLine';
 export { AnswerSlider, type AnswerSliderProps } from './AnswerSlider';
 export { SeanceBar, type SeanceBarProps } from './SeanceBar';
 export { StreakChip, type StreakChipProps } from './StreakChip';

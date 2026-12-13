@@ -81,7 +81,6 @@ import {
   PetStage,
   type PetLook,
   PetRise,
-  PlanPicker,
   PrepChecklist,
   ProgressBar,
   ProgressLine,
@@ -842,21 +841,6 @@ function GalleryScreen() {
         </Item>
         <Item name="ReadyHero">
           <ReadyHero species="nino" title={[{ text: 'TOUT EST PRÊT,\n' }, { text: 'ALEX\u00a0!', dim: true }]} text="nino est arrivé. il a déjà hâte de te présenter du monde." seed="dev-ready" />
-        </Item>
-        <Item name="PlanPicker">
-          <Panel gradient="wine" padding="lg">
-            <FeatureRow icon="coeurs" title="3 rencontres à la fois" text="au lieu d’une par semaine" />
-            <Spacer size="md" />
-            <FeatureRow icon="cadeau" title="la garde-robe de nino" text="bonnets, lunettes, dignité en option" />
-          </Panel>
-          <PlanPicker
-            plans={[
-              { key: 'year', title: 'à l’année', price: '4,99 €', unit: '/mois', caption: 'facturé 59,99 €/an', badge: '−67 %' },
-              { key: 'month', title: 'au mois', price: '14,99 €', unit: '/mois', caption: 'sans engagement' },
-            ]}
-            value={plan}
-            onChange={setPlan}
-          />
         </Item>
         <Item name="WordsShareCard">
           <WordsShareCard

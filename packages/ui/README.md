@@ -430,11 +430,6 @@ type PetReaction = PetActorReaction   // feed : fraise croquée · play : balle 
 // V6-Accueil : panneau 318, nom Allo ExtraBold 40 + puce de forme, bouton blanc (garde-robe), bulle, pet habillé en bas à droite
 // shape `boude` : panneau lie-de-vin et pet éteint (V6-Boude) ; tout coupé si « réduire les animations »
 ```
-#### `PlanPicker` — `src/organisms/PlanPicker.tsx`
-```ts
-Plan<K extends string = string> = { key: K; title: string; price: string; unit?: string; caption?: string; badge?: string; }
-PlanPickerProps<K extends string = string> = { plans: readonly Plan<K>[]; value: K; onChange: (key: K) => void; }
-```
 #### `PrepChecklist` — `src/organisms/PrepChecklist.tsx`
 ```ts
 PrepChecklistProps = { species: Species; title: TitleContent; percent: number /* 0–100 */; items: readonly { label: string; state: 'todo' | 'doing' | 'done' }[]; stalled?: boolean; percentLabel?: (n: number) => string; }
