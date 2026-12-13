@@ -109,7 +109,7 @@ une base distante (il crée une base de vérification) : vérifier plutôt `sele
 | `APP_LINK_SCHEME` | rien à poser : avec `BLOWY_ENV=staging`, l'API envoie `minimoa-dev://…` dans les notifications (le seul schéma de « Minimoa Dev ») ; la production garde `blowy://` |
 | `INTERNAL_TICK_SECRET` | déjà là : le minuteur porte maintenant aussi les plans, la relance de 17 h, la séance et l'alerte des titres |
 
-Aucune autre variable nouvelle côté API. `OVERPASS_URL` ne sert qu'au script d'import (facultative).
+Aucune autre variable nouvelle côté API. `OVERPASS_URL` ne sert qu'au script d'import (facultative ; un ou plusieurs serveurs séparés par des virgules, trois serveurs publics essayés à tour de rôle par défaut, huit essais sur 429/5xx).
 
 ## 4. Déployer l'API puis l'administration
 
