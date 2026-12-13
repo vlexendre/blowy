@@ -104,6 +104,9 @@ describe('ADA 2027 : visages et notifications', () => {
       const encounters = await ana.api.encounters.list();
       const suggested = encounters.suggestions.find((s) => s.user.id === bob.id);
       expect(suggested?.user.face).toBe('blurred');
+      // W-Presente : son âge, jamais sa date de naissance.
+      expect(suggested?.age).toBe(29);
+      expect(JSON.stringify(encounters)).not.toContain('1997-05-04');
       expect(suggested?.user.avatarUrl).toMatch(BLURRED_URL);
       expect(JSON.stringify(encounters)).not.toMatch(AVATAR_URL);
     }
@@ -120,6 +123,7 @@ describe('ADA 2027 : visages et notifications', () => {
     const withWave = await ana.api.encounters.list();
     const wave = withWave.incoming.find((i) => i.from.id === bob.id);
     expect(wave?.from.face).toBe('blurred');
+    expect(wave?.age).toBe(29);
     expect(wave?.from.avatarUrl).toMatch(BLURRED_URL);
     expect(JSON.stringify(withWave)).not.toMatch(AVATAR_URL);
     expect(JSON.stringify(await ana.api.vision.map())).not.toMatch(AVATAR_URL);

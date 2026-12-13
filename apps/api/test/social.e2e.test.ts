@@ -123,7 +123,7 @@ describe('vie sociale et sécurité', () => {
     expect((await alice.api.links.list()).some((l) => l.other.id === bob.id)).toBe(false);
     expect((await bob.api.links.list()).some((l) => l.other.id === alice.id)).toBe(false);
     expect((await carol.api.encounters.list()).suggestions.some((s) => s.user.id === bob.id)).toBe(false);
-    expect(await alice.api.safety.blocks()).toEqual([{ userId: bob.id, displayName: 'Bobby' }]);
+    expect(await alice.api.safety.blocks()).toEqual([{ userId: bob.id, displayName: 'Bobby', blockedAt: expect.any(String), species: 'gaston' }]);
     expect(await errorCode(bob.api.encounters.wave(alice.id))).toBe('not_found');
     // Comme le coucou : introuvable, rien ne trahit le blocage (audit du 17 nov.).
     expect(await errorCode(bob.api.invites.accept(aliceInvite))).toBe('not_found');

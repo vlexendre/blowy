@@ -45,6 +45,8 @@ export interface EncountersResult {
   waves: WaveAllowance;
   /** « Vu de loin » (sans Minimoa+) : vraies personnes compatibles au-delà de la zone, pas encore présentées ; null sinon. */
   far: FarSummary | null;
+  /** Jour de Paris de la lecture : l'âge des personnes montrées s'en déduit (W-Presente : « Léa, 29 ans »). */
+  today?: string;
 }
 
 /** Amis d'amis examinés au plus (ils échappent au filtre de zone, pas aux autres). */
@@ -190,7 +192,7 @@ export class ListEncounters {
     if (opts.record !== false) await this.recordProposals(userId, today, suggestions, !!me.reviewWorld);
     const far = seeker.plus ? null : await this.farAway(userId, around, new Set([...suggestions.map((s) => s.profile.id), ...myWaves]));
     const waves = await this.guard.allowance(me);
-    return { incoming: incomingOut, suggestions, petShape, waves, far };
+    return { incoming: incomingOut, suggestions, petShape, waves, far, today };
   }
 
   /**

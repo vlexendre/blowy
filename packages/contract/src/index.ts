@@ -322,6 +322,12 @@ export const LinkZ = z.object({
   sharedHabits: SharedHabitsZ.optional(),
   /** Plans (ADR 0001) : lien né d'un plan (« Rencontrés au plan de jeudi ») ; absent sinon et des anciennes API. */
   originPlan: LinkOriginPlanZ.optional(),
+  /**
+   * « Vous deux » (W-C6), seulement dans `GET /v1/links/:id` : compatibilité de vos visions (jamais montrée sans
+   * `explanation`) ; absents si l'une des deux visions est trop peu connue, et d'une API plus ancienne.
+   */
+  compatibility: z.number().int().optional(),
+  explanation: MatchExplanationZ.optional(),
 });
 export type Link = z.infer<typeof LinkZ>;
 
@@ -416,6 +422,8 @@ export const SuggestionZ = z.object({
   waved: z.boolean(),
   /** Habitudes tenues tous les deux (« Vous tenez tous les deux : Sport »), avec les deux séries et rigueurs. */
   sharedHabits: SharedHabitsZ.optional(),
+  /** Son âge (jamais sa date de naissance) : « Léa, 29 ans » (W-Presente). Absent d'une API plus ancienne. */
+  age: z.number().int().min(0).optional(),
 });
 export type Suggestion = z.infer<typeof SuggestionZ>;
 
@@ -464,6 +472,8 @@ export const IncomingZ = z.object({
   intro: z.string(),
   at: Iso,
   sharedHabits: SharedHabitsZ.optional(),
+  /** Son âge (jamais sa date de naissance). Absent d'une API plus ancienne. */
+  age: z.number().int().min(0).optional(),
 });
 export type Incoming = z.infer<typeof IncomingZ>;
 
@@ -587,6 +597,10 @@ export const BlockedZ = z.object({
   displayName: z.string(),
   /** `plan` : bloqué depuis une tablée, sans que son identité ait été révélée. Absent : une personne connue. */
   kind: z.enum(['person', 'plan']).optional(),
+  /** Moment du blocage (« Bloqué le 2 décembre », W-D4) ; une personne connue seulement. Absent d'une API plus ancienne. */
+  blockedAt: Iso.optional(),
+  /** L'espèce de son minimoa (médaillon de W-D4) ; une personne connue seulement. */
+  species: SpeciesZ.optional(),
 });
 export type Blocked = z.infer<typeof BlockedZ>;
 export const REPORT_REASONS = [
