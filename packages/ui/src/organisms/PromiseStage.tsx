@@ -42,7 +42,7 @@ export function PromiseStage({ species, kicker, title, text, cheerKey = 0, seed,
   return (
     <View style={styles.wrap}>
       <Appear delay={40}>
-        <Text variant="label" size={11} color={color.accent} center style={styles.kicker}>
+        <Text variant="label" size={13} color={color.accent} center style={styles.kicker}>
           {kicker}
         </Text>
         <Title text={title} size={46} center style={styles.title} />

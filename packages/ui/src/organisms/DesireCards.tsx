@@ -60,7 +60,7 @@ export function FarAwayCard({ kicker, title, text, ctaLabel, onPress, species, c
               </View>
             ) : null}
           </View>
-          <Text variant="bodyHeavy" size={12} color={alpha(color.white, 0.8)} style={styles.kicker}>
+          <Text variant="bodyHeavy" size={13} color={alpha(color.white, 0.8)} style={styles.kicker}>
             {kicker.toUpperCase()}
           </Text>
         </View>
@@ -104,7 +104,7 @@ export function CollectionBanner({ kicker, title, text, items, action }: Collect
     <View style={styles.collection} accessible accessibilityLabel={`${kicker}. ${title}. ${text}`}>
       <View style={[layout.row, styles.collectionHead]}>
         <View style={layout.grow}>
-          <Text variant="bodyHeavy" size={12} color={color.accent}>
+          <Text variant="bodyHeavy" size={13} color={color.accent}>
             {kicker.toUpperCase()}
           </Text>
           <Text variant="bodyHeavy" size={16}>

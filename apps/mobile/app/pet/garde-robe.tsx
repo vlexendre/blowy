@@ -4,6 +4,7 @@ import { itemLabel, slotLabel, statGoalLabel } from '@/locales/content';
 import { ITEM_SLOTS, type ItemSlot, type StatKey, itemById } from '@blowy/domain';
 import {
   Banner,
+  Button,
   Chip,
   CollectionBanner,
   ItemDetail,
@@ -28,7 +29,7 @@ import { usePet, useSetOutfit, useUnlocks, useWardrobe, withItem } from '@/featu
 import { openPlus } from '@/features/plus';
 import { goBack } from '@/features/session';
 import { wardrobe as t } from '@/locales/pet';
-import { formatDate } from '@/locales/runtime';
+import { formatDate, upperFirst } from '@/locales/runtime';
 
 /** Objets liés à des fonctions retirées de l'app (défis, habitudes) : visibles seulement s'ils sont déjà possédés. */
 const RETIRED_STATS: readonly StatKey[] = ['challenges', 'habitsKept'];
@@ -40,13 +41,13 @@ const isRetired = (i: WardrobeItem) => {
 /** Où l'on avance vers chaque étape. */
 const SHORTCUT: Partial<Record<StatKey, Href | null>> = {
   careDays: '/(tabs)/pet',
-  links: '/(tabs)/quartier',
+  links: '/(tabs)/rencontres',
   bestLevel: '/(tabs)/chats',
   bestStreak: '/(tabs)/chats',
   words: '/(tabs)/moi',
   ritualStreak: '/pet/serie',
   referrals: '/(tabs)/moi',
-  founded: '/(tabs)/quartier',
+  founded: '/(tabs)/rencontres',
 };
 
 export default function WardrobeScreen() {
@@ -180,6 +181,8 @@ export default function WardrobeScreen() {
   };
 
   const name = open ? (itemLabel[open.id] ?? open.id) : '';
+  // W-GardeRobe : le nom de l'objet en tête de sa case, avec sa majuscule.
+  const tileNames = Object.fromEntries(items.map((i) => [i.id, upperFirst(itemLabel[i.id] ?? i.id)]));
   const goal = open?.goal;
 
   return (
@@ -190,6 +193,7 @@ export default function WardrobeScreen() {
         onBack={back}
         backLabel={t.back}
         right={<Chip label={t.count(owned, total)} accessibilityLabel={t.countA11y(owned, total)} />}
+        footer={tryItem ? undefined : <Button label={t.keep} onPress={back} />}
       >
         <OutfitPreview
           species={p.species}
@@ -203,6 +207,7 @@ export default function WardrobeScreen() {
           hiddenItems={incoming}
           seed={p.id}
           previewRef={preview}
+          hero
         />
         {tryItem ? (
           <TryOnBar
@@ -214,16 +219,17 @@ export default function WardrobeScreen() {
             onRemove={() => setTryOn(null)}
           />
         ) : null}
-        <SlotTabs labels={slotLabel} active={slot} onChange={setSlot} badges={badges} />
+        <SlotTabs variant="pills" labels={slotLabel} active={slot} onChange={setSlot} badges={badges} />
         {setOutfit.isError ? <Banner tone="error" text={errorText(setOutfit.error, t.outfitError)} onClose={() => setOutfit.reset()} /> : null}
         <WardrobeGrid
           items={items}
           slot={slot}
           worn={w.outfit[slot] ?? null}
-          itemLabels={itemLabel}
+          itemLabels={tileNames}
           goalLabels={t.goalShort}
           premiumLabel={t.premium}
           wornLabel={t.worn}
+          ownedLabel={t.owned}
           newIds={newIds}
           newLabel={t.new}
           hints={t.hints}

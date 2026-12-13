@@ -3,12 +3,12 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { InkProvider } from '../lib/ink';
 import { InsetRadius } from '../lib/inset';
-import { color, density, inner, radius, shadow, size, space, theme, veil, themed } from '../theme';
+import { color, density, inner, radius, shadow, size, space, veil, themed } from '../theme';
 import { Pressable } from './Pressable';
 
 export interface CardProps {
   children?: ReactNode;
-  /** `panel` : carte blanche à ombre douce (défaut, §9.13) ; `raised` : surface secondaire ; `outline` : transparente bordée. */
+  /** `panel` : carte prune bordée d'un filet (défaut) ; `raised` : surface secondaire ; `outline` : transparente bordée. */
   tone?: 'panel' | 'raised' | 'outline';
   /** Bordure d'accent (élément sélectionné ou mis en avant). */
   highlight?: string;
@@ -18,7 +18,7 @@ export interface CardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Carte (rayon 22, un seul niveau de surface au-dessus du fond). Devient touchable si `onPress` est fourni. */
+/** Carte (rayon 32, marge 12, filet fin, un seul niveau de surface au-dessus du fond). Devient touchable si `onPress` est fourni. */
 export function Card({ children, tone = 'panel', highlight, padding = 'md', onPress, accessibilityLabel, style }: CardProps) {
   const s = [
     styles.base,
@@ -49,8 +49,8 @@ export function Card({ children, tone = 'panel', highlight, padding = 'md', onPr
 }
 
 const styles = themed(() => ({
-  // Bordure fine seulement en sombre (où l'ombre ne se voit pas) ; en clair, l'ombre douce détache la carte.
-  base: { borderRadius: radius.card, borderWidth: theme.scheme === 'dark' ? size.border : 0, borderColor: veil.line },
+  // Filet fin : sur la nuit, l'ombre ne se voit pas.
+  base: { borderRadius: radius.card, borderWidth: size.border, borderColor: veil.line },
   panel: { backgroundColor: color.panel, ...shadow.card },
   raised: { backgroundColor: color.card, borderWidth: 0 },
   outline: { borderWidth: size.border },

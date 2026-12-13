@@ -58,12 +58,12 @@ export function QuizResult({ kicker, title, text, species, petLabel }: QuizResul
       <LinearGradient colors={gradient.accent} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={styles.pet}>
         <Animated.View style={[styles.feet, jump]}>
-          <PetImage species={species} mood="joie" size={230} rotate={-5} animation="breathe" outline accessibilityLabel={petLabel} />
+          <PetImage species={species} mood="joie" size={230} rotate={-5} animation="breathe" accessibilityLabel={petLabel} />
         </Animated.View>
         <Burst kind="stars" trigger={stars} count={7} spread={120} size={26} style={styles.burst} />
       </View>
       <InkProvider value={color.scene}>
-        <Text variant="label" size={11} style={styles.kicker}>
+        <Text variant="label" size={13} style={styles.kicker}>
           {kicker}
         </Text>
         <Title text={title} size={50} style={styles.title} reveal={shown} />

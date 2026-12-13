@@ -20,16 +20,17 @@ export function UnlockCelebration() {
 
   const name = itemLabel[id] ?? id;
   const outfit = { ...pet.outfit, [item.slot]: id };
-  const text = item.unlock.kind === 'stat' ? (t.reason[item.unlock.stat]?.(item.unlock.n) ?? t.fallback) : t.fallback;
+  // W-B4 : ce qui l'a fait gagner en surtitre (« 7 jours d’affilée »), « C’est dans sa garde-robe. » dessous.
+  const text = item.unlock.kind === 'stat' ? (t.reason[item.unlock.stat]?.(item.unlock.n) ?? t.kicker) : t.kicker;
   return (
     <UnlockSheet
       visible
       itemId={id}
       itemName={name}
       pet={{ species: pet.species, outfit, name: pet.name }}
-      kicker={t.kicker}
+      kicker={text}
       title={t.title(name, pet.name)}
-      text={text}
+      text={t.fallback}
       wearLabel={t.wear}
       wearing={setOutfit.isPending}
       onWear={() => setOutfit.mutate(outfit, { onSettled: next })}

@@ -45,7 +45,7 @@ export function NudgeBanner({ kicker, title, text, gradient = 'orange', icon, sp
       <Panel gradient={gradient} radius={radius.card} padding="none" overflow style={styles.panel}>
         {icon ? <Flick name={icon} /> : null}
         <Animated.View style={[styles.body, open.body]}>
-          <Text variant="label" size={11} style={styles.kicker}>
+          <Text variant="label" size={13} style={styles.kicker}>
             {kicker}
           </Text>
           <Title text={title} size={26} style={styles.title} />
@@ -54,7 +54,7 @@ export function NudgeBanner({ kicker, title, text, gradient = 'orange', icon, sp
           </Text>
         </Animated.View>
         <Animated.View style={[styles.pet, open.pet]}>
-          <PetImage species={species} mood={mood} size={104} outline rotate={8} animation={animation} />
+          <PetImage species={species} mood={mood} size={104} rotate={8} animation={animation} />
         </Animated.View>
       </Panel>
       </Animated.View>

@@ -10,57 +10,57 @@ import { messages } from './runtime';
 export const tabs = messages({
   fr: {
     pet: 'Minimoa',
-    quartier: 'Quartier',
+    rencontres: 'Rencontres',
     chats: 'Chats',
     moi: 'Moi',
     a11y: 'Navigation principale',
     badgeA11y: {
       chats: (tab: string, n: number): string => `${tab}, ${n} ${n > 1 ? 'non lus' : 'non lu'}`,
-      quartier: (tab: string, n: number): string => `${tab}, ${n} ${n > 1 ? 'bonjours reçus' : 'bonjour reçu'}`,
+      rencontres: (tab: string, n: number): string => `${tab}, ${n} ${n > 1 ? 'bonjours reçus' : 'bonjour reçu'}`,
     },
   },
   en: {
     pet: 'Minimoa',
-    quartier: 'Nearby',
+    rencontres: 'People',
     chats: 'Chats',
     moi: 'Me',
     a11y: 'Main navigation',
     badgeA11y: {
       chats: (tab: string, n: number): string => `${tab}, ${n} unread`,
-      quartier: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hello received' : 'hellos received'}`,
+      rencontres: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hello received' : 'hellos received'}`,
     },
   },
   es: {
     pet: 'Minimoa',
-    quartier: 'Barrio',
+    rencontres: 'Encuentros',
     chats: 'Chats',
     moi: 'Yo',
     a11y: 'Navegación principal',
     badgeA11y: {
       chats: (tab: string, n: number): string => `${tab}, ${n} sin leer`,
-      quartier: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hola recibido' : 'holas recibidos'}`,
+      rencontres: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hola recibido' : 'holas recibidos'}`,
     },
   },
   pt: {
     pet: 'Minimoa',
-    quartier: 'Bairro',
+    rencontres: 'Encontros',
     chats: 'Chats',
     moi: 'Eu',
     a11y: 'Navegação principal',
     badgeA11y: {
       chats: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'não lida' : 'não lidas'}`,
-      quartier: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'olá recebido' : 'olás recebidos'}`,
+      rencontres: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'olá recebido' : 'olás recebidos'}`,
     },
   },
   nl: {
     pet: 'Minimoa',
-    quartier: 'Buurt',
+    rencontres: 'Ontmoeten',
     chats: 'Chats',
     moi: 'Ik',
     a11y: 'Hoofdnavigatie',
     badgeA11y: {
       chats: (tab: string, n: number): string => `${tab}, ${n} ongelezen`,
-      quartier: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hallo ontvangen' : 'hallo’s ontvangen'}`,
+      rencontres: (tab: string, n: number): string => `${tab}, ${n} ${n === 1 ? 'hallo ontvangen' : 'hallo’s ontvangen'}`,
     },
   },
 });
@@ -775,6 +775,14 @@ export const chat = messages({
 /** Les étapes du lien et ses photos d’avant (bas de l’onglet « Le lien »). */
 export const memories = messages({
   fr: {
+    /** Haut de « Le lien » (W-C6) : titre, rencontre, trois chiffres. */
+    heroTitle: (name: string): string => `TOI ET ${name.toUpperCase()}`,
+    presented: (pet: string, date: string): string => `Présentés par ${pet} le ${date}`,
+    presentedNoDate: (pet: string): string => `Présentés par ${pet}`,
+    statStreak: (n: number): string => (n > 1 ? 'jours d’affilée' : 'jour d’affilée'),
+    statLevel: (n: number): string => `Niv. ${n}`,
+    statLevelLabel: 'du lien',
+    statMessages: (n: number): string => (n > 1 ? 'messages' : 'message'),
     recapTitle: [{ text: 'VOUS DEUX,\n' }, { text: 'EN BREF', dim: true }] as TitleSegment[],
     recapStreak: (n: number): string => `${n} ${n > 1 ? 'jours' : 'jour'} sans en rater un.`,
     recapMessages: (n: number): string => `${n} ${n > 1 ? 'messages' : 'message'} à deux.`,
@@ -797,6 +805,14 @@ export const memories = messages({
     retry: 'Réessayer',
   },
   en: {
+    /** Haut de « Le lien » (W-C6) : titre, rencontre, trois chiffres. */
+    heroTitle: (name: string): string => `YOU AND ${name.toUpperCase()}`,
+    presented: (pet: string, date: string): string => `Introduced by ${pet} on ${date}`,
+    presentedNoDate: (pet: string): string => `Introduced by ${pet}`,
+    statStreak: (n: number): string => (n === 1 ? 'day in a row' : 'days in a row'),
+    statLevel: (n: number): string => `Lv. ${n}`,
+    statLevelLabel: 'of your link',
+    statMessages: (n: number): string => (n === 1 ? 'message' : 'messages'),
     recapTitle: [{ text: 'YOU TWO,\n' }, { text: 'IN SHORT', dim: true }] as TitleSegment[],
     recapStreak: (n: number): string => `${n} ${n > 1 ? 'days' : 'day'} without missing one.`,
     recapMessages: (n: number): string => `${n} ${n > 1 ? 'messages' : 'message'} together.`,
@@ -819,6 +835,14 @@ export const memories = messages({
     retry: 'Try again',
   },
   es: {
+    /** Haut de « Le lien » (W-C6) : titre, rencontre, trois chiffres. */
+    heroTitle: (name: string): string => `TÚ Y ${name.toUpperCase()}`,
+    presented: (pet: string, date: string): string => `Os presentó ${pet} el ${date}`,
+    presentedNoDate: (pet: string): string => `Os presentó ${pet}`,
+    statStreak: (n: number): string => (n === 1 ? 'día seguido' : 'días seguidos'),
+    statLevel: (n: number): string => `Niv. ${n}`,
+    statLevelLabel: 'del vínculo',
+    statMessages: (n: number): string => (n === 1 ? 'mensaje' : 'mensajes'),
     recapTitle: [{ text: 'VOSOTROS,\n' }, { text: 'EN RESUMEN', dim: true }] as TitleSegment[],
     recapStreak: (n: number): string => `${n} ${n > 1 ? 'días' : 'día'} sin fallar ninguno.`,
     recapMessages: (n: number): string => `${n} ${n > 1 ? 'mensajes' : 'mensaje'} entre los dos.`,
@@ -841,6 +865,14 @@ export const memories = messages({
     retry: 'Reintentar',
   },
   pt: {
+    /** Haut de « Le lien » (W-C6) : titre, rencontre, trois chiffres. */
+    heroTitle: (name: string): string => `VOCÊ E ${name.toUpperCase()}`,
+    presented: (pet: string, date: string): string => `Apresentados por ${pet} em ${date}`,
+    presentedNoDate: (pet: string): string => `Apresentados por ${pet}`,
+    statStreak: (n: number): string => (n === 1 ? 'dia seguido' : 'dias seguidos'),
+    statLevel: (n: number): string => `Nív. ${n}`,
+    statLevelLabel: 'do vínculo',
+    statMessages: (n: number): string => (n === 1 ? 'mensagem' : 'mensagens'),
     recapTitle: [{ text: 'VOCÊS DOIS,\n' }, { text: 'EM RESUMO', dim: true }] as TitleSegment[],
     recapStreak: (n: number): string => `${n} ${n > 1 ? 'dias' : 'dia'} sem falhar nenhum.`,
     recapMessages: (n: number): string => `${n} ${n > 1 ? 'mensagens' : 'mensagem'} a dois.`,
@@ -864,6 +896,14 @@ export const memories = messages({
     retry: 'Tentar de novo',
   },
   nl: {
+    /** Haut de « Le lien » (W-C6) : titre, rencontre, trois chiffres. */
+    heroTitle: (name: string): string => `JIJ EN ${name.toUpperCase()}`,
+    presented: (pet: string, date: string): string => `Voorgesteld door ${pet} op ${date}`,
+    presentedNoDate: (pet: string): string => `Voorgesteld door ${pet}`,
+    statStreak: (n: number): string => (n === 1 ? 'dag op rij' : 'dagen op rij'),
+    statLevel: (n: number): string => `Niv. ${n}`,
+    statLevelLabel: 'van jullie band',
+    statMessages: (n: number): string => (n === 1 ? 'bericht' : 'berichten'),
     recapTitle: [{ text: 'JULLIE TWEE,\n' }, { text: 'IN HET KORT', dim: true }] as TitleSegment[],
     recapStreak: (n: number): string => `${n} ${n > 1 ? 'dagen' : 'dag'} zonder er één te missen.`,
     recapMessages: (n: number): string => `${n} ${n > 1 ? 'berichten' : 'bericht'} samen.`,

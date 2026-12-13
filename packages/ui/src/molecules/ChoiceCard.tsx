@@ -94,7 +94,7 @@ export function ChoiceCard({ title, caption, subtitle, compact, plain, outlined:
                 {title}
               </Text>
               {caption ? (
-                <Text variant="label" size={11} style={styles.caption}>
+                <Text variant="label" size={13} style={styles.caption}>
                   {caption}
                 </Text>
               ) : null}

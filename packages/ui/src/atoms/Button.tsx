@@ -2,9 +2,8 @@ import { isValidElement, type ReactNode } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { InkProvider } from '../lib/ink';
-import { useInsetRadius } from '../lib/inset';
 import { layout } from '../lib/styles';
-import { color, opacity, radius, size as sizes, space, veil, live } from '../theme';
+import { color, opacity, radius, size as sizes, space, veil, live, theme } from '../theme';
 import { Glyph, type GlyphName } from './Glyph';
 import { Loader } from './Loader';
 import { Pressable } from './Pressable';
@@ -41,7 +40,7 @@ export interface ButtonProps {
 }
 
 /**
- * `accent` : bouton principal, encre pleine (blanc en sombre), un seul par écran. `white` (ancien bouton clair des
+ * `accent` : bouton principal, jaune à l'encre sombre, un seul par écran. `white` (ancien bouton clair des
  * panneaux devenus cartes) : le même. `scene` : blanc à l'encre des scènes, posé sur la scène colorée d'un minimoa
  * (identique dans les deux modes). `dark`, `ghost`, `glass` : secondaires sur la surface. `danger` : rouge, texte
  * blanc. `link` : texte seul.
@@ -50,8 +49,8 @@ const VARIANTS: Record<ButtonVariant, { bg: string; ink: string; border?: string
   accent: { bg: color.accent, ink: color.dark },
   white: { bg: color.accent, ink: color.dark },
   scene: { bg: color.pure, ink: color.scene },
-  /** Encre des scènes, texte blanc : posé sur la scène d'un minimoa (« Garde-robe », « Le réveiller »), le même dans les deux modes. */
-  onScene: { bg: color.scene, ink: color.pure },
+  /** Posé près du minimoa, sur la nuit (« Garde-robe », « Le réveiller ») : pilule prune cerclée, texte blanc. */
+  onScene: { bg: color.panel, ink: color.pure, border: theme.verre.filet },
   /** Bouton principal pas encore actif (rien de choisi) : surface, texte secondaire, filet. */
   off: { bg: color.card, ink: color.mute, border: veil.line },
   dark: { bg: color.card, ink: color.white },
@@ -66,11 +65,9 @@ const VARIANTS: Record<ButtonVariant, { bg: string; ink: string; border?: string
 
 const isGlyph = (v: unknown): v is GlyphName => typeof v === 'string';
 
-/** Bouton des maquettes (§9.15 : rayon 14 hors carte ; dans une carte, passer `style={{ borderRadius: inner(…) }}`). */
+/** Bouton des maquettes : une pilule complète, dans une carte comme ailleurs (« la nuit qui brille »). */
 export function Button({ label, onPress, variant = 'accent', size = 'lg', icon, iconRight, trailing, labelSize, hint, subLabel, loading, disabled, block, accessibilityLabel, accessibilityHint, style }: ButtonProps) {
   const v = VARIANTS[variant];
-  // Dans une carte : rayon de la carte moins sa marge (arrondis concentriques).
-  const nested = useInsetRadius();
   const small = size === 'sm' || size === 'chip';
   const h = sizes.button[size === 'chip' ? 'sm' : size];
   const full = block ?? !small;
@@ -87,7 +84,6 @@ export function Button({ label, onPress, variant = 'accent', size = 'lg', icon, 
       hitSlop={h < sizes.touch ? (sizes.touch - h) / 2 : undefined}
       style={[
         styles.base,
-        nested !== null ? { borderRadius: nested } : null,
         subLabel ? { minHeight: h + 10, paddingVertical: 6 } : { height: h },
         { backgroundColor: v.bg, paddingHorizontal: size === 'chip' ? space.md + 2 : size === 'sm' ? space.lg : space.xl - 2 },
         v.border ? { borderWidth: sizes.border, borderColor: v.border } : null,

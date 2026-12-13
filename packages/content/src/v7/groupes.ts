@@ -43,7 +43,7 @@ const fr = {
     'Aucun humain ne lit vos messages, et aucune IA non plus : dans un groupe, les minimoas ne parlent que des événements.',
   /** Dit au moment de choisir ses habitudes (inscription, écran Habitudes). */
   habitsVisibility:
-    'Le nom de tes habitudes, leur série et ta régularité sont montrés aux personnes que ton minimoa te présente et à tes liens. Jamais les photos de preuve, jamais l’heure.',
+    'Le nom de tes habitudes, leur série et ta régularité sont montrés aux personnes que ton minimoa te présente et à tes liens. Jamais tes photos, jamais l’heure.',
   /** Suggestion « la tenir ensemble » (écran Habitudes, tuile de l'accueil). */
   together: (count: number, habit: string) =>
     `${count} personnes près de toi tiennent la même habitude : ${habit}. La tenir ensemble ?`,
@@ -57,7 +57,7 @@ const fr = {
     joker: (v) => `${v.name} pose un joker.`,
     milestone: (v) => `${v.count} jours d’affilée, tous ensemble.`,
     life_lost: () => 'Un jour de pause. On repart ensemble.',
-    life_gained: () => 'Une belle semaine : une vie de plus.',
+    life_gained: () => 'Une belle semaine : le groupe reprend des forces.',
     asleep: () => 'Le groupe s’endort. N’importe qui peut le réveiller.',
     woke: (v) => `${v.name} réveille le groupe. Cinq vies, on repart.`,
     closed: () => 'Ce groupe a été fermé par la modération.',
@@ -102,7 +102,7 @@ export const groupesText = defineMessages<GroupesText>({
       'In this group, everyone sees how the others did today: kept, joker or resting. Never photos, never times.',
     privacy: 'No human reads your messages, and no AI either: in a group, minimoas only speak about events.',
     habitsVisibility:
-      'The names of your habits, their streaks and your consistency are shown to the people your minimoa introduces you to and to your links. Never proof photos, never times.',
+      'The names of your habits, their streaks and your consistency are shown to the people your minimoa introduces you to and to your links. Never your photos, never times.',
     together: (count: number, habit: string) =>
       `${count} people near you also keep this habit: ${habit}. Keep it together?`,
     togetherWaiting: 'Noted. The group starts as soon as two others say yes.',
@@ -115,7 +115,7 @@ export const groupesText = defineMessages<GroupesText>({
       joker: (v) => `${v.name} used a joker.`,
       milestone: (v) => `${v.count} days in a row, all together.`,
       life_lost: () => 'A day off. We pick it up together.',
-      life_gained: () => 'A lovely week: one more life.',
+      life_gained: () => 'A lovely week: the group gets its strength back.',
       asleep: () => 'The group fell asleep. Anyone can wake it up.',
       woke: (v) => `${v.name} woke the group up. Five lives, off again.`,
       closed: () => 'This group was closed by moderation.',
@@ -156,7 +156,7 @@ export const groupesText = defineMessages<GroupesText>({
     privacy:
       'Ningún humano lee vuestros mensajes, y ninguna IA tampoco: en un grupo, los minimoas solo hablan de los acontecimientos.',
     habitsVisibility:
-      'El nombre de tus hábitos, su racha y tu constancia se muestran a las personas que tu minimoa te presenta y a tus vínculos. Nunca las fotos de prueba, nunca la hora.',
+      'El nombre de tus hábitos, su racha y tu constancia se muestran a las personas que tu minimoa te presenta y a tus vínculos. Nunca tus fotos, nunca la hora.',
     together: (count: number, habit: string) =>
       `${count} personas cerca de ti también tienen este hábito: ${habit}. ¿Lo mantenéis juntos?`,
     togetherWaiting: 'Apuntado. El grupo empieza en cuanto otras dos personas digan que sí.',
@@ -169,7 +169,7 @@ export const groupesText = defineMessages<GroupesText>({
       joker: (v) => `${v.name} usa un comodín.`,
       milestone: (v) => `${v.count} días seguidos, todos juntos.`,
       life_lost: () => 'Un día de pausa. Seguimos juntos.',
-      life_gained: () => 'Una semana genial: una vida más.',
+      life_gained: () => 'Una semana genial: el grupo recupera fuerzas.',
       asleep: () => 'El grupo se ha dormido. Cualquiera puede despertarlo.',
       woke: (v) => `${v.name} despierta al grupo. Cinco vidas, otra vez en marcha.`,
       closed: () => 'La moderación ha cerrado este grupo.',
@@ -210,7 +210,7 @@ export const groupesText = defineMessages<GroupesText>({
     privacy:
       'Nenhum humano lê as mensagens de vocês, e nenhuma IA também: em um grupo, os minimoas só falam dos acontecimentos.',
     habitsVisibility:
-      'O nome dos seus hábitos, a sequência deles e a sua constância aparecem para as pessoas que o seu minimoa te apresenta e para os seus vínculos. Nunca as fotos de prova, nunca o horário.',
+      'O nome dos seus hábitos, a sequência deles e a sua constância aparecem para as pessoas que o seu minimoa te apresenta e para os seus vínculos. Nunca as suas fotos, nunca o horário.',
     together: (count: number, habit: string) =>
       `${count} pessoas perto de você também têm este hábito: ${habit}. Manter juntos?`,
     togetherWaiting: 'Anotado. O grupo começa assim que outras duas pessoas disserem sim.',
@@ -223,7 +223,7 @@ export const groupesText = defineMessages<GroupesText>({
       joker: (v) => `${v.name} usou um coringa.`,
       milestone: (v) => `${v.count} dias seguidos, todos juntos.`,
       life_lost: () => 'Um dia de pausa. Seguimos juntos.',
-      life_gained: () => 'Uma semana ótima: uma vida a mais.',
+      life_gained: () => 'Uma semana ótima: o grupo recupera forças.',
       asleep: () => 'O grupo adormeceu. Qualquer pessoa pode acordá-lo.',
       woke: (v) => `${v.name} acordou o grupo. Cinco vidas, recomeçando.`,
       closed: () => 'Este grupo foi fechado pela moderação.',
@@ -264,7 +264,7 @@ export const groupesText = defineMessages<GroupesText>({
     privacy:
       'Geen mens leest jullie berichten, en ook geen AI: in een groep praten de minimoas alleen over gebeurtenissen.',
     habitsVisibility:
-      'De naam van je gewoontes, hun reeks en hoe trouw je ze volhoudt, zijn zichtbaar voor de mensen die je minimoa je voorstelt en voor je banden. Nooit bewijsfoto’s, nooit tijden.',
+      'De naam van je gewoontes, hun reeks en hoe trouw je ze volhoudt, zijn zichtbaar voor de mensen die je minimoa je voorstelt en voor je banden. Nooit je foto’s, nooit tijden.',
     together: (count: number, habit: string) =>
       `${count} mensen bij jou in de buurt hebben deze gewoonte ook: ${habit}. Samen volhouden?`,
     togetherWaiting: 'Genoteerd. De groep start zodra twee anderen ja zeggen.',
@@ -277,7 +277,7 @@ export const groupesText = defineMessages<GroupesText>({
       joker: (v) => `${v.name} zet een joker in.`,
       milestone: (v) => `${v.count} dagen op rij, allemaal samen.`,
       life_lost: () => 'Een dagje pauze. We gaan samen verder.',
-      life_gained: () => 'Een mooie week: een leven erbij.',
+      life_gained: () => 'Een mooie week: de groep komt weer op krachten.',
       asleep: () => 'De groep is in slaap gevallen. Iedereen kan hem wakker maken.',
       woke: (v) => `${v.name} maakt de groep wakker. Vijf levens, we gaan weer.`,
       closed: () => 'Deze groep is gesloten door de moderatie.',

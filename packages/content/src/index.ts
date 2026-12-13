@@ -20,5 +20,6 @@ export * from './v7/quiz';
 export * from './v7/seed';
 export * from './v7/chemin';
 export * from './v7/plans';
+export * from './v7/lean';
 export * from './ai-provider';
 export { contentDictionaries } from './registry';

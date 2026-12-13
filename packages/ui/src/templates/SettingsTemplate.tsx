@@ -60,7 +60,7 @@ export function SettingsTemplate({ title, onBack, backLabel, children, footer, g
       ) : null}
       {children}
       {note ? (
-        <Text variant="small" size={12} muted center style={styles.note}>
+        <Text variant="small" size={13} muted center style={styles.note}>
           {note}
         </Text>
       ) : null}

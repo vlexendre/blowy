@@ -6,11 +6,11 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 /**
- * Fond de lancement : celui de `themes.light.fond` / `themes.dark.fond` de @blowy/tokens (recopiés : la configuration
- * Expo est lue hors du bundle, sans les paquets du dépôt). Un test vérifie qu'ils restent égaux.
+ * Fond de lancement : celui du thème de nuit (`themes.light.fond` = `themes.dark.fond` de @blowy/tokens, recopié : la
+ * configuration Expo est lue hors du bundle, sans les paquets du dépôt). Un test vérifie qu'ils restent égaux.
  */
-export const SPLASH_LIGHT = '#F6F1E9';
-export const SPLASH_DARK = '#0E0E12';
+export const SPLASH_LIGHT = '#0C010F';
+export const SPLASH_DARK = '#0C010F';
 /**
  * Identité de l'app selon l'environnement, relue à chaque appel (les tests changent l'environnement).
  * `BLOWY_APP_ENV=dev` (profil EAS `dev`) : app « Minimoa Dev », branchée sur l'API et le Supabase de dev, installable à
@@ -143,7 +143,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   orientation: 'portrait',
   scheme: SCHEMES,
   // L'app suit le réglage clair / sombre de l'iPhone (§9.13).
-  userInterfaceStyle: 'automatic',
+  // L'app est de nuit, seulement (« la nuit qui brille ») : alertes, claviers et feuilles système en sombre.
+  userInterfaceStyle: 'dark',
   backgroundColor: SPLASH_LIGHT,
   icon: DEV ? './assets/images/icon-dev.png' : './assets/images/icon.png',
   runtimeVersion: { policy: 'appVersion' },

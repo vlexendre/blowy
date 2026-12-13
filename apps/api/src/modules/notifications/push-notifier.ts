@@ -31,7 +31,8 @@ import {
 import type { NotificationKind, Notifier } from '../../integrations/push/notifier';
 import { PUSHER, type PushMessage, type Pusher } from '../../integrations/push/pusher';
 import type { Env } from '../../config/env';
-import { buildIsAda, isRetiredNotification } from '../../shared/ada-build';
+import { buildIsAda, isBackInLean, isRetiredNotification } from '../../shared/ada-build';
+import { buildIsLean } from '../../shared/lean-build';
 import { hasPlans } from '../../shared/plans-build';
 import type { Clock } from '../../shared/clock';
 import { CLOCK, ENV, PROFILES } from '../../shared/tokens';
@@ -251,7 +252,9 @@ export class PushNotifier implements Notifier {
   private async retiredFor(userId: string, kind: NotificationKind, vars: Readonly<Record<string, string>>): Promise<boolean> {
     if (!isRetiredNotification(kind, vars)) return false;
     const progress = await this.cheminProgress.find(userId);
-    return !!progress && buildIsAda(this.env.appVersions, progress.lastPlatform, progress.lastBuild);
+    if (!progress || !buildIsAda(this.env.appVersions, progress.lastPlatform, progress.lastBuild)) return false;
+    // Build « une idée » : habitudes et groupes ont de nouveau leur écran (shared/lean-build.ts).
+    return !(isBackInLean(kind, vars) && buildIsLean(this.env.appVersions, progress.lastPlatform, progress.lastBuild));
   }
 
   async notify(userId: string, kind: NotificationKind, vars: Record<string, string> = {}): Promise<void> {
@@ -351,9 +354,13 @@ export class PushNotifier implements Notifier {
       return null;
     };
     const settings = await this.settings.resolve(userId);
-    // Plans : seulement vers un appareil dont l'app sait les lire (build « Plans » noté à l'enregistrement).
+    // Plans : seulement vers un appareil dont l'app sait les lire (build « Plans » noté à l'enregistrement), et jamais
+    // vers une build « une idée », qui n'a plus d'écran de plans (shared/lean-build.ts).
     const devices = (await this.devices.forUser(userId)).filter(
-      (d) => d.kind === 'expo' && (!isPlanNotification(kind) || (d.appBuild != null && hasPlans(this.env.appVersions, { platform: d.platform, build: d.appBuild, version: null, source: 'headers' }))),
+      (d) =>
+        d.kind === 'expo' &&
+        (!isPlanNotification(kind) ||
+          (d.appBuild != null && hasPlans(this.env.appVersions, { platform: d.platform, build: d.appBuild, version: null, source: 'headers' }) && !buildIsLean(this.env.appVersions, d.platform, d.appBuild))),
     );
     // Compte suspendu : aucun push (Audience) ; un report en attente est abandonné.
     if (devices.length === 0 || !(await this.audience.canNotify(userId))) return drop();

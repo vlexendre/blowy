@@ -16,6 +16,8 @@ export interface SlotTabsProps {
   /** Point jaune (nouvel objet dans cet emplacement). */
   badges?: Partial<Record<ItemSlot, boolean>>;
   slots?: readonly ItemSlot[];
+  /** `pills` : pilules séparées (W-GardeRobe) ; défaut : onglets segmentés. */
+  variant?: 'segmented' | 'pills';
   style?: StyleProp<ViewStyle>;
 }
 
@@ -44,7 +46,41 @@ function SlotLabel({ label, indicator, index }: { label: string; indicator: Indi
  * Les 4 emplacements de la garde-robe en onglets pilule (`.slots` de V6-GardeRobe : actif blanc).
  * La pilule blanche glisse en ressort d'un emplacement à l'autre ; les libellés changent d'encre en fondu croisé.
  */
-export function SlotTabs({ labels, active, onChange, badges, slots = ITEM_SLOTS, style }: SlotTabsProps) {
+export function SlotTabs(props: SlotTabsProps) {
+  return props.variant === 'pills' ? <SlotPills {...props} /> : <SlotSegmented {...props} />;
+}
+
+/** W-GardeRobe : quatre pilules de 44 pt, écart 8 ; la choisie en blanc, encre sombre. */
+function SlotPills({ labels, active, onChange, badges, slots = ITEM_SLOTS, style }: SlotTabsProps) {
+  return (
+    <View accessibilityRole="tablist" style={[styles.pills, style]}>
+      {slots.map((slot) => {
+        const on = slot === active;
+        return (
+          <Pressable
+            key={slot}
+            accessibilityRole="tab"
+            accessibilityLabel={labels[slot]}
+            accessibilityState={{ selected: on }}
+            haptic="selection"
+            scaleTo={0.95}
+            onPress={() => {
+              if (!on) onChange(slot);
+            }}
+            style={[styles.pillTab, on && styles.pillOn]}
+          >
+            <Text variant="bodyHeavy" size={15} color={on ? color.dark : color.white} numberOfLines={1}>
+              {labels[slot]}
+            </Text>
+            {badges?.[slot] && !on ? <View style={styles.dot} /> : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function SlotSegmented({ labels, active, onChange, badges, slots = ITEM_SLOTS, style }: SlotTabsProps) {
   const [width, setWidth] = useState(0);
   const index = Math.max(0, slots.indexOf(active));
   const seg = slots.length ? (width - PAD * 2 - GAP * (slots.length - 1)) / slots.length : 0;
@@ -86,5 +122,8 @@ const styles = themed(() => ({
   label: { maxWidth: '100%' },
   tab: { flex: 1, height: 34, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderRadius: radius.pill },
   on: { backgroundColor: color.panel },
+  pills: { flexDirection: 'row', gap: 8 },
+  pillTab: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderRadius: radius.pill, backgroundColor: color.card },
+  pillOn: { backgroundColor: color.white },
   dot: { position: 'absolute', top: 6, right: 10, width: 7, height: 7, borderRadius: 4, backgroundColor: color.link },
 }));

@@ -1,5 +1,6 @@
 /** Textes des rencontres, du détail d'une rencontre et de la carte. */
 import type { TitleSegment } from '@blowy/ui';
+import { TODO } from '@blowy/content';
 import { messages } from './runtime';
 
 export const rencontres = messages({
@@ -424,6 +425,14 @@ export const rencontre = messages({
   fr: {
     back: 'Retour',
     presentedBy: (pet: string): string => `Présentée par ${pet}`,
+    /** W-C1 : « Nino te présente », « SUZIE ET LÉA », « 86 % même vie » (toujours avec son explication dessous). */
+    presents: (pet: string): string => `${pet} te présente`,
+    pair: (pet: string, name: string): string => `${pet} et ${name}`.toUpperCase(),
+    sameLife: (n: number): string => `${n} % même vie`,
+    /** W-C2 : après « Dire bonjour ». */
+    sentTitle: 'TON BONJOUR EST PARTI',
+    sentText: (name: string, pet: string): string => `Si ${name} accepte, le chat s’ouvre et son visage devient net. ${pet} te prévient.`,
+    backTo: (pet: string): string => `Retour à ${pet}`,
     shareTitle: 'Ce que vous partagez',
     differTitle: 'Là où vous différez',
     sayHi: 'Dire bonjour',
@@ -455,6 +464,12 @@ export const rencontre = messages({
   en: {
     back: 'Back',
     presentedBy: (pet: string): string => `Introduced by ${pet}`,
+    presents: (pet: string): string => `${pet} introduces`,
+    pair: (pet: string, name: string): string => `${pet} and ${name}`.toUpperCase(),
+    sameLife: (n: number): string => `${n}% same life`,
+    sentTitle: 'YOUR HELLO IS ON ITS WAY',
+    sentText: (name: string, pet: string): string => `If ${name} accepts, the chat opens and their face comes into focus. ${pet} will let you know.`,
+    backTo: (pet: string): string => `Back to ${pet}`,
     shareTitle: 'What you share',
     differTitle: 'Where you differ',
     sayHi: 'Say hello',
@@ -484,6 +499,12 @@ export const rencontre = messages({
   es: {
     back: 'Atrás',
     presentedBy: (pet: string): string => `Presentada por ${pet}`,
+    presents: (pet: string): string => `${pet} te presenta a`,
+    pair: (pet: string, name: string): string => `${pet} y ${name}`.toUpperCase(),
+    sameLife: (n: number): string => `${n} % misma vida`,
+    sentTitle: 'TU HOLA YA HA SALIDO',
+    sentText: (name: string, pet: string): string => `Si ${name} acepta, el chat se abre y su cara se ve nítida. ${pet} te avisa.`,
+    backTo: (pet: string): string => `Volver con ${pet}`,
     shareTitle: 'Lo que compartís',
     differTitle: 'En lo que diferís',
     sayHi: 'Decir hola',
@@ -513,6 +534,12 @@ export const rencontre = messages({
   pt: {
     back: 'Voltar',
     presentedBy: (pet: string): string => `Apresentada por ${pet}`,
+    presents: (pet: string): string => `${pet} te apresenta`,
+    pair: (pet: string, name: string): string => `${pet} e ${name}`.toUpperCase(),
+    sameLife: (n: number): string => `${n}% mesma vida`,
+    sentTitle: 'SEU OI FOI ENVIADO',
+    sentText: (name: string, pet: string): string => `Se ${name} aceitar, o chat abre e o rosto fica nítido. ${pet} te avisa.`,
+    backTo: (pet: string): string => `Voltar para ${pet}`,
     shareTitle: 'O que vocês compartilham',
     differTitle: 'Onde vocês diferem',
     sayHi: 'Dizer olá',
@@ -542,6 +569,12 @@ export const rencontre = messages({
   nl: {
     back: 'Terug',
     presentedBy: (pet: string): string => `Voorgesteld door ${pet}`,
+    presents: (pet: string): string => `${pet} stelt voor`,
+    pair: (pet: string, name: string): string => `${pet} en ${name}`.toUpperCase(),
+    sameLife: (n: number): string => `${n}% hetzelfde leven`,
+    sentTitle: 'JE HALLO IS ONDERWEG',
+    sentText: (name: string, pet: string): string => `Als ${name} accepteert, gaat de chat open en wordt het gezicht scherp. ${pet} laat het je weten.`,
+    backTo: (pet: string): string => `Terug naar ${pet}`,
     shareTitle: 'Wat jullie delen',
     differTitle: 'Waar jullie verschillen',
     sayHi: 'Hallo zeggen',

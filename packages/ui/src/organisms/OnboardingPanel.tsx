@@ -52,7 +52,7 @@ export function OnboardingPanel({ title, titleSize = 60, gradient = 'coral', pet
     <Panel gradient={gradient} radius={32} padding="none" style={[styles.panel, compact && styles.compact]}>
       <View pointerEvents="none" style={styles.pet}>
         <Animated.View style={[styles.feet, popUp]}>
-          <PetImage species={pet.species} mood={pose} size={compact ? 220 : 280} rotate={-7} animation="breathe" outline accessibilityLabel={pet.name} />
+          <PetImage species={pet.species} mood={pose} size={compact ? 220 : 280} rotate={-7} animation="breathe" accessibilityLabel={pet.name} />
         </Animated.View>
       </View>
       <Title text={title} size={titleSize} />

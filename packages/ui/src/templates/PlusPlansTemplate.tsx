@@ -2,12 +2,11 @@ import type { Species } from '@blowy/domain';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { ObjetName } from '../assets/objets';
+import type { VerreName } from '../assets/verre';
 import { Button } from '../atoms/Button';
+import { Halo } from '../atoms/Halo';
 import { IconButton } from '../atoms/IconButton';
-import { Objet } from '../atoms/Objet';
-import { Panel } from '../atoms/Panel';
-import { DressedPet } from '../atoms/DressedPet';
+import { Verre } from '../atoms/Verre';
 import { Pressable } from '../atoms/Pressable';
 import { RichText } from '../atoms/RichText';
 import { Text } from '../atoms/Text';
@@ -16,13 +15,13 @@ import { InkProvider } from '../lib/ink';
 import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
 import { type PlusOfferTile, PlusOfferPair } from '../organisms/PlusOfferPair';
-import { color, live, radius, SCENE_INK, space, speciesGradient, themed } from '../theme';
+import { color, live, radius, space, themed } from '../theme';
 import { SheetHandle, useSheet } from './SheetTemplate';
 
-/** Un avantage (V7-Plus) : objet réel, titre, au plus une ligne grise. */
+/** Un avantage (W-B8) : objet de verre, titre, au plus une ligne grise. */
 export interface PlusPlansPerk {
   key: string;
-  objet: ObjetName;
+  objet: VerreName;
   title: string;
   text?: string | null;
 }
@@ -70,10 +69,9 @@ const SHORT = 740;
 const STATUS_TINT = live(() => ({ info: color.link, success: color.ok, error: color.danger } as const));
 
 /**
- * Minimoa+ des builds « Plans » (V7-Plus) : une scène de la couleur du minimoa (marque, titre, croix, le minimoa
- * derrière son cordon de velours), trois avantages à objet réel, deux offres côte à côte. Barre fixe en bas : la ligne
- * de renouvellement (montant et période en gras), « S’abonner », « Rejoindre un plan reste gratuit. », puis
- * « Restaurer · Conditions · Confidentialité » (cibles de 44 pt). Le prix reste près du bouton en 375.
+ * Minimoa+ (W-B8) : le cadenas de verre dans son halo, « Vois plus loin », trois avantages à objet de verre dans une
+ * carte, les offres côte à côte (prix du magasin). Barre fixe en bas : la ligne de renouvellement (montant et période
+ * en gras, App Store 3.1.2), le bouton, puis « Restaurer · Conditions · Confidentialité » (cibles de 44 pt).
  */
 export function PlusPlansTemplate<K extends string>({
   onClose,
@@ -106,26 +104,19 @@ export function PlusPlansTemplate<K extends string>({
   const sheet = useSheet();
   const top = sheet ? 10 : insets.top + 8;
   const close = sheet ? sheet.close : onClose;
-  const sceneH = short ? 150 : 236;
+  const sceneH = short ? 170 : 230;
   const legal = [...(restoreLabel && onRestore ? [{ label: restoreLabel, onPress: onRestore, restore: true }] : []), ...links.map((l) => ({ ...l, restore: false }))];
 
   return (
     <View style={styles.root}>
       <ScrollView style={layout.fill} contentContainerStyle={[styles.content, { paddingTop: top }]} showsVerticalScrollIndicator={false}>
         <SheetHandle>
-          <Panel gradient={speciesGradient[species]} radius={radius.scene} padding="none" ink={SCENE_INK} overflow style={{ height: sceneH }}>
-            <View style={styles.sceneText}>
-              <Title text={title} size={short ? 30 : 36} color={SCENE_INK} />
-              <Text size={short ? 16 : 17} color={SCENE_INK} style={styles.headline}>
-                {headline}
-              </Text>
-            </View>
-            <Objet name="corde-velours" size={short ? 84 : 124} style={[styles.rope, short && styles.ropeShort]} />
-            <View style={styles.pet}>
-              <DressedPet species={species} outfit={outfit ?? null} pose="coucou" size={short ? 100 : 168} animated />
-            </View>
-            <Objet name="ticket-or" size={short ? 40 : 54} float style={[styles.ticket, short && styles.ticketShort]} />
-          </Panel>
+          {/* W-B8 : le cadenas de verre de Minimoa+ dans son halo jaune, puis le bénéfice en capitales. */}
+          <View style={[styles.hero, { height: sceneH }]} accessible accessibilityLabel={`${title}. ${headline}`}>
+            <Halo color={color.accent} cy={0.42} r={0.5} strength={0.32} />
+            <Verre name="cadenas" size={short ? 76 : 104} float />
+            <Title text={headline.toLocaleUpperCase()} size={short ? 46 : 56} center style={styles.headlineTitle} />
+          </View>
           <IconButton glyph="close" variant="dark" label={closeLabel} onPress={close} style={styles.close} />
         </SheetHandle>
 
@@ -133,7 +124,7 @@ export function PlusPlansTemplate<K extends string>({
           {perks.map((p, i) => (
             <Appear key={p.key} delay={120 + i * 40} distance={6}>
               <View style={styles.perk} accessible accessibilityLabel={p.text ? `${p.title}. ${p.text}` : p.title}>
-                <Objet name={p.objet} size={short ? 36 : 44} />
+                <Verre name={p.objet} size={short ? 36 : 44} />
                 <View style={layout.grow}>
                   <Text variant="bodyBold" size={short ? 16 : 17}>
                     {p.title}
@@ -229,16 +220,12 @@ export function PlusPlansTemplate<K extends string>({
 const styles = themed(() => ({
   root: { flex: 1, backgroundColor: color.night },
   content: { paddingHorizontal: 16, paddingBottom: space.md, gap: 14 },
-  sceneText: { paddingTop: 20, paddingLeft: 20, paddingRight: 72, gap: 4, zIndex: 1 },
-  headline: { fontWeight: '500' },
-  rope: { position: 'absolute', left: 14, bottom: -6 },
-  ropeShort: { left: 96, bottom: -4 },
-  pet: { position: 'absolute', right: 6, bottom: -8 },
-  ticket: { position: 'absolute', right: 2, bottom: 70 },
-  ticketShort: { bottom: 24, right: 0 },
-  // Croix : disque d'encre des scènes, à 16 pt du coin de la scène (cible 44 pt).
-  close: { position: 'absolute', top: 16, right: 16 },
-  perks: { gap: 10, paddingHorizontal: 4 },
+  hero: { alignItems: 'center', justifyContent: 'flex-end', gap: 14, paddingTop: 8 },
+  headlineTitle: { paddingHorizontal: 24 },
+  // Croix : à gauche, à 0 pt du coin (cible 44 pt), comme le retour des écrans poussés.
+  close: { position: 'absolute', top: 0, left: 0 },
+  // Les avantages dans une carte (marge intérieure 12, rayon 32).
+  perks: { gap: 10, padding: 12, paddingLeft: 14, borderRadius: radius.card, backgroundColor: color.panel, borderWidth: 1, borderColor: color.line },
   perksShort: { gap: 6 },
   perk: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 44 },
   member: { gap: space.md, padding: 14, borderRadius: radius.card, backgroundColor: color.panel },

@@ -3,6 +3,7 @@
  * d'avant-demande des notifications, montré une fois depuis l'accueil.
  */
 
+import { TODO } from '@blowy/content';
 import { messages, plural } from './runtime';
 
 export const accueil = messages({
@@ -26,7 +27,18 @@ export const accueil = messages({
     /** Bloc de la séance du jour (V7-Accueil). */
     seanceKicker: 'Séance du jour · 2 min',
     seanceTitle: 'Ta séance du jour',
-    seanceLine: 'Les mêmes questions pour tout le monde.',
+    seanceLine: 'Chaque réponse précise ta vision.',
+    /** W-Accueil : « 5 questions du jour », bouton « Répondre ». */
+    seanceQuestions: (n: number): string => `${n} questions du jour`,
+    answer: 'Répondre',
+    /** Jauge sous un soin (W-Soin) : « Faim : 82 % ». */
+    needA11y: (name: string, value: number): string => `${name} : ${value} %`,
+    /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
+    tiles: { feed: 'Nourrir', play: 'Jouer', nap: 'Coucher', cuddle: 'Câlin' },
+    dress: 'Habiller',
+    dressA11y: (name: string): string => `Habiller ${name}`,
+    /** Les trois jauges de W-Soin. */
+    gauges: { hunger: 'Faim', mood: 'Jeu', energy: 'Sommeil' },
     seanceDone: 'Séance faite',
     seanceError: 'La séance du jour ne s’affiche pas pour l’instant.',
     /** Retour dans l'app (rare) : il fait coucou. */
@@ -57,6 +69,9 @@ export const accueil = messages({
       cta: 'Continuer',
       refuseNote: 'Sinon, les nouvelles t’attendront dans l’app.',
       denied: 'D’accord. Tu pourras les activer plus tard dans Moi › Réglages › Notifications.',
+      /** W-A7 : le minimoa surpris dans son halo, le titre et la phrase. */
+      title: 'IL TE DIT QUAND IL A QUELQU’UN',
+      text: 'Une présentation, un bonjour accepté, un message. Trois alertes par jour au plus, hors messages.',
     },
   },
   en: {
@@ -73,7 +88,16 @@ export const accueil = messages({
     questionsLine: (n: number): string => `I have ${n} questions for you.`,
     seanceKicker: 'Today’s session · 2 min',
     seanceTitle: 'Today’s session',
-    seanceLine: 'The same questions for everyone.',
+    seanceLine: 'Every answer sharpens your vision.',
+    seanceQuestions: (n: number): string => `${n} ${plural(n, { one: 'question', other: 'questions' })} for today`,
+    answer: 'Answer',
+    needA11y: (name: string, value: number): string => `${name}: ${value}%`,
+    /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
+    tiles: { feed: 'Feed', play: 'Play', nap: 'Bedtime', cuddle: 'Cuddle' },
+    dress: 'Dress up',
+    dressA11y: (name: string): string => `Dress up ${name}`,
+    /** Les trois jauges de W-Soin. */
+    gauges: { hunger: 'Hunger', mood: 'Play', energy: 'Sleep' },
     seanceDone: 'Session done',
     seanceError: 'Today’s session can’t be shown right now.',
     hello: 'You’re back!',
@@ -98,6 +122,8 @@ export const accueil = messages({
       cta: 'Continue',
       refuseNote: 'If not, news will wait for you in the app.',
       denied: 'Okay. You can turn them on later in Me › Settings › Notifications.',
+      title: 'HE TELLS YOU WHEN HE HAS SOMEONE',
+      text: 'An introduction, an accepted hello, a message. Three alerts a day at most, not counting messages.',
     },
   },
   es: {
@@ -114,7 +140,16 @@ export const accueil = messages({
     questionsLine: (n: number): string => `Tengo ${n} preguntas para ti.`,
     seanceKicker: 'Sesión del día · 2 min',
     seanceTitle: 'Tu sesión del día',
-    seanceLine: 'Las mismas preguntas para todo el mundo.',
+    seanceLine: 'Cada respuesta afina tu visión.',
+    seanceQuestions: (n: number): string => `${n} ${plural(n, { one: 'pregunta', other: 'preguntas' })} del día`,
+    answer: 'Responder',
+    needA11y: (name: string, value: number): string => `${name}: ${value} %`,
+    /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
+    tiles: { feed: 'Comer', play: 'Jugar', nap: 'Dormir', cuddle: 'Mimos' },
+    dress: 'Vestir',
+    dressA11y: (name: string): string => `Vestir a ${name}`,
+    /** Les trois jauges de W-Soin. */
+    gauges: { hunger: 'Hambre', mood: 'Juego', energy: 'Sueño' },
     seanceDone: 'Sesión hecha',
     seanceError: 'La sesión del día no se puede mostrar ahora mismo.',
     hello: '¡Ya volviste!',
@@ -139,6 +174,8 @@ export const accueil = messages({
       cta: 'Continuar',
       refuseNote: 'Si no, las novedades te esperarán en la app.',
       denied: 'Vale. Podrás activarlas más tarde en Yo › Ajustes › Notificaciones.',
+      title: 'TE AVISA CUANDO TIENE A ALGUIEN',
+      text: 'Una presentación, un hola aceptado, un mensaje. Tres avisos al día como mucho, sin contar los mensajes.',
     },
   },
   pt: {
@@ -155,7 +192,16 @@ export const accueil = messages({
     questionsLine: (n: number): string => `Tenho ${n} perguntas para você.`,
     seanceKicker: 'Sessão do dia · 2 min',
     seanceTitle: 'Sua sessão do dia',
-    seanceLine: 'As mesmas perguntas para todo mundo.',
+    seanceLine: 'Cada resposta deixa sua visão mais clara.',
+    seanceQuestions: (n: number): string => `${n} ${plural(n, { one: 'pergunta', other: 'perguntas' })} do dia`,
+    answer: 'Responder',
+    needA11y: (name: string, value: number): string => `${name}: ${value}%`,
+    /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
+    tiles: { feed: 'Comer', play: 'Brincar', nap: 'Dormir', cuddle: 'Carinho' },
+    dress: 'Vestir',
+    dressA11y: (name: string): string => `Vestir ${name}`,
+    /** Les trois jauges de W-Soin. */
+    gauges: { hunger: 'Fome', mood: 'Brincar', energy: 'Sono' },
     seanceDone: 'Sessão feita',
     seanceError: 'A sessão do dia não aparece agora.',
     hello: 'Você voltou!',
@@ -180,6 +226,8 @@ export const accueil = messages({
       cta: 'Continuar',
       refuseNote: 'Se não, as novidades vão te esperar no app.',
       denied: 'Tudo bem. Você pode ativar depois em Eu › Ajustes › Notificações.',
+      title: 'ELE TE AVISA QUANDO TEM ALGUÉM',
+      text: 'Uma apresentação, um oi aceito, uma mensagem. No máximo três alertas por dia, sem contar as mensagens.',
     },
   },
   nl: {
@@ -196,7 +244,16 @@ export const accueil = messages({
     questionsLine: (n: number): string => `Ik heb ${n} vragen voor je.`,
     seanceKicker: 'Sessie van vandaag · 2 min',
     seanceTitle: 'Je sessie van vandaag',
-    seanceLine: 'Dezelfde vragen voor iedereen.',
+    seanceLine: 'Elk antwoord scherpt je visie aan.',
+    seanceQuestions: (n: number): string => `${n} ${plural(n, { one: 'vraag', other: 'vragen' })} van vandaag`,
+    answer: 'Antwoorden',
+    needA11y: (name: string, value: number): string => `${name}: ${value}%`,
+    /** Tuiles de W-Soin (le geste, à l'infinitif court) et la quatrième, « Habiller » → la garde-robe. */
+    tiles: { feed: 'Eten', play: 'Spelen', nap: 'Slapen', cuddle: 'Knuffel' },
+    dress: 'Aankleden',
+    dressA11y: (name: string): string => `${name} aankleden`,
+    /** Les trois jauges de W-Soin. */
+    gauges: { hunger: 'Honger', mood: 'Spel', energy: 'Slaap' },
     seanceDone: 'Sessie gedaan',
     seanceError: 'De sessie van vandaag is nu niet te zien.',
     hello: 'Daar ben je weer!',
@@ -221,6 +278,8 @@ export const accueil = messages({
       cta: 'Doorgaan',
       refuseNote: 'Zo niet, dan wacht het nieuws op je in de app.',
       denied: 'Oké. Je kunt ze later aanzetten in Ik › Instellingen › Meldingen.',
+      title: 'HIJ ZEGT HET ALS HIJ IEMAND HEEFT',
+      text: 'Een voorstelling, een geaccepteerde hallo, een bericht. Hooguit drie meldingen per dag, berichten niet meegeteld.',
     },
   },
 });

@@ -12,9 +12,11 @@ import { ScreenMotion } from '@/core';
 import { useNotificationSettings, usePushPermission, useUpdateNotificationSettings } from '@/features/notifications';
 import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
+import { groupes } from '@/locales/groupes';
 import { moi } from '@/locales/moi';
 
 const t = moi.notifications;
+const g = groupes.notifications;
 
 /** Une ligne de la maquette peut porter plusieurs types (« Nouvelle rencontre, on te fait signe ») : allumée si tous le sont. */
 type Row = { key: string; kinds: readonly NotificationKindDto[]; title: string; subtitle?: string };
@@ -37,6 +39,15 @@ export default function Notifications() {
     { key: 'encounters', kinds: ['new_encounter', 'waved'], ...t.rows.encounters },
     { key: 'messages', kinds: ['message'], ...t.rows.messages },
     { key: 'word', kinds: ['your_turn', 'link_in_danger'], ...t.rows.link_in_danger },
+  ];
+
+  // Groupes (spéc. §26) : vie perdue et groupe endormi tiennent sur une ligne.
+  const groupRows: Row[] = [
+    { key: 'group_invite', kinds: ['group_invite'], ...g.group_invite },
+    { key: 'together', kinds: ['together_proposal'], ...g.together_proposal },
+    { key: 'group_message', kinds: ['group_message'], ...g.group_message },
+    { key: 'group_joined', kinds: ['group_joined'], ...g.group_joined },
+    { key: 'group_lives', kinds: ['group_life_lost', 'group_asleep'], ...g.group_lives },
   ];
 
   const toRows = (s: NotificationSettings, rows: Row[]) =>
@@ -86,17 +97,7 @@ export default function Notifications() {
               rows={toRows(s, petRows)}
             />
             <SettingsSection key="links" title={t.sections.links} rows={toRows(s, linkRows)} />
-            {/* Plans (builds « Plans ») : les lignes n'existent que si l'API les rend, avec leurs libellés. */}
-            {s.plansLabel !== undefined || s.planChatLabel !== undefined || s.planFeaturedLabel !== undefined ? (
-              <SettingsSection
-                key="plans"
-                rows={[
-                  ...(s.plansLabel !== undefined ? [{ key: 'plans', title: s.plansLabel, switchValue: s.plans !== false, onSwitchChange: (on: boolean) => update.mutate({ plans: on }) }] : []),
-                  ...(s.planChatLabel !== undefined ? [{ key: 'planChat', title: s.planChatLabel, switchValue: s.planChat !== false, onSwitchChange: (on: boolean) => update.mutate({ planChat: on }) }] : []),
-                  ...(s.planFeaturedLabel !== undefined ? [{ key: 'planFeatured', title: s.planFeaturedLabel, switchValue: s.planFeatured !== false, onSwitchChange: (on: boolean) => update.mutate({ planFeatured: on }) }] : []),
-                ]}
-              />
-            ) : null}
+            <SettingsSection key="groups" title={g.section} rows={toRows(s, groupRows)} />
             <SettingsSection
               key="plus"
               title={t.sections.plus}

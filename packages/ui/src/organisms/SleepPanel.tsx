@@ -106,7 +106,7 @@ export function SleepPanel({
               </View>
               <View style={layout.shrink}>
                 {speakerLabel ? (
-                  <Text variant="bodyHeavy" size={11} color={extra.sleepInk} style={styles.who}>
+                  <Text variant="bodyHeavy" size={13} color={extra.sleepInk} style={styles.who}>
                     {speakerLabel}
                   </Text>
                 ) : null}

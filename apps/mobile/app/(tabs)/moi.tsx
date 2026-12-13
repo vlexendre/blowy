@@ -1,12 +1,12 @@
 /**
- * Onglet Moi (V7-Moi) : ta photo et ton prénom (roue → réglages) ; « La question de Nino » quand l'API en pose une ;
+ * Onglet Moi (W-B7) : ton minimoa en médaillon, ton prénom, depuis quand vous êtes ensemble, trois chiffres (liens,
+ * jours d'affilée, objets), les lignes à objet de verre (ta vision, garde-robe, habitudes, Minimoa+, réglages) ; puis « La question de Nino » quand l'API en pose une ;
  * « Ce que Nino sait de toi » (`api.seance.known` : tes réponses, ta façon de t'occuper de lui ; « Modifier » ;
- * « Tout effacer » après une confirmation destructive) ; « Tes souvenirs » (`api.plans.souvenirs`) ; puis une
- * liste courte : « Le mois du quartier » (seulement si l'API en rend un), le mode discret, Minimoa+. Ni type, ni
- * compteurs, ni jauges, ni « 3 mots » (§3.14). Aucun jaune.
+ * « Tout effacer » après une confirmation destructive) ; puis une liste courte : tes habitudes, le mode discret,
+ * Minimoa+. Ni type, ni compteurs, ni jauges, ni « 3 mots » (§3.14). Aucun jaune.
  */
 import { space } from '@blowy/tokens';
-import { Appear, Banner, IconButton, KnownCard, MeHead, NinoQuestionCard, SettingsSection, Skeleton, SouvenirTiles, Stagger, TabTemplate, announce, color } from '@blowy/ui';
+import { Appear, Banner, KnownCard, MeHero, NinoQuestionCard, SettingsSection, Skeleton, Stagger, TabTemplate, Verre, announce, color } from '@blowy/ui';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, RefreshControl, View } from 'react-native';
@@ -14,22 +14,20 @@ import { Alert, RefreshControl, View } from 'react-native';
 import { ScreenMotion } from '@/core';
 import { useMe } from '@/features/me';
 import { useDiscreet } from '@/features/map';
-import { PLACE_OBJET, useAnswerTastes, useForgetKnown, useKnown, useRecap, useSouvenirs, useTastes } from '@/features/plans';
+import { useHabits } from '@/features/habits';
+import { useAnswerTastes, useForgetKnown, useKnown, useTastes } from '@/features/tastes';
 import { openPlus } from '@/features/plus';
 import { common } from '@/locales/common';
 import { moi } from '@/locales/moi';
 import { plans } from '@/locales/plans';
-import { accueil } from '@/locales/accueil';
-import { isEvening } from '@/features/home';
-import { formatDate } from '@/locales/runtime';
+import { moiNuit as nuit } from '@/locales/moi-nuit';
+import { useLinks } from '@/features/links';
+import { useWardrobe } from '@/features/pet';
+import { useDailySeance } from '@/features/seance';
+import { autour } from '@/locales/autour';
+import { habitudes } from '@/locales/habitudes';
 
 const t = plans.moi;
-
-/** « Jeu. 4 mars » : un seul `formatDate`, première lettre en capitale. */
-function shortDay(day: string): string {
-  const s = formatDate(`${day}T12:00:00Z`, { weekday: 'short', day: 'numeric', month: 'short' });
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
 
 export default function Moi() {
   const me = useMe();
@@ -37,9 +35,11 @@ export default function Moi() {
   const tastes = useTastes();
   const answer = useAnswerTastes();
   const forget = useForgetKnown();
-  const souvenirs = useSouvenirs();
-  const recap = useRecap();
+  const habits = useHabits();
   const discreet = useDiscreet();
+  const links = useLinks();
+  const seance = useDailySeance();
+  const wardrobe = useWardrobe();
   // La question du jour : « Passer » la range pour cette visite ; répondue, « Noté. » reste jusqu'au prochain retour.
   const [skipped, setSkipped] = useState<string | null>(null);
   const [answered, setAnswered] = useState<string | null>(null);
@@ -52,8 +52,7 @@ export default function Moi() {
         void me.refetch();
         void known.refetch();
         void tastes.refetch();
-        void souvenirs.refetch();
-        void recap.refetch();
+        void habits.refetch();
       }}
     />
   );
@@ -81,8 +80,12 @@ export default function Moi() {
   const daily = tastes.data?.daily ?? null;
   const showQuestion = daily && skipped !== daily.id;
   const k = known.data;
-  const items = souvenirs.data?.items.slice(0, 3) ?? [];
-  const month = recap.data?.recap;
+  const h = habits.data;
+  // Les chiffres de la tête (W-B7) : de vraies données seulement (liens vivants, série du jour, objets à toi).
+  const linkCount = links.data?.length ?? 0;
+  const streak = seance.data?.streak ? seance.data.streak.current : null;
+  const owned = (wardrobe.data?.items ?? []).filter((i) => i.state === 'owned').length;
+  const daysTogether = Math.max(1, Math.floor((Date.now() - new Date(m.pet.bornAt).getTime()) / 86_400_000) + 1);
 
   const confirmReset = () =>
     Alert.alert(t.resetTitle, t.resetText(petName), [
@@ -96,14 +99,50 @@ export default function Moi() {
 
   return (
     <ScreenMotion>
-      <TabTemplate refreshControl={refresh} gutter={16} gap={20} top={6} wash={m.pet.species}>
+      <TabTemplate refreshControl={refresh} gutter={16} gap={12} top={6}>
         <Stagger onceKey="moi-v7" step={55}>
-          <MeHead
+          <MeHero
             key="head"
-            uri={m.avatarUrl}
-            name={m.displayName}
-            greeting={accueil.greet(isEvening(), m.displayName)}
-            right={<IconButton label={t.settings} glyph="gear" onPress={() => router.push('/moi/reglages')} />}
+            pet={{ species: m.pet.species, outfit: m.pet.outfit, name: petName }}
+            title={m.displayName.toLocaleUpperCase()}
+            subtitle={nuit.since(petName, daysTogether)}
+            stats={[
+              ...(links.data ? [{ key: 'links', value: linkCount, label: nuit.stats.links(linkCount), onPress: () => router.push('/(tabs)/chats') }] : []),
+              ...(streak !== null ? [{ key: 'streak', value: streak, label: nuit.stats.streak, onPress: () => router.push('/pet/serie') }] : []),
+              ...(wardrobe.data ? [{ key: 'items', value: owned, label: nuit.stats.items(owned), onPress: () => router.push('/pet/garde-robe') }] : []),
+            ]}
+          />
+
+          <SettingsSection
+            key="rows"
+            rows={[
+              {
+                key: 'vision',
+                left: <Verre name="etoile" size={36} />,
+                title: nuit.vision.title,
+                subtitle: m.visionTestDone ? nuit.vision.done : nuit.vision.todo,
+                chevron: true,
+                onPress: () => router.push('/vision-test'),
+              },
+              {
+                key: 'wardrobe',
+                left: <Verre name="couronne" size={36} />,
+                title: nuit.wardrobe.title,
+                subtitle: wardrobe.data ? nuit.wardrobe.sub(owned) : undefined,
+                chevron: true,
+                onPress: () => router.push('/pet/garde-robe'),
+              },
+              {
+                key: 'habits',
+                left: <Verre name="flamme" size={36} />,
+                title: habitudes.habits.row,
+                subtitle: h ? habitudes.habits.rowSub(h.habits.length, h.limit) : undefined,
+                chevron: true,
+                onPress: () => router.push('/pet/habitudes'),
+              },
+              { key: 'plus', left: <Verre name="cadenas" size={36} />, title: t.plus, subtitle: m.plus ? t.plusMember : autour.plusRow, chevron: true, onPress: () => openPlus('generic') },
+              { key: 'settings', left: <Verre name="maison" size={36} />, title: nuit.settings.title, subtitle: nuit.settings.sub, chevron: true, onPress: () => router.push('/moi/reglages') },
+            ]}
           />
 
           {showQuestion ? (
@@ -132,7 +171,7 @@ export default function Moi() {
                 // Les soins : seulement quand Nino sait (une semaine de soins), sinon la phrase de l'API.
                 { key: 'care', label: t.care, chips: k.careKnown ? k.care : [], empty: k.careNote },
               ]}
-              note={k.intro}
+              note={t.knownNote(petName)}
               resetLabel={k.tastes.length || k.care.length ? t.reset : undefined}
               onReset={confirmReset}
               resetDisabled={forget.isPending}
@@ -141,39 +180,6 @@ export default function Moi() {
             <Skeleton key="known" height={200} radius="lg" />
           ) : null}
 
-          {items.length ? (
-            <SouvenirTiles
-              key="souvenirs"
-              title={t.souvenirs}
-              items={items.map((s) => ({
-                key: s.planId,
-                objet: PLACE_OBJET[s.kind],
-                kind: plans.kind[s.kind],
-                date: shortDay(s.localDay),
-                tint: s.kind,
-                title: s.title,
-                onPress: () => router.push({ pathname: '/moi/souvenir/[id]', params: { id: s.planId } }),
-                accessibilityLabel: t.souvenirA11y(plans.kind[s.kind], shortDay(s.localDay), s.title),
-              }))}
-            />
-          ) : null}
-
-          <SettingsSection
-            key="rows"
-            rows={[
-              // « Le mois du quartier » : seulement si l'API en rend un (20 plans au moins dans le mois).
-              ...(month ? [{ key: 'recap', title: t.recapRow(month.monthLabel), chevron: true, onPress: () => router.push('/moi/recap') }] : []),
-              {
-                key: 'discreet',
-                title: moi.tab.rows.discreet.title,
-                subtitle: t.discreet(petName, m.identity.discreet),
-                switchValue: m.identity.discreet,
-                onSwitchChange: (on: boolean) => discreet.mutate(on),
-                disabled: discreet.isPending,
-              },
-              { key: 'plus', title: t.plus, subtitle: m.plus ? t.plusMember : undefined, chevron: true, onPress: () => openPlus('generic') },
-            ]}
-          />
         </Stagger>
         {discreet.isError ? <Banner tone="error" text={moi.tab.discreetError} onClose={() => discreet.reset()} closeLabel={common.close} /> : null}
         {forget.isError ? <Banner tone="error" text={t.resetError} onClose={() => forget.reset()} closeLabel={common.close} /> : null}

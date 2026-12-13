@@ -20,7 +20,7 @@ export function NoteField({ label, value, onChangeText, placeholder, maxLength =
   const [focused, setFocused] = useState(false);
   return (
     <View style={[styles.box, { minHeight }, focused && styles.on, style]}>
-      <Text variant="label" size={11} muted style={styles.label}>
+      <Text variant="label" size={13} muted style={styles.label}>
         {label}
       </Text>
       <TextInput

@@ -7,18 +7,23 @@ import { Badge } from '../atoms/Badge';
 import { Glyph, type GlyphName } from '../atoms/Glyph';
 import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
+import { Verre } from '../atoms/Verre';
+import type { VerreName } from '../assets/verre';
 import { ease, springs, useReducedMotion } from '../lib/motion';
 import { type Indicator, useActiveInk, useIndicator } from '../motion/indicator';
 import { theme, themed } from '../theme';
 
 /**
- * Hauteur d'un onglet : pictogramme 24 pt et libellé 10 pt dessous (ADA 2027 §0 : quatre onglets avec libellés, 54 pt).
+ * Hauteur d'un onglet : pictogramme 24 pt et libellé 11 pt dessous, dans une barre de 64 pt (« la nuit qui brille » :
+ * 50 + 2 × 6 de marge intérieure + 2 × 1 de filet).
  */
-export const ITEM_HEIGHT = 54;
+export const ITEM_HEIGHT = 50;
 
 export interface TabBarItemProps {
   label: string;
   glyph: GlyphName;
+  /** Objet de verre de l'onglet (charte : les objets sont les icônes) ; remplace le picto au trait. */
+  objet?: VerreName;
   active?: boolean;
   badge?: number;
   onPress?: () => void;
@@ -36,6 +41,8 @@ export interface TabBarItemProps {
 /** Trait des pictos, façon SF Symbols (§9.16 : navigation au trait). */
 const SW = 1.8;
 const ICON = 24;
+/** Objet de verre d'un onglet : 30 pt (charte W-Charte, barre d'onglets). */
+const OBJET = 30;
 
 /**
  * Pictos de la barre (V6-GAccueil `.ada-onglets`, viewBox 24, trait 2,2) : en contour, **pleins sur l'onglet actif**
@@ -92,13 +99,13 @@ function NavIcon({ glyph, color: c, active }: { glyph: GlyphName; color: string;
  * Picto + libellé d'un onglet, monochromes ; l'accent ne colore que le picto de l'onglet actif (verre, iOS 26). Le libellé tient toujours sur une ligne, sans coupe : il rétrécit
  * un peu s'il le faut (écran de 320 pt, néerlandais, très grand texte) plutôt que de finir en « … ».
  */
-function Face({ glyph, label, ink, iconInk = ink, active }: { glyph: GlyphName; label: string; ink: string; iconInk?: string; active: boolean }) {
+function Face({ glyph, objet, label, ink, iconInk = ink, active }: { glyph: GlyphName; objet?: VerreName; label: string; ink: string; iconInk?: string; active: boolean }) {
   return (
     <View style={styles.face}>
-      <NavIcon glyph={glyph} color={iconInk} active={active} />
+      {objet ? <Verre name={objet} size={OBJET} dim={!active} /> : <NavIcon glyph={glyph} color={iconInk} active={active} />}
       <Text
         variant="bodyHeavy"
-        size={10}
+        size={11}
         tabLabel
         color={ink}
         numberOfLines={1}
@@ -121,7 +128,7 @@ function Face({ glyph, label, ink, iconInk = ink, active }: { glyph: GlyphName; 
  * ses pastilles font « pop » quand leur nombre change. VoiceOver : rôle « onglet », état sélectionné, et la pastille
  * dans le libellé (`accessibilityLabel`, fourni par l'écran).
  */
-export function TabBarItem({ label, glyph, active, badge, onPress, onLongPress, accessibilityLabel, indicator, index = 0 }: TabBarItemProps) {
+export function TabBarItem({ label, glyph, objet, active, badge, onPress, onLongPress, accessibilityLabel, indicator, index = 0 }: TabBarItemProps) {
   const reduced = useReducedMotion();
   const still = useIndicator(index);
   const ink = useActiveInk(indicator ?? still, index);
@@ -143,7 +150,7 @@ export function TabBarItem({ label, glyph, active, badge, onPress, onLongPress, 
       onPress={onPress}
       onLongPress={onLongPress}
       haptic="selection"
-      scaleTo={0.92}
+      scaleTo={0.94}
       accessibilityRole="tab"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected: !!active }}
@@ -155,14 +162,14 @@ export function TabBarItem({ label, glyph, active, badge, onPress, onLongPress, 
         {sliding ? (
           <>
             <Animated.View style={ink.off}>
-              <Face glyph={glyph} label={label} ink={theme.verre.libelle} active={false} />
+              <Face glyph={glyph} objet={objet} label={label} ink={theme.verre.libelle} active={false} />
             </Animated.View>
             <Animated.View style={[StyleSheet.absoluteFill, ink.on]}>
-              <Face glyph={glyph} label={label} ink={theme.encre} iconInk={theme.accent} active />
+              <Face glyph={glyph} objet={objet} label={label} ink={theme.encre} iconInk={theme.accent} active />
             </Animated.View>
           </>
         ) : (
-          <Face glyph={glyph} label={label} ink={active ? theme.encre : theme.verre.libelle} iconInk={active ? theme.accent : theme.verre.libelle} active={!!active} />
+          <Face glyph={glyph} objet={objet} label={label} ink={active ? theme.encre : theme.verre.libelle} iconInk={active ? theme.accent : theme.verre.libelle} active={!!active} />
         )}
       </Animated.View>
       {badge && !active ? (
@@ -178,8 +185,8 @@ const styles = themed(() => ({
   base: { flex: 1, height: ITEM_HEIGHT, minWidth: 44, borderRadius: ITEM_HEIGHT / 2, alignItems: 'center', justifyContent: 'center' },
   active: { backgroundColor: theme.barreActif },
   stretch: { alignSelf: 'stretch' },
-  // `.ada-onglets a` : 10 pt, graisse 800, approche .02em.
-  label: { letterSpacing: 0.2, maxWidth: '100%' },
-  face: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 2 },
+  // Libellé d'onglet : 11 pt, graisse 600 (charte).
+  label: { letterSpacing: 0.1, maxWidth: '100%' },
+  face: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
   badge: { position: 'absolute', top: 3, left: '50%', marginLeft: 6 },
 }));

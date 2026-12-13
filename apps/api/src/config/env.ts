@@ -27,6 +27,7 @@ const EnvSchema = z
     BLOWY_ENV: z.enum(['local', 'staging', 'production']).default('local'),
     BLOWY_ADAPTERS: z.enum(['memory', 'supabase']).default('memory'),
     BLOWY_DEMO: z.preprocess(emptyToUndefined, z.enum(['0', '1']).default('0')),
+    BLOWY_LEAN_WEB: z.preprocess(emptyToUndefined, z.enum(['0', '1']).optional()),
     PORT: z.coerce.number().int().min(0).max(65535).default(3000),
     /** URL publique de l'API (sert aux liens d'envoi et de lecture des photos en mode mémoire). */
     API_URL: optionalString,
@@ -130,6 +131,12 @@ export interface Env {
   audit: AuditEnv;
   /** Versions de l'app servies (minimum, dernier build publié, fiche du magasin) : docs/VERSIONING.md. */
   appVersions: AppVersionsEnv;
+  /**
+   * Développement local seulement : un appel sans build d'app (export web, outils) reçoit la forme « une idée »
+   * (carte en silhouettes, `leanPerks`). Vrai en démo locale (`BLOWY_DEMO=1`) ou avec `BLOWY_LEAN_WEB=1`, jamais hors
+   * `BLOWY_ENV=local` ; `BLOWY_LEAN_WEB=0` le coupe. Les builds iOS et Android suivent toujours `APP_*_LEAN_BUILD`.
+   */
+  leanWeb: boolean;
   /** Minimoas animés (Masko) par espèce : docs/MOTION.md. */
   mascots: MascotsEnv;
   /** Secret HMAC de la clé opaque d'une place de plan (`PLAN_SEAT_KEY_SECRET`). */
@@ -183,6 +190,7 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     appleSignIn: loadAppleSignInEnv(source, e.BLOWY_ADAPTERS, facturationAdmin.apple.bundleId),
     audit: loadAuditEnv(source, { env: e.BLOWY_ENV, webUrl: e.WEB_URL.replace(/\/$/, '') }),
     appVersions: loadAppVersionsEnv(source),
+    leanWeb: e.BLOWY_ENV === 'local' && (e.BLOWY_LEAN_WEB === '1' || (demo && e.BLOWY_LEAN_WEB !== '0')),
     mascots: loadMascotsEnv(source),
     seed:
       demo && e.BLOWY_SEED_CITIES

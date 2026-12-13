@@ -108,7 +108,7 @@ export function QuizPreview({ pet, gauges, labels, step = 0, focus, title }: Qui
   const meters = (
     <View style={[layout.grow, styles.gauges]}>
       {title ? (
-        <Text variant="label" size={10} muted style={styles.previewTitle}>
+        <Text variant="label" size={13} muted style={styles.previewTitle}>
           {title}
         </Text>
       ) : null}
@@ -181,10 +181,10 @@ function MiniGauge({ value, low, high, dimmed }: { value: number; low: string; h
       style={[styles.mini, dimmed && styles.miniDim, lift]}
     >
       <View style={[layout.rowBetween, styles.poles]}>
-        <Text variant="bodyHeavy" size={11} style={[styles.pole, value < 0 ? null : styles.poleOff]}>
+        <Text variant="bodyHeavy" size={13} style={[styles.pole, value < 0 ? null : styles.poleOff]}>
           {low}
         </Text>
-        <Text variant="bodyHeavy" size={11} style={[styles.pole, value > 0 ? null : styles.poleOff]}>
+        <Text variant="bodyHeavy" size={13} style={[styles.pole, value > 0 ? null : styles.poleOff]}>
           {high}
         </Text>
       </View>
@@ -265,7 +265,7 @@ export function QuizStep<K extends string>({ kicker, title, text, choices, selec
       {title || kicker || text ? (
       <Appear key={`q${step}`} from={from} distance={28} delay={40} style={styles.heading}>
         {kicker ? (
-          <Text variant="label" size={11} color={color.accent} style={styles.kicker}>
+          <Text variant="label" size={13} color={color.accent} style={styles.kicker}>
             {kicker}
           </Text>
         ) : null}
@@ -287,7 +287,7 @@ export function QuizStep<K extends string>({ kicker, title, text, choices, selec
       <View key={`c${step}`} style={[styles.choices, preview && !(title || kicker || text) && styles.choicesAfterPreview]} accessibilityRole="radiogroup" accessibilityLabel={hint}>
         {hint && look === 'colors' ? (
           <Appear from="none" delay={60}>
-            <Text variant="label" size={11} muted center style={styles.hint}>
+            <Text variant="label" size={13} muted center style={styles.hint}>
               {hint}
             </Text>
           </Appear>

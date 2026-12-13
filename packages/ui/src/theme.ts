@@ -1,7 +1,7 @@
 /**
- * Thème de l'app (« Crème lumineux », docs/PLANS-MAQUETTE.md §9.13) : jetons de @blowy/tokens, en clair ou en sombre
- * selon le réglage de l'iPhone (`ThemeProvider`, `useTheme`). Toute couleur de packages/ui vient d'ici : aucun
- * hexadécimal ailleurs.
+ * Thème de l'app (« la nuit qui brille », charte du 13 décembre 2026) : jetons de @blowy/tokens, un seul thème de
+ * nuit (`ThemeProvider`, `useTheme` ; les modes `light` et `dark` donnent les mêmes valeurs). Toute couleur de
+ * packages/ui vient d'ici : aucun hexadécimal ailleurs.
  *
  * Les objets exportés (`color`, `veil`, `extra`, `gradient`, `onGradient`, `shadow`, `toggle`…) sont « vivants » : ils
  * donnent toujours les valeurs du mode courant, et les feuilles de style écrites avec `themed(() => ({ … }))` sont
@@ -9,7 +9,7 @@
  * change (comme la langue), si bien qu'une couleur lue au rendu est toujours celle du mode.
  * Les clés V6 (`color.night`, `color.white`, `color.accent`…) gardent leur nom le temps de migrer, mais pointent vers
  * les rôles du thème : `night` = fond, `panel` = carte, `card` = surface, `white` = encre, `mute` = texte secondaire,
- * `accent` = bouton principal (encre, blanc en sombre), `dark` = texte du bouton principal. Plus de violet ni de jaune.
+ * `accent` = bouton principal (jaune), `dark` = texte du bouton principal. Une seule couleur d'interface : le jaune.
  */
 import {
   type GradientName as TokenGradientName,
@@ -19,6 +19,7 @@ import {
   type Scheme,
   space,
   speciesColor,
+  speciesHalo,
   speciesGradient,
   type ThemeTokens,
   themes,
@@ -28,11 +29,11 @@ import {
 import { StyleSheet } from 'react-native';
 import type { PlaceKind } from '@blowy/domain';
 
-export { inner, radius, SCENE_INK, space, speciesColor, speciesGradient, themes, type };
+export { inner, radius, SCENE_INK, space, speciesColor, speciesGradient, speciesHalo, themes, type };
 export type { Scheme, ThemeTokens };
 export type GradientName = TokenGradientName;
 
-let current: Scheme = 'light';
+let current: Scheme = 'dark';
 
 /** Mode courant (réglé par `ThemeProvider`). */
 export const currentScheme = (): Scheme => current;
@@ -89,7 +90,7 @@ export const color = live((t) => ({
   dark: t.boutonTexte,
   accent: t.bouton,
   accentSoft: t.accent,
-  /** Accent du thème : liens, sélection, focus (corail profond, corail clair en sombre). */
+  /** Accent du thème : liens, sélection, focus (le jaune). */
   link: t.accent,
   /** Blanc pur (texte sur une photo, pastille) : rare. */
   pure: PURE_WHITE,
@@ -100,7 +101,8 @@ export const color = live((t) => ({
   coral: '#FF5A3C',
   rose: '#FF8FC6',
   orange: '#FF9A3D',
-  lime: '#A8D52A',
+  /** Plus de vert anis dans l'interface : l'ancienne clé donne l'accent jaune. */
+  lime: t.accent,
   sky: '#5CE1FF',
   heart: '#FF3D6E',
   danger: t.danger,
@@ -111,30 +113,39 @@ export const color = live((t) => ({
 export const toggle = live((t) => ({ on: t.interrupteur.on, off: t.interrupteur.off, edge: t.interrupteur.bord, knob: t.interrupteur.pastille, knobOn: t.interrupteur.pastilleOn }));
 
 /**
- * Dégradés des panneaux. Les couleurs des minimoas (`coral`, `rose`, `orange`, `lavande`) restent des scènes ;
- * les anciens panneaux d'interface (`accent` jaune, `violet`, `wine`) deviennent des cartes, `night` le fond.
+ * Dégradés des panneaux (« un héros par écran ») : plus aucun panneau de couleur. Les anciennes scènes des minimoas
+ * (`coral`, `rose`, `orange`, `lavande`) deviennent la nuit, avec le halo de leur minimoa (`sceneHalo`, posé par
+ * `Panel`) ; les anciens panneaux d'interface (`accent`, `violet`, `wine`) deviennent des cartes, `night` le fond.
  */
 export const gradient = live((t) => ({
   accent: [t.carte, t.carte] as const,
-  orange: tokenGradient.orange,
-  coral: tokenGradient.coral,
+  orange: [t.fond, t.fond] as const,
+  coral: [t.fond, t.fond] as const,
   violet: [t.carte, t.carte] as const,
-  rose: tokenGradient.rose,
+  rose: [t.fond, t.fond] as const,
   wine: [t.carte, t.carte] as const,
   night: [t.fond, t.fond] as const,
-  lavande: tokenGradient.lavande,
+  lavande: [t.fond, t.fond] as const,
 })) as Record<GradientName, readonly [string, string]>;
 
-/** Couleur d'encre à utiliser sur chaque dégradé : l'encre des scènes sur les couleurs des minimoas. */
+/** Halo de chaque ancienne scène : la couleur du minimoa dont c'était la scène (`speciesGradient`). */
+export const sceneHalo: Partial<Record<GradientName, string>> = {
+  coral: speciesHalo.nino,
+  rose: speciesHalo.suzie,
+  orange: speciesHalo.gaston,
+  lavande: speciesHalo.pia,
+};
+
+/** Couleur d'encre sur chaque panneau : le blanc de la nuit partout. */
 export const onGradient: Record<GradientName, string> = live((t) => ({
   accent: t.encre,
-  orange: SCENE_INK,
-  coral: SCENE_INK,
+  orange: t.encre,
+  coral: t.encre,
   violet: t.encre,
-  rose: SCENE_INK,
+  rose: t.encre,
   wine: t.encre,
   night: t.encre,
-  lavande: SCENE_INK,
+  lavande: t.encre,
 }));
 
 const map = {
@@ -152,17 +163,17 @@ const map = {
     waterLabel: '#5F7F9E',
   },
   dark: {
-    ground: '#121216',
-    block: '#18181E',
-    street: '#26262E',
-    avenue: '#2E2E37',
-    lane: '#202027',
-    park: '#14231B',
-    tree: '#1A2E22',
-    water: '#152030',
-    waterLine: '#1C2B40',
-    label: '#6A6A76',
-    waterLabel: '#5A7090',
+    ground: '#140A1B',
+    block: '#1B0F24',
+    street: '#2A1A36',
+    avenue: '#33223F',
+    lane: '#221530',
+    park: '#17261A',
+    tree: '#1C3022',
+    water: '#101B33',
+    waterLine: '#1A2945',
+    label: '#8E7DA0',
+    waterLabel: '#6C84AC',
   },
 } as const;
 
@@ -176,11 +187,11 @@ export const extra = live((t) => {
     preview: t.texte2,
     roseLight: ['#FF8FC6', '#FFC4DF'] as const,
     /** Contour d'un bouton radio éteint. */
-    radioOff: isDark ? '#4A4A55' : '#C9BFB1',
+    radioOff: isDark ? '#5A4868' : '#C9BFB1',
     /** Trait des contours à remplir (segments à venir, places libres, radios) : 3,5:1 sur la carte. */
-    trait: isDark ? '#76767F' : '#8A8294',
+    trait: isDark ? '#8E7DA0' : '#8A8294',
     /** Fond plein écran d'un lien endormi : calme, jamais de rouge (ADA-2027 item 27). */
-    sleep: (isDark ? ['#16161C', '#22222A'] : ['#EDE7DE', '#E2DACD']) as readonly [string, string],
+    sleep: (isDark ? ['#140A1B', '#22142D'] : ['#EDE7DE', '#E2DACD']) as readonly [string, string],
     sleepDisc: t.surface,
     sleepInk: t.encre,
     coralSoft: '#FF8F6B',
@@ -196,17 +207,17 @@ export const extra = live((t) => {
     stem: '#2F8F2A',
     /** Ton chemin : étapes rondes en relief (faite, du jour, à venir), bandeau de la séance du jour, lune. */
     relief: {
-      done: '#A8D52A',
-      doneEdge: '#6E8F12',
-      nowEdge: isDark ? '#B8B8C2' : '#000000',
+      done: t.accent,
+      doneEdge: '#B38100',
+      nowEdge: isDark ? '#C4B5D1' : '#000000',
       moon: '#C9B8FF',
       locked: t.surface,
-      lockedEdge: isDark ? '#121216' : '#D8CFC1',
+      lockedEdge: isDark ? '#0C010F' : '#D8CFC1',
       lockedInk: t.texte2,
-      lockedRing: isDark ? '#3A3A44' : '#D8CFC1',
+      lockedRing: isDark ? '#3A2A48' : '#D8CFC1',
       unit: t.carte,
       unitEdge: t.filet,
-      path: isDark ? '#2A2A32' : '#E3DACC',
+      path: isDark ? '#2A1A36' : '#E3DACC',
     },
   };
 });
@@ -233,10 +244,10 @@ export const opacity = { dim: 0.38, mute: 0.7, disabled: 0.4, ghost: 0.5 } as co
  * Les composants partagés la lisent ; un écran ne compense pas avec ses propres marges.
  */
 export const density = {
-  /** Intérieur d'une carte ordinaire. */
-  cardPad: 14,
-  /** Écart entre deux cartes / blocs d'un écran. */
-  gap: 8,
+  /** Intérieur d'une carte ordinaire (charte : 12). */
+  cardPad: 12,
+  /** Écart entre deux cartes / blocs d'un écran (charte : 12). */
+  gap: 12,
   /** Ligne d'entrée (visuel, titre, une ligne grise). */
   entryRow: 56,
   /** Ligne de liste (réglages, historique). */
@@ -250,8 +261,9 @@ export const density = {
 export const size = {
   touch: 44,
   fab: 44,
-  button: { sm: 40, md: 48, lg: 50 },
-  tabBar: 62,
+  button: { sm: 40, md: 48, lg: 52 },
+  /** Barre d'onglets flottante (pilule de verre, charte : 64). */
+  tabBar: 64,
   /** Écart entre la barre d'onglets et une carte flottante posée au-dessus d'elle. */
   aboveTabBar: 12,
   heart: 14,
@@ -319,13 +331,17 @@ export const motion = {
   [k: string]: unknown;
 };
 
-/** Création du minimoa : pastille et aplat de la scène de chaque espèce (sa couleur, §9.13). */
+/**
+ * Création du minimoa : pastille (son halo) et fond de sa scène, la nuit (« un héros par écran » : la couleur du
+ * minimoa ne vit que dans son halo, `halo`).
+ */
+const NIGHT_SCENE = [themes.dark.fond, themes.dark.fond] as const;
 export const craft = {
-  nino: { swatch: '#FF5A3C', gradient: tokenGradient.coral },
-  suzie: { swatch: '#FF8FC6', gradient: tokenGradient.rose },
-  gaston: { swatch: '#FF9A3D', gradient: tokenGradient.orange },
-  pia: { swatch: '#A98BFF', gradient: tokenGradient.lavande },
-} as const satisfies Record<keyof typeof speciesColor, { swatch: string; gradient: readonly [string, string] }>;
+  nino: { swatch: speciesHalo.nino, halo: speciesHalo.nino, gradient: NIGHT_SCENE },
+  suzie: { swatch: speciesHalo.suzie, halo: speciesHalo.suzie, gradient: NIGHT_SCENE },
+  gaston: { swatch: speciesHalo.gaston, halo: speciesHalo.gaston, gradient: NIGHT_SCENE },
+  pia: { swatch: speciesHalo.pia, halo: speciesHalo.pia, gradient: NIGHT_SCENE },
+} as const satisfies Record<keyof typeof speciesColor, { swatch: string; halo: string; gradient: readonly [string, string] }>;
 
 /** Grand panneau de Minimoa+ : une carte du mode (plus de prune). */
 export const plusGradient = live((t) => ({ colors: [t.carte, t.carte] as readonly [string, string] }));
@@ -334,7 +350,7 @@ export const plusGradient = live((t) => ({ colors: [t.carte, t.carte] as readonl
 export const plusBackdrop = live((t) => ({ colors: [t.fond, t.fond, t.fond] as const, locations: [0, 0.38, 0.7] as const }));
 
 /** Couleur d'un minimoa dans les conversations (disque d'avatar, nom au-dessus des bulles) : sa couleur d'espèce. */
-export const petTint = { nino: speciesColor.nino, suzie: speciesColor.suzie, gaston: speciesColor.gaston, pia: speciesColor.pia } as const;
+export const petTint = { nino: speciesHalo.nino, suzie: speciesHalo.suzie, gaston: speciesHalo.gaston, pia: speciesHalo.pia } as const;
 
 /** Teinte pastel d'un type de lieu (passe « chaleur ») : jetons `pastel` du mode courant. */
 type PastelKey = 'bar' | 'cafe' | 'restaurant' | 'bistrot' | 'parc' | 'cinema' | 'musee' | 'marche' | 'jeux';

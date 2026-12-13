@@ -54,6 +54,7 @@ export const toMapDto = (r: MapResult, locale: Locale = 'fr', faces: BlurredFace
     encounterId: p.relation.kind === 'waved_you' ? p.relation.encounterId : null,
   })),
   beyond: { count: r.beyond.count, strong: r.beyond.strong, label: visionText.in(locale).map.beyond(r.beyond.count), blurred: r.beyond.blurred.map(latLng) },
+  ...(r.around ? { around: { count: r.around.count, label: visionText.in(locale).map.around(r.around.count), blurred: r.around.blurred.map(latLng) } } : {}),
   discreet: r.discreet,
   canChangeCity: r.canChangeCity,
 });

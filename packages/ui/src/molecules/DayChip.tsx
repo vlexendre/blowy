@@ -11,7 +11,7 @@ export interface DayChipProps {
 export function DayChip({ label }: DayChipProps) {
   return (
     <View accessible accessibilityRole="header" style={styles.base}>
-      <Text variant="label" size={11} muted style={styles.text}>
+      <Text variant="label" size={13} muted style={styles.text}>
         {label}
       </Text>
     </View>

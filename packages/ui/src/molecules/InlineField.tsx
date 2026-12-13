@@ -30,7 +30,7 @@ export function InlineField({ label, error, style, editable = true, onFocus, onB
   const border = error ? color.danger : veil.glass;
   const box = [styles.box, { borderColor: border }, style];
   const labelNode = (
-    <Text variant="label" size={11} muted style={styles.label}>
+    <Text variant="label" size={13} muted style={styles.label}>
       {label}
     </Text>
   );
@@ -72,7 +72,7 @@ export function InlineField({ label, error, style, editable = true, onFocus, onB
         <FocusRing on={focused && !error} radius={RADIUS} />
       </Pressable>
       {error ? (
-        <Text variant="small" size={12} color={color.danger} style={styles.error} accessibilityLiveRegion="polite">
+        <Text variant="small" size={13} color={color.danger} style={styles.error} accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}

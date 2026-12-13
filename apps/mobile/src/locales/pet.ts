@@ -1,6 +1,7 @@
 /** Textes de l'accueil (Mon minimoa) et de la garde-robe. */
 import type { ItemSlot, PetForm, StatKey } from '@blowy/domain';
 import type { TitleSegment } from '@blowy/ui';
+import { TODO } from '@blowy/content';
 import { messages } from './runtime';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ? many : one}`;
@@ -217,7 +218,7 @@ export const pet = messages({
 export const unlock = messages({
   fr: {
     kicker: 'Nouveau !',
-    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()}\n` }, { text: `POUR ${pet.toUpperCase()}.`, dim: true }],
+    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()} POUR ${pet.toUpperCase()}` }],
     /** Ce qui l'a débloqué, au passé. */
     reason: {
       careDays: (n: number): string => `${plural(n, 'jour', 'jours')} de soins. C’est mérité.`,
@@ -229,13 +230,13 @@ export const unlock = messages({
       referrals: (): string => 'Tu as fait venir quelqu’un, ou quelqu’un t’a fait venir. Merci.',
       founded: (): string => 'Tu as invité parmi les premiers : ton quartier t’en remercie.',
     } as Partial<Record<StatKey, (n: number) => string>>,
-    fallback: 'Il est rangé dans sa garde-robe.',
-    wear: 'Il le porte',
-    store: 'Ranger dans la garde-robe',
+    fallback: 'C’est dans sa garde-robe.',
+    wear: 'Porter',
+    store: 'Plus tard',
   },
   en: {
     kicker: 'New!',
-    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()}\n` }, { text: `FOR ${pet.toUpperCase()}.`, dim: true }],
+    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()} FOR ${pet.toUpperCase()}` }],
     reason: {
       careDays: (n: number): string => `${count(n, 'day', 'days')} of care. Well deserved.`,
       links: (n: number): string => `${count(n, 'link created', 'links created')}. Nice one.`,
@@ -246,13 +247,13 @@ export const unlock = messages({
       referrals: (): string => 'You brought someone along, or someone brought you. Thanks.',
       founded: (): string => 'You were among the first to invite: your neighbourhood thanks you.',
     },
-    fallback: 'It’s in its wardrobe.',
+    fallback: 'It’s in the wardrobe.',
     wear: 'Put it on',
-    store: 'Put in the wardrobe',
+    store: 'Later',
   },
   es: {
     kicker: '¡Nuevo!',
-    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()}\n` }, { text: `PARA ${pet.toUpperCase()}.`, dim: true }],
+    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()} PARA ${pet.toUpperCase()}` }],
     reason: {
       careDays: (n: number): string => `${count(n, 'día', 'días')} de cuidados. Bien merecido.`,
       links: (n: number): string => `${count(n, 'vínculo creado', 'vínculos creados')}. Bien hecho.`,
@@ -263,13 +264,13 @@ export const unlock = messages({
       referrals: (): string => 'Has traído a alguien, o alguien te ha traído. Gracias.',
       founded: (): string => 'Invitaste entre los primeros: tu barrio te lo agradece.',
     },
-    fallback: 'Está guardado en su armario.',
+    fallback: 'Está en su armario.',
     wear: 'Ponérselo',
-    store: 'Guardar en el armario',
+    store: 'Más tarde',
   },
   pt: {
     kicker: 'Novo!',
-    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()}\n` }, { text: `PARA ${pet.toUpperCase()}.`, dim: true }],
+    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()} PARA ${pet.toUpperCase()}` }],
     reason: {
       careDays: (n: number): string => `${count(n, 'dia', 'dias')} de cuidados. Merecido.`,
       links: (n: number): string => `${count(n, 'vínculo criado', 'vínculos criados')}. Mandou bem.`,
@@ -280,13 +281,13 @@ export const unlock = messages({
       referrals: (): string => 'Você trouxe alguém, ou alguém trouxe você. Valeu.',
       founded: (): string => 'Você convidou entre os primeiros: seu bairro agradece.',
     },
-    fallback: 'Está guardado no guarda-roupa dele.',
+    fallback: 'Está no guarda-roupa dele.',
     wear: 'Vestir',
-    store: 'Guardar no guarda-roupa',
+    store: 'Depois',
   },
   nl: {
     kicker: 'Nieuw!',
-    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()}\n` }, { text: `VOOR ${pet.toUpperCase()}.`, dim: true }],
+    title: (item: string, pet: string): TitleSegment[] => [{ text: `${item.toUpperCase()} VOOR ${pet.toUpperCase()}` }],
     reason: {
       careDays: (n: number): string => `${count(n, 'dag', 'dagen')} verzorging. Verdiend.`,
       links: (n: number): string => `${count(n, 'band gemaakt', 'banden gemaakt')}. Goed gedaan.`,
@@ -298,8 +299,8 @@ export const unlock = messages({
       founded: (): string => 'Je nodigde als een van de eersten uit: je buurt bedankt je.',
     },
     fallback: 'Het ligt in zijn garderobe.',
-    wear: 'Aantrekken',
-    store: 'In de garderobe leggen',
+    wear: 'Aandoen',
+    store: 'Later',
   },
 });
 
@@ -312,6 +313,10 @@ export const wardrobe = messages({
     countA11y: (owned: number, total: number): string => `${owned} objets sur ${total}`,
     empty: 'Rien',
     worn: 'Porté',
+    /** État d'un objet possédé (W-GardeRobe). */
+    owned: 'À toi',
+    /** Bouton du bas (W-GardeRobe) : garder la tenue (déjà enregistrée à chaque geste) et revenir. */
+    keep: 'Garder cette tenue',
     new: 'Nouveau',
     /** Étiquette des objets inclus dans Minimoa+ (possédés ou non). */
     premium: 'Minimoa+',
@@ -393,6 +398,10 @@ export const wardrobe = messages({
     countA11y: (owned: number, total: number): string => `${owned} items out of ${total}`,
     empty: 'None',
     worn: 'Worn',
+    /** État d'un objet possédé (W-GardeRobe). */
+    owned: 'Yours',
+    /** Bouton du bas (W-GardeRobe) : garder la tenue (déjà enregistrée à chaque geste) et revenir. */
+    keep: 'Keep this outfit',
     new: 'New',
     premium: 'Minimoa+',
     hints: { owned: 'Tap to put it on', worn: 'Tap to take it off', locked: 'Tap to see how to earn it', premium: 'Tap to see Minimoa+' },
@@ -465,6 +474,10 @@ export const wardrobe = messages({
     countA11y: (owned: number, total: number): string => `${owned} objetos de ${total}`,
     empty: 'Nada',
     worn: 'Puesto',
+    /** État d'un objet possédé (W-GardeRobe). */
+    owned: 'Tuyo',
+    /** Bouton du bas (W-GardeRobe) : garder la tenue (déjà enregistrée à chaque geste) et revenir. */
+    keep: 'Quedarme este look',
     new: 'Nuevo',
     premium: 'Minimoa+',
     hints: { owned: 'Toca para ponérselo', worn: 'Toca para quitárselo', locked: 'Toca para ver cómo ganarlo', premium: 'Toca para ver Minimoa+' },
@@ -537,6 +550,10 @@ export const wardrobe = messages({
     countA11y: (owned: number, total: number): string => `${owned} itens de ${total}`,
     empty: 'Nada',
     worn: 'Em uso',
+    /** État d'un objet possédé (W-GardeRobe). */
+    owned: 'Seu',
+    /** Bouton du bas (W-GardeRobe) : garder la tenue (déjà enregistrée à chaque geste) et revenir. */
+    keep: 'Ficar com este visual',
     new: 'Novo',
     premium: 'Minimoa+',
     hints: { owned: 'Toque para vestir', worn: 'Toque para tirar', locked: 'Toque para ver como ganhar', premium: 'Toque para ver o Minimoa+' },
@@ -609,6 +626,10 @@ export const wardrobe = messages({
     countA11y: (owned: number, total: number): string => `${owned} items van ${total}`,
     empty: 'Niets',
     worn: 'Aan',
+    /** État d'un objet possédé (W-GardeRobe). */
+    owned: 'Van jou',
+    /** Bouton du bas (W-GardeRobe) : garder la tenue (déjà enregistrée à chaque geste) et revenir. */
+    keep: 'Deze outfit houden',
     new: 'Nieuw',
     premium: 'Minimoa+',
     hints: { owned: 'Tik om aan te trekken', worn: 'Tik om uit te trekken', locked: 'Tik om te zien hoe je het verdient', premium: 'Tik om Minimoa+ te bekijken' },

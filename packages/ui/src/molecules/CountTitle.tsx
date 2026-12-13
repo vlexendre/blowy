@@ -29,7 +29,7 @@ export function CountTitle({ title, count, from = 0, size = 24, hint, style }: C
         <CountUp value={count} from={from} variant="h1" size={size} color={dim} prefix=" · " duration={700} />
       </View>
       {hint ? (
-        <Text variant="bodyBold" size={12} muted>
+        <Text variant="bodyBold" size={13} muted>
           {hint}
         </Text>
       ) : null}

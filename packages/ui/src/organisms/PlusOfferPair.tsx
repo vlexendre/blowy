@@ -37,6 +37,8 @@ const CHECK = 28;
  */
 export function PlusOfferPair<K extends string>({ offers, selected, onSelect, label, compact }: PlusOfferPairProps<K>) {
   const anyBadge = offers.some((o) => o.badge);
+  // Trois offres (W-B8 : 1 an, 1 mois, 1 semaine) : tuiles centrées, plus serrées.
+  const three = offers.length >= 3;
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.row, anyBadge && styles.rowBadge]}>
       {offers.map((o) => {
@@ -50,18 +52,18 @@ export function PlusOfferPair<K extends string>({ offers, selected, onSelect, la
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             accessibilityLabel={o.accessibilityLabel}
-            style={[styles.card, compact && styles.cardCompact, on ? styles.on : styles.off]}
+            style={[styles.card, compact && styles.cardCompact, three && styles.cardThree, on ? styles.on : styles.off]}
           >
-            <Text size={15} muted numberOfLines={1} style={styles.name}>
+            <Text size={three ? 13 : 15} muted={!three} numberOfLines={1} center={three} style={three ? null : styles.name}>
               {o.name}
             </Text>
-            <Text variant="bodyHeavy" size={compact ? 24 : 27} numberOfLines={1} adjustsFontSizeToFit>
+            <Text variant="bodyHeavy" size={three ? 20 : compact ? 24 : 27} numberOfLines={1} adjustsFontSizeToFit center={three}>
               {o.amount}
             </Text>
-            <Text size={14} muted>
+            <Text size={13} muted={!(three && on)} color={three && on ? color.link : undefined} center={three}>
               {o.line}
             </Text>
-            {on ? (
+            {on && !three ? (
               <View style={styles.check} pointerEvents="none">
                 <Glyph name="check" size={14} color={color.pure} />
               </View>
@@ -95,8 +97,10 @@ const styles = themed(() => ({
     backgroundColor: color.panel,
   },
   cardCompact: { minHeight: 84, paddingTop: PAD },
+  // Tuile de trois : rayon des tuiles (28), contenu centré, marge 12 ; la choisie cerclée de jaune.
+  cardThree: { padding: 12, paddingTop: 12, alignItems: 'center', justifyContent: 'center', borderRadius: radius.tile, borderColor: color.line },
   on: { borderColor: color.link },
-  off: { borderColor: 'transparent' },
+  off: { borderColor: color.line },
   name: { paddingRight: CHECK },
   // Coche : cercle de l'accent, centré sur la ligne du nom ; rayon concentrique à la carte.
   check: {

@@ -1,5 +1,5 @@
 import { seanceKey, useSeanceResults } from '@/features/seance';
-import type { Blocked, Encounters, Link, ReportBody } from '@blowy/contract';
+import type { Blocked, Encounters, Link, ReportBody, REPORT_REASONS } from '@blowy/contract';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { keys, optimistic, patch, rollback, useApi } from '@/core';
@@ -60,3 +60,9 @@ export function useReport() {
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.encounters }),
   });
 }
+
+/**
+ * Raisons d'un signalement dans cette app (une personne, un message, un groupe) : les trois raisons des plans du
+ * contrat (`titre`, `lieu_non_public`, `pas_la_photo`) ne servent qu'aux anciennes builds, les plans étant supprimés.
+ */
+export const REPORT_CHOICES = ['harcelement', 'contenu_inapproprie', 'faux_profil', 'mineur', 'autre'] as const satisfies readonly (typeof REPORT_REASONS)[number][];

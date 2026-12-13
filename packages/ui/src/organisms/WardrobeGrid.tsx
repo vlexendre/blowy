@@ -30,6 +30,8 @@ export interface WardrobeGridProps<T extends WardrobeItemLook = WardrobeItemLook
   premiumLabel: string;
   /** Étiquette de l'objet porté (« porté »). */
   wornLabel?: string;
+  /** État d'un objet possédé (« À toi »). */
+  ownedLabel?: string;
   onSelect?: (item: T) => void;
   /** Objets tout juste débloqués (étiquette). */
   newIds?: readonly string[];
@@ -54,6 +56,7 @@ export function WardrobeGrid<T extends WardrobeItemLook>({
   goalLabels,
   premiumLabel,
   wornLabel,
+  ownedLabel,
   onSelect,
   newIds,
   newLabel,
@@ -96,6 +99,7 @@ export function WardrobeGrid<T extends WardrobeItemLook>({
           premiumLabel={premiumLabel}
           plus={it.plus === true}
           wornLabel={wornLabel}
+          ownedLabel={ownedLabel}
           newLabel={newIds?.includes(it.id) ? newLabel : undefined}
           accessibilityHint={hints?.[state]}
           onPress={onSelect ? () => onSelect(it) : undefined}
@@ -123,9 +127,9 @@ export function WardrobeGrid<T extends WardrobeItemLook>({
 
 const styles = StyleSheet.create({
   // `.grid` : 3 colonnes, écart 9.
-  grid: { gap: 9 },
-  row: { flexDirection: 'row', gap: 9 },
+  grid: { gap: 10 },
+  row: { flexDirection: 'row', gap: 10 },
   pad: { flex: 1 },
   // Cellule animée : elle porte la largeur (part égale de la rangée) et le rapport `.tile` (1/1,08) ; la case la remplit.
-  cell: { flex: 1, aspectRatio: 1 / 1.08 },
+  cell: { flex: 1 },
 });

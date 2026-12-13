@@ -33,9 +33,9 @@ export function QuartierCard({ kicker, title, counter, progress, text, actionLab
   return (
     <Panel gradient="violet" radius={radius.card} padding="none" overflow style={styles.panel}>
       <View style={styles.pet} pointerEvents="none">
-        <PetImage species={species} mood="salut" size={96} outline rotate={-6} />
+        <PetImage species={species} mood="salut" size={96} rotate={-6} />
       </View>
-      <Text variant="label" size={11} style={styles.kicker}>
+      <Text variant="label" size={13} style={styles.kicker}>
         {kicker}
       </Text>
       <Title text={title} size={28} style={styles.title} />

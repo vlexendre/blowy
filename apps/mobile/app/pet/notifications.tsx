@@ -1,11 +1,11 @@
 /**
- * Avant la demande de notifications du téléphone (montré une fois, depuis l'accueil : `usePushIntroOnce`).
+ * Avant la demande de notifications du téléphone (W-A7 : le minimoa surpris, « Il te dit quand il a quelqu’un ») (montré une fois, depuis l'accueil : `usePushIntroOnce`).
  * Ce que les notifications apportent (quelqu'un te fait signe, ta série, le rappel avant la fin d'un essai), leur
  * limite (3 par jour hors messages, jamais la nuit), puis un seul bouton « Continuer » qui ouvre la demande du système
  * (HIG Privacy : un seul bouton, qui mène à la demande ; docs/AUDIT-APPLE.md). Refuser ne bloque rien (App Review
  * 4.5.4) : on le dit, on revient à l'accueil, et le réglage reste dans Moi › Réglages › Notifications.
  */
-import { Appear, Banner, NotifPreview, OnboardingTemplate, Text } from '@blowy/ui';
+import { Appear, Banner, OnboardingTemplate, PrimerHero, Text } from '@blowy/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
@@ -45,7 +45,6 @@ export default function NotificationsIntro() {
   return (
     <ScreenMotion>
       <OnboardingTemplate
-        host={{ species, line: t.host, highlight: t.highlight, seed: petName, name: petName }}
         gap={18}
         primaryLabel={t.cta}
         primaryLoading={asking}
@@ -58,10 +57,7 @@ export default function NotificationsIntro() {
           )
         }
       >
-        <NotifPreview species={species} app={t.app} items={t.items(petName)} accessibilityLabel={t.previewA11y} />
-        <Text variant="bodyBold" size={15} muted center>
-          {t.line}
-        </Text>
+        <PrimerHero species={species} pose="surpris" title={t.title} text={t.text} accessibilityLabel={petName} />
         {denied ? (
           <Appear key="denied">
             <Banner tone="info" text={t.denied} />

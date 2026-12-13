@@ -47,7 +47,7 @@ export function IconButton({ label, onPress, glyph, icon, variant = 'glass', siz
       disabled={disabled}
       accessibilityLabel={label}
       hitSlop={hitSlopFor(size)}
-      scaleTo={0.9}
+      scaleTo={0.94}
       style={[styles.base, { width: size, height: size, borderRadius: size / 2, backgroundColor: v.bg }, FLOATING.has(variant) && shadow.soft, disabled && styles.disabled, style]}
     >
       <InkProvider value={v.ink}>{glyph ? <Glyph name={glyph} size={Math.round(size * 0.4)} /> : icon}</InkProvider>

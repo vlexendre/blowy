@@ -61,7 +61,7 @@ export function SuggestionCard(props: SuggestionCardProps) {
           </LinearGradient>
         </View>
         {props.lockedCaption ? (
-          <Text variant="small" size={12} muted numberOfLines={2} style={styles.lockedCaption}>
+          <Text variant="small" size={13} muted numberOfLines={2} style={styles.lockedCaption}>
             {props.lockedCaption}
           </Text>
         ) : null}

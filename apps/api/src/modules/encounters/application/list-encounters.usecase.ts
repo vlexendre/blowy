@@ -53,7 +53,8 @@ const FRIEND_OF_FRIEND_CAP = 100;
 /**
  * Rencontres : les coucous reçus, puis les personnes que le minimoa présente. Seules passent les personnes
  * compatibles (filtres durs de la vision et seuil de 70) : amis d'amis d'abord (où qu'ils soient), puis
- * celles de la zone de recherche, les plus compatibles d'abord. Sans position : seulement les amis d'amis.
+ * celles de la zone de recherche (10 km sans Minimoa+, 20 km avec : `entitlements().matchRadiusKm`), les plus
+ * compatibles d'abord. Sans position : seulement les amis d'amis.
  * Le plafond du jour est fixe (`entitlements().presentationsPerDay` : 3, ou 10 avec Minimoa+), quelle que soit la forme
  * du minimoa (les soins ne bloquent pas les gens). Le
  * nombre réel dépend des personnes compatibles autour (et des amis d'amis). Les coucous reçus restent toujours visibles.
@@ -139,7 +140,10 @@ export class ListEncounters {
       }
     }
 
-    const nearby = quota > 0 ? (await this.matchmaker.nearby(seeker)).filter((m) => !excluded(m.userId) && !mutualOf.has(m.userId)) : [];
+    const around = quota > 0 ? (await this.matchmaker.nearby(seeker)).filter((m) => !excluded(m.userId) && !mutualOf.has(m.userId)) : [];
+    // Rayon des présentations (décision du 13 déc. 2026) : 10 km sans Minimoa+, 20 km avec. Au-delà, « vu de loin ».
+    const radiusKm = entitlements(seeker.plus).matchRadiusKm;
+    const nearby = around.filter((m) => m.distanceKm <= radiusKm);
     const wanted = [...new Set([...mutualOf.keys(), ...mutualOf.values(), ...nearby.map((m) => m.userId), ...pendingFrom])];
     // Supprimés, suspendus et bloqués disparaissent ici (Audience) : ni suggestion, ni coucou reçu, ni ami commun.
     const [profiles, pets] = await Promise.all([this.audience.visible(userId, wanted, 'suggest'), this.pets.findByOwners(wanted)]);
@@ -184,7 +188,7 @@ export class ListEncounters {
 
     const suggestions = [...fofOut, ...nearbyOut].slice(0, quota);
     if (opts.record !== false) await this.recordProposals(userId, today, suggestions, !!me.reviewWorld);
-    const far = seeker.plus ? null : await this.farAway(userId, nearby, new Set([...suggestions.map((s) => s.profile.id), ...myWaves]));
+    const far = seeker.plus ? null : await this.farAway(userId, around, new Set([...suggestions.map((s) => s.profile.id), ...myWaves]));
     const waves = await this.guard.allowance(me);
     return { incoming: incomingOut, suggestions, petShape, waves, far };
   }

@@ -4,6 +4,7 @@
  * les titres des unités et la personne du jour viennent du serveur : rien de tout ça n'est ici.
  */
 
+import { TODO } from '@blowy/content';
 import { messages, plural } from './runtime';
 
 const days = (n: number) => plural(n, { one: 'jour', other: 'jours' });
@@ -18,6 +19,8 @@ export const chemin = messages({
     seance: {
       close: 'Fermer la séance',
       progress: (i: number, n: number): string => `Question ${i} sur ${n}`,
+      /** Sous les réponses (W-B5). */
+      footnote: (i: number, n: number): string => `Question ${i} sur ${n} · chaque réponse précise ta vision`,
       kicker: (unit: string): string => `Ton chemin · ${unit}`,
       reviewKicker: 'Ton chemin · révision',
       validate: 'Continuer',
@@ -132,6 +135,9 @@ export const chemin = messages({
         refuseNote:
           'Si tu refuses : choisis ta ville à la main depuis l’accueil, ça marche aussi. Modifiable dans Moi.',
         cta: 'Continuer',
+        /** W-A6 : le titre et la phrase de l'écran avant la demande du téléphone. */
+        title: (pet: string): string => `${pet.toUpperCase()} CHERCHE PRÈS DE CHEZ TOI`,
+        text: 'Ta position sert à trouver des personnes dans un rayon de 10 km. Elle n’est jamais exacte, jamais en temps réel, et un mode discret te retire de la carte.',
       },
     },
   },
@@ -143,6 +149,8 @@ export const chemin = messages({
     seance: {
       close: 'Close the session',
       progress: (i: number, n: number): string => `Question ${i} of ${n}`,
+      /** Sous les réponses (W-B5). */
+      footnote: (i: number, n: number): string => `Question ${i} of ${n} · every answer sharpens your vision`,
       kicker: (unit: string): string => `Your path · ${unit}`,
       reviewKicker: 'Your path · once more',
       validate: 'Continue',
@@ -253,6 +261,8 @@ export const chemin = messages({
         refuseNote:
           'If you say no: pick your city by hand from the home screen, it works too. You can change it in Me.',
         cta: 'Continue',
+        title: (pet: string): string => `${pet.toUpperCase()} LOOKS NEAR YOU`,
+        text: 'Your location is used to find people within 10 km. It’s never exact, never live, and discreet mode takes you off the map.',
       },
     },
   },
@@ -264,6 +274,8 @@ export const chemin = messages({
     seance: {
       close: 'Cerrar la sesión',
       progress: (i: number, n: number): string => `Pregunta ${i} de ${n}`,
+      /** Sous les réponses (W-B5). */
+      footnote: (i: number, n: number): string => `Pregunta ${i} de ${n} · cada respuesta afina tu visión`,
       kicker: (unit: string): string => `Tu camino · ${unit}`,
       reviewKicker: 'Tu camino · repaso',
       validate: 'Confirmar',
@@ -373,6 +385,8 @@ export const chemin = messages({
         refuseNote:
           'Si dices que no: elige tu ciudad a mano desde el inicio, funciona igual. Puedes cambiarlo en Yo.',
         cta: 'Continuar',
+        title: (pet: string): string => `${pet.toUpperCase()} BUSCA CERCA DE TI`,
+        text: 'Tu ubicación sirve para encontrar personas en un radio de 10 km. Nunca es exacta, nunca en tiempo real, y el modo discreto te quita del mapa.',
       },
     },
   },
@@ -384,6 +398,8 @@ export const chemin = messages({
     seance: {
       close: 'Fechar a sessão',
       progress: (i: number, n: number): string => `Pergunta ${i} de ${n}`,
+      /** Sous les réponses (W-B5). */
+      footnote: (i: number, n: number): string => `Pergunta ${i} de ${n} · cada resposta deixa sua visão mais clara`,
       kicker: (unit: string): string => `Seu caminho · ${unit}`,
       reviewKicker: 'Seu caminho · revisão',
       validate: 'Confirmar',
@@ -495,6 +511,8 @@ export const chemin = messages({
         refuseNote:
           'Se você recusar: escolha sua cidade à mão no início, funciona do mesmo jeito. Dá para mudar em Eu.',
         cta: 'Continuar',
+        title: (pet: string): string => `${pet.toUpperCase()} PROCURA PERTO DE VOCÊ`,
+        text: 'Sua localização serve para encontrar pessoas num raio de 10 km. Ela nunca é exata, nunca em tempo real, e o modo discreto tira você do mapa.',
       },
     },
   },
@@ -506,6 +524,8 @@ export const chemin = messages({
     seance: {
       close: 'Sessie sluiten',
       progress: (i: number, n: number): string => `Vraag ${i} van ${n}`,
+      /** Sous les réponses (W-B5). */
+      footnote: (i: number, n: number): string => `Vraag ${i} van ${n} · elk antwoord scherpt je visie aan`,
       kicker: (unit: string): string => `Jouw pad · ${unit}`,
       reviewKicker: 'Jouw pad · herhaling',
       validate: 'Bevestigen',
@@ -616,6 +636,8 @@ export const chemin = messages({
         refuseNote:
           'Zeg je nee: kies je stad met de hand vanaf het startscherm, dat werkt net zo goed. Aan te passen bij Ik.',
         cta: 'Doorgaan',
+        title: (pet: string): string => `${pet.toUpperCase()} ZOEKT BIJ JOU IN DE BUURT`,
+        text: 'Je locatie dient om mensen binnen 10 km te vinden. Nooit exact, nooit live, en de discrete modus haalt je van de kaart.',
       },
     },
   },

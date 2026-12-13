@@ -54,7 +54,7 @@ export class WaveGuard {
 
   /**
    * L'app a-t-elle pu te montrer cette personne ? (`Audience.reachable` est vérifié avant, par l'appelant.)
-   * - en rencontre « autour » : parmi les compatibles de ta zone de recherche, dans le rang du quota du jour ;
+   * - en rencontre « autour » : parmi les compatibles de ton rayon (10 km, 20 avec Minimoa+), dans le rang du quota du jour ;
    * - sur ta carte : compatible dans ta zone (~1,5 km), pas en mode discret ; avec Minimoa+, partout ;
    * - en rencontre « amis d'amis » : liée à l'un de tes liens et compatible.
    */
@@ -62,7 +62,8 @@ export class WaveGuard {
     const seeker = await this.matchmaker.seeker(me);
     if (!seeker.testDone) return false;
     const can = entitlements(seeker.plus);
-    const nearby = await this.matchmaker.nearby(seeker);
+    // Présentations dans son rayon seulement (10 km sans Minimoa+, 20 km avec) ; la zone des anciennes cartes y est comprise.
+    const nearby = (await this.matchmaker.nearby(seeker)).filter((m) => m.distanceKm <= can.matchRadiusKm);
     const rank = nearby.findIndex((m) => m.userId === target.id);
     const match = nearby[rank];
     if (match) {

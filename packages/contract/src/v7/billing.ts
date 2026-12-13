@@ -11,7 +11,7 @@
  * 3. `GET plusSubscription` : état à afficher dans « Moi » (essai jusqu'au…, se renouvelle le…, expiré).
  * Le serveur reçoit aussi les notifications d'Apple (`plusAppleNotifications`, appelé par Apple, pas par l'app).
  */
-import { COLLECTION_IDS, ITEM_IDS, PLANS, PLUS_MOMENTS, PLANS_PLUS_PERKS, PLUS_PERKS, PLUS_TRIGGERS } from '@blowy/domain';
+import { COLLECTION_IDS, ITEM_IDS, PLANS, PLUS_MOMENTS, LEAN_PLUS_PERKS, PLANS_PLUS_PERKS, PLUS_PERKS, PLUS_TRIGGERS } from '@blowy/domain';
 
 /** Moments connus des apps d'avant le « deuxième jour » (forme figée de `PlusMomentZ.moment`). */
 const LEGACY_PLUS_MOMENTS_TUPLE = ['first_link', 'streak_7'] as const;
@@ -24,6 +24,8 @@ export type PlanDto = z.infer<typeof PlanZ>;
 export const PlusPerkZ = z.enum(PLUS_PERKS);
 /** Avantages des builds « Plans » (ADR §13 et C10) : visages des plans, autres villes, un plan par jour… */
 export const PlansPlusPerkZ = z.enum(PLANS_PLUS_PERKS);
+/** Avantages des builds « une idée » (décision du 13 déc. 2026) : voir qui est autour, 20 km au lieu de 10… */
+export const LeanPlusPerkZ = z.enum(LEAN_PLUS_PERKS);
 export const PlusPhaseZ = z.enum(['none', 'trial', 'active', 'grace', 'billing_retry', 'expired', 'refunded', 'revoked']);
 export type PlusPhase = z.infer<typeof PlusPhaseZ>;
 export const StoreZ = z.enum(['apple', 'google']);
@@ -120,6 +122,8 @@ export const PaywallZ = z.object({
   perks: z.array(z.object({ key: PlusPerkZ, label: z.string() })),
   /** Builds « Plans » seulement : les avantages d'aujourd'hui, dans l'ordre de la feuille. */
   plansPerks: z.array(z.object({ key: PlansPlusPerkZ, label: z.string() })).optional(),
+  /** Builds « une idée » seulement (sans `plansPerks`) : les avantages d'aujourd'hui, dans l'ordre de la feuille. */
+  leanPerks: z.array(z.object({ key: LeanPlusPerkZ, label: z.string() })).optional(),
   /** Preuve concrète : nombre réel de personnes compatibles dans sa zone. 0 : ne pas afficher le bloc. */
   teaser: z.object({ compatibleNearby: z.number().int().nonnegative(), label: z.string().nullable() }),
   /** Renouvellement automatique et comment annuler, à afficher sans défilement. */

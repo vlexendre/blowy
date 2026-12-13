@@ -43,7 +43,7 @@ export function StreakStrip({ count, days, onPress, accessibilityLabel }: Streak
             ) : d.status === 'joker' ? (
               <Icon name="etoiles" size={15} />
             ) : (
-              <Text variant="bodyHeavy" size={11} muted={d.status !== 'today'}>
+              <Text variant="bodyHeavy" size={13} muted={d.status !== 'today'}>
                 {d.letter}
               </Text>
             )}

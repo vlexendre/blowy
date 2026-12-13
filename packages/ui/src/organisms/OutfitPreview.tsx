@@ -9,7 +9,8 @@ import { Pressable } from '../atoms/Pressable';
 import { Text } from '../atoms/Text';
 import { measureInWindow, type Rect } from '../motion/MotionHost';
 import { PetActor, type PetActorHandle, type PetActorReaction } from '../motion/pets/PetActor';
-import { alpha, color, type GradientName, speciesGradient, themed } from '../theme';
+import { Halo } from '../atoms/Halo';
+import { alpha, color, type GradientName, speciesGradient, speciesHalo, themed } from '../theme';
 import { useUiStrings } from '../lib/strings';
 
 /** Commandes de l'aperçu pour les vols d'objets (garde-robe → pet). */
@@ -40,12 +41,17 @@ export interface OutfitPreviewProps {
   seed?: string;
   /** Commandes pour les vols d'objets. */
   previewRef?: Ref<OutfitPreviewHandle>;
+  /** W-GardeRobe : le minimoa habillé en grand sur son halo, sans panneau ni cases (les emplacements sont les pilules). */
+  hero?: boolean;
 }
 
 /** Hauteur du panneau (V6-GardeRobe : 178) et du pet (170). */
 const HEIGHT = 178;
 const PET_HEIGHT = 170;
 const PET_SIZE = Math.round(PET_HEIGHT * 0.9);
+/** W-GardeRobe : le héros (290 pt de large, 300 de haut). */
+const HERO_HEIGHT = 300;
+const HERO_SIZE = 270;
 
 /**
  * Haut de la garde-robe : le pet habillé en direct (vivant : il respire, réagit au toucher et aux objets qu'on lui
@@ -64,6 +70,7 @@ export function OutfitPreview({
   hiddenItems,
   seed,
   previewRef,
+  hero = false,
 }: OutfitPreviewProps) {
   const uiStrings = useUiStrings();
   const petBox = useRef<ComponentRef<typeof View>>(null);
@@ -82,6 +89,26 @@ export function OutfitPreview({
     }),
     [species],
   );
+  if (hero) {
+    return (
+      <View style={styles.hero}>
+        <Halo color={speciesHalo[species]} strength={0.4} cy={0.5} r={0.62} style={styles.halo} />
+        <View ref={petBox} collapsable={false} style={styles.heroPet}>
+          <PetActor
+            ref={actor}
+            species={species}
+            outfit={outfit}
+            size={HERO_SIZE}
+            seed={seed}
+            hiddenItems={hiddenItems}
+            sleepAfter={null}
+            shadow={false}
+            accessibilityLabel={petLabel}
+          />
+        </View>
+      </View>
+    );
+  }
   return (
     <Panel gradient={gradient ?? speciesGradient[species]} radius={32} padding="none" style={styles.panel}>
       <View style={styles.inner}>
@@ -110,7 +137,7 @@ export function OutfitPreview({
                     onPress={onSlotPress ? () => onSlotPress(slot) : undefined}
                     disabled={!onSlotPress}
                     haptic="selection"
-                    scaleTo={0.95}
+                    scaleTo={0.94}
                     bounceKey={id ?? null}
                     accessibilityRole={onSlotPress ? 'button' : 'text'}
                     accessibilityLabel={uiStrings.labelValue(slotLabels[slot] ?? slot, id ? (itemLabels[id] ?? id) : emptyLabel)}
@@ -138,6 +165,9 @@ export function OutfitPreview({
 const styles = themed(() => ({
   // `.panel.row` : 178 de haut, padding 0 14, écart 6.
   panel: { height: HEIGHT },
+  hero: { height: HERO_HEIGHT, alignItems: 'center', justifyContent: 'flex-end' },
+  halo: { position: 'absolute', left: -60, right: -60, top: -60, bottom: -60 },
+  heroPet: { height: HERO_HEIGHT },
   inner: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 6 },
   pet: { alignSelf: 'flex-end', height: PET_HEIGHT, marginBottom: 2 },
   // Grille 2 × 2, écart 6 ; cases de 62, encre à 28 %, rayon 16.

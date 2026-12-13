@@ -29,8 +29,8 @@ export interface SeanceTodayCardProps {
 }
 
 /**
- * Bloc « séance du jour » de l'accueil (V7-Accueil) : carte blanche ; à faire, une rangée (surtitre + puce de série),
- * le titre du jour, sa promesse et le bouton principal (rayon concentrique) ; faite, une coche et « Séance faite ».
+ * Bloc « questions du jour » de l'accueil (W-Accueil) : une carte en rangée, le thème du jour, « 5 questions du jour »,
+ * sa promesse, et « Répondre » à droite ; faite, une coche et « Séance faite ».
  */
 export function SeanceTodayCard({ todo, doneLabel, streak, streakSlot, compact = false }: SeanceTodayCardProps) {
   const chip = streakSlot ?? (streak ? <StreakChip {...streak} /> : null);
@@ -48,34 +48,37 @@ export function SeanceTodayCard({ todo, doneLabel, streak, streakSlot, compact =
     );
   }
   return (
-    <Card padding="md" style={compact ? styles.todoCompact : styles.todo}>
-      <View style={styles.rank}>
-        <Text variant="bodyBold" size={13} style={styles.grow} numberOfLines={1}>
-          {todo.kicker}
-        </Text>
-        {chip}
+    <Card padding="none" style={styles.todo}>
+      {chip ? <View style={styles.rank}>{chip}</View> : null}
+      <View style={styles.todoRow}>
+        <View style={styles.grow}>
+          <Text size={13} muted numberOfLines={1}>
+            {todo.kicker}
+          </Text>
+          <Text variant="bodyBold" size={17} style={styles.title} accessibilityRole="header">
+            {todo.title}
+          </Text>
+          {todo.line && !compact ? (
+            <Text size={13} muted style={styles.line}>
+              {todo.line}
+            </Text>
+          ) : null}
+        </View>
+        <Button label={todo.startLabel} onPress={todo.onStart} size="md" block={false} labelSize={16} style={styles.start} />
       </View>
-      <Text variant="bodyBold" size={20} style={styles.title} accessibilityRole="header">
-        {todo.title}
-      </Text>
-      {todo.line && !compact ? (
-        <Text size={14} muted style={styles.line}>
-          {todo.line}
-        </Text>
-      ) : null}
-      <Button label={todo.startLabel} onPress={todo.onStart} style={styles.start} />
     </Card>
   );
 }
 
 const styles = themed(() => ({
-  todo: { paddingHorizontal: 16, paddingVertical: 14 },
-  todoCompact: { paddingHorizontal: 16, paddingVertical: 10 },
-  rank: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, marginTop: -6 },
+  // W-Accueil : une rangée, le texte à gauche, « Répondre » à droite (marge intérieure 12, 18 à gauche).
+  todo: { paddingLeft: 18, paddingRight: 12, paddingVertical: 12, gap: 8 },
+  todoRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rank: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   grow: { flex: 1, minWidth: 0 },
   title: { lineHeight: 24 },
   line: { marginTop: 2, lineHeight: 19 },
-  start: { marginTop: 12 },
+  start: { paddingHorizontal: 20 },
   done: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingRight: 12, paddingVertical: 4 },
   check: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent },
 }));

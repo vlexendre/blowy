@@ -350,8 +350,10 @@ export interface GeoPoint {
 
 /** Zone d'une personne sur la carte (gratuit : on ne voit que la sienne). */
 export const ZONE_RADIUS_KM = 1.5;
-/** Rayon des rencontres proches autour du centre de recherche. */
+/** Rayon des rencontres proches autour du centre de recherche (Minimoa+ ; le cache des appariements est lu à ce rayon). */
 export const MATCH_RADIUS_KM = 20;
+/** Rayon des présentations sans Minimoa+ (décision du 13 déc. 2026) : `entitlements(false).matchRadiusKm`. */
+export const FREE_MATCH_RADIUS_KM = 10;
 /** Maille d'arrondi des positions montrées (~300 m). */
 export const GRID_METERS = 300;
 /** Maille des positions montrées sur la carte (~600 m) : approximatives, jamais au coin de rue. */

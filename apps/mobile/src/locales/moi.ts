@@ -1,5 +1,5 @@
 /** Textes de l'onglet Moi et de ses sous-écrans. */
-import { brand } from '@blowy/content';
+import { brand, TODO } from '@blowy/content';
 import { messages, plural } from './runtime';
 
 const up = (s: string): string => s.toUpperCase();
@@ -54,7 +54,7 @@ export const moi = messages({
       title: 'RÉGLAGES',
       sections: {
         account: 'Compte',
-        privacy: 'Confidentialité',
+        privacy: 'Ta présence',
         app: 'L’app',
         help: 'Aide et infos légales',
       },
@@ -63,9 +63,9 @@ export const moi = messages({
         identity: { title: 'Qui tu es' },
         plus: {
           title: 'Minimoa+',
-          subtitle: (member: boolean) => (member ? 'Abonnement actif' : 'Pas encore de Minimoa+'),
+          subtitle: (member: boolean) => (member ? 'Abonnement actif' : 'Pas d’abonnement en cours'),
         },
-        notifications: { title: 'Notifications' },
+        notifications: { title: 'Alertes' },
         location: {
           title: 'Ma position',
           subtitle: (on: boolean) => (on ? 'Activée, arrondie à 300 m environ' : 'Désactivée'),
@@ -106,10 +106,10 @@ export const moi = messages({
       signOutConfirmTitle: 'Se déconnecter ?',
       signOutConfirmText: 'Ton minimoa t’attendra. Ce téléphone ne recevra plus ses notifications.',
       signOutConfirm: 'Se déconnecter',
-      version: (v: string) => `Minimoa ${v}`,
+      version: (v: string) => `Minimoa ${v} · Zéro pub. Jamais.`,
     },
     notifications: {
-      title: 'NOTIFS',
+      title: 'ALERTES',
       banner: (cap: number) =>
         `${cap} notifications par jour au plus, hors messages. Plusieurs d’un coup arrivent en une seule. Rien quand tu es dans l’app. Pas de pub, sauf si tu le demandes.`,
       /** Action sur la notification elle-même (appui long) : coupe sa catégorie. */
@@ -186,7 +186,7 @@ export const moi = messages({
       nameError: 'Ton prénom ne peut pas être vide.',
     },
     bloques: {
-      title: 'BLOQUÉS',
+      title: 'BLOQUÉES',
       text: 'Une personne bloquée ne voit plus ton minimoa et ne peut plus t’écrire. Vos minimoas ne se croisent plus. Elle n’est pas prévenue.',
       unblock: 'Débloquer',
       unblockLabel: (name: string) => `Débloquer ${name}`,
@@ -263,7 +263,7 @@ export const moi = messages({
       confirmLabel: 'Écris « supprimer » pour confirmer',
       confirmWord: 'supprimer',
       cta: 'Supprimer mon compte',
-      cancel: 'Finalement, non',
+      cancel: (pet: string) => `Garder ${pet}`,
       error: 'La suppression n’a pas abouti. Réessaie.',
     },
     /** Qui tu es, ce que tu cherches (données sensibles : accord explicite). */
@@ -388,15 +388,15 @@ export const moi = messages({
     },
     reglages: {
       title: 'SETTINGS',
-      sections: { account: 'Account', privacy: 'Privacy', app: 'The app', help: 'Help and legal' },
+      sections: { account: 'Account', privacy: 'Your presence', app: 'The app', help: 'Help and legal' },
       rows: {
         account: { title: 'My account', subtitle: (name: string) => name },
         identity: { title: 'Who you are' },
         plus: {
           title: 'Minimoa+',
-          subtitle: (member: boolean) => (member ? 'Subscription active' : 'No Minimoa+ yet'),
+          subtitle: (member: boolean) => (member ? 'Subscription active' : 'No active subscription'),
         },
-        notifications: { title: 'Notifications' },
+        notifications: { title: 'Alerts' },
         location: {
           title: 'My location',
           subtitle: (on: boolean) => (on ? 'On, rounded to about 300 m' : 'Off'),
@@ -436,7 +436,7 @@ export const moi = messages({
       signOutConfirmTitle: 'Sign out?',
       signOutConfirmText: 'Your minimoa will wait for you. This phone will stop getting its notifications.',
       signOutConfirm: 'Sign out',
-      version: (v: string) => `Minimoa ${v}`,
+      version: (v: string) => `Minimoa ${v} · Zero ads. Ever.`,
     },
     notifications: {
       title: 'NOTIFS',
@@ -585,7 +585,7 @@ export const moi = messages({
       confirmLabel: 'Type “delete” to confirm',
       confirmWord: 'delete',
       cta: 'Delete my account',
-      cancel: 'Actually, no',
+      cancel: (pet: string) => `Keep ${pet}`,
       error: 'Deletion didn’t go through. Try again.',
     },
     identite: {
@@ -698,15 +698,15 @@ export const moi = messages({
     },
     reglages: {
       title: 'AJUSTES',
-      sections: { account: 'Cuenta', privacy: 'Privacidad', app: 'La app', help: 'Ayuda y legal' },
+      sections: { account: 'Cuenta', privacy: 'Tu presencia', app: 'La app', help: 'Ayuda y legal' },
       rows: {
         account: { title: 'Mi cuenta', subtitle: (name: string) => name },
         identity: { title: 'Quién eres' },
         plus: {
           title: 'Minimoa+',
-          subtitle: (member: boolean) => (member ? 'Suscripción activa' : 'Aún sin Minimoa+'),
+          subtitle: (member: boolean) => (member ? 'Suscripción activa' : 'Sin suscripción activa'),
         },
-        notifications: { title: 'Notificaciones' },
+        notifications: { title: 'Alertas' },
         location: {
           title: 'Mi ubicación',
           subtitle: (on: boolean) => (on ? 'Activada, redondeada a unos 300 m' : 'Desactivada'),
@@ -746,7 +746,7 @@ export const moi = messages({
       signOutConfirmTitle: '¿Cerrar sesión?',
       signOutConfirmText: 'Tu minimoa te esperará. Este teléfono dejará de recibir sus notificaciones.',
       signOutConfirm: 'Cerrar sesión',
-      version: (v: string) => `Minimoa ${v}`,
+      version: (v: string) => `Minimoa ${v} · Cero anuncios. Nunca.`,
     },
     notifications: {
       title: 'AVISOS',
@@ -897,7 +897,7 @@ export const moi = messages({
       confirmLabel: 'Escribe «eliminar» para confirmar',
       confirmWord: 'eliminar',
       cta: 'Eliminar mi cuenta',
-      cancel: 'Mejor no',
+      cancel: (pet: string) => `Quedarme con ${pet}`,
       error: 'No se pudo eliminar. Inténtalo de nuevo.',
     },
     identite: {
@@ -1010,15 +1010,15 @@ export const moi = messages({
     },
     reglages: {
       title: 'AJUSTES',
-      sections: { account: 'Conta', privacy: 'Privacidade', app: 'O app', help: 'Ajuda e jurídico' },
+      sections: { account: 'Conta', privacy: 'Sua presença', app: 'O app', help: 'Ajuda e jurídico' },
       rows: {
         account: { title: 'Minha conta', subtitle: (name: string) => name },
         identity: { title: 'Quem você é' },
         plus: {
           title: 'Minimoa+',
-          subtitle: (member: boolean) => (member ? 'Assinatura ativa' : 'Ainda sem Minimoa+'),
+          subtitle: (member: boolean) => (member ? 'Assinatura ativa' : 'Nenhuma assinatura ativa'),
         },
-        notifications: { title: 'Notificações' },
+        notifications: { title: 'Alertas' },
         location: {
           title: 'Minha localização',
           subtitle: (on: boolean) => (on ? 'Ativada, arredondada para cerca de 300 m' : 'Desativada'),
@@ -1059,7 +1059,7 @@ export const moi = messages({
       signOutConfirmText:
         'Seu minimoa vai te esperar. Este celular não vai mais receber as notificações dele.',
       signOutConfirm: 'Sair',
-      version: (v: string) => `Minimoa ${v}`,
+      version: (v: string) => `Minimoa ${v} · Zero anúncios. Nunca.`,
     },
     notifications: {
       title: 'AVISOS',
@@ -1205,7 +1205,7 @@ export const moi = messages({
       confirmLabel: 'Digite “excluir” para confirmar',
       confirmWord: 'excluir',
       cta: 'Excluir minha conta',
-      cancel: 'Melhor não',
+      cancel: (pet: string) => `Ficar com ${pet}`,
       error: 'Não foi possível excluir. Tente de novo.',
     },
     identite: {
@@ -1318,13 +1318,13 @@ export const moi = messages({
     },
     reglages: {
       title: 'INSTELLINGEN',
-      sections: { account: 'Account', privacy: 'Privacy', app: 'De app', help: 'Hulp en juridisch' },
+      sections: { account: 'Account', privacy: 'Jouw aanwezigheid', app: 'De app', help: 'Hulp en juridisch' },
       rows: {
         account: { title: 'Mijn account', subtitle: (name: string) => name },
         identity: { title: 'Wie je bent' },
         plus: {
           title: 'Minimoa+',
-          subtitle: (member: boolean) => (member ? 'Abonnement actief' : 'Nog geen Minimoa+'),
+          subtitle: (member: boolean) => (member ? 'Abonnement actief' : 'Geen actief abonnement'),
         },
         notifications: { title: 'Meldingen' },
         location: {
@@ -1363,7 +1363,7 @@ export const moi = messages({
       signOutConfirmTitle: 'Uitloggen?',
       signOutConfirmText: 'Je minimoa wacht op je. Deze telefoon krijgt zijn meldingen niet meer.',
       signOutConfirm: 'Uitloggen',
-      version: (v: string) => `Minimoa ${v}`,
+      version: (v: string) => `Minimoa ${v} · Nul advertenties. Nooit.`,
     },
     notifications: {
       title: 'MELDINGEN',
@@ -1521,7 +1521,7 @@ export const moi = messages({
       confirmLabel: 'Typ “verwijderen” om te bevestigen',
       confirmWord: 'verwijderen',
       cta: 'Mijn account verwijderen',
-      cancel: 'Toch maar niet',
+      cancel: (pet: string) => `${pet} houden`,
       error: 'Verwijderen is niet gelukt. Probeer het opnieuw.',
     },
     identite: {

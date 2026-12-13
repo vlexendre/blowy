@@ -39,7 +39,7 @@ export function StreakPill({ count, label, variant = 'pill', accessibilityLabel,
             {String(count)}
           </Text>
         )}
-        <Text variant="bodyHeavy" size={11}>
+        <Text variant="bodyHeavy" size={13}>
           {label}
         </Text>
       </View>
@@ -48,7 +48,7 @@ export function StreakPill({ count, label, variant = 'pill', accessibilityLabel,
   return (
     <View accessible accessibilityLabel={a11y} style={[styles.pill, layout.row, style]}>
       <Icon name="flamme" size={16} />
-      <Text variant="bodyBold" size={12}>{`${count} ${label}`}</Text>
+      <Text variant="bodyBold" size={13}>{`${count} ${label}`}</Text>
     </View>
   );
 }

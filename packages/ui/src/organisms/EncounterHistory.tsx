@@ -62,7 +62,7 @@ export function EncounterHistory({ title, entries, moreLabel, onMore, loadingMor
           accessibilityState={{ expanded: open }}
           style={styles.toggle}
         >
-          <Text variant="label" size={11} muted style={[styles.sec, styles.toggleText]}>
+          <Text variant="label" size={13} muted style={[styles.sec, styles.toggleText]}>
             {title}
           </Text>
           <View style={open ? styles.up : null}>
@@ -70,7 +70,7 @@ export function EncounterHistory({ title, entries, moreLabel, onMore, loadingMor
           </View>
         </Pressable>
       ) : (
-        <Text variant="label" size={11} muted style={styles.sec} accessibilityRole="header">
+        <Text variant="label" size={13} muted style={styles.sec} accessibilityRole="header">
           {title}
         </Text>
       )}

@@ -90,6 +90,8 @@ const fr = {
   map: {
     /** Silhouettes floues au-delà de la zone. */
     beyond: (n: number) => (n === 1 ? '1 minimoa plus loin' : `${n} minimoas plus loin`),
+    /** Carte « Autour de toi » sans Minimoa+ : minimoas compatibles dans le rayon, en silhouettes floues. */
+    around: (n: number) => (n === 1 ? '1 minimoa compatible ici' : `${n} minimoas compatibles ici`),
     /** « Vu de loin » (rencontres) : de vraies personnes compatibles au-delà de la zone, pas encore présentées. */
     far: (n: number, strong: number) =>
       `${n === 1 ? '1 minimoa compatible de plus' : `${n} autres minimoas compatibles`} au-delà de ta zone${strong > 0 ? `, dont ${strong} à plus de 85 %` : ''}.`,
@@ -167,6 +169,7 @@ export const visionText = defineMessages({
     },
     map: {
       beyond: (n: number) => (n === 1 ? '1 minimoa farther away' : `${n} minimoas farther away`),
+      around: (n: number) => (n === 1 ? '1 compatible minimoa here' : `${n} compatible minimoas here`),
       far: (n: number, strong: number) =>
         `${n === 1 ? '1 more compatible minimoa' : `${n} more compatible minimoas`} beyond your area${strong > 0 ? `, ${strong} of them over 85%` : ''}.`,
       noLocation: 'Without your location, no map and no encounters near you.',
@@ -239,6 +242,7 @@ export const visionText = defineMessages({
     },
     map: {
       beyond: (n: number) => (n === 1 ? '1 minimoa más lejos' : `${n} minimoas más lejos`),
+      around: (n: number) => (n === 1 ? '1 minimoa compatible aquí' : `${n} minimoas compatibles aquí`),
       far: (n: number, strong: number) =>
         `${n === 1 ? 'Otro minimoa compatible' : `Otros ${n} minimoas compatibles`} más allá de tu zona${strong > 0 ? `, ${strong} de ellos por encima del 85 %` : ''}.`,
       noLocation: 'Sin tu ubicación, no hay mapa ni encuentros cerca de ti.',
@@ -311,6 +315,7 @@ export const visionText = defineMessages({
     },
     map: {
       beyond: (n: number) => (n === 1 ? '1 minimoa mais longe' : `${n} minimoas mais longe`),
+      around: (n: number) => (n === 1 ? '1 minimoa compatível aqui' : `${n} minimoas compatíveis aqui`),
       far: (n: number, strong: number) =>
         `${n === 1 ? 'Mais 1 minimoa compatível' : `Mais ${n} minimoas compatíveis`} além da sua área${strong > 0 ? `, ${strong} deles acima de 85%` : ''}.`,
       noLocation: 'Sem a sua localização, não tem mapa nem encontros perto de você.',
@@ -383,6 +388,7 @@ export const visionText = defineMessages({
     },
     map: {
       beyond: (n: number) => (n === 1 ? '1 minimoa verderop' : `${n} minimoas verderop`),
+      around: (n: number) => (n === 1 ? '1 passende minimoa hier' : `${n} passende minimoas hier`),
       far: (n: number, strong: number) =>
         `${n === 1 ? 'Nog 1 passende minimoa' : `Nog ${n} passende minimoas`} buiten je zone${strong > 0 ? `, waarvan ${strong} boven de 85%` : ''}.`,
       noLocation: 'Zonder je locatie geen kaart en geen ontmoetingen bij jou in de buurt.',

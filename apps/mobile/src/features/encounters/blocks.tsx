@@ -2,8 +2,8 @@
  * « Nino te présente quelqu'un » (cœur 1:1, en attendant le style validé de la maquette : composants existants).
  * - `PeopleOfDay` : « Ta personne du jour » de la fin de séance commune (`SeanceResult.people`) et de l'accueil ;
  *   « Faire signe » = `POST /v1/encounters/wave` ; vide : la raison de l'API (`peopleEmpty`).
- * - `EncountersBlock` : les coucous reçus (à accepter) et les présentations du jour (`GET /v1/encounters`), en tête de
- *   l'onglet Chats ; rien quand il n'y a rien.
+ * - `EncountersBlock` : les coucous reçus (à accepter) et, si demandé, les présentations du jour (`GET /v1/encounters`) ;
+ *   en tête de l'onglet Chats, les coucous seulement ; rien quand il n'y a rien.
  */
 import type { CheminPerson, SeanceResult } from '@blowy/contract';
 import { Banner, EncounterRow, EncounterSection, EncounterWaiting, Stack, SuggestionCard, Text } from '@blowy/ui';
@@ -66,12 +66,13 @@ export function PeopleOfDay({ people, empty }: { people: readonly CheminPerson[]
   );
 }
 
-export function EncountersBlock({ petName }: { petName: string }) {
+/** `today` faux : les bonjours reçus seulement (onglet Chats ; les présentations du jour vivent dans Rencontres). */
+export function EncountersBlock({ petName, today: showToday = true }: { petName: string; today?: boolean }) {
   const encounters = useLiveEncounters();
   const accept = useAcceptEncounter();
   const decline = useDeclineEncounter();
   const incoming = encounters.data?.incoming ?? [];
-  const today = encounters.data?.suggestions ?? [];
+  const today = showToday ? (encounters.data?.suggestions ?? []) : [];
   if (incoming.length === 0 && today.length === 0) return null;
   const failed = accept.error ?? decline.error;
   return (

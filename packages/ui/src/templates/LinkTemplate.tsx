@@ -32,6 +32,8 @@ export interface LinkTemplateProps<K extends string = string> {
   children?: ReactNode;
   /** Pied collant (composer du chat). */
   footer?: ReactNode;
+  /** Pied aux marges du contenu (boutons de « Le lien ») ; le composer garde les siennes. */
+  footerInset?: boolean;
   /** Corps défilant ; défaut faux (le chat gère sa liste). */
   scroll?: boolean;
   /** Bouton « … » à droite de la pastille de niveau (signaler, bloquer, quitter). */
@@ -59,6 +61,7 @@ export function LinkTemplate<K extends string>({
   onTabChange,
   children,
   footer,
+  footerInset = false,
   scroll = false,
   onOptions,
   optionsLabel,
@@ -98,7 +101,7 @@ export function LinkTemplate<K extends string>({
     </View>
   );
   return (
-    <ScreenTemplate header={header} footer={footer} scroll={scroll} padded={false} contentStyle={scroll ? styles.inset : undefined} refreshControl={scroll ? refreshControl : undefined}>
+    <ScreenTemplate header={header} footer={footer && footerInset ? <View style={styles.inset}>{footer}</View> : footer} scroll={scroll} padded={false} contentStyle={scroll ? styles.inset : undefined} refreshControl={scroll ? refreshControl : undefined}>
       {children}
     </ScreenTemplate>
   );

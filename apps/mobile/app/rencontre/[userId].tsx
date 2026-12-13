@@ -10,6 +10,7 @@ import {
   type EncounterStageHandle,
   Header,
   MessageBubble,
+  PrimerHero,
   ScreenTemplate,
   SettingsSection,
   SheetTemplate,
@@ -70,7 +71,7 @@ export default function RencontreScreen() {
   // Le pet « écrit » avant que sa bulle s'affiche.
   const typing = useTypingPause(800, 450, encounter.incoming?.id ?? encounter.suggestion?.user.id);
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/quartier'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/rencontres'));
   const { incoming, suggestion } = encounter;
   const person: Person | null = incoming?.from ?? suggestion?.user ?? null;
   const compat = incoming?.compatibility ?? suggestion?.compatibility ?? 0;
@@ -130,7 +131,7 @@ export default function RencontreScreen() {
               title={t.goneTitle}
               text={t.goneText}
               actionLabel={t.goneAction}
-              onAction={() => router.replace('/quartier')}
+              onAction={() => router.replace('/(tabs)/rencontres')}
             />
           )}
         </ScreenTemplate>
@@ -198,6 +199,17 @@ export default function RencontreScreen() {
     />
   );
 
+  // W-C2 : bonjour parti (à l'instant ou plus tôt) : l'écran le dit, et ce qui se passe ensuite.
+  if (!incoming && (suggestion?.waved || wave.isSuccess)) {
+    return (
+      <ScreenMotion>
+        <ScreenTemplate footer={<Button label={t.backTo(myPetName)} onPress={() => router.replace('/(tabs)/pet')} />}>
+          <PrimerHero species={person.pet.species} objet="main" title={t.sentTitle} text={t.sentText(person.displayName, myPetName)} />
+        </ScreenTemplate>
+      </ScreenMotion>
+    );
+  }
+
   return (
     <ScreenMotion>
       <ScreenTemplate footer={footer}>
@@ -207,13 +219,11 @@ export default function RencontreScreen() {
             waveKey={waves}
             onBack={back}
             backLabel={t.back}
-            heading={[
-              { text: person.displayName.toUpperCase() },
-              { text: ` & ${person.pet.name.toUpperCase()}`, dim: true },
-            ]}
-            subtitle={via ?? undefined}
-            compat={incoming ? undefined : t.presentedBy(myPetName)}
-            compatLabel={incoming ? undefined : t.presentedBy(myPetName)}
+            heading={[{ text: t.pair(person.pet.name, person.displayName) }]}
+            subtitle={incoming ? (via ?? undefined) : t.presents(myPetName)}
+            // Le pourcentage ne s'affiche qu'avec son explication (les points communs, dessous).
+            compat={explanation ? t.sameLife(compat) : undefined}
+            compatLabel={explanation ? t.sameLife(compat) : undefined}
             onMore={() => setSheet('menu')}
             moreLabel={t.more}
             me={myPet ? { pet: myPet, label: t.me(myPetName) } : undefined}
@@ -331,7 +341,7 @@ export default function RencontreScreen() {
             block.mutate(person.id, {
               onSuccess: () => {
                 setSheet(null);
-                router.replace('/quartier');
+                router.replace('/(tabs)/rencontres');
               },
             })
           }

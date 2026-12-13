@@ -5,7 +5,8 @@
  */
 import { ApiError } from '@blowy/api-client';
 import { reportReasonLabel } from '@/locales/content';
-import { REPORT_REASONS, type ReportBody } from '@blowy/contract';
+import type { ReportBody } from '@blowy/contract';
+import { REPORT_CHOICES } from '@/features/safety';
 import { Banner, Button, Glyph, ListRow, SheetTemplate, Text, TextField, type TitleContent } from '@blowy/ui';
 import { useEffect, useState } from 'react';
 
@@ -60,7 +61,7 @@ export function ReportSheet({ visible, onClose, userId, linkId, name, onDone }: 
       <Text variant="label" muted>
         {t.reportReason}
       </Text>
-        {REPORT_REASONS.map((r, i) => (
+        {REPORT_CHOICES.map((r, i) => (
           <ListRow
             key={r}
             title={reportReasonLabel[r] ?? r}
@@ -71,7 +72,7 @@ export function ReportSheet({ visible, onClose, userId, linkId, name, onDone }: 
             right={reason === r ? <Glyph name="check" size={18} /> : undefined}
             chevron={false}
             accessibilityLabel={`${reportReasonLabel[r] ?? r}${reason === r ? `, ${t.selected}` : ''}`}
-            divider={i < REPORT_REASONS.length - 1}
+            divider={i < REPORT_CHOICES.length - 1}
           />
         ))}
       <TextField label={t.reportDetails} hint={t.reportDetailsHint} value={details} onChangeText={setDetails} multiline maxLength={1000} />

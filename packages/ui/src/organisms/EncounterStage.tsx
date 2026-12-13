@@ -23,7 +23,8 @@ import { layout } from '../lib/styles';
 import { Appear } from '../motion/Appear';
 import { measureInWindow, type Rect } from '../motion/MotionHost';
 import { PopIn } from '../motion/PopIn';
-import { alpha, color, motion, themed } from '../theme';
+import { alpha, color, motion, speciesHalo, themed } from '../theme';
+import { Halo } from '../atoms/Halo';
 import type { PetLook, TitleContent } from '../types';
 
 export interface EncounterStageProps {
@@ -131,7 +132,8 @@ const Actor = forwardRef<
       return;
     }
     o.value = withDelay(delay, withTiming(1, { duration: motion.fast }));
-    enter.value = withDelay(delay, withSpring(1, springs.plush));
+    // W-Animations, « Présentation » : chacun entre de son côté en 0,5 s, décalés de 0,15 s.
+    enter.value = withDelay(delay, withTiming(1, { duration: 500, easing: ease.out }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
@@ -209,11 +211,20 @@ export const EncounterStage = forwardRef<EncounterStageHandle, EncounterStagePro
   }, [waveKey]);
   return (
     <Panel
-      gradient="violet"
+      gradient={heading ? 'night' : 'violet'}
+      halo={null}
       radius={32}
       padding="none"
+      overflow={!!heading}
       style={[styles.panel, heading ? styles.headed : null]}
     >
+      {heading ? (
+        // W-C1 : un halo par minimoa, chacun de son côté, sans panneau.
+        <>
+          {me ? <Halo color={speciesHalo[me.pet.species]} cx={0.25} cy={0.62} r={0.55} strength={0.34} style={styles.halos} /> : null}
+          <Halo color={speciesHalo[them.pet.species]} cx={0.75} cy={0.62} r={0.55} strength={0.38} style={styles.halos} />
+        </>
+      ) : null}
       {/* Au-dessus des minimoas : leurs têtes dépassent de la scène, les puces restent lisibles et touchables. */}
       <View style={[layout.rowBetween, styles.top]}>
         <IconButton glyph="back" label={backLabel} onPress={onBack} size={40} />
@@ -225,7 +236,7 @@ export const EncounterStage = forwardRef<EncounterStageHandle, EncounterStagePro
           />
         ) : null}
         <View style={[layout.row, styles.right]}>
-          {compat ? (
+          {compat && !heading ? (
             <PopIn delay={420}>
               <Chip label={compat} tone="accent" accessibilityLabel={compatLabel} style={styles.chip} />
             </PopIn>
@@ -235,12 +246,12 @@ export const EncounterStage = forwardRef<EncounterStageHandle, EncounterStagePro
       </View>
       {heading ? (
         <View style={styles.heading}>
-          <Title text={heading} size={46} numberOfLines={2} />
           {subtitle ? (
-            <Text variant="bodyHeavy" size={15}>
+            <Text variant="bodyBold" size={13} center color={color.mute}>
               {subtitle}
             </Text>
           ) : null}
+          <Title text={heading} size={56} numberOfLines={2} center />
         </View>
       ) : null}
       <View style={[styles.stage, heading ? styles.stageLow : null]}>
@@ -258,14 +269,26 @@ export const EncounterStage = forwardRef<EncounterStageHandle, EncounterStagePro
             <StagePet pet={them.pet} pose="timide" then="coucou" waveKey={waveKey} delay={500} />
           </Actor>
         </View>
-        {me ? (
+        {me && !heading ? (
           <PopIn delay={520} style={[styles.tag, styles.meTag]}>
             <Chip label={me.label} tone="accent" style={[styles.chip, styles.meTilt]} />
           </PopIn>
         ) : null}
-        <PopIn delay={600} style={[styles.tag, styles.themTag]}>
-          <Chip label={them.label} tone="light" style={[styles.chip, styles.themTilt]} />
-        </PopIn>
+        {heading ? null : (
+          <PopIn delay={600} style={[styles.tag, styles.themTag]}>
+            <Chip label={them.label} tone="light" style={[styles.chip, styles.themTilt]} />
+          </PopIn>
+        )}
+        {heading && compat ? (
+          // L'étiquette se colle avec un rebond une fois les deux minimoas entrés (0,5 s + 0,15 s).
+          <PopIn delay={700} style={styles.compat}>
+            <View style={styles.compatLabel} accessible accessibilityLabel={compatLabel ?? compat}>
+              <Text variant="h2" size={36} color={color.scene}>
+                {compat}
+              </Text>
+            </View>
+          </PopIn>
+        ) : null}
       </View>
       {heading ? null : (
         <>
@@ -298,8 +321,11 @@ const styles = themed(() => ({
   right: { gap: 6 },
   stage: { height: 138, marginHorizontal: -16 },
   // Avec un grand titre : 290 de haut, les minimoas posés en bas du panneau.
-  headed: { flexGrow: 0, height: 290 },
-  heading: { marginTop: 10, zIndex: 3 },
+  headed: { flexGrow: 0, height: 360, marginHorizontal: -16, paddingHorizontal: 16, borderRadius: 0 },
+  halos: { top: -40, bottom: -120 },
+  compat: { position: 'absolute', left: 0, right: 0, bottom: -18, alignItems: 'center', zIndex: 4 },
+  compatLabel: { backgroundColor: color.pure, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 6 },
+  heading: { marginTop: 4, zIndex: 3, alignItems: 'center', gap: 4 },
   stageLow: { position: 'absolute', left: 16, right: 16, bottom: 0 },
   mine: { position: 'absolute', left: 16, bottom: -22 },
   theirs: { position: 'absolute', right: 12, bottom: -22 },

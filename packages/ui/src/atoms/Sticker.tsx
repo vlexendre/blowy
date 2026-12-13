@@ -1,9 +1,9 @@
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { color, gradient, radius, shadow, size as sizes, space, live } from '../theme';
+import { color, gradient, radius, shadow, size as sizes, space, live, speciesHalo } from '../theme';
 import { Text } from './Text';
 
-export type StickerTone = 'accent' | 'white' | 'coral' | 'dark' | 'rose' | 'violet';
+export type StickerTone = 'accent' | 'white' | 'coral' | 'dark' | 'rose' | 'violet' | 'pink' | 'paper';
 
 export interface StickerProps {
   label: string;
@@ -23,6 +23,9 @@ const TONES: Record<StickerTone, { bg: string; ink: string }> = live(() => ({
   dark: { bg: color.scene, ink: color.pure },
   rose: { bg: color.rose, ink: color.scene },
   violet: { bg: gradient.lavande[0], ink: color.scene },
+  /** « La nuit qui brille » : autocollant rose (carte, chats) et blanc papier, encre sombre. */
+  pink: { bg: speciesHalo.suzie, ink: color.scene },
+  paper: { bg: color.pure, ink: color.scene },
 }));
 
 /** Étiquette autocollante inclinée, liseré blanc et ombre portée. */

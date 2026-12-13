@@ -1,10 +1,9 @@
 /**
- * Accueil, onglet Minimoa (V7-Accueil) : trois blocs dans un seul défilement. 1. la scène du minimoa (`HomePanel` :
- * nom, humeur, « Garde-robe », bulle, soins à cheval sur le bas, « Le réveiller » en sieste) ; 2. la séance du jour
- * commune (`GET /v1/seance`, `SeanceTodayCard` : « Commencer », le seul bouton principal, ou « Séance faite », avec la
- * série sobre) ; 3. « Ce soir » (`TonightCard`) : l'en-tête mène au Quartier, une ligne de plan (le mien de ce soir, sinon
- * celui que le minimoa met en avant), et « Ouvrir le chat du plan » seulement quand la séance est faite et mon plan
- * confirmé (un seul bouton principal par écran). Un objet gagné s'y fête (`UnlockCelebration`, une feuille à la
+ * Accueil, onglet Minimoa (W-Accueil) : trois blocs dans un seul défilement. 1. la scène du minimoa (`HomePanel` :
+ * nom, humeur, « Garde-robe », bulle, soins à cheval sur le bas, « Le réveiller » en sieste) ; 2. les questions du jour
+ * (`GET /v1/seance`, `SeanceTodayCard` : « Commencer », le seul bouton principal, ou « Séance faite », avec la série
+ * sobre) ; 3. « J’ai quelqu’un pour toi » : ta personne du jour (fin de séance), sinon la première personne présentée
+ * aujourd'hui (`GET /v1/encounters`) → sa fiche. Un objet gagné s'y fête (`UnlockCelebration`, une feuille à la
  * fois). `blowy://chemin` ouvre la séance s'il y en a une à faire (`?chemin=1`).
  */
 import { ApiError } from '@blowy/api-client';
@@ -13,12 +12,10 @@ import {
   Banner,
   Button,
   DayTimeline,
-  Greeting,
   StreakHead,
   HomeTemplate,
   PetHomeSkeleton,
   PetRefresh,
-  PlanRow,
   PresentCard,
   SeanceTodayCard,
   SheetTemplate,
@@ -29,30 +26,29 @@ import {
   StreakWeeks,
   Text,
   Title,
-  TonightCard,
 } from '@blowy/ui';
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ScreenMotion } from '@/core';
-import { HomePanel, homeState, isEvening, useHomeCompact, usePetPlay } from '@/features/home';
-import { useMe } from '@/features/me';
+import { HomePanel, homeState, useHomeCompact, usePetPlay } from '@/features/home';
 import { errorText } from '@/features/links';
 import { usePushIntroOnce, usePushPermission } from '@/features/notifications';
 import { useLivePet, usePetSleep, useUnlocks } from '@/features/pet';
-import { cardFaces, livePlans, mapPlans, PLACE_OBJET, planInfo, usePlansHome } from '@/features/plans';
+import { useEncounters } from '@/features/encounters';
 import { useDailySeance, useRetrySkips, useSeanceResults, useSetAside, visiblePeople } from '@/features/seance';
 import { useBlocks } from '@/features/safety';
 import { plans as plansText } from '@/locales/plans';
 import { UnlockCelebration } from '@/features/pet/UnlockCelebration';
 import { accueil as t } from '@/locales/accueil';
+import { autour } from '@/locales/autour';
 import { common } from '@/locales/common';
 
 export default function PetHome() {
   const router = useRouter();
   const pet = useLivePet();
   const chemin = useDailySeance();
-  const tonight = usePlansHome({ moment: 'tonight' });
+  const encounters = useEncounters();
   const params = useLocalSearchParams<{ chemin?: string }>();
   const focused = useIsFocused();
   const p = pet.data?.pet;
@@ -78,7 +74,6 @@ export default function PetHome() {
   useRetrySkips();
   const blocked = new Set((useBlocks().data ?? []).map((b) => b.userId));
   const todayPeople = visiblePeople((cm?.state === 'done' ? cm.result?.people : undefined) ?? stored, cm?.day, setAside, blocked);
-  const me = useMe().data;
   const [serie, setSerie] = useState(false);
   const state = homeState({ today: cm?.state ?? null, asleep, shape: p?.shape ?? '' });
   const openSeance = useCallback(() => router.push('/chemin/seance'), [router]);
@@ -105,7 +100,7 @@ export default function PetHome() {
 
   const refresh = async () => {
     setRefreshing(true);
-    await Promise.all([pet.refetch(), chemin.refetch(), tonight.refetch()]);
+    await Promise.all([pet.refetch(), chemin.refetch(), encounters.refetch()]);
     setRefreshing(false);
   };
 
@@ -165,14 +160,8 @@ export default function PetHome() {
     ? apiWeeks.map((w, wi) => ({ key: w.monday, label: weekLabels[wi] ?? ch.thisWeek, days: w.days.map((d, i) => fromApi(d, i, wi === apiWeeks.length - 1)) }))
     : [{ key: 'now', label: ch.thisWeek, days: week.map((done, i) => (i === todayIdx ? (done ? 'todayDone' : 'today') : done ? 'done' : i < todayIdx ? 'missed' : 'future')) }];
   const person = todayPeople?.[0];
-  // « Ce soir » : mon plan de ce soir d'abord, sinon celui que le minimoa met en avant, sinon le premier.
-  const h = tonight.data;
-  const myTonight = h ? (livePlans(h.mine).find((m) => m.moment === 'tonight') ?? null) : null;
-  const shownPlan = myTonight ?? h?.featured?.plan ?? h?.plans[0] ?? null;
-  const tonightPeek = (shownPlan?.faces ?? []).map((f) => f.pet.species).slice(0, 3);
-  // Le même compte qu'au Quartier (une seule source : les plans de la carte, les miens compris).
-  const tonightCount = h ? mapPlans(h).length : 0;
-  const openChat = myTonight && myTonight.status === 'confirmed' && state.seance === 'done';
+  // « J’ai quelqu’un pour toi » : sans personne du jour de la séance, la première présentation du jour pas encore saluée.
+  const introduced = person ? null : (encounters.data?.suggestions.find((x) => !x.waved && !blocked.has(x.user.id)) ?? null);
   const speech =
     play.said ??
     (state.bubble === 'sleep'
@@ -180,8 +169,8 @@ export default function PetHome() {
       : state.bubble === 'questions'
         ? t.questionsLine(SESSION_SIZE)
         : state.bubble === 'done'
-          ? openChat
-            ? plansText.tonightBlock.speechOut
+          ? person || introduced
+            ? autour.home.speech
             : t.restLine
           : null);
   const careError =
@@ -191,8 +180,7 @@ export default function PetHome() {
     <ScreenMotion>
       <PetRefresh species={p.species} refreshing={refreshing} onRefresh={() => void refresh()}>
         {(scroll) => (
-          <HomeTemplate {...scroll} compact={compact} wash={p.species}>
-            <Greeting text={t.greet(isEvening(), me?.displayName ?? '')} />
+          <HomeTemplate {...scroll} compact={compact}>
             <HomePanel
               pet={p}
               mood={state.mood}
@@ -209,7 +197,7 @@ export default function PetHome() {
                 onClose={() => play.care.reset()}
               />
             ) : null}
-            {/* « Ta journée » : la séance, puis ta personne du jour, puis ce soir, reliés par un fil. */}
+            {/* « Ta journée » : les questions du jour, puis la personne que ton minimoa te présente, reliées par un fil. */}
             <DayTimeline
               items={[
                 {
@@ -237,10 +225,10 @@ export default function PetHome() {
                         todo={
                           state.seance === 'todo'
                             ? {
-                                kicker: t.seanceKicker,
-                                title: cm?.title || t.seanceTitle,
+                                kicker: cm?.title || t.seanceTitle,
+                                title: t.seanceQuestions(SESSION_SIZE),
                                 line: t.seanceLine,
-                                startLabel: t.start,
+                                startLabel: t.answer,
                                 onStart: openSeance,
                               }
                             : null
@@ -256,7 +244,7 @@ export default function PetHome() {
                         state: 'current' as const,
                         node: (
                           <PresentCard
-                            kicker={ch.presentKicker}
+                            kicker={autour.home.kicker}
                             title={ch.presentTitle(p.name, person.suggestion.user.displayName)}
                             line={person.together.points[0] ?? person.line}
                             person={person.suggestion.user}
@@ -276,57 +264,20 @@ export default function PetHome() {
                       },
                     ]
                   : []),
-                ...(h
+                ...(introduced
                   ? [
                       {
-                        key: 'soir',
-                      peek: tonightPeek.length ? 28 : 0,
-                      head: { offset: 6, height: 44 },
-                        state: 'next' as const,
+                        key: 'presente',
+                        peek: 26,
+                        state: 'current' as const,
                         node: (
-                          <TonightCard
-                            tint={shownPlan?.place.kind ?? null}
-                            peek={tonightPeek}
-                            title={
-                              tonightCount > 0
-                                ? plansText.tonightBlock.title(tonightCount)
-                                : plansText.tonightBlock.empty
-                            }
-                            titleA11y={plansText.tonightBlock.titleA11y(tonightCount)}
-                            onTitle={() => router.push('/(tabs)/quartier')}
-                            row={
-                              shownPlan ? (
-                                <PlanRow
-                                  title={shownPlan.title}
-                                  info={planInfo(shownPlan)}
-                                  objet={PLACE_OBJET[shownPlan.place.kind]}
-                                  seats={cardFaces(shownPlan)}
-                                  seatsA11y={plansText.seatsA11y(shownPlan.seatsTaken, shownPlan.capacity)}
-                                  featured={shownPlan.featured}
-                                  divider={false}
-                                  onPress={() =>
-                                    router.push({ pathname: '/plan/[id]', params: { id: shownPlan.id } })
-                                  }
-                                  accessibilityLabel={plansText.quartier.pinA11y(
-                                    shownPlan.title,
-                                    planInfo(shownPlan),
-                                    shownPlan.featured,
-                                  )}
-                                />
-                              ) : null
-                            }
-                            action={
-                              openChat && myTonight
-                                ? {
-                                    label: plansText.tonightBlock.openChat,
-                                    onPress: () =>
-                                      router.push({
-                                        pathname: '/plan/[id]/chat',
-                                        params: { id: myTonight.id },
-                                      }),
-                                  }
-                                : null
-                            }
+                          <PresentCard
+                            kicker={autour.home.kicker}
+                            title={autour.home.title(p.name, introduced.user.displayName)}
+                            line={introduced.explanation.common[0]?.text ?? introduced.intro}
+                            person={introduced.user}
+                            onPress={() => router.push({ pathname: '/rencontre/[userId]', params: { userId: introduced.user.id } })}
+                            accessibilityLabel={autour.home.a11y(p.name, introduced.user.displayName, introduced.explanation.common[0]?.text ?? introduced.intro)}
                           />
                         ),
                       },

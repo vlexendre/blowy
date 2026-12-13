@@ -55,7 +55,7 @@ export function InvitePanel({ title, text, pet, url, copyLabel, copied, copiedLa
         {pet ? (
           <View pointerEvents="none" style={styles.pet}>
             <WavingIn>
-              <PetImage species={pet.species} mood="salut" size={PET_SIZE} rotate={8} animation="bob" outline accessibilityLabel={pet.name} />
+              <PetImage species={pet.species} mood="salut" size={PET_SIZE} rotate={8} animation="bob" accessibilityLabel={pet.name} />
             </WavingIn>
           </View>
         ) : null}
