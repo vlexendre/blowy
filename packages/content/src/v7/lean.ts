@@ -41,7 +41,7 @@ export const leanText = defineMessages({
   },
   pt: {
     perks: {
-      people_around: 'Ver quem está à tua volta, no mapa',
+      people_around: 'Ver quem está ao seu redor, no mapa',
       wider_radius: 'Pessoas até 20 km em vez de 10',
       more_presentations: '10 pessoas apresentadas por dia em vez de 3',
       change_city: 'Mudar de cidade sem sair do lugar',

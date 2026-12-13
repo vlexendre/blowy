@@ -175,14 +175,10 @@ export function supabaseRealtime(sb: SupabaseClient): RealtimePort {
           const row = payload.new as { id?: string };
           onChange({ linkId: row.id ?? null });
         })
-        // Plans (docs/adr/0001-plans.md) : chat du plan et places, pour les places confirmées (RLS).
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'plan_messages' }, (payload) => {
-          const row = payload.new as { plan_id?: string };
-          if (row.plan_id) onChange({ linkId: null, planId: row.plan_id });
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_seats' }, (payload) => {
-          const row = payload.new as { plan_id?: string };
-          if (row.plan_id) onChange({ linkId: null, planId: row.plan_id });
+        // Groupes (spéc. §26) : RLS « membres : lire les messages de leurs groupes » (membres actifs seulement).
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'group_messages' }, (payload) => {
+          const row = payload.new as { group_id?: string };
+          onChange({ linkId: null, groupId: row.group_id ?? null });
         })
         .subscribe((status) => {
           // Rejoint après une coupure (arrière-plan, réseau) : des messages ont pu passer pendant ce temps.

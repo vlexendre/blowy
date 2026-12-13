@@ -9,8 +9,9 @@
  *   (`TODO` : interdit sur le site, chaque langue est publiée), ou dit « pet » dans une langue.
  * - un texte vu par les gens (app et `packages/content`, cinq langues) contient une formule punitive : « en danger »,
  *   « boude », « tu vas perdre », « dernière chance »… (liste `FORBIDDEN`, section 5) ;
- * - un texte de l'app (cinq langues) parle d'une fonction retirée : défi, habitude, ligue, trophée, étincelle, bilan,
- *   preuve, vies d'un lien… (liste `RETIRED`, exceptions écrites dans `RETIRED_ALLOWED`, section 6) ;
+ * - un texte de l'app (cinq langues) parle d'une fonction retirée : défi, ligue, trophée, étincelle, bilan, preuve,
+ *   vies d'un lien… (liste `RETIRED`, exceptions écrites dans `RETIRED_ALLOWED`, section 6 ; les habitudes sont de
+ *   retour depuis la décision du 13 déc. 2026) ;
  * - un texte légal du site (`apps/web/src/content/legal`) parle encore des vies d'un lien ou d'un lien « en danger »
  *   (liste `LEGAL_RETIRED`, section 7) ;
  * Affiche ensuite, pour chaque langue, le nombre de textes encore en français (`TODO`) par dictionnaire.
@@ -220,12 +221,12 @@ for (const [name, m] of Object.entries(all)) {
   }
 }
 
-// ── 6. Fonctions retirées : aucun mot de ligue, défi, habitude… dans les textes de l'app ───
+// ── 6. Fonctions retirées : aucun mot de ligue, défi, bilan… dans les textes de l'app ───
 
 /**
  * Règle App Store 2.5.19 (docs/ADA-2027.md) : une fonction retirée de l'app ne laisse aucun texte (pas de fonction cachée
- * ou en sommeil). Un texte de l'app (`apps/mobile/src/locales`, cinq langues) ne parle donc plus de défis, d'habitudes, de
- * ligue, de trophées, d'étincelles, de bilans, de preuves ni de vies d'un lien. Une expression par langue ; les exceptions sont écrites
+ * ou en sommeil). Un texte de l'app (`apps/mobile/src/locales`, cinq langues) ne parle donc plus de défis, de ligue, de
+ * trophées, d'étincelles, de bilans, de preuves ni de vies d'un lien (les habitudes sont de retour, décision du 13 déc. 2026). Une expression par langue ; les exceptions sont écrites
  * dans `RETIRED_ALLOWED`, avec leur raison.
  */
 const word = (alts: string): RegExp => new RegExp(`(?<![\\p{L}])(?:${alts})(?![\\p{L}])`, 'iu');
@@ -243,11 +244,11 @@ const LIVES: Record<(typeof LOCALES)[number], string> = {
   nl: `${N}levens?|levens? van \\d|één leven erbij|kost (?:\\S+ ){0,2}een leven`,
 };
 const RETIRED: Record<(typeof LOCALES)[number], RegExp> = {
-  fr: word(`défis?|habitudes?|ligues?|trophées?|étincelles?|bilans?|preuves?|saluer|salu[ée]e?s?|salue[sz]?|${LIVES.fr}`),
-  en: word(`challenges?|habits?|leagues?|trophy|trophies|sparks?|recaps?|reviews?|proofs?|${LIVES.en}`),
-  es: word(`retos?|desafíos?|hábitos?|ligas?|trofeos?|chispas?|balances?|pruebas?(?! gratu| gratis)|${LIVES.es}`),
-  pt: word(`desafios?|hábitos?|ligas?|troféus?|faíscas?|balanços?|provas?|${LIVES.pt}`),
-  nl: word(`uitdagingen|uitdaging|gewoontes?|gewoonte|competities?|trofee(?:ën|ëen|s)?|vonken|vonk|terugblikken?|bewijs|${LIVES.nl}`),
+  fr: word(`défis?|ligues?|trophées?|étincelles?|bilans?|preuves?|saluer|salu[ée]e?s?|salue[sz]?|${LIVES.fr}`),
+  en: word(`challenges?|leagues?|trophy|trophies|sparks?|recaps?|reviews?|proofs?|${LIVES.en}`),
+  es: word(`retos?|desafíos?|ligas?|trofeos?|chispas?|balances?|pruebas?(?! gratu| gratis)|${LIVES.es}`),
+  pt: word(`desafios?|ligas?|troféus?|faíscas?|balanços?|provas?|${LIVES.pt}`),
+  nl: word(`uitdagingen|uitdaging|competities?|trofee(?:ën|ëen|s)?|vonken|vonk|terugblikken?|bewijs|${LIVES.nl}`),
 };
 /**
  * Exceptions : le texte reste, avec la raison. `dict` = dictionnaire (`app/<fichier>.<nom>`), `at` = chemin de la clé.
