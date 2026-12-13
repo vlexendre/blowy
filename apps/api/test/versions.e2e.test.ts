@@ -76,6 +76,9 @@ describe('versions de l’app', () => {
 
   it('refuse un minimum au-dessus du dernier build publié', () => {
     expect(() => loadAppVersionsEnv({ APP_IOS_MIN_SUPPORTED_BUILD: '15', APP_IOS_LATEST_BUILD: '14' })).toThrow(/dépasse/);
+    // Le seuil « une idée » entraîne ceux dont l'app dépend (séance du jour, villes, version simplifiée).
+    expect(loadAppVersionsEnv({ APP_IOS_LEAN_BUILD: '40' }).ios).toMatchObject({ leanBuild: 40, plansBuild: 40, citiesBuild: 40, adaBuild: 40 });
+    expect(loadAppVersionsEnv({ APP_IOS_LEAN_BUILD: '40', APP_IOS_PLANS_BUILD: '30', APP_IOS_ADA_BUILD: '20' }).ios).toMatchObject({ plansBuild: 30, adaBuild: 20 });
     expect(loadAppVersionsEnv({}).ios).toEqual({ minSupportedBuild: 0, latestBuild: 0, storeUrl: 'https://apps.apple.com/fr/app/minimoa/id6833895780', cheminBuild: 999_999_999, adaBuild: 999_999_999, plansBuild: 999_999_999, citiesBuild: 999_999_999, leanBuild: 999_999_999 });
   });
 });

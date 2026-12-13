@@ -1,6 +1,6 @@
 import type { Pet } from '@blowy/contract';
 import type { CareAction } from '@blowy/domain';
-import { CareBar, formBodyPose, GLASS_TILE_HEIGHT, GlassTile, NeedGauges, PetStage, usePetLure, Verre } from '@blowy/ui';
+import { CareBar, formBodyPose, GLASS_TILE_HEIGHT, NeedGauges, PetStage, usePetLure } from '@blowy/ui';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -20,8 +20,8 @@ import type { PetPlay } from './play';
  * l'humeur en un mot, « Garde-robe » et la bulle en haut à droite, le minimoa centré et posé au sol, les quatre soins
  * (objets réels) en rangée à cheval sur le bas de la scène (sans libellé sur petit écran, le mot reste lu), « Le
  * réveiller » à leur place quand il dort. Toucher le minimoa : un câlin.
- * Sous la scène (W-Soin) : les trois jauges (faim, jeu, sommeil) dans une carte, puis quatre tuiles de verre :
- * nourrir, jouer, coucher, et « Habiller » (la garde-robe) ; le dernier geste garde un filet jaune.
+ * Sous la scène (W-Soin) : les trois jauges (faim, jeu, sommeil) dans une carte, puis trois tuiles de verre :
+ * nourrir, jouer, coucher (la garde-robe a son bouton en haut) ; le dernier geste garde un filet jaune.
  */
 /** Soins en tuiles : le câlin se fait en touchant le minimoa. */
 const TILE_ACTIONS: readonly CareAction[] = ['feed', 'play', 'nap'];
@@ -108,7 +108,6 @@ export function HomePanel({
             onRefused={play.onRefused}
             lure={lure}
             carry={play.carry}
-            extra={<GlassTile icon={<Verre name="couronne" size={48} />} label={t.dress} accessibilityLabel={t.dressA11y(pet.name)} onPress={onWardrobe} />}
           />
         </View>
       }
