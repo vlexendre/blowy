@@ -8,8 +8,20 @@ export const chatsNuit = messages({
     links: (n: number): string => `${n} ${plural(n, { one: 'lien', other: 'liens' })}`,
     hellos: (n: number): string => `${n} ${plural(n, { one: 'BONJOUR À RENDRE', other: 'BONJOURS À RENDRE' })}`,
   },
-  en: TODO,
-  es: TODO,
-  pt: TODO,
-  nl: TODO,
+  en: {
+    links: (n: number): string => `${n} ${plural(n, { one: 'link', other: 'links' })}`,
+    hellos: (n: number): string => `${n} ${plural(n, { one: 'HELLO TO ANSWER', other: "HELLOS TO ANSWER" })}`,
+  },
+  es: {
+    links: (n: number): string => `${n} ${plural(n, { one: 'vínculo', other: 'vínculos' })}`,
+    hellos: (n: number): string => `${n} ${plural(n, { one: 'HOLA POR DEVOLVER', other: "HOLAS POR DEVOLVER" })}`,
+  },
+  pt: {
+    links: (n: number): string => `${n} ${plural(n, { one: 'vínculo', other: 'vínculos' })}`,
+    hellos: (n: number): string => `${n} ${plural(n, { one: 'OI PARA RESPONDER', other: "OIS PARA RESPONDER" })}`,
+  },
+  nl: {
+    links: (n: number): string => `${n} ${plural(n, { one: 'band', other: 'banden' })}`,
+    hellos: (n: number): string => `${n} ${plural(n, { one: 'HALLO TE BEANTWOORDEN', other: "HALLO'S TE BEANTWOORDEN" })}`,
+  },
 });

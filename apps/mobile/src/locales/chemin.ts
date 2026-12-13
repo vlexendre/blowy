@@ -261,8 +261,8 @@ export const chemin = messages({
         refuseNote:
           'If you say no: pick your city by hand from the home screen, it works too. You can change it in Me.',
         cta: 'Continue',
-        title: TODO,
-        text: TODO,
+        title: (pet: string): string => `${pet.toUpperCase()} LOOKS NEAR YOU`,
+        text: 'Your location is used to find people within 10 km. It’s never exact, never live, and discreet mode takes you off the map.',
       },
     },
   },
@@ -385,8 +385,8 @@ export const chemin = messages({
         refuseNote:
           'Si dices que no: elige tu ciudad a mano desde el inicio, funciona igual. Puedes cambiarlo en Yo.',
         cta: 'Continuar',
-        title: TODO,
-        text: TODO,
+        title: (pet: string): string => `${pet.toUpperCase()} BUSCA CERCA DE TI`,
+        text: 'Tu ubicación sirve para encontrar personas en un radio de 10 km. Nunca es exacta, nunca en tiempo real, y el modo discreto te quita del mapa.',
       },
     },
   },
@@ -511,8 +511,8 @@ export const chemin = messages({
         refuseNote:
           'Se você recusar: escolha sua cidade à mão no início, funciona do mesmo jeito. Dá para mudar em Eu.',
         cta: 'Continuar',
-        title: TODO,
-        text: TODO,
+        title: (pet: string): string => `${pet.toUpperCase()} PROCURA PERTO DE VOCÊ`,
+        text: 'Sua localização serve para encontrar pessoas num raio de 10 km. Ela nunca é exata, nunca em tempo real, e o modo discreto tira você do mapa.',
       },
     },
   },
@@ -636,8 +636,8 @@ export const chemin = messages({
         refuseNote:
           'Zeg je nee: kies je stad met de hand vanaf het startscherm, dat werkt net zo goed. Aan te passen bij Ik.',
         cta: 'Doorgaan',
-        title: TODO,
-        text: TODO,
+        title: (pet: string): string => `${pet.toUpperCase()} ZOEKT BIJ JOU IN DE BUURT`,
+        text: 'Je locatie dient om mensen binnen 10 km te vinden. Nooit exact, nooit live, en de discrete modus haalt je van de kaart.',
       },
     },
   },

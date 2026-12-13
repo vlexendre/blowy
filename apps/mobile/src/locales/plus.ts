@@ -74,7 +74,26 @@ export const plus = messages({
      */
   } as const,
   en: {
-    nuit: TODO,
+    nuit: {
+      headline: 'See further',
+      perks: {
+        people_around: ['See who’s around', 'The map of compatible minimoas'],
+        wider_radius: ['Up to 20 km', 'Instead of 10'],
+        change_city: ['Change city', 'Look where you’re going to live'],
+      } as Record<'people_around' | 'wider_radius' | 'change_city', readonly [string, string]>,
+      tile: { year: '1 year', month: '1 month', week: '1 week' },
+      trialLine: (n: number) => `${n} days free`,
+      noTrial: 'no trial',
+      renewal: {
+        year: (p: string) => `${p} per year`,
+        month: (p: string) => `${p} per month`,
+        week: (p: string) => `${p} per week`,
+      },
+      then: (renewal: string) => `Then ${renewal}`,
+      renewalRest: '. Renews automatically, cancel anytime in your App Store settings.',
+      renewalRestToday: ', charged today. Renews automatically, cancel anytime in your App Store settings.',
+      tryFor: (n: number) => `Try ${n} days`,
+    },
     plans: {
       title: 'MINIMOA+',
       subscribe: 'Subscribe',
@@ -109,7 +128,26 @@ export const plus = messages({
     links: { terms: 'Terms', privacy: 'Privacy', plusTerms: 'Minimoa+ terms' },
   },
   es: {
-    nuit: TODO,
+    nuit: {
+      headline: 'Mira más lejos',
+      perks: {
+        people_around: ['Mira quién hay cerca', 'El mapa de los minimoas compatibles'],
+        wider_radius: ['Hasta 20 km', 'En lugar de 10'],
+        change_city: ['Cambia de ciudad', 'Busca donde vas a vivir'],
+      } as Record<'people_around' | 'wider_radius' | 'change_city', readonly [string, string]>,
+      tile: { year: '1 año', month: '1 mes', week: '1 semana' },
+      trialLine: (n: number) => `${n} días gratis`,
+      noTrial: 'sin días gratis',
+      renewal: {
+        year: (p: string) => `${p} al año`,
+        month: (p: string) => `${p} al mes`,
+        week: (p: string) => `${p} a la semana`,
+      },
+      then: (renewal: string) => `Después ${renewal}`,
+      renewalRest: '. Renovación automática, cancelable en cualquier momento en los ajustes del App Store.',
+      renewalRestToday: ', cobrado hoy. Renovación automática, cancelable en cualquier momento en los ajustes del App Store.',
+      tryFor: (n: number) => `Probar ${n} días`,
+    },
     plans: {
       title: 'MINIMOA+',
       subscribe: 'Suscribirme',
@@ -144,7 +182,26 @@ export const plus = messages({
     links: { terms: 'Condiciones', privacy: 'Privacidad', plusTerms: 'Condiciones de Minimoa+' },
   },
   pt: {
-    nuit: TODO,
+    nuit: {
+      headline: 'Veja mais longe',
+      perks: {
+        people_around: ['Veja quem está por perto', 'O mapa dos minimoas compatíveis'],
+        wider_radius: ['Até 20 km', 'Em vez de 10'],
+        change_city: ['Mude de cidade', 'Procure onde você vai morar'],
+      } as Record<'people_around' | 'wider_radius' | 'change_city', readonly [string, string]>,
+      tile: { year: '1 ano', month: '1 mês', week: '1 semana' },
+      trialLine: (n: number) => `${n} dias grátis`,
+      noTrial: 'sem teste',
+      renewal: {
+        year: (p: string) => `${p} por ano`,
+        month: (p: string) => `${p} por mês`,
+        week: (p: string) => `${p} por semana`,
+      },
+      then: (renewal: string) => `Depois ${renewal}`,
+      renewalRest: '. Renovação automática, cancele quando quiser nos ajustes da App Store.',
+      renewalRestToday: ', cobrado hoje. Renovação automática, cancele quando quiser nos ajustes da App Store.',
+      tryFor: (n: number) => `Testar ${n} dias`,
+    },
     plans: {
       title: 'MINIMOA+',
       subscribe: 'Assinar',
@@ -179,7 +236,26 @@ export const plus = messages({
     links: { terms: 'Termos', privacy: 'Privacidade', plusTerms: 'Termos do Minimoa+' },
   },
   nl: {
-    nuit: TODO,
+    nuit: {
+      headline: 'Kijk verder',
+      perks: {
+        people_around: ['Zie wie er in de buurt is', 'De kaart met passende minimoas'],
+        wider_radius: ['Tot 20 km', 'In plaats van 10'],
+        change_city: ['Wissel van stad', 'Zoek waar je gaat wonen'],
+      } as Record<'people_around' | 'wider_radius' | 'change_city', readonly [string, string]>,
+      tile: { year: '1 jaar', month: '1 maand', week: '1 week' },
+      trialLine: (n: number) => `${n} dagen gratis`,
+      noTrial: 'zonder proefperiode',
+      renewal: {
+        year: (p: string) => `${p} per jaar`,
+        month: (p: string) => `${p} per maand`,
+        week: (p: string) => `${p} per week`,
+      },
+      then: (renewal: string) => `Daarna ${renewal}`,
+      renewalRest: '. Wordt automatisch verlengd, altijd opzegbaar in je App Store-instellingen.',
+      renewalRestToday: ', vandaag betaald. Wordt automatisch verlengd, altijd opzegbaar in je App Store-instellingen.',
+      tryFor: (n: number) => `${n} dagen proberen`,
+    },
     plans: {
       title: 'MINIMOA+',
       subscribe: 'Abonneren',

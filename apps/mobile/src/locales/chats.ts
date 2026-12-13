@@ -871,7 +871,7 @@ export const memories = messages({
     presentedNoDate: (pet: string): string => `Apresentados por ${pet}`,
     statStreak: (n: number): string => (n === 1 ? 'dia seguido' : 'dias seguidos'),
     statLevel: (n: number): string => `Nív. ${n}`,
-    statLevelLabel: 'do laço',
+    statLevelLabel: 'do vínculo',
     statMessages: (n: number): string => (n === 1 ? 'mensagem' : 'mensagens'),
     recapTitle: [{ text: 'VOCÊS DOIS,\n' }, { text: 'EM RESUMO', dim: true }] as TitleSegment[],
     recapStreak: (n: number): string => `${n} ${n > 1 ? 'dias' : 'dia'} sem falhar nenhum.`,

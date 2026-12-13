@@ -585,7 +585,7 @@ export const moi = messages({
       confirmLabel: 'Type “delete” to confirm',
       confirmWord: 'delete',
       cta: 'Delete my account',
-      cancel: TODO,
+      cancel: (pet: string) => `Keep ${pet}`,
       error: 'Deletion didn’t go through. Try again.',
     },
     identite: {
@@ -897,7 +897,7 @@ export const moi = messages({
       confirmLabel: 'Escribe «eliminar» para confirmar',
       confirmWord: 'eliminar',
       cta: 'Eliminar mi cuenta',
-      cancel: TODO,
+      cancel: (pet: string) => `Quedarme con ${pet}`,
       error: 'No se pudo eliminar. Inténtalo de nuevo.',
     },
     identite: {
@@ -1205,7 +1205,7 @@ export const moi = messages({
       confirmLabel: 'Digite “excluir” para confirmar',
       confirmWord: 'excluir',
       cta: 'Excluir minha conta',
-      cancel: TODO,
+      cancel: (pet: string) => `Ficar com ${pet}`,
       error: 'Não foi possível excluir. Tente de novo.',
     },
     identite: {
@@ -1521,7 +1521,7 @@ export const moi = messages({
       confirmLabel: 'Typ “verwijderen” om te bevestigen',
       confirmWord: 'verwijderen',
       cta: 'Mijn account verwijderen',
-      cancel: TODO,
+      cancel: (pet: string) => `${pet} houden`,
       error: 'Verwijderen is niet gelukt. Probeer het opnieuw.',
     },
     identite: {
