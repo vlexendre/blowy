@@ -53,7 +53,8 @@ const styles = themed(() => ({
     gap: 14,
     paddingVertical: 13,
     paddingHorizontal: 16,
-    borderRadius: radius.field,
+    // Rayon de tuile, pas une pilule : une réponse peut tenir sur deux ou trois lignes.
+    borderRadius: radius.tile,
     backgroundColor: color.panel,
     borderWidth: 2,
     borderColor: veil.line,

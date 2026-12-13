@@ -4,7 +4,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { IconButton, type IconButtonVariant } from '../atoms/IconButton';
 import { Text } from '../atoms/Text';
 import { layout } from '../lib/styles';
-import { space, veil, themed } from '../theme';
+import { color, size, space, veil, themed } from '../theme';
 import { useUiStrings } from '../lib/strings';
 
 export interface HeaderProps {
@@ -32,7 +32,7 @@ export function Header({ onBack, backLabel, backGlyph = 'back', backVariant, tit
   const uiStrings = useUiStrings();
   return (
     <View style={[layout.row, styles.base, style]}>
-      {onBack ? <IconButton glyph={backGlyph} label={backLabel ?? uiStrings.back} onPress={onBack} size={backVariant ? undefined : 40} variant={backVariant} style={backVariant ? undefined : styles.back} /> : null}
+      {onBack ? <IconButton glyph={backGlyph} label={backLabel ?? uiStrings.back} onPress={onBack} size={backVariant ? undefined : 44} variant={backVariant} style={backVariant ? undefined : styles.back} /> : null}
       <View style={[layout.grow, styles.center]}>
         {center ?? (
           <>
@@ -57,6 +57,6 @@ export function Header({ onBack, backLabel, backGlyph = 'back', backVariant, tit
 const styles = themed(() => ({
   base: { minHeight: 52, gap: space.md - 2, paddingVertical: space.xs },
   center: { justifyContent: 'center' },
-  // `.back` des maquettes : fond blanc à 12 %.
-  back: { backgroundColor: veil.track },
+  // Retour de « la nuit qui brille » : disque prune de 44 pt cerclé d'un filet.
+  back: { backgroundColor: color.panel, borderWidth: size.border, borderColor: veil.line },
 }));

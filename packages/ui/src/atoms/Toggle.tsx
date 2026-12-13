@@ -27,7 +27,7 @@ const KNOB_SPRING = { damping: 13, stiffness: 260, mass: 0.7 } as const;
 const EDGE = 1.5;
 
 /**
- * Interrupteur, un seul style dans l'app : piste 52 × 32 allumée à l'encre (blanche en sombre, §9.13), éteinte claire
+ * Interrupteur, un seul style dans l'app : piste 52 × 32 allumée en jaune (pastille sombre), éteinte prune
  * avec un contour intérieur de 1,5 pt (l'état ne tient pas à la seule teinte : la pastille change aussi de côté).
  * La pastille file en ressort et s'étire dans sa course ; la piste allumée arrive en fondu, le contour s'efface.
  * Animations réduites : fondus seuls, pastille posée.
