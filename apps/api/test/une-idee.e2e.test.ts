@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { MemoryPusher } from '../src/integrations/push/memory-pusher';
 import { NOTIFIER, type Notifier } from '../src/integrations/push/notifier';
 import { PUSHER } from '../src/integrations/push/pusher';
+import { loadEnv } from '../src/config/env';
 import { memoryJws } from '../src/modules/billing/infrastructure/memory-billing';
 import { PARIS, type TestWorld, onboardBody, startWorld } from './helpers';
 
@@ -152,5 +153,63 @@ describe('build « une idée »', () => {
       await notifier.notify(ada.id, 'group_message', { name: 'Tom', groupId: randomUUID() });
       expect(kindsSentTo(ada.token)).toEqual([]);
     });
+  });
+});
+
+/**
+ * Développement local : l'export web n'envoie ni plateforme ni build. En démo locale (`BLOWY_DEMO=1`) ou avec
+ * `BLOWY_LEAN_WEB=1`, il reçoit la forme « une idée » pour qu'on voie la carte en silhouettes ; jamais hors
+ * `BLOWY_ENV=local`, et les builds iOS d'avant gardent leur carte de zone.
+ */
+describe('forme « une idée » pour le web local', () => {
+  it('BLOWY_LEAN_WEB=1 : un appel sans build voit les silhouettes ; une ancienne build garde sa carte de zone', async () => {
+    const w = await startWorld({ BLOWY_LEAN_WEB: '1', APP_IOS_LEAN_BUILD: String(LEAN_BUILD) });
+    try {
+      const web = (id: string) => createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${id}` });
+      const ana = randomUUID();
+      await web(ana).me.onboard(onboardBody({ displayName: 'Ana', location: PARIS }));
+      const near = randomUUID();
+      await web(near).me.onboard(onboardBody({ displayName: 'Près', location: AT_5_KM }));
+      w.clock.advanceDays(1);
+      const map = await web(ana).vision.map();
+      expect(map).toMatchObject({ radiusKm: 10, pins: [] });
+      expect(map.around).toMatchObject({ count: 1 });
+      const old = await createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${ana}`, getClientInfo: () => ({ platform: 'ios' as const, build: OLD_BUILD }) }).vision.map();
+      expect(old.around).toBeUndefined();
+      expect(old.radiusKm).toBe(1.5);
+    } finally {
+      await w.close();
+    }
+  });
+
+  it('sans réglage, un appel sans build garde la carte de zone', async () => {
+    const w = await startWorld({ APP_IOS_LEAN_BUILD: String(LEAN_BUILD) });
+    try {
+      const id = randomUUID();
+      const api = createApiClient({ baseUrl: w.baseUrl, getToken: () => `test:${id}` });
+      await api.me.onboard(onboardBody({ displayName: 'Ana', location: PARIS }));
+      expect((await api.vision.map()).around).toBeUndefined();
+    } finally {
+      await w.close();
+    }
+  });
+
+  it('seulement en local : démo locale oui, BLOWY_LEAN_WEB=0 non, staging jamais', () => {
+    expect(loadEnv({ BLOWY_ENV: 'local', BLOWY_ADAPTERS: 'memory', BLOWY_DEMO: '1' }).leanWeb).toBe(true);
+    expect(loadEnv({ BLOWY_ENV: 'local', BLOWY_ADAPTERS: 'memory', BLOWY_DEMO: '1', BLOWY_LEAN_WEB: '0' }).leanWeb).toBe(false);
+    expect(loadEnv({ BLOWY_ENV: 'local', BLOWY_ADAPTERS: 'memory' }).leanWeb).toBe(false);
+    const staging = {
+      BLOWY_ENV: 'staging',
+      BLOWY_ADAPTERS: 'supabase',
+      SUPABASE_URL: 'https://abcdefghijklmnopqrst.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test',
+      API_URL: 'https://api-dev.minimoa.app',
+      WEB_URL: 'https://dev.minimoa.app',
+      ADMIN_URL: 'https://admin-dev.minimoa.app',
+      CORS_ORIGINS: 'https://dev.minimoa.app',
+      PUSH_PROVIDER: 'off',
+      BLOWY_LEAN_WEB: '1',
+    };
+    expect(loadEnv(staging).leanWeb).toBe(false);
   });
 });

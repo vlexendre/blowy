@@ -105,7 +105,7 @@ export class GetMap {
     if (elsewhere && !can.mapEverywhere) throw new DomainError('forbidden', textOf(visionText, (t) => t.errors.mapEverywherePlus));
     const base = { scope: can.mapEverywhere ? ('everywhere' as const) : ('zone' as const), discreet: profile.discreet, canChangeCity: can.changeCity };
     // Sans Minimoa+, une build « une idée » ne voit personne sur la carte : des silhouettes et un nombre (`around`).
-    const silhouettes = !can.seeAround && isLean(this.env.appVersions);
+    const silhouettes = !can.seeAround && isLean(this.env);
     const empty = silhouettes ? { around: { count: 0, blurred: [] } } : {};
     if (!me.center)
       return { ...base, ...empty, status: 'no_location', center: null, radiusKm: silhouettes ? can.matchRadiusKm : ZONE_RADIUS_KM, pins: [], beyond: { count: 0, strong: 0, blurred: [] } };

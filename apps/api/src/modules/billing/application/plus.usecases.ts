@@ -166,7 +166,7 @@ export class GetPaywall {
       };
     });
     const count = Math.max(0, Math.floor(compatible));
-    const lean = isLean(this.env.appVersions);
+    const lean = isLean(this.env);
     const subscription = presentSubscription(record, this.clock.now(), locale);
     const season = currentCollection(dayOf(this.clock.now()));
     return {

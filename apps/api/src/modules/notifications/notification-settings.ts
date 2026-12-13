@@ -95,7 +95,7 @@ export class NotificationSettings {
       leagueLabel: notificationKindLabel(lang, 'league'),
       // Plans : seulement pour une build qui les connaît (les anciennes n'en reçoivent jamais), et plus pour une build
       // « une idée », qui n'a plus de plans (shared/lean-build.ts).
-      ...(hasPlans(this.env.appVersions) && !isLean(this.env.appVersions)
+      ...(hasPlans(this.env.appVersions) && !isLean(this.env)
         ? {
             plans: PLAN_SWITCHES.plans.some((k) => !s.disabledKinds.includes(k)),
             plansLabel: plansText.in(lang).notify.plans,
