@@ -1,3 +1,4 @@
+import { TRIAL_OFFERED } from '@blowy/domain';
 import { Platform } from 'react-native';
 
 import type { PurchasesPort, SignedPurchase } from '../ports';
@@ -19,8 +20,11 @@ export const noPurchases: PurchasesPort = {
 const DAY = 86_400_000;
 /** Prix que le magasin simulé du mode local annonce (ceux d'App Store Connect en France). Jamais utilisés sur un iPhone. */
 const SIM_PRICES = { yearly: 59.99, monthly: 14.99, weekly: 2.99 } as const;
-/** Durée d'une période (ou de l'essai de l'annuelle) dans le magasin simulé, en jours. */
-const SIM_DAYS = { yearly: 7, monthly: 30, weekly: 7 } as const;
+/**
+ * Durée d'une période dans le magasin simulé, en jours. L'essai gratuit suit la décision du domaine (`TRIAL_OFFERED`,
+ * coupé depuis le 21 nov. 2026) : sans essai, l'annuelle dure un an, comme sur l'App Store.
+ */
+const SIM_DAYS = { yearly: TRIAL_OFFERED ? 7 : 365, monthly: 30, weekly: 7 } as const;
 type SimPlan = keyof typeof SIM_PRICES;
 /** Même identifiant d'app que l'API en mémoire (`APPLE_BUNDLE_ID`, `app.blowy` par défaut). */
 const LOCAL_BUNDLE = process.env.EXPO_PUBLIC_BUNDLE_ID ?? 'app.blowy';
@@ -37,7 +41,8 @@ const memoryJws = (payload: Record<string, unknown>): string => `memory.${base64
 
 /**
  * Achat simulé du mode local (API en mémoire, `EXPO_PUBLIC_AUTH=local`) : fabrique la transaction que StoreKit
- * aurait signée (annuel avec 7 jours d'essai, mensuel et hebdomadaire sans essai), pour tester tout le parcours sans Apple.
+ * aurait signée (annuel avec 7 jours d'essai si l'essai est offert, mensuel et hebdomadaire sans essai), pour tester tout
+ * le parcours sans Apple.
  * Rien n'est facturé ; une API réelle refuse ces transactions.
  */
 export function simulatedPurchases(
@@ -60,7 +65,7 @@ export function simulatedPurchases(
       signedDate: now,
       environment: 'Sandbox',
       type: 'Auto-Renewable Subscription',
-      ...(yearly ? { offerType: 1, offerDiscountType: 'FREE_TRIAL' } : {}),
+      ...(yearly && TRIAL_OFFERED ? { offerType: 1, offerDiscountType: 'FREE_TRIAL' } : {}),
       ...(accountToken ? { appAccountToken: accountToken } : {}),
     });
     const signedRenewalInfo = memoryJws({
@@ -87,7 +92,7 @@ export function simulatedPurchases(
         const plan = planOf(productId);
         if (!plan) return [];
         const price = SIM_PRICES[plan];
-        return [{ productId, displayPrice: euros(price), price, currency: 'EUR', introEligible: null, trialDays: plan === 'yearly' ? 7 : 0 }];
+        return [{ productId, displayPrice: euros(price), price, currency: 'EUR', introEligible: null, trialDays: plan === 'yearly' && TRIAL_OFFERED ? 7 : 0 }];
       });
     },
     async purchase(productId, accountToken) {

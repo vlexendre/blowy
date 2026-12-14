@@ -460,6 +460,11 @@ export const rencontre = messages({
     /** Objet premium porté par l'autre minimoa (déjà visible sur lui) : l'essayer sur le sien (docs/DESIR.md). */
     wornBy: (name: string, item: string) => `Porté par ${name} : ${item} · Minimoa+`,
     tryIt: (pet: string) => `Essayer sur ${pet}`,
+    pass: 'Passer',
+    percent: (n: number): string => `${n} %`,
+    sameLifeShort: 'même vie',
+    personLine: (where: string): string => `${where} · visage flou jusqu’au lien`,
+    safetyHint: 'Ouvre « Signaler ou bloquer ».',
   },
   en: {
     back: 'Back',
@@ -495,6 +500,11 @@ export const rencontre = messages({
     unknownVision: 'Your visions can’t be compared yet: trust what your minimoas say.',
     wornBy: (name: string, item: string) => `Worn by ${name}: ${item} · Minimoa+`,
     tryIt: (pet: string) => `Try on ${pet}`,
+    pass: 'Skip',
+    percent: (n: number): string => `${n}%`,
+    sameLifeShort: 'same life',
+    personLine: (where: string): string => `${where} · face blurred until you link`,
+    safetyHint: 'Opens “Report or block”.',
   },
   es: {
     back: 'Atrás',
@@ -530,6 +540,11 @@ export const rencontre = messages({
     unknownVision: 'Aún no se pueden comparar sus visiones: fíate de lo que cuentan los minimoas.',
     wornBy: (name: string, item: string) => `Lo lleva ${name}: ${item} · Minimoa+`,
     tryIt: (pet: string) => `Probar en ${pet}`,
+    pass: 'Pasar',
+    percent: (n: number): string => `${n} %`,
+    sameLifeShort: 'misma vida',
+    personLine: (where: string): string => `${where} · cara borrosa hasta el vínculo`,
+    safetyHint: 'Abre «Denunciar o bloquear».',
   },
   pt: {
     back: 'Voltar',
@@ -565,6 +580,11 @@ export const rencontre = messages({
     unknownVision: 'Ainda não dá para comparar as visões: confie no que os minimoas contam.',
     wornBy: (name: string, item: string) => `Usado por ${name}: ${item} · Minimoa+`,
     tryIt: (pet: string) => `Provar em ${pet}`,
+    pass: 'Pular',
+    percent: (n: number): string => `${n}%`,
+    sameLifeShort: 'mesma vida',
+    personLine: (where: string): string => `${where} · rosto desfocado até o vínculo`,
+    safetyHint: 'Abre “Denunciar ou bloquear”.',
   },
   nl: {
     back: 'Terug',
@@ -600,6 +620,11 @@ export const rencontre = messages({
     unknownVision: 'Jullie visies zijn nog niet te vergelijken: vertrouw op wat jullie minimoas vertellen.',
     wornBy: (name: string, item: string) => `Gedragen door ${name}: ${item} · Minimoa+`,
     tryIt: (pet: string) => `Pas op ${pet}`,
+    pass: 'Overslaan',
+    percent: (n: number): string => `${n}%`,
+    sameLifeShort: 'zelfde leven',
+    personLine: (where: string): string => `${where} · gezicht wazig tot jullie band`,
+    safetyHint: 'Opent ‘Melden of blokkeren’.',
   },
 });
 

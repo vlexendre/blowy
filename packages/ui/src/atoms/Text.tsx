@@ -23,6 +23,8 @@ export interface TextProps extends RNTextProps {
    * doublés d'une icône. Ne pas l'utiliser ailleurs.
    */
   tabLabel?: boolean;
+  /** Taille de titre prise telle quelle (écrans rendus à l'identique d'une maquette W-*) : pas de mise à l'échelle. */
+  exact?: boolean;
 }
 
 /**
@@ -59,14 +61,14 @@ export function scaleCap(px: number): number | undefined {
   return 1.2;
 }
 
-export function Text({ variant = 'body', color: tint, dim, muted, center, size, tabLabel, style, children, ...rest }: TextProps) {
+export function Text({ variant = 'body', color: tint, dim, muted, center, size, tabLabel, exact, style, children, ...rest }: TextProps) {
   const ink = useInk();
   const mute = useMute();
   const nested = useContext(InText);
   const base = type[variant];
   // `dim` : la couleur secondaire du contexte (jamais une encre transparente sur du texte : 2:1).
   const fg = tint ?? (muted || dim ? mute : ink);
-  const wanted = renderedSize(variant, size);
+  const wanted = exact && size !== undefined ? size : renderedSize(variant, size);
   const px = tabLabel ? wanted : Math.max(MIN_TEXT_SIZE, wanted);
   const sized =
     size || wanted < MIN_TEXT_SIZE

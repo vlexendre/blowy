@@ -1,3 +1,4 @@
+import { VisionModule } from '../vision/vision.module';
 import { Module } from '@nestjs/common';
 import { PetsModule } from '../pets/pets.module';
 import { HabitSharingModule } from '../groups/sharing/habit-sharing.module';
@@ -19,7 +20,7 @@ import { LinkJobs } from './minimoas/link-jobs';
 import { LinkMinimoasController } from './minimoas/link-minimoas.controller';
 
 @Module({
-  imports: [PetsModule, HabitSharingModule],
+  imports: [PetsModule, HabitSharingModule, VisionModule],
   controllers: [LinksController, LinkMinimoasController],
   providers: [
     LinkSession,

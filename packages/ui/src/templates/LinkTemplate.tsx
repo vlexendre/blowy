@@ -1,34 +1,41 @@
-import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { kit } from '@blowy/tokens';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import { IconButton } from '../atoms/IconButton';
-import { Text } from '../atoms/Text';
-import { AvatarPair } from '../molecules/AvatarPair';
-import { LevelPill } from '../molecules/LevelPill';
-import { type SegmentedTabItem, SegmentedTabs } from '../molecules/SegmentedTabs';
-import { hapticFor } from '../lib/haptics';
-import { layout } from '../lib/styles';
-import { useBurst } from '../motion/MotionHost';
-import { PopIn } from '../motion/PopIn';
-import { space, veil, themed } from '../theme';
+import { Medallion } from '../atoms/Medallion';
+import { Pressable } from '../atoms/Pressable';
+import { Typo } from '../atoms/Typo';
+import { useUiStrings } from '../lib/strings';
+import { CountChip, speciesRing } from '../molecules/NightKit';
 import type { PersonLook, PetLook } from '../types';
 import { ScreenTemplate, type ScreenTemplateProps } from './ScreenTemplate';
-import { useUiStrings } from '../lib/strings';
 
 export interface LinkTemplateProps<K extends string = string> {
   other: PersonLook;
   myPet: PetLook;
   /** « niveau 3 › ». */
-  levelLabel: string;
+  /** Sous le prénom (« 12 jours d’affilée »). */
+  subtitle?: string | null;
+  /** Série du lien (pastille flamme), seulement si elle est en cours. */
+  streak?: { label: string; accessibilityLabel: string } | null;
+  /** Toucher l'en-tête : « Le lien » (W-C6). */
+  onHeaderPress?: () => void;
+  headerHint?: string;
+  /** Ancien libellé de niveau (gardé pour la forme ; W-C5 ne le montre plus). */
+  levelLabel?: string;
   onLevelPress?: () => void;
   onBack: () => void;
   backLabel?: string;
   /** À incrémenter à chaque passage de niveau : la pastille de niveau rebondit et lâche des confettis. */
   levelUp?: number;
   /** Onglets aujourd'hui · chat · souvenirs. */
-  tabs: readonly SegmentedTabItem<K>[];
-  activeTab: K;
-  onTabChange: (key: K) => void;
+  /** Anciens onglets « Chat / Le lien » : W-C5 n'en a plus (l'en-tête ouvre « Le lien »). */
+  tabs?: readonly { key: K; label: string }[];
+  activeTab?: K;
+  onTabChange?: (key: K) => void;
   children?: ReactNode;
   /** Pied collant (composer du chat). */
   footer?: ReactNode;
@@ -47,18 +54,18 @@ export interface LinkTemplateProps<K extends string = string> {
   notice?: ReactNode;
 }
 
-/** Gabarit d'un lien : en-tête (pets, nom, niveau), onglets, corps. Plus de vies ni de compteur (ADA-2027 item 27). */
+/**
+ * Un lien, côté chat (W-C5) : le bouton rond de retour, le médaillon du minimoa de l'autre (44 pt, cerclé de sa
+ * couleur), son prénom, « 12 jours d’affilée », la pastille de la série ; toucher l'en-tête ouvre « Le lien ».
+ */
 export function LinkTemplate<K extends string>({
   other,
-  myPet,
-  levelLabel,
-  onLevelPress,
+  subtitle,
+  streak,
+  onHeaderPress,
+  headerHint,
   onBack,
   backLabel,
-  levelUp = 0,
-  tabs,
-  activeTab,
-  onTabChange,
   children,
   footer,
   footerInset = false,
@@ -70,57 +77,53 @@ export function LinkTemplate<K extends string>({
   notice,
 }: LinkTemplateProps<K>) {
   const uiStrings = useUiStrings();
-  const level = useRef<ComponentRef<typeof View>>(null);
-  const burst = useBurst();
-  useEffect(() => {
-    if (!levelUp) return;
-    hapticFor('celebrate');
-    level.current?.measureInWindow((x, y, w, h) => burst({ kind: 'confetti', x: x + w / 2, y: y + h / 2 }));
-  }, [levelUp, burst]);
-  const header = (
-    <View style={[styles.head, styles.inset]}>
-      <View style={[layout.row, styles.top, headerAction ? styles.tight : null]}>
-        <IconButton glyph="back" label={backLabel ?? uiStrings.back} onPress={onBack} size={40} style={styles.back} />
-        <AvatarPair size={headerAction ? 34 : 40} first={{ pet: myPet, hidden: true }} second={{ pet: other.pet, uri: other.avatarUrl, face: other.face, name: other.displayName }} />
-        <View style={[layout.grow, styles.shrink]}>
-          <Text variant="bodyHeavy" size={19} numberOfLines={1} accessibilityRole="header" style={styles.name}>
-            {other.displayName}
-          </Text>
-        </View>
-        <View ref={level} collapsable={false} style={styles.level}>
-          <PopIn trigger={levelUp} onMount={false}>
-            <LevelPill label={levelLabel} onPress={onLevelPress} />
-          </PopIn>
-        </View>
-        {headerAction}
-        {onOptions ? <IconButton glyph="more" label={optionsLabel ?? uiStrings.options} onPress={onOptions} size={40} style={styles.back} /> : null}
+  // W-C5 : l'en-tête à 58 pt du haut sur l'iPhone de la maquette (marge 47) ; jamais plus haut ailleurs.
+  const insets = useSafeAreaInsets();
+  const top = 11 + Math.max(0, 47 - insets.top);
+  const who = (
+    <>
+      <Medallion species={other.pet.species} outfit={other.pet.outfit} size={44} ring={speciesRing[other.pet.species]} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Typo size={17} weight="display" numberOfLines={1} accessibilityRole="header" leading={1.2}>
+          {other.displayName}
+        </Typo>
+        {subtitle ? (
+          <Typo size={13} color={kit.texte2} numberOfLines={1}>
+            {subtitle}
+          </Typo>
+        ) : null}
       </View>
-      {/* Segmenté compact iOS, marges de 16 (le haut a déjà les siennes), sans carte autour. */}
-      <SegmentedTabs items={tabs} activeKey={activeTab} onChange={onTabChange} style={styles.segment} />
+    </>
+  );
+  const header = (
+    <View style={{ paddingHorizontal: 16, paddingTop: top, gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Pressable
+          onPress={onBack}
+          accessibilityLabel={backLabel ?? uiStrings.back}
+          style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: kit.filetTuile, backgroundColor: kit.carte, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke={kit.blanc} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M12.5 4 6.5 10l6 6" />
+          </Svg>
+        </Pressable>
+        {onHeaderPress ? (
+          <Pressable onPress={onHeaderPress} scaleTo={1} dimTo={0.7} accessibilityHint={headerHint} accessibilityLabel={[other.displayName, subtitle].filter(Boolean).join(', ')} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            {who}
+          </Pressable>
+        ) : (
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 0 }}>{who}</View>
+        )}
+        {streak ? <CountChip icon="flamme" label={streak.label} accessibilityLabel={streak.accessibilityLabel} /> : null}
+        {headerAction}
+        {onOptions ? <IconButton glyph="more" label={optionsLabel ?? uiStrings.options} onPress={onOptions} size={44} /> : null}
+      </View>
       {notice}
     </View>
   );
   return (
-    <ScreenTemplate header={header} footer={footer && footerInset ? <View style={styles.inset}>{footer}</View> : footer} scroll={scroll} padded={false} contentStyle={scroll ? styles.inset : undefined} refreshControl={scroll ? refreshControl : undefined}>
+    <ScreenTemplate header={header} footer={footer && footerInset ? <View style={{ paddingHorizontal: 16 }}>{footer}</View> : footer} scroll={scroll} padded={false} contentStyle={scroll ? { paddingHorizontal: 16 } : undefined} refreshControl={scroll ? refreshControl : undefined}>
       {children}
     </ScreenTemplate>
   );
 }
-
-// Maquettes (`.hd`, `.tabs3`) : en-tête à 14 pt des bords, onglets 10 pt sous la rangée du haut.
-const EDGE = 14;
-
-const styles = themed(() => ({
-  head: { gap: 10, paddingTop: 2 },
-  top: { gap: 10 },
-  /** Une commande de plus dans l'en-tête : un peu moins d'air, pour que le prénom reste lisible. */
-  tight: { gap: 7 },
-  back: { backgroundColor: veil.track },
-  shrink: { minWidth: 0 },
-  name: { lineHeight: 20 },
-  level: { marginLeft: 'auto', paddingLeft: space.xs },
-  /** Marges de 14 pt (le gabarit de base en met 16) ; le chat gère les siennes dans sa liste. */
-  inset: { paddingHorizontal: EDGE },
-  // 14 + 2 : le segmenté à 16 pt des bords de l'écran.
-  segment: { marginHorizontal: 16 - EDGE },
-}));

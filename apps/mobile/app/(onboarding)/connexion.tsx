@@ -58,7 +58,7 @@ export default function Connexion() {
     <ScreenMotion>
       <OnboardingTemplate
         {...(signup ? progressAt('connexion') : {})}
-        onBack={() => goBack(login ? '/(onboarding)/welcome' : '/(onboarding)/naissance')}
+        onBack={() => goBack(login ? '/(onboarding)/welcome' : '/(onboarding)/localisation')}
         backLabel={common.back}
         gap={14}
         actions={

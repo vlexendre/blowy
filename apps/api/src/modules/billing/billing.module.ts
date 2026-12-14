@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { MATCH_RADIUS_KM } from '@blowy/domain';
+import { FREE_MATCH_RADIUS_KM, MATCH_RADIUS_KM } from '@blowy/domain';
 import { PROFILES } from '../../shared/tokens';
 import type { ProfilesRepository } from '../me/ports';
 import { Audience } from '../safety/application/audience';
@@ -19,14 +19,18 @@ import { COMPATIBLE_NEARBY, type CompatibleNearby } from './tokens';
  * rayon MATCH_RADIUS_KM, gardé un jour), moins celles qu'on ne peut pas proposer (bloquées, suspendues,
  * supprimées : `Audience`, la même règle que les rencontres).
  */
-const compatibleNearby = (matchmaker: Matchmaker, profiles: ProfilesRepository, audience: Audience): CompatibleNearby => ({
-  async count(userId) {
+const compatibleNearby = (matchmaker: Matchmaker, profiles: ProfilesRepository, audience: Audience): CompatibleNearby => {
+  const within = async (userId: string, keep: (km: number) => boolean): Promise<number> => {
     const profile = await profiles.findById(userId);
     if (!profile) return 0;
-    const matches = (await matchmaker.nearby(await matchmaker.seeker(profile))).filter((m) => m.distanceKm <= MATCH_RADIUS_KM);
+    const matches = (await matchmaker.nearby(await matchmaker.seeker(profile))).filter((m) => keep(m.distanceKm));
     return (await audience.visibleIds(userId, matches.map((m) => m.userId), 'suggest')).size;
-  },
-});
+  };
+  return {
+    count: (userId) => within(userId, (km) => km <= MATCH_RADIUS_KM),
+    farther: (userId) => within(userId, (km) => km > FREE_MATCH_RADIUS_KM && km <= MATCH_RADIUS_KM),
+  };
+};
 
 /**
  * Minimoa+ : paywall, achats vérifiés auprès d'Apple, notifications du magasin, rappel de fin d'essai, messages de

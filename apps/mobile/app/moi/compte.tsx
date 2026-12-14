@@ -6,18 +6,21 @@
  */
 import { ApiError } from '@blowy/api-client';
 import { cleanPetName, dayOf, nextRenameOn, PET_NAME_MAX, RENAME_COOLDOWN_DAYS } from '@blowy/domain';
-import { Appear, Banner, Button, InlineField, PhotoEditCard, RenameCard, SettingsSection, SettingsTemplate, SheetTemplate, Shake, Skeleton, Stagger, Text } from '@blowy/ui';
+import { Banner, BottomBar, Button, CardLabel, CtaButton, ItemRow, ListTemplate, NightCard, PhotoEditCard, PillField, PillValue, RenameCard, SettingsTemplate, SheetTemplate, Shake, Skeleton, Text } from '@blowy/ui';
+import { router, useLocalSearchParams } from 'expo-router';
 import { space } from '@blowy/tokens';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 
-import { MediaAccessError, ScreenMotion, useSession } from '@/core';
+import { MediaAccessError, ScreenMotion, useApi, useSession } from '@/core';
+import { unregisterDevice } from '@/features/notifications';
+import { getLocale } from '@/locales/runtime';
 import { useAiConsents } from '@/features/ai';
 import { errorText, shortDay } from '@/features/links';
 import { maskEmail, useMe, useSetAvatar, useUpdateMe } from '@/features/me';
 import { usePet, useRenamePet } from '@/features/pet';
 import { openPlus } from '@/features/plus';
-import { errorMessage, goBack } from '@/features/session';
+import { confirmAction, errorMessage, goBack, useSignOut } from '@/features/session';
 import { common } from '@/locales/common';
 import { moi } from '@/locales/moi';
 import { pet as petText } from '@/locales/pet';
@@ -35,7 +38,21 @@ export default function Compte() {
   const provider = ai.data?.provider ?? null;
   const photoCheck = t.photoCheck(provider?.name ?? null, provider?.country ?? null);
   const [name, setName] = useState('');
-  const [sheet, setSheet] = useState(false);
+  // Ouverte depuis Réglages › Confidentialité › « Ta photo » (`?photo=1`) : la feuille de la photo d'emblée.
+  const params = useLocalSearchParams<{ photo?: string }>();
+  const [sheet, setSheet] = useState(params.photo === '1');
+  const [languageSheet, setLanguageSheet] = useState(false);
+  const api = useApi();
+  const signOut = useSignOut();
+  const askSignOut = () =>
+    confirmAction({
+      title: moi.reglages.signOutConfirmTitle,
+      message: moi.reglages.signOutConfirmText,
+      confirm: moi.reglages.signOutConfirm,
+      cancel: common.cancel,
+      // Le téléphone ne reçoit plus les notifications de ce compte, puis la session se ferme.
+      onConfirm: () => void unregisterDevice(api).finally(() => signOut.mutate(undefined, { onSuccess: () => router.replace('/(onboarding)/welcome') })),
+    });
   const [saved, setSaved] = useState(false);
   // Le nom du minimoa (une fois tous les 60 jours, libre avec Minimoa+) : l'ancien écran « caractère » est fondu ici.
   const minimoa = usePet();
@@ -114,119 +131,87 @@ export default function Compte() {
   }
 
   const m = me.data;
-  // Champs qui s'allument au focus (InlineField), bannières qui arrivent en douceur, feuille à ressort.
+  const daysLeft = renameRule?.availableOn ? Math.max(1, Math.round((Date.parse(`${renameRule.availableOn}T12:00:00Z`) - Date.now()) / 86_400_000)) : null;
+  const renameSub = renameLocked && daysLeft !== null ? t.nuit.renameIn(daysLeft) : renameRule?.unlimited ? null : t.nuit.renameNow;
+  const languageName = moi.reglages.languageNames[getLocale()] ?? getLocale();
   return (
     <ScreenMotion>
-    <SettingsTemplate
-      title={t.title}
-      onBack={back}
-      backLabel={common.back}
-      footer={<Button label={t.save} onPress={save} loading={update.isPending} disabled={!dirty || !name.trim()} />}
-    >
-      <Stagger step={50}>
-      <PhotoEditCard
-        key="photo"
-        uri={m.avatarUrl}
-        pet={m.pet}
-        photoLabel={t.photoLabel}
-        hint={t.photoHint}
-        actionLabel={m.avatarUrl ? t.photoChange : t.photoAdd}
-        loading={avatar.isPending}
-        onPress={() => setSheet(true)}
-        note={photoCheck}
-      />
-      {avatar.isError ? (
-        <Appear key="photo-error">
-          {accessOf(avatar.error) ? (
-            <Banner
-              tone="info"
-              title={t.accessTitle}
-              text={accessOf(avatar.error)?.source === 'camera' ? t.accessCamera : t.accessLibrary}
-              actionLabel={t.openSettings}
-              onAction={() => void Linking.openSettings()}
-              onClose={() => avatar.reset()}
-              closeLabel={common.close}
-            />
-          ) : (
-            <Banner
-              tone="error"
-              title={refusedOf(avatar.error) ? t.photoRefusedTitle : undefined}
-              text={refusedOf(avatar.error) ?? t.photoError}
-              onClose={() => avatar.reset()}
-              closeLabel={common.close}
-            />
-          )}
-        </Appear>
-      ) : null}
-      {avatar.data === true ? (
-        <Appear key="photo-saved">
-          <Banner tone="success" text={t.photoSaved} onClose={() => avatar.reset()} closeLabel={common.close} />
-        </Appear>
-      ) : null}
-
-      <InlineField
-        key="name"
-        label={t.nameLabel}
-        value={name}
-        onChangeText={(v) => {
-          setName(v);
-          setSaved(false);
-          if (update.isError) update.reset();
-        }}
-        error={!name.trim() ? t.nameError : null}
-        maxLength={24}
-        autoCapitalize="words"
-        textContentType="givenName"
-      />
-      {session?.email ? <InlineField key="email" label={t.emailLabel} value={maskEmail(session.email)} editable={false} /> : null}
-      </Stagger>
-      {petNow ? (
-        <SettingsSection
-          rows={[{ key: 'minimoa', title: t.minimoaName, subtitle: petNow.name, onPress: startRename, accessibilityLabel: petText.renameA11y(petNow.name) }]}
+      <ListTemplate
+        title={t.nuit.title}
+        onBack={back}
+        backLabel={common.back}
+        fixed={
+          <BottomBar>
+            <CtaButton label={t.nuit.signOut} tone="outline" onPress={askSignOut} disabled={signOut.isPending} />
+            <CtaButton label={moi.reglages.rows.delete.title} tone="dangerText" onPress={() => router.push('/moi/supprimer')} />
+          </BottomBar>
+        }
+        flowBottom={180}
+      >
+        <PillField
+          label={t.nameLabel}
+          value={name}
+          onChangeText={(v) => {
+            setName(v);
+            setSaved(false);
+            if (update.isError) update.reset();
+          }}
+          // W-D2 n'a pas de bouton « Enregistrer » : le prénom part en quittant le champ.
+          onEndEditing={() => (dirty ? save() : undefined)}
+          onSubmitEditing={() => (dirty ? save() : undefined)}
+          maxLength={24}
+          autoCapitalize="words"
+          textContentType="givenName"
+          returnKeyType="done"
         />
-      ) : null}
-      {petNow && renaming ? (
-        <Shake trigger={renameFailed}>
-          <RenameCard
-            label={petText.renameLabel}
-            hint={petText.renameHint}
-            value={renameLocked ? petNow.name : petName}
-            onChangeText={(v) => {
-              setPetName(v);
-              // Nom refusé par le filtre (raison de l'API) : l'erreur part dès que le nom change.
-              if (rename.isError) rename.reset();
-            }}
-            maxLength={PET_NAME_MAX}
-            locked={renameLocked}
-            notice={renameNotice}
-            noticeAction={renameLocked ? { label: petText.renamePlus, onPress: () => openPlus('rename') } : null}
-            error={rename.isError ? errorText(rename.error, petText.renameError) : null}
-            cancelLabel={renameLocked ? petText.renameClose : petText.renameCancel}
-            saveLabel={petText.renameSave}
-            onCancel={() => setRenaming(false)}
-            onSave={savePetName}
-            saving={rename.isPending}
-            canSave={!!cleanPetName(petName)}
-          />
-        </Shake>
-      ) : null}
-      {update.isError ? (
-        <Appear key="save-error">
-          {refusedOf(update.error) ? (
-            <Banner tone="error" text={refusedOf(update.error) ?? ''} />
+        {session?.email ? <PillValue label={t.emailLabel} value={maskEmail(session.email)} /> : null}
+        <PillValue label={moi.reglages.languageTitle} value={languageName} onPress={() => setLanguageSheet(true)} />
+        {petNow ? (
+          <NightCard paddingHorizontal={14} gap={2}>
+            <CardLabel>{t.nuit.minimoa}</CardLabel>
+            <ItemRow title={t.nuit.rename(petNow.name)} subtitle={renameSub} chevron onPress={startRename} accessibilityLabel={petText.renameA11y(petNow.name)} />
+          </NightCard>
+        ) : null}
+        {petNow && renaming ? (
+          <Shake trigger={renameFailed}>
+            <RenameCard
+              label={petText.renameLabel}
+              hint={petText.renameHint}
+              value={renameLocked ? petNow.name : petName}
+              onChangeText={(v) => {
+                setPetName(v);
+                // Nom refusé par le filtre (raison de l'API) : l'erreur part dès que le nom change.
+                if (rename.isError) rename.reset();
+              }}
+              maxLength={PET_NAME_MAX}
+              locked={renameLocked}
+              notice={renameNotice}
+              noticeAction={renameLocked ? { label: petText.renamePlus, onPress: () => openPlus('rename') } : null}
+              error={rename.isError ? errorText(rename.error, petText.renameError) : null}
+              cancelLabel={renameLocked ? petText.renameClose : petText.renameCancel}
+              saveLabel={petText.renameSave}
+              onCancel={() => setRenaming(false)}
+              onSave={savePetName}
+              saving={rename.isPending}
+              canSave={!!cleanPetName(petName)}
+            />
+          </Shake>
+        ) : null}
+        {update.isError ? <Banner tone="error" text={refusedOf(update.error) ?? errorMessage(update.error)} /> : null}
+        {saved && !dirty ? <Banner tone="success" text={t.saved} /> : null}
+        {avatar.isError ? (
+          accessOf(avatar.error) ? (
+            <Banner tone="info" title={t.accessTitle} text={accessOf(avatar.error)?.source === 'camera' ? t.accessCamera : t.accessLibrary} actionLabel={t.openSettings} onAction={() => void Linking.openSettings()} onClose={() => avatar.reset()} closeLabel={common.close} />
           ) : (
-            <Banner tone="error" text={errorMessage(update.error)} actionLabel={common.retry} onAction={save} />
-          )}
-        </Appear>
-      ) : null}
-      {saved && !dirty ? (
-        <Appear key="saved">
-          <Banner tone="success" text={t.saved} />
-        </Appear>
-      ) : null}
-
+            <Banner tone="error" title={refusedOf(avatar.error) ? t.photoRefusedTitle : undefined} text={refusedOf(avatar.error) ?? t.photoError} onClose={() => avatar.reset()} closeLabel={common.close} />
+          )
+        ) : null}
+        {avatar.data === true ? <Banner tone="success" text={t.photoSaved} onClose={() => avatar.reset()} closeLabel={common.close} /> : null}
+      </ListTemplate>
       <SheetTemplate visible={sheet} onClose={() => setSheet(false)} onClosed={onSheetClosed} title={t.sheetTitle} closeLabel={common.close}>
         <View style={{ gap: space.sm }}>
+          {/* Ta photo (hors maquette W-D2, ouverte depuis Réglages › Confidentialité) : vérifiée avant d'être publiée. */}
+          <PhotoEditCard uri={m.avatarUrl} pet={m.pet} photoLabel={t.photoLabel} hint={t.photoHint} actionLabel={m.avatarUrl ? t.photoChange : t.photoAdd} loading={avatar.isPending} onPress={() => undefined} />
           <Text size={15} muted>
             {photoCheck} {t.photoCheckAccept}
           </Text>
@@ -234,7 +219,21 @@ export default function Compte() {
           <Button label={t.library} variant="white" onPress={() => pick('library')} />
         </View>
       </SheetTemplate>
-    </SettingsTemplate>
+      {/* La langue suit celle du téléphone : on dit laquelle, et où la changer. */}
+      <SheetTemplate
+        visible={languageSheet}
+        onClose={() => setLanguageSheet(false)}
+        title={moi.reglages.languageTitle}
+        closeLabel={common.close}
+        footer={Platform.OS === 'web' ? undefined : <Button label={moi.reglages.languageOpen} onPress={() => void Linking.openSettings()} />}
+      >
+        <Text variant="bodyBold" size={17}>
+          {languageName}
+        </Text>
+        <Text size={15} muted>
+          {Platform.OS === 'web' ? moi.reglages.languageWeb : moi.reglages.languageText}
+        </Text>
+      </SheetTemplate>
     </ScreenMotion>
   );
 }

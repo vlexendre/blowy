@@ -1,3 +1,5 @@
+import { Matchmaker } from '../../vision/application/matchmaker';
+import { toExplanation } from '../../vision/interface/vision.presenter';
 import { Body, Controller, Delete, Get, Inject, Optional, Param, Post, Query } from '@nestjs/common';
 import {
   Iso,
@@ -12,7 +14,10 @@ import type { z } from 'zod';
 import type { AuthUser } from '../../../integrations/auth/ports';
 import { MEDIA_URL_SECONDS, type Storage } from '../../../integrations/storage/ports';
 import { CurrentUser } from '../../../shared/auth.guard';
-import { STORAGE } from '../../../shared/tokens';
+import { PROFILES, STORAGE } from '../../../shared/tokens';
+import type { ProfilesRepository } from '../../me/ports';
+import type { Locale } from '@blowy/content';
+import { ReqLocale } from '../../../shared/locale';
 import { RateLimit } from '../../../shared/user-rate-limit';
 import { Idempotency } from '../../../shared/idempotency';
 import { ZodPipe } from '../../../shared/zod.pipe';
@@ -50,6 +55,8 @@ export class LinksController {
     @Inject(HabitSharing) private readonly sharing: HabitSharing,
     @Inject(Idempotency) private readonly idempotency: Idempotency,
     @Optional() @Inject(REVIEW_REPLIES) private readonly review: ReviewReplies | null,
+    @Inject(Matchmaker) private readonly matchmaker: Matchmaker,
+    @Inject(PROFILES) private readonly profiles: ProfilesRepository,
   ) {}
 
   @Get()
@@ -58,11 +65,23 @@ export class LinksController {
   }
 
   @Get(':id')
-  async get(@CurrentUser() user: AuthUser, @Param('id', LinkId) id: string): Promise<Link> {
+  async get(@CurrentUser() user: AuthUser, @Param('id', LinkId) id: string, @ReqLocale() locale: Locale): Promise<Link> {
     const link = await this.presenter.link(await this.getLink.execute(id, user.userId), user.userId);
     // Onglet « Le lien » : habitudes tenues tous les deux (spéc §25), si chacun les montre (`Audience`).
     const shared = (await this.sharing.sharedWith(user.userId, [link.other.id])).get(link.other.id);
-    return shared ? { ...link, sharedHabits: shared } : link;
+    const vision = await this.together(user.userId, link.other.id, locale);
+    return { ...link, ...(shared ? { sharedHabits: shared } : {}), ...vision };
+  }
+
+  /**
+   * « Vous deux » (W-C6) : la compatibilité de vos deux visions et son explication (3 points communs, 1 différence),
+   * telles que la présentation les donnait ; rien si l'une des deux visions est trop peu connue (jamais un chiffre seul).
+   */
+  private async together(userId: string, otherId: string, locale: Locale): Promise<Pick<Link, 'compatibility' | 'explanation'>> {
+    const [me, other] = await Promise.all([this.profiles.findById(userId), this.profiles.findById(otherId)]);
+    if (!me || !other) return {};
+    const c = (await this.matchmaker.explainFor(await this.matchmaker.seeker(me), [other])).get(other.id);
+    return c ? { compatibility: c.score, explanation: toExplanation(c, other.displayName, locale) } : {};
   }
 
   @Delete(':id')

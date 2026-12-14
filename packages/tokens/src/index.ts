@@ -321,6 +321,16 @@ export const font = {
 } as const;
 
 /** Fichiers de police que l'app charge (nom → graisse) ; `apps/mobile/app/_layout.tsx` les déclare tous. */
+/**
+ * Caractères du film d'ouverture seulement (SIL OFL 1.1, fichiers et licences dans `apps/mobile/assets/fonts`) :
+ * les titres de la marque, leur version étroite en corps optique 96 (instance de la version variable de Bricolage
+ * Grotesque, `apps/mobile/scripts/film-fonts.py`) et Open Runde 400, droit et arrondi, pour les phrases douces.
+ */
+export const filmFont = {
+  display: 'BricolageGrotesque_800ExtraBold',
+  condensed: 'BricolageGrotesque_96pt_Condensed_800ExtraBold',
+  soft: 'OpenRunde_400Regular',
+} as const;
 export const FONT_FILES = ['Allo_400Regular', 'Allo_500Medium', 'Allo_600SemiBold', 'Allo_700Bold', 'Allo_800ExtraBold', 'BricolageGrotesque_800ExtraBold'] as const;
 
 /**
@@ -384,3 +394,49 @@ export const type = {
   },
 } as const;
 export type TypeName = keyof typeof type;
+
+/**
+ * Valeurs exactes des maquettes W-* (« la nuit qui brille », 13 déc. 2026), pour les écrans rendus à l'identique
+ * (`packages/ui`, composants « nuit » : `NightCard`, `CtaButton`, `Canvas`…). Mêmes couleurs que `night`, plus les
+ * filets, aplats et teintes que les maquettes utilisent mot pour mot.
+ */
+export const kit = {
+  fond: '#0C010F',
+  carte: '#1B0F24',
+  surface: '#2A1A36',
+  blanc: '#FFFFFF',
+  texte2: '#C4B5D1',
+  jaune: '#FFB800',
+  /** Ancienne valeur d'une jauge avant / après (W-B5b). */
+  jauneSombre: '#8A6400',
+  /** Les trois cercles qui s'éloignent du minimoa qui cherche (W-A8b). */
+  anneaux: ['rgba(255,184,0,0.5)', 'rgba(255,184,0,0.3)', 'rgba(255,184,0,0.16)'] as const,
+  encreJaune: '#1A1203',
+  rose: '#FF4FB8',
+  encreRose: '#1A0512',
+  dangerTexte: '#FF8C8C',
+  lime: '#C8F31D',
+  or: '#FFD84A',
+  violet: '#B866FF',
+  orange: '#FF8A1F',
+  /** Filets : carte (0,12), bouton rond et tuile (0,14), champ (0,18), bouton contour (0,22), médaillon (0,25). */
+  filetCarte: 'rgba(255,255,255,0.12)',
+  filetTuile: 'rgba(255,255,255,0.14)',
+  filetChamp: 'rgba(255,255,255,0.18)',
+  filetBouton: 'rgba(255,255,255,0.22)',
+  filetMedaillon: 'rgba(255,255,255,0.25)',
+  pointille: 'rgba(255,255,255,0.3)',
+  pointilleFort: 'rgba(255,255,255,0.4)',
+  /** Barre d'onglets et son onglet actif. */
+  barre: 'rgba(43,26,54,0.72)',
+  lentille: 'rgba(255,255,255,0.14)',
+  /** Bandeau posé sur la carte, pastille de zone, ombre des titres et des médaillons de la carte. */
+  bandeau: 'rgba(27,15,36,0.92)',
+  pastilleCarte: 'rgba(27,15,36,0.85)',
+  ombreTitre: 'rgba(12,1,15,0.9)',
+  ombreMedaillon: 'rgba(0,0,0,0.5)',
+  /** Plan dessiné de « Autour de toi » (W-Carte). */
+  plan: { fond: '#140A1B', eau: '#101B33', parc: '#17261A', rue: '#2A1A36', cercle: 'rgba(255,184,0,0.07)', silhouette: '#8E77A3', silhouetteBord: '#3A2747' },
+  /** Visage flou d'avant le lien (W-Presente) : trois teintes du dégradé. */
+  flou: ['#E9B9A0', '#7A4B5E', '#3A2147'] as const,
+} as const;

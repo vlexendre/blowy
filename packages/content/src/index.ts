@@ -8,6 +8,7 @@ export * from './challenges';
 export * from './emails';
 export * from './api-errors';
 export * from './v7/vision';
+export * from './v7/portrait';
 export * from './v7/facturation-admin';
 export * from './v7/chat';
 export * from './v7/surprise';

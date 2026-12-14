@@ -502,6 +502,8 @@ export type Database = {
       push_receipts: Table<{ ticket_id: string; token: string; created_at: string }, 'created_at'>;
       /** Migration 20261117140000_hebdo_fidelisation : messages de fidélisation déjà partis (une ligne par personne et clé). */
       lifecycle_messages: Table<{ user_id: string; key: string; sent_at: string }, 'sent_at'>;
+      /** Étoiles (20261214100000) : un gain par (personne, clé). */
+      star_grants: Table<{ user_id: string; key: string; stars: number; created_at: string }, 'created_at'>;
       /** Croissance (20261118100000, docs/VIRALITE.md). */
       creators: Table<
         { code: string; name: string; active: boolean; created_at: string; updated_at: string },

@@ -10,6 +10,7 @@ import { CheminPersonZ } from '../index';
 
 const Person = z.lazy(() => CheminPersonZ);
 import { MyPlanZ, PlanCardZ } from './plans';
+import { AxisConfidencesZ } from './vision';
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -86,6 +87,10 @@ export const SeanceResultZ = z.object({
    */
   people: z.array(Person).max(3).optional(),
   peopleEmpty: CheminEmptyZ.nullable().optional(),
+  /** W-B5b : étoiles gagnées par ces réponses (3 par réponse, « je passe » exclu ; 0 si déjà enregistrées). Absent : ancienne API. */
+  starsEarned: z.number().int().min(0).optional(),
+  /** W-B5b : confiance des axes avant et après ces réponses. Absent : ancienne API. */
+  vision: z.object({ before: AxisConfidencesZ, after: AxisConfidencesZ }).optional(),
 });
 export type SeanceResult = z.infer<typeof SeanceResultZ>;
 

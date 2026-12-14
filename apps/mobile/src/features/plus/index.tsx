@@ -9,8 +9,8 @@
  */
 import { ApiError } from '@blowy/api-client';
 import type { Paywall, PlanDto, Subscription } from '@blowy/contract';
-import { OFFERS, PLUS_TRIGGERS, type PlusTrigger, type Species } from '@blowy/domain';
-import { PlusPlansTemplate, type PlusOfferTile, type PlusPlansPerk, SheetTemplate, type VerreName } from '@blowy/ui';
+import { FREE_MATCH_RADIUS_KM, MATCH_RADIUS_KM, OFFERS, PLUS_TRIGGERS, type PlusTrigger, type Species, monthlyEquivalentMinor } from '@blowy/domain';
+import { type PlusPlanCard, PlusPlansTemplate, type PlusPlansPerk } from '@blowy/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -19,9 +19,14 @@ import { Linking } from 'react-native';
 import { keys, type SignedPurchase, useApi, usePorts, useSession } from '@/core';
 import { openLegal } from '@/features/me/links';
 import { common } from '@/locales/common';
+import { naissance } from '@/locales/naissance';
 import { plus as t } from '@/locales/plus';
 import { formatPrice, hasCents } from '@/locales/runtime';
 import { noteReviewPurchase } from '@/features/review';
+
+import { PERK_VERRE, perkOrder, trialTimeline } from './paywall';
+
+export { perkOrder, trialTimeline } from './paywall';
 
 // ── Ouvrir la feuille depuis n'importe où ────────────────────────────────────
 
@@ -186,18 +191,17 @@ export interface PlusOfferProps {
   onClose: () => void;
   /** « Continuer gratuitement » (le paywall de l'inscription mène à l'app, ailleurs on revient en arrière). */
   onContinue: () => void;
+  /**
+   * Offre de fin d'inscription (W-A9) : « Ton bonjour est parti. », « N autres minimoas compatibles entre 10 et 20 km »,
+   * « Continuer sans Minimoa+ » ; fermer, continuer ou acheter (après W-B9) mènent à `suite`.
+   */
+  onboarding?: { suite: string } | null;
 }
 
-/** Les trois avantages de la feuille (W-B8) et leur objet de verre ; ce sont ceux de Minimoa+ dans cette app. */
-const NIGHT_PERKS: readonly { key: 'people_around' | 'wider_radius' | 'change_city'; verre: VerreName }[] = [
-  { key: 'people_around', verre: 'repere' },
-  { key: 'wider_radius', verre: 'balle' },
-  { key: 'change_city', verre: 'maison' },
-];
 /** Ordre des offres : 1 an, 1 mois, 1 semaine (celles que l'API sert, jamais une offre inventée). */
 const PERIOD_ORDER = ['year', 'month', 'week'] as const;
 
-export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: PlusOfferProps) {
+export function PlusOffer({ pet, reason = 'generic', member = false, onClose, onContinue, onboarding }: PlusOfferProps) {
   const n = t.nuit;
   const { purchases } = usePorts();
   const paywall = usePaywall();
@@ -205,6 +209,7 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
   const offers = data?.offers ?? [];
   const store = useStoreProducts(offers.map((o) => o.productId));
   const [plan, setPlan] = useState<PlanDto | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const buy = usePurchase(reason);
   usePlusOpened(reason, !member);
   const restore = useRestore();
@@ -221,8 +226,8 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
   const storeLoading = sellable && offers.length > 0 && store.isLoading;
   const unavailable = paywall.isError || storeDown;
 
-  // Les offres : prix du magasin mis en forme par lui (`displayPrice`) ; hors iPhone, prix du domaine (`formatPrice`).
-  const tiles: (PlusOfferTile<PlanDto> & { productId: string; period: 'year' | 'month' | 'week'; trialDays: number; renewal: string })[] =
+  // Les formules : prix du magasin mis en forme par lui (`displayPrice`) ; hors iPhone, prix du domaine (`formatPrice`).
+  const tiles: (PlusPlanCard<PlanDto> & { productId: string; trialDays: number; renewal: string })[] =
     storeLoading || storeDown
       ? []
       : [...offers]
@@ -235,11 +240,15 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
             const amount = s?.displayPrice ?? formatPrice(amountMinor, currency, { keepCents: hasCents(amountMinor) });
             // L'essai n'est montré que si le magasin le propose à cette personne et que l'API l'offre encore.
             const trialDays = sellable && s && s.trialDays > 0 && (s.introEligible ?? false) && (data?.trial.eligible ?? false) ? s.trialDays : 0;
-            const name = n.tile[o.period];
-            const line = trialDays > 0 ? n.trialLine(trialDays) : n.noTrial;
-            return [{ key: o.plan, productId: o.productId, period: o.period, trialDays, name, amount, line, badge: null, renewal: n.renewal[o.period](amount), accessibilityLabel: t.plans.offerA11y(name, amount, line, null) }];
+            const name = n.planName(n.tile[o.period]);
+            const line = trialDays > 0 ? n.trialLine(trialDays) : n.paidToday;
+            // « soit 5,00 € par mois » : l'annuelle seulement, subordonné au montant facturé.
+            const perMonth = o.period === 'year' ? n.perMonth(formatPrice(monthlyEquivalentMinor({ ...OFFERS[o.plan], amountMinor }), currency, { keepCents: hasCents(amountMinor) })) : null;
+            const renewal = n.renewal[o.period](amount);
+            return [{ key: o.plan, productId: o.productId, trialDays, name, line, lineHighlight: trialDays > 0, amount, sub: perMonth, renewal, accessibilityLabel: [name, amount, perMonth, line].filter(Boolean).join(', ') }];
           });
   const chosenTile = tiles.find((x) => x.key === plan) ?? tiles.find((x) => x.key === data?.defaultPlan) ?? tiles[0];
+  const visible = expanded ? tiles : chosenTile ? [chosenTile] : [];
   const retry = () => {
     setStatus(null);
     if (paywall.isError) void paywall.refetch();
@@ -251,7 +260,11 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
     buy.mutate(chosenTile.productId, {
       onSuccess: (r) => {
         if (r.status === 'pending') setStatus({ tone: 'info', text: t.status.pending });
-        if (r.status === 'purchased') setStatus({ tone: 'success', text: t.status.welcome(pet.name) });
+        // W-B9 : juste après l'achat ou le début de l'essai (jamais après une restauration).
+        if (r.status === 'purchased') {
+          if (r.subscription.plus) router.replace(onboarding ? { pathname: '/moi/plus-ouvert', params: { suite: onboarding.suite } } : '/moi/plus-ouvert');
+          else setStatus({ tone: 'success', text: t.status.welcome(pet.name) });
+        }
       },
       onError: (e) => setStatus({ tone: 'error', text: e instanceof PlusActivationError ? t.status.activation : t.status.failed }),
     });
@@ -267,30 +280,40 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
     if (await purchases.manageSubscriptions()) return;
     void Linking.openURL(sub?.manageUrl ?? 'https://apps.apple.com/account/subscriptions');
   };
-  const perks: PlusPlansPerk[] = NIGHT_PERKS.map((p) => ({ key: p.key, objet: p.verre, title: n.perks[p.key][0], text: n.perks[p.key][1] }));
-  // App Store 3.1.2 : le montant facturé et sa période en gras, puis le renouvellement automatique et où l'annuler.
-  const renewal = chosenTile ? (chosenTile.trialDays > 0 ? { strong: n.then(chosenTile.renewal), rest: n.renewalRest } : { strong: chosenTile.renewal, rest: n.renewalRestToday }) : null;
+  const perks: PlusPlansPerk[] = perkOrder(reason).map((key) => ({ key, objet: PERK_VERRE[key], title: n.perks[key][0], text: n.perks[key][1] }));
+  const farther = data?.teaser.fartherCompatible ?? 0;
+  const headline =
+    onboarding && farther > 0
+      ? naissance.offer.headline(farther, FREE_MATCH_RADIUS_KM, MATCH_RADIUS_KM)
+      : farther > 0
+        ? n.headlineCount(farther, FREE_MATCH_RADIUS_KM, MATCH_RADIUS_KM)
+        : n.headline;
+  const trial = chosenTile && chosenTile.trialDays > 0 ? chosenTile.trialDays : 0;
+  const timeline = chosenTile && trial > 0 ? trialTimeline(new Date(), trial, chosenTile.renewal, pet.name, data?.trial) : null;
+  // App Store 3.1.2 : le montant facturé et sa période, l'essai et ce qui est prélevé ensuite, le renouvellement.
+  const legalLine = chosenTile ? (trial > 0 ? `${n.freeThen(trial, chosenTile.renewal)}${n.renewalRest}` : `${chosenTile.renewal}${n.renewalRestToday}`) : null;
 
   return (
-    <SheetTemplate asScreen bare visible onClose={onClose} closeLabel={common.close}>
-      <PlusPlansTemplate
+    <PlusPlansTemplate
         onClose={onClose}
         closeLabel={common.close}
-        title={t.plans.title}
-        headline={n.headline}
-        species={pet.species}
-        outfit={pet.outfit ?? null}
+        title={n.lockA11y}
+        headline={headline}
         perks={perks}
-        offers={isMember ? undefined : tiles}
+        timeline={isMember ? null : timeline}
+        timelineLabel={n.timelineLabel}
+        offers={isMember ? undefined : visible}
         selected={chosenTile?.key}
         onSelect={(k) => {
           setPlan(k);
           setStatus(null);
         }}
         offersLabel={t.offersLabel}
-        renewal={renewal}
+        moreLabel={!expanded && tiles.length > 1 ? n.more : undefined}
+        onMore={() => setExpanded(true)}
+        legalLine={legalLine}
         // Hors iPhone (rien à vendre ici) : pas de bouton désactivé, la ligne d'état le dit.
-        ctaLabel={unavailable ? t.cta.retry : !sellable ? undefined : chosenTile && chosenTile.trialDays > 0 ? n.tryFor(chosenTile.trialDays) : t.plans.subscribe}
+        ctaLabel={unavailable ? t.cta.retry : !sellable ? undefined : trial > 0 ? n.tryFor(trial) : t.plans.subscribe}
         onCta={unavailable ? retry : sellable && chosenTile && !buy.isPending ? buyTile : undefined}
         ctaDisabled={unavailable ? paywall.isFetching || store.isFetching : !sellable || !chosenTile}
         ctaLoading={buy.isPending || paywall.isLoading || storeLoading}
@@ -310,15 +333,15 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
             ? { title: t.member.title, summary: sub?.summary ?? t.member.fallback, manageLabel: sub?.store === 'apple' || purchases.available ? t.member.manage : undefined, onManage: () => void manage() }
             : null
         }
-        freeNote={null}
         restoreLabel={t.plans.restore}
         onRestore={purchases.available ? doRestore : undefined}
         restoreLoading={restore.isPending}
+        kicker={onboarding ? naissance.offer.kicker : null}
+        continueAction={onboarding ? { label: naissance.offer.continue, onPress: onContinue } : null}
         links={[
           { label: t.links.terms, onPress: openLegal('conditions') },
           { label: t.links.privacy, onPress: openLegal('confidentialite') },
         ]}
-      />
-    </SheetTemplate>
+    />
   );
 }

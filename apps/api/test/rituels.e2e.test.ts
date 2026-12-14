@@ -313,6 +313,8 @@ describe('rituels', () => {
       expect(no).toMatchObject({ verdict: 'no', counted: false, newItems: [], kept: false });
       expect(proofVerdictLines.no).toContain(no.line);
       expect(no.habit.today).toMatchObject({ doneToday: false, verdict: 'no' });
+      // W-B6 : les sept derniers jours, aujourd'hui en dernier ; un « non » ne compte pas.
+      expect(no.habit.last7).toEqual([false, false, false, false, false, false, false]);
 
       const t2 = await p.api.rituals.proofTicket(friend.ref, 'image/jpeg');
       await upload(t2.uploadUrl);
@@ -320,6 +322,7 @@ describe('rituels', () => {
       expect(unsure).toMatchObject({ verdict: 'unsure', counted: true, kept: true, newItems: ['tasse'] });
       expect(proofVerdictLines.unsure).toContain(unsure.line);
       expect(unsure.habit).toMatchObject({ streak: 0, today: { doneToday: true, doneThisWeek: 1, target: 3, due: false, verdict: 'unsure' } });
+      expect(unsure.habit.last7).toEqual([false, false, false, false, false, false, true]);
       expect(verifier.calls.at(-1)).toMatchObject({ userId: p.id, habitId: 'voir_un_ami', path: t2.path });
       // Habitude tournée vers les autres : +15 de sociabilité.
       expect((await p.api.pet.get()).pet.needs.sociability).toBe(Math.min(100, socBefore + 15));

@@ -1,5 +1,9 @@
-/** Personnes bloquées (V6-Bloques) : liste, déblocage, comment bloquer. */
-import { Appear, Avatar, Banner, Button, ListRow, PetTip, SettingsSection, SettingsTemplate, Skeleton, staggerDelay } from '@blowy/ui';
+/**
+ * Personnes bloquées (W-D4) : une carte, une ligne par personne (le médaillon de son minimoa, « Bloqué le … » du
+ * serveur, « Débloquer »), puis ce que fait un blocage. Personne : une ligne dans la carte.
+ */
+import { kit } from '@blowy/tokens';
+import { Banner, ConversationMedallion, CtaButton, ItemRow, ListTemplate, NightCard, Skeleton, Typo } from '@blowy/ui';
 
 import { ScreenMotion } from '@/core';
 import { useMe } from '@/features/me';
@@ -7,6 +11,7 @@ import { useBlocks, useUnblock } from '@/features/safety';
 import { errorMessage, goBack } from '@/features/session';
 import { common } from '@/locales/common';
 import { moi } from '@/locales/moi';
+import { formatDate } from '@/locales/runtime';
 
 const t = moi.bloques;
 
@@ -15,56 +20,45 @@ export default function Bloques() {
   const unblock = useUnblock();
   const me = useMe();
   const list = blocks.data ?? [];
-
   return (
     <ScreenMotion>
-    <SettingsTemplate title={t.title} onBack={() => goBack('/moi/reglages')} backLabel={common.back} intro={t.text}>
-      {blocks.isError ? (
-        <Appear key="error">
+      <ListTemplate title={t.title} onBack={() => goBack('/moi/reglages')} backLabel={common.back} flowTop={122} flowBottom={60}>
+        {blocks.isError ? (
           <Banner tone="error" title={common.errorTitle} text={errorMessage(blocks.error)} actionLabel={common.retry} onAction={() => void blocks.refetch()} />
-        </Appear>
-      ) : blocks.isLoading ? (
-        <Skeleton height={120} radius="lg" />
-      ) : (
-        <Appear>
-        <SettingsSection>
-          {list.length ? (
-            list.map((b, i) => (
-              // Chaque ligne arrive une seule fois (cascade) ; débloquée, elle disparaît de la liste.
-              <Appear key={b.userId} once={`bloques:${b.userId}`} delay={staggerDelay(i)}>
-              <ListRow
-                title={b.displayName}
-                left={<Avatar size={44} name={b.displayName} />}
-                divider={i < list.length - 1}
-                right={
-                  <Button
-                    label={t.unblock}
-                    variant="ghost"
-                    size="sm"
-                    loading={unblock.isPending && unblock.variables === b.userId}
-                    disabled={unblock.isPending}
-                    accessibilityLabel={t.unblockLabel(b.displayName)}
-                    onPress={() => unblock.mutate(b.userId)}
-                  />
-                }
-              />
-              </Appear>
-            ))
-          ) : (
-            <ListRow title={t.empty} divider={false} />
-          )}
-        </SettingsSection>
-        </Appear>
-      )}
-      {unblock.isError ? (
-        <Appear key="unblock-error">
-          <Banner tone="error" text={errorMessage(unblock.error)} />
-        </Appear>
-      ) : null}
-      <Appear delay={120}>
-        <PetTip tone="card" text={t.howTo} species={me.data?.pet.species ?? 'nino'} />
-      </Appear>
-    </SettingsTemplate>
+        ) : blocks.isLoading ? (
+          <Skeleton height={140} radius="lg" />
+        ) : (
+          <NightCard gap={4}>
+            {list.length ? (
+              list.map((b) => (
+                <ItemRow
+                  key={b.userId}
+                  left={<ConversationMedallion species={b.species} verre="main" size={48} />}
+                  title={b.displayName}
+                  subtitle={b.blockedAt ? t.nuit.on(formatDate(b.blockedAt, { day: 'numeric', month: 'long' })) : null}
+                  right={
+                    <CtaButton
+                      label={t.unblock}
+                      tone="smallOutline"
+                      loading={unblock.isPending && unblock.variables === b.userId}
+                      disabled={unblock.isPending}
+                      accessibilityLabel={t.unblockLabel(b.displayName)}
+                      onPress={() => unblock.mutate(b.userId)}
+                      style={{ paddingHorizontal: 14 }}
+                    />
+                  }
+                />
+              ))
+            ) : (
+              <ItemRow title={t.empty} />
+            )}
+          </NightCard>
+        )}
+        {unblock.isError ? <Banner tone="error" text={errorMessage(unblock.error)} /> : null}
+        <Typo size={13} leading={1.45} color={kit.texte2} style={{ marginHorizontal: 8 }}>
+          {t.nuit.note(me.data?.pet.name ?? '')}
+        </Typo>
+      </ListTemplate>
     </ScreenMotion>
   );
 }

@@ -105,10 +105,14 @@ export class GroupPresenter {
   async summary(viewerId: string, loaded: LoadedGroup): Promise<GroupSummary> {
     const g = loaded.group;
     const me = loaded.members.find((m) => m.userId === viewerId);
-    const [{ habit }, latest, unread] = await Promise.all([
+    const [{ habit }, latest, unread, people] = await Promise.all([
       this.habitView(viewerId, loaded),
       this.core.messages.latest([g.id]),
       this.core.messages.countUnread(g.id, viewerId, me?.lastReadAt ?? me?.joinedAt ?? null),
+      this.people(
+        viewerId,
+        loaded.active.map((m) => m.userId),
+      ),
     ]);
     const last = latest.get(g.id);
     return {
@@ -121,6 +125,10 @@ export class GroupPresenter {
       unread,
       lastMessage: last ? { preview: this.previewOf(last), at: last.createdAt } : null,
       createdAt: g.createdAt,
+      memberSpecies: loaded.active.flatMap((m) => {
+        const p = people.get(m.userId);
+        return p ? [p.pet.species] : [];
+      }),
     };
   }
 

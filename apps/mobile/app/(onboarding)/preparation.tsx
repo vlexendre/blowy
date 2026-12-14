@@ -82,13 +82,14 @@ function Prep() {
   const refused = onboard.error instanceof ApiError && onboard.error.code === 'content_refused' ? onboard.error : null;
   const fixRefused = () => {
     if (!refused) return;
-    const pathname = refused.field === 'petName' ? '/(onboarding)/craft' : '/(onboarding)/prenom';
+    const pathname = refused.field === 'petName' ? '/(onboarding)/eclosion' : '/(onboarding)/prenom';
     router.replace({ pathname, params: { fix: '1', reason: refused.message } });
   };
   const tick = usePrepTicker({ succeeded: onboard.isSuccess, failed });
   useEffect(() => {
     // Compte créé : les notifications (un seul « Continuer »), la photo prise sur le moment, puis « Retrouver Nino ».
-    if (tick.finished) router.replace({ pathname: '/pet/notifications', params: { then: 'verif' } });
+    // Compte créé : le premier bonjour (W-A8, ou « Nino part chercher »), puis les alertes (W-A7).
+    if (tick.finished) router.replace('/(onboarding)/premier-bonjour');
   }, [tick.finished]);
 
   if (tooYoung) {

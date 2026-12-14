@@ -1,35 +1,37 @@
-/** Garde-robe (V6-GardeRobe, V6-Objet) : la tenue en direct, les 4 emplacements, porter ou retirer, comment gagner le reste. */
+/**
+ * Garde-robe (W-GardeRobe), au point près : le titre et la pastille du nombre d'objets à toi (étoile), le minimoa
+ * habillé sur son halo, quatre catégories (Tête, Yeux, Cou, Dos : `wardrobeTab`), les cases (portée cerclée de jaune
+ * avec « Porté », objets Minimoa+ en pointillés avec un petit cadenas), « Garder cette tenue ». Toucher un objet à toi
+ * le met ou le retire (optimiste) ; un objet à gagner ou Minimoa+ ouvre sa fiche (comment le gagner, essayer, Minimoa+).
+ */
 import type { WardrobeItem } from '@blowy/contract';
-import { itemLabel, slotLabel, statGoalLabel } from '@/locales/content';
-import { ITEM_SLOTS, type ItemSlot, type StatKey, itemById } from '@blowy/domain';
+import { itemLabel, statGoalLabel } from '@/locales/content';
+import type { StatKey } from '@blowy/domain';
+import { itemById } from '@blowy/domain';
 import {
   Banner,
-  Button,
-  Chip,
   CollectionBanner,
+  CountChip,
   ItemDetail,
-  ItemImage,
-  OutfitPreview,
-  type OutfitPreviewHandle,
-  SettingsTemplate,
   SheetTemplate,
   Skeleton,
-  SlotTabs,
+  titleText,
   TryOnBar,
-  useFlyTo,
-  WardrobeGrid,
-  type WardrobeGridHandle,
+  WardrobeTemplate,
+  type WardrobeTile,
 } from '@blowy/ui';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { ScreenMotion } from '@/core';
 import { errorText } from '@/features/links';
-import { usePet, useSetOutfit, useUnlocks, useWardrobe, withItem } from '@/features/pet';
+import { usePet, useSetOutfit, useUnlocks, useWardrobe, WARDROBE_TABS, type WardrobeTab, wardrobeTab, withItem } from '@/features/pet';
 import { openPlus } from '@/features/plus';
 import { goBack } from '@/features/session';
 import { wardrobe as t } from '@/locales/pet';
 import { formatDate, upperFirst } from '@/locales/runtime';
+import { useMe } from '@/features/me';
+import { etoiles } from '@/locales/etoiles';
 
 /** Objets liés à des fonctions retirées de l'app (défis, habitudes) : visibles seulement s'ils sont déjà possédés. */
 const RETIRED_STATS: readonly StatKey[] = ['challenges', 'habitsKept'];
@@ -58,106 +60,33 @@ export default function WardrobeScreen() {
   const seen = useUnlocks((s) => s.seen);
   // Les étiquettes « nouveau » restent le temps de la visite, puis on les considère vues.
   const [newIds] = useState(() => useUnlocks.getState().fresh);
-  const [slot, setSlot] = useState<ItemSlot>('head');
+  const [tab, setTab] = useState<WardrobeTab>('tete');
   const [open, setOpen] = useState<WardrobeItem | null>(null);
   // Essayage d'un objet premium (aperçu sur son minimoa, jamais enregistré) ; `?try=` : vu sur un autre minimoa.
   const params = useLocalSearchParams<{ try?: string; from?: string }>();
   const [tryOn, setTryOn] = useState<string | null>(() => (typeof params.try === 'string' && itemById(params.try)?.unlock.kind === 'premium' ? params.try : null));
-  // Objets en vol vers le pet : portés tout de suite (optimiste), montrés sur lui à l'atterrissage.
-  const [incoming, setIncoming] = useState<string[]>([]);
-  const preview = useRef<OutfitPreviewHandle>(null);
-  const grid = useRef<WardrobeGridHandle>(null);
-  const fly = useFlyTo();
   useEffect(() => () => seen(), [seen]);
 
   const back = () => goBack('/(tabs)/pet');
   const w = wardrobe.data;
   const p = pet.data?.pet;
 
-  if (!w || !p) {
-    const failed = wardrobe.isError || pet.isError;
-    return (
-      <SettingsTemplate title={t.title} titleSize={40} onBack={back} backLabel={t.back}>
-        {failed ? (
-          <Banner
-            tone="error"
-            title={t.loadError}
-            text={(wardrobe.error ?? pet.error)?.message ?? ''}
-            actionLabel={t.retry}
-            onAction={() => void Promise.all([wardrobe.refetch(), pet.refetch()])}
-          />
-        ) : (
-          <>
-            <Skeleton height={178} radius="xl" />
-            <Skeleton height={42} radius="pill" />
-            <Skeleton height={360} radius="lg" />
-          </>
-        )}
-      </SettingsTemplate>
-    );
-  }
-
   // Un objet essayé qu'on possède déjà (ou qui n'est plus proposé) : pas d'essayage.
-  const trying = tryOn && w.items.some((i) => i.id === tryOn && i.state === 'premium') ? tryOn : null;
+  const trying = w && tryOn && w.items.some((i) => i.id === tryOn && i.state === 'premium') ? tryOn : null;
   const tryItem = trying ? itemById(trying) : undefined;
-  const shown = tryItem ? { ...w.outfit, [tryItem.slot]: tryItem.id } : w.outfit;
-  const season = w.collection;
-  const items = w.items.filter((i) => !isRetired(i));
+  const shown = w ? (tryItem ? { ...w.outfit, [tryItem.slot]: tryItem.id } : w.outfit) : {};
+  const items = (w?.items ?? []).filter((i) => !isRetired(i));
   const owned = items.filter((i) => i.state === 'owned').length;
-  const total = items.length;
-  const badges = Object.fromEntries(ITEM_SLOTS.map((s) => [s, items.some((i) => i.slot === s && newIds.includes(i.id))])) as Record<ItemSlot, boolean>;
+  const stars = useMe().data?.stars;
 
-  /** Ce qui vole : l'image de l'objet, à la taille du départ. */
-  const render =
-    (id: string) =>
-    ({ width }: { width: number }) => <ItemImage id={id} size={width} />;
-  /** Un objet retourne dans sa case : il saute du pet et vole jusqu'à elle. */
-  const sendBack = async (id: string) => {
-    const [from, to] = await Promise.all([preview.current?.itemRect(id), grid.current?.tileRect(id)]);
-    if (!from || !to) return;
-    const side = Math.max(from.width, from.height);
-    void fly({
-      from: { x: from.x + from.width / 2 - side / 2, y: from.y + from.height / 2 - side / 2, width: side, height: side },
-      to,
-      render: render(id),
-      arc: 90,
-      duration: 520,
-      haptic: false,
-      onLand: () => grid.current?.land(id),
-    });
-  };
-  const select = async (item: WardrobeItem) => {
-    if (item.state === 'owned') setTryOn(null);
+  const select = (item: WardrobeItem) => {
+    if (!w) return;
     if (item.state !== 'owned') {
       setOpen(item);
       return;
     }
-    const worn = w.outfit[item.slot];
-    // L'action part tout de suite ; l'animation suit (rien n'attend la fin d'un vol).
+    setTryOn(null);
     setOutfit.mutate(withItem(w.outfit, item.slot, item.id));
-    if (worn === item.id) {
-      preview.current?.react('surprise');
-      void sendBack(item.id);
-      return;
-    }
-    if (worn) void sendBack(worn);
-    setIncoming((l) => [...l, item.id]);
-    const [from, to] = await Promise.all([grid.current?.tileRect(item.id), preview.current?.itemRect(item.id)]);
-    const done = () => setIncoming((l) => l.filter((i) => i !== item.id));
-    if (!from || !to) {
-      done();
-      return;
-    }
-    const side = Math.max(to.width, to.height);
-    void fly({
-      from,
-      to: { x: to.x + to.width / 2 - side / 2, y: to.y + to.height / 2 - side / 2, width: side, height: side },
-      render: render(item.id),
-      onLand: () => {
-        done();
-        preview.current?.react('joy');
-      },
-    });
   };
   const go = (href: Href) => {
     setOpen(null);
@@ -175,109 +104,130 @@ export default function WardrobeScreen() {
     const item = open;
     setOpen(null);
     if (!item) return;
-    setSlot(item.slot);
+    const k = wardrobeTab(item);
+    if (k) setTab(k);
     setTryOn(item.id);
-    preview.current?.react('joy');
   };
 
   const name = open ? (itemLabel[open.id] ?? open.id) : '';
-  // W-GardeRobe : le nom de l'objet en tête de sa case, avec sa majuscule.
-  const tileNames = Object.fromEntries(items.map((i) => [i.id, upperFirst(itemLabel[i.id] ?? i.id)]));
   const goal = open?.goal;
+  const tiles: WardrobeTile[] = items
+    .filter((i) => wardrobeTab(i) === tab)
+    .map((i) => {
+      const worn = w?.outfit[i.slot] === i.id;
+      const label = upperFirst(itemLabel[i.id] ?? i.id);
+      const sub = worn ? t.worn : i.state === 'owned' ? t.owned : i.state === 'premium' ? t.premium : i.goal ? (t.goalShort[i.goal.stat]?.(i.goal.need) ?? '') : '';
+      return {
+        id: i.id,
+        name: label,
+        sub,
+        state: worn ? 'worn' : i.state,
+        accessibilityLabel: `${label}, ${sub}${newIds.includes(i.id) ? `, ${t.new}` : ''}`,
+        accessibilityHint: worn ? t.hints.worn : t.hints[i.state],
+      };
+    });
+  const season = w?.collection;
 
   return (
     <ScreenMotion>
-      <SettingsTemplate
-        title={t.title}
-        titleSize={40}
-        onBack={back}
-        backLabel={t.back}
-        right={<Chip label={t.count(owned, total)} accessibilityLabel={t.countA11y(owned, total)} />}
-        footer={tryItem ? undefined : <Button label={t.keep} onPress={back} />}
-      >
-        <OutfitPreview
+      {!w || !p ? (
+        <WardrobeTemplate
+          title={titleText(t.title)}
+          species={p?.species ?? 'nino'}
+          outfit={{}}
+          petLabel=""
+          tabs={WARDROBE_TABS.map((k) => ({ key: k, label: t.tabs[k] }))}
+          activeTab={tab}
+          onTab={(k) => setTab(k as WardrobeTab)}
+          tiles={[]}
+          onTile={() => undefined}
+          below={
+            wardrobe.isError || pet.isError ? (
+              <Banner tone="error" title={t.loadError} text={(wardrobe.error ?? pet.error)?.message ?? ''} actionLabel={t.retry} onAction={() => void Promise.all([wardrobe.refetch(), pet.refetch()])} />
+            ) : (
+              <Skeleton height={246} radius="lg" />
+            )
+          }
+          primaryLabel={t.keep}
+          onPrimary={back}
+        />
+      ) : (
+        <WardrobeTemplate
+          title={titleText(t.title)}
+          // Tes étoiles en tout (`Me.stars`) ; une API plus ancienne sans total : le nombre d'objets à toi, comme avant.
+          chip={
+            stars !== undefined ? (
+              <CountChip icon="etoile" label={String(stars)} accessibilityLabel={etoiles.bilan.total(stars)} />
+            ) : (
+              <CountChip icon="etoile" label={String(owned)} accessibilityLabel={t.ownedA11y(owned)} />
+            )
+          }
           species={p.species}
           outfit={shown}
-          slotLabels={slotLabel}
-          itemLabels={itemLabel}
-          emptyLabel={t.empty}
-          activeSlot={slot}
-          onSlotPress={setSlot}
           petLabel={t.petA11y(p.name)}
-          hiddenItems={incoming}
-          seed={p.id}
-          previewRef={preview}
-          hero
-        />
-        {tryItem ? (
-          <TryOnBar
-            title={t.tryTitle(itemLabel[tryItem.id] ?? tryItem.id, p.name)}
-            text={t.tryText}
-            keepLabel={t.tryKeep}
-            onKeep={() => openPlus(params.from === 'worn' && tryItem.id === params.try ? 'worn_by' : 'try_on', { item: tryItem.id })}
-            removeLabel={t.tryRemove}
-            onRemove={() => setTryOn(null)}
-          />
-        ) : null}
-        <SlotTabs variant="pills" labels={slotLabel} active={slot} onChange={setSlot} badges={badges} />
-        {setOutfit.isError ? <Banner tone="error" text={errorText(setOutfit.error, t.outfitError)} onClose={() => setOutfit.reset()} /> : null}
-        <WardrobeGrid
-          items={items}
-          slot={slot}
-          worn={w.outfit[slot] ?? null}
-          itemLabels={tileNames}
-          goalLabels={t.goalShort}
-          premiumLabel={t.premium}
-          wornLabel={t.worn}
-          ownedLabel={t.owned}
-          newIds={newIds}
-          newLabel={t.new}
-          hints={t.hints}
-          onSelect={(item) => void select(item)}
-          gridRef={grid}
-        />
-        {/* Collection saisonnière : sa vraie date de fin vient du serveur (docs/DESIR.md). */}
-        {season ? (
-          <CollectionBanner
-            kicker={t.collection.name[season.id]}
-            title={t.collection.title(formatDate(new Date(`${season.until}T12:00:00Z`), { day: 'numeric', month: 'long' }), season.daysLeft)}
-            text={season.kept ? t.collection.kept : t.collection.text}
-            items={season.items}
-            action={season.kept ? null : { label: t.collection.cta, onPress: () => openPlus('collection') }}
-          />
-        ) : null}
-
-        <SheetTemplate
-          visible={!!open}
-          onClose={() => setOpen(null)}
-          closeLabel={t.close}
-          header={
-            open ? (
-              <ItemDetail
-                id={open.id}
-                title={t.itemTitle(name)}
-                text={open.state === 'premium' ? t.premiumText : t.where[open.slot]}
-                note={open.state === 'premium' ? t.premiumNote : undefined}
-                goal={
-                  goal
-                    ? { text: statGoalLabel[goal.stat]?.(goal.need) ?? '', have: goal.have, need: goal.need, hint: t.goalHint[goal.stat]?.(goal.have) }
-                    : undefined
-                }
-                action={
-                  open.state === 'premium'
-                    ? { label: t.premiumCta, onPress: toPlus }
-                    : goal && SHORTCUT[goal.stat]
-                      ? { label: t.shortcut[goal.stat] ?? '', onPress: () => go(SHORTCUT[goal.stat] as Href) }
-                      : undefined
-                }
-                secondary={open.state === 'premium' ? { label: t.tryOn(p.name), onPress: tryIt } : undefined}
-                closeLabel={t.close}
-                onClose={() => setOpen(null)}
-              />
-            ) : undefined
+          tabs={WARDROBE_TABS.map((k) => ({ key: k, label: t.tabs[k], badge: items.some((i) => wardrobeTab(i) === k && newIds.includes(i.id)) }))}
+          activeTab={tab}
+          onTab={(k) => setTab(k as WardrobeTab)}
+          tiles={tiles}
+          onTile={(id) => {
+            const item = items.find((i) => i.id === id);
+            if (item) select(item);
+          }}
+          primaryLabel={t.keep}
+          onPrimary={tryItem ? () => openPlus(params.from === 'worn' && tryItem.id === params.try ? 'worn_by' : 'try_on', { item: tryItem.id }) : back}
+          below={
+            <>
+              {tryItem ? (
+                <TryOnBar
+                  title={t.tryTitle(itemLabel[tryItem.id] ?? tryItem.id, p.name)}
+                  text={t.tryText}
+                  keepLabel={t.tryKeep}
+                  onKeep={() => openPlus(params.from === 'worn' && tryItem.id === params.try ? 'worn_by' : 'try_on', { item: tryItem.id })}
+                  removeLabel={t.tryRemove}
+                  onRemove={() => setTryOn(null)}
+                />
+              ) : null}
+              {setOutfit.isError ? <Banner tone="error" text={errorText(setOutfit.error, t.outfitError)} onClose={() => setOutfit.reset()} /> : null}
+              {/* Collection saisonnière : sa vraie date de fin vient du serveur (docs/DESIR.md). */}
+              {season ? (
+                <CollectionBanner
+                  kicker={t.collection.name[season.id]}
+                  title={t.collection.title(formatDate(new Date(`${season.until}T12:00:00Z`), { day: 'numeric', month: 'long' }), season.daysLeft)}
+                  text={season.kept ? t.collection.kept : t.collection.text}
+                  items={season.items}
+                  action={season.kept ? null : { label: t.collection.cta, onPress: () => openPlus('collection') }}
+                />
+              ) : null}
+            </>
           }
         />
-      </SettingsTemplate>
+      )}
+      <SheetTemplate
+        visible={!!open}
+        onClose={() => setOpen(null)}
+        closeLabel={t.close}
+        header={
+          open && p ? (
+            <ItemDetail
+              id={open.id}
+              title={t.itemTitle(name)}
+              text={open.state === 'premium' ? t.premiumText : t.where[open.slot]}
+              note={open.state === 'premium' ? t.premiumNote : undefined}
+              goal={goal ? { text: statGoalLabel[goal.stat]?.(goal.need) ?? '', have: goal.have, need: goal.need, hint: t.goalHint[goal.stat]?.(goal.have) } : undefined}
+              action={
+                open.state === 'premium'
+                  ? { label: t.premiumCta, onPress: toPlus }
+                  : goal && SHORTCUT[goal.stat]
+                    ? { label: t.shortcut[goal.stat] ?? '', onPress: () => go(SHORTCUT[goal.stat] as Href) }
+                    : undefined
+              }
+              secondary={open.state === 'premium' ? { label: t.tryOn(p.name), onPress: tryIt } : undefined}
+              closeLabel={t.close}
+              onClose={() => setOpen(null)}
+            />
+          ) : undefined
+        }
+      />
     </ScreenMotion>
   );
 }

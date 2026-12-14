@@ -125,7 +125,15 @@ export const PaywallZ = z.object({
   /** Builds « une idée » seulement (sans `plansPerks`) : les avantages d'aujourd'hui, dans l'ordre de la feuille. */
   leanPerks: z.array(z.object({ key: LeanPlusPerkZ, label: z.string() })).optional(),
   /** Preuve concrète : nombre réel de personnes compatibles dans sa zone. 0 : ne pas afficher le bloc. */
-  teaser: z.object({ compatibleNearby: z.number().int().nonnegative(), label: z.string().nullable() }),
+  teaser: z.object({
+    compatibleNearby: z.number().int().nonnegative(),
+    label: z.string().nullable(),
+    /**
+     * W-B8 : nombre réel de minimoas compatibles entre 10 et 20 km (au-delà du rayon gratuit, jusqu'au rayon de
+     * Minimoa+), après `Audience`. 0 ou absent : titre « Vois plus loin ».
+     */
+    fartherCompatible: z.number().int().nonnegative().optional(),
+  }),
   /** Renouvellement automatique et comment annuler, à afficher sans défilement. */
   renewalNotice: z.string(),
   legal: z.object({ termsUrl: z.string(), privacyUrl: z.string(), plusTermsUrl: z.string() }),

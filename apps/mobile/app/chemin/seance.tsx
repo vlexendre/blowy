@@ -1,20 +1,23 @@
 /**
- * La séance du jour (V7-Seance, docs/adr/0001-plans.md C2) : les 5 mêmes questions pour tout le monde
- * (`GET /v1/seance`), une par écran, en cartes ou en curseur ; la réaction du minimoa dans sa bulle ; « Continuer » (et
- * l'avance automatique 1,3 s après un choix, sauf avec VoiceOver ou « Réduire les animations ») ; « Je passe » en haut
- * (la question ne compte pour rien). À la fin, toutes les réponses partent en une fois (idempotent), puis la fin de
+ * La séance du jour (W-B5, docs/adr/0001-plans.md C2) : les 5 mêmes questions pour tout le monde (`GET /v1/seance`),
+ * une par écran, au gabarit de W-B5 : le minimoa sur son halo, la question en capitales, les réponses en pilules, la
+ * mention en bas ; le choix fait avancer (une question servie en curseur se valide). À la fin, toutes les réponses partent en une fois (idempotent), puis la fin de
  * séance (`/chemin/fin?day=…`, un seul écran : le plan de ce soir). Tout le contenu vient du serveur.
  */
 import { ApiError } from '@blowy/api-client';
-import { Banner, Button, EmptyState, type MascotMoment, mascotMomentFor, ScreenTemplate, SeanceBar, SeanceQuestion, Skeleton, speciesHalo, Stack, useReducedMotion } from '@blowy/ui';
+import { AnswerSlider, Banner, EmptyState, QuestionTemplate, ScreenTemplate, SeanceBar, Skeleton, Stack, useReducedMotion } from '@blowy/ui';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 
-import { ScreenMotion } from '@/core';
+import type { Me } from '@blowy/contract';
+import { STARS_PER_ANSWER } from '@blowy/domain';
+import { useQueryClient } from '@tanstack/react-query';
+import { useBilan } from '@/features/bilan';
+import { keys, ScreenMotion } from '@/core';
 import { trackChemin } from '@/features/analytics';
-import { type AnswerPick, answerQuestion, currentQuestionId, reactionFor, type SeanceProgress, seanceDone, startSeance } from '@/features/chemin';
-import { dailyAnswersBody, handledCount, passQuestion, useAnswerDaily, useDailySeance } from '@/features/seance';
+import { type AnswerPick, answerQuestion, currentQuestionId, type SeanceProgress, seanceDone, startSeance } from '@/features/chemin';
+import { dailyAnswersBody, handledCount, useAnswerDaily, useDailySeance } from '@/features/seance';
 import { errorText } from '@/features/links';
 import { usePet } from '@/features/pet';
 import { goBack } from '@/features/session';
@@ -27,9 +30,9 @@ export default function Seance() {
   const query = useDailySeance();
   const pet = usePet();
   const answer = useAnswerDaily();
+  const qc = useQueryClient();
   const [progress, setProgress] = useState<SeanceProgress | null>(null);
   const [draft, setDraft] = useState<AnswerPick | null>(null);
-  const [reactKey, setReactKey] = useState(0);
   const reduced = useReducedMotion();
   // Avance automatique 1,3 s après un choix (§9.12), sauf avec VoiceOver ou « Réduire les animations ».
   const [screenReader, setScreenReader] = useState(false);
@@ -44,19 +47,9 @@ export default function Seance() {
   }, []);
   const started = useRef<string | null>(null);
   const startedAt = useRef<number>(Date.now());
-  // Minimoa animé (réglé par l'API) : il réfléchit à chaque question, réagit à chaque réponse.
-  const [mascotMoment, setMascotMoment] = useState<MascotMoment | null>(null);
-  const [mascotKey, setMascotKey] = useState(0);
   const daily = query.data ?? null;
   // Rien à servir (catalogue vide) : l'écran le dit ; séance déjà faite : la fin de séance directement.
   const session = daily && daily.questions.length > 0 ? { id: daily.day, ...daily } : null;
-  const mascot = daily?.mascot ?? null;
-  const asked = progress ? currentQuestionId(progress) : null;
-  useEffect(() => {
-    if (!asked) return;
-    setMascotMoment('think');
-    setMascotKey((k) => k + 1);
-  }, [asked]);
   const close = () => goBack('/(tabs)/pet');
 
   // Une nouvelle séance : la file des questions, et « Seance Started » une fois.
@@ -74,8 +67,17 @@ export default function Seance() {
     answer.mutate(dailyAnswersBody(session, p), {
       onSuccess: (res) => {
         if (!res.alreadyRecorded) trackChemin('Seance Completed', { unit: session.title, answers: Object.keys(p.answers).length, slot: 'daily' });
-        // Séance finie : un seul écran, le plan de ce soir.
-        router.replace({ pathname: '/chemin/fin', params: { day: res.day } });
+        // Séance finie : le bilan des réponses (W-B5b, étoiles et axes du serveur), puis la fin de séance.
+        const fin = `/chemin/fin?day=${res.day}`;
+        if (!res.alreadyRecorded && res.vision && res.starsEarned !== undefined) {
+          // Réponses enregistrées par le serveur (« je passe » exclu) : ses étoiles, 3 par réponse.
+          const answered = Math.round(res.starsEarned / STARS_PER_ANSWER);
+          // Le total d'avant (`Me.stars`, relu ensuite) et le nouveau : le compteur roule de l'un à l'autre.
+          const from = qc.getQueryData<Me>(keys.me)?.stars;
+          useBilan.getState().set({ answers: answered, stars: res.starsEarned, before: res.vision.before, after: res.vision.after, total: from === undefined ? null : { from, to: from + res.starsEarned }, next: fin });
+          void qc.invalidateQueries({ queryKey: keys.me });
+          router.replace('/bilan');
+        } else router.replace({ pathname: '/chemin/fin', params: { day: res.day } });
       },
     });
   };
@@ -132,8 +134,6 @@ export default function Seance() {
   const id = currentQuestionId(progress);
   const q = session.questions.find((x) => x.id === id) ?? session.questions[session.questions.length - 1];
   if (!q) return null;
-  const reaction = reactionFor(q, draft ?? undefined);
-  const last = done + 1 >= total;
 
   const validate = (pickNow?: AnswerPick) => {
     const chosen = pickNow ?? draft;
@@ -145,86 +145,58 @@ export default function Seance() {
     setDraft(null);
     if (seanceDone(next)) send(next);
   };
+  // W-B5 n'a pas de bouton : un choix fait avancer (1,3 s pour voir la réponse cerclée ; tout de suite avec VoiceOver
+  // ou « Réduire les animations »). Un curseur, lui, se valide.
   const pick = (next: AnswerPick, auto: boolean) => {
     setDraft(next);
-    setReactKey((k) => k + 1);
-    const animation = reactionFor(q, next)?.animation;
-    setMascotMoment(mascotMomentFor(animation));
-    setMascotKey((k) => k + 1);
     if (autoNext.current) clearTimeout(autoNext.current);
-    autoNext.current = auto && !reduced && !screenReader ? setTimeout(() => validate(next), 1300) : null;
+    autoNext.current = auto ? setTimeout(() => validate(next), reduced || screenReader ? 350 : 1300) : null;
   };
-  const skip = () => {
-    if (autoNext.current) clearTimeout(autoNext.current);
-    autoNext.current = null;
-    const next = passQuestion(progress, q.id);
-    setProgress(next);
-    setDraft(null);
-    if (seanceDone(next)) send(next);
-  };
+  const slider = q.format === 'slider' && q.slider ? q.slider : null;
   const sliderValue = draft && 'value' in draft ? draft.value : null;
   const sendFailed = answer.isError && !(answer.error instanceof ApiError && answer.error.code === 'not_found');
+  const step = Math.min(done + 1, total);
 
   return (
     <ScreenMotion>
-      <ScreenTemplate
-        header={
-          <SeanceBar
-            // Question n : n segments remplis (ce que VoiceOver lit aussi).
-            step={Math.min(done + 1, total)}
-            total={total}
-            onClose={close}
-            closeLabel={t.close}
-            accessibilityLabel={t.progress(Math.min(done + 1, total), total)}
-            skip={!answer.isPending ? { label: t.skip, onPress: skip, accessibilityHint: t.skipNote } : null}
-          />
+      <QuestionTemplate
+        onBack={close}
+        backLabel={t.close}
+        segments={{ done: step, total, label: t.progress(step, total) }}
+        species={p.species}
+        heroLabel={p.name}
+        question={q.text}
+        questionKey={q.id}
+        answers={slider ? [] : q.options.map((o) => ({ key: o.id, label: o.label }))}
+        selected={draft && 'optionId' in draft ? draft.optionId : null}
+        onSelect={(optionId) => pick({ optionId }, true)}
+        disabled={answer.isPending}
+        note={t.footnote(step, total)}
+        extra={
+          <>
+            {slider ? (
+              <AnswerSlider
+                low={{ label: q.options[0]?.label ?? '' }}
+                high={{ label: q.options[1]?.label ?? '' }}
+                value={sliderValue}
+                start={slider.start}
+                onChange={(value) => pick({ value }, false)}
+                accessibilityLabel={t.sliderA11y(q.text)}
+                valueText={t.sliderValue}
+              />
+            ) : null}
+            {sendFailed ? <Banner tone="error" text={errorText(answer.error, t.sendError)} /> : null}
+            {answer.isError && answer.error instanceof ApiError && answer.error.code === 'not_found' ? <Banner tone="info" text={common.errorTitle} actionLabel={t.backHome} onAction={close} /> : null}
+          </>
         }
-        footer={
-          <Stack gap={4}>
-            {sendFailed ? <Banner tone="error" text={errorText(answer.error, t.sendError)} actionLabel={t.retry} onAction={() => send(progress)} /> : null}
-            <Button
-              label={last ? t.finish : t.validate}
-              variant={draft || seanceDone(progress) ? 'accent' : 'off'}
-              disabled={!draft && !seanceDone(progress)}
-              loading={answer.isPending}
-              accessibilityLabel={answer.isPending ? t.sending : undefined}
-              onPress={seanceDone(progress) ? () => send(progress) : () => validate()}
-            />
-          </Stack>
-        }
-      >
-        <SeanceQuestion
-          text={q.text}
-          questionKey={q.id}
-          pet={{ species: p.species, outfit: p.outfit, name: p.name, id: p.id }}
-          format={q.format === 'slider' && q.slider ? 'slider' : 'choice'}
-          options={q.options}
-          picked={draft && 'optionId' in draft ? draft.optionId : null}
-          onPick={(optionId) => pick({ optionId }, true)}
-          slider={
-            q.slider
-              ? {
-                  value: sliderValue,
-                  start: q.slider.start,
-                  onChange: (value) => pick({ value }, false),
-                  accessibilityLabel: t.sliderA11y(q.text),
-                  valueText: t.sliderValue,
-                }
+        action={
+          sendFailed
+            ? { label: t.retry, onPress: () => send(progress), loading: answer.isPending }
+            : slider
+              ? { label: done + 1 >= total ? t.finish : t.validate, onPress: () => validate(), disabled: sliderValue === null, loading: answer.isPending }
               : null
-          }
-          reaction={reaction?.text || null}
-          reactKey={reactKey}
-          note={done === 0 && !draft ? session.intro : null}
-          mascot={mascot}
-          mascotMoment={mascotMoment}
-          mascotKey={mascotKey}
-          halo={speciesHalo[p.species]}
-          footnote={t.footnote(Math.min(done + 1, total), total)}
-        />
-        {answer.isError && answer.error instanceof ApiError && answer.error.code === 'not_found' ? (
-          <Banner tone="info" text={common.errorTitle} actionLabel={t.backHome} onAction={close} />
-        ) : null}
-      </ScreenTemplate>
+        }
+      />
     </ScreenMotion>
   );
 }

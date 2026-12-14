@@ -78,6 +78,7 @@ export function toHabitDto(habit: HabitRecord, checks: readonly HabitCheckRecord
       line: todayCheck?.line ?? null,
     },
     streak: habitStreak(habit.rhythm, keptDays, today),
+    last7: Array.from({ length: 7 }, (_, i) => keptDays.includes(addDays(today, i - 6))),
     since: habit.createdAt,
     ...(rigour ? { rigour } : {}),
   };

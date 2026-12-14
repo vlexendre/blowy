@@ -94,7 +94,7 @@ describe('Minimoa+', () => {
     const legacy = await old.plus.paywall();
     expect(legacy.perks.map((x) => x.key)).toContain('more_habits');
     expect(legacy.plansPerks).toBeUndefined();
-    expect(p.teaser).toEqual({ compatibleNearby: 0, label: null });
+    expect(p.teaser).toEqual({ compatibleNearby: 0, label: null, fartherCompatible: 0 });
     expect(p.legal.plusTermsUrl).toMatch(/\/legal\/abonnement\/$/);
     expect(p.legal.termsUrl).not.toMatch(/\/(en|es|pt|nl)\/legal\//);
     // Apple 3.1.2 : renouvellement automatique, paiement par Apple, où annuler.

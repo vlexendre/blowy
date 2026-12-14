@@ -4,7 +4,7 @@ import { Redirect, Tabs, useIsFocused } from 'expo-router';
 import { useEncounters } from '@/features/encounters';
 import { totalUnread, useLinks } from '@/features/links';
 import { useMe } from '@/features/me';
-import { usePet } from '@/features/pet';
+import { useCareMode, usePet } from '@/features/pet';
 import { useGate } from '@/features/session';
 import { useWidgetSync } from '@/features/widgets';
 import { useNotificationsBridge } from '@/features/notifications';
@@ -16,6 +16,8 @@ export const unstable_settings = { initialRouteName: 'pet' };
 type TabKey = 'pet' | 'rencontres' | 'chats' | 'moi';
 const KEYS: readonly TabKey[] = ['pet', 'rencontres', 'chats', 'moi'];
 const isTab = (name: string | undefined): name is TabKey => KEYS.includes(name as TabKey);
+/** Onglet allumé pour un écran sans onglet à lui (Habitudes : Minimoa ; Groupes : Chats). */
+const PARENT: Record<string, TabKey> = { habitudes: 'pet', groupes: 'chats' };
 
 /**
  * Onglets principaux (décision du 13 déc. 2026) : Minimoa · Rencontres · Chats · Moi, chacun avec son libellé visible
@@ -32,6 +34,7 @@ export default function TabsLayout() {
   const links = useLinks();
   const encounters = useEncounters();
   const pet = usePet().data?.pet;
+  const careMode = useCareMode((st) => st.on);
   const me = useMe(gate === 'ready').data;
   // Faux quand un écran est poussé par-dessus les onglets (lien, garde-robe…) : aucun pet décoratif alors.
   const focused = useIsFocused();
@@ -44,17 +47,15 @@ export default function TabsLayout() {
       label: tabs.rencontres,
       glyph: 'pin',
       objet: 'main',
-      // Les bonjours reçus attendent une réponse dans Rencontres (et en tête de Chats).
-      badge: hellos,
-      accessibilityLabel: hellos > 0 ? tabs.badgeA11y.rencontres(tabs.rencontres, hellos) : undefined,
     },
     {
       key: 'chats',
       label: tabs.chats,
       glyph: 'chat',
       objet: 'bulle',
-      badge: unread,
-      accessibilityLabel: unread > 0 ? tabs.badgeA11y.chats(tabs.chats, unread) : undefined,
+      // Les bonjours reçus attendent une réponse en tête de Chats (W-C4) : la pastille les compte avec les non lus.
+      badge: unread + hellos,
+      accessibilityLabel: unread + hellos > 0 ? tabs.badgeA11y.chats(tabs.chats, unread + hellos) : undefined,
     },
     { key: 'moi', label: tabs.moi, glyph: 'person', objet: 'coeur' },
   ];
@@ -70,17 +71,19 @@ export default function TabsLayout() {
       <Tabs
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.night } }}
         tabBar={({ state, navigateToTab }) => {
+          // W-Soin : pas de barre d'onglets pendant qu'on s'occupe du minimoa.
+          if (careMode) return null;
           const current = state.routes[state.index]?.name;
           return (
             <BottomTabBar
               items={items}
-              activeKey={isTab(current) ? current : 'pet'}
+              activeKey={isTab(current) ? current : (current && PARENT[current]) || 'pet'}
               accessibilityLabel={tabs.a11y}
               // Rarement, le pet passe la tête au-dessus de l'onglet choisi (budget dans @blowy/ui : ~1 sur 10, 3 min de pause).
               peek={pet && focused ? { species: pet.species, mood: 'joie', seed: pet.id } : undefined}
               onPress={(key) => {
                 const route = state.routes.find((r) => r.name === key);
-                if (route && current !== key) navigateToTab(route.key);
+                if (route && (current !== key)) navigateToTab(route.key);
               }}
             />
           );
@@ -90,6 +93,9 @@ export default function TabsLayout() {
         <Tabs.Screen name="rencontres" options={{ title: tabs.rencontres }} />
         <Tabs.Screen name="chats" options={{ title: tabs.chats }} />
         <Tabs.Screen name="moi" options={{ title: tabs.moi }} />
+        {/* Écrans sous les onglets sans onglet à eux (W-B6, W-C7) : la barre (faite main) ne les montre pas, l’onglet parent reste allumé. `href: null` les rendrait inaccessibles sur le web. */}
+        <Tabs.Screen name="habitudes" options={{ title: tabs.pet }} />
+        <Tabs.Screen name="groupes" options={{ title: tabs.chats }} />
       </Tabs>
       {/* Retour dans l'app : le salut est joué par le minimoa de l'accueil lui-même (`useHelloWave`), rien par-dessus le contenu. */}
     </>

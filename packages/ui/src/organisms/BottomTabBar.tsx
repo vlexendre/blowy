@@ -58,7 +58,7 @@ export interface BottomTabBarProps<K extends string = string> {
 
 /** Pilule de 64 pt : onglets de 50 (pictogramme + libellé) + 2 × 6 de marge intérieure + 2 × 1 de filet. */
 const PAD = 6;
-const GAP = 4;
+const GAP = 2;
 const BAR_HEIGHT = ITEM_HEIGHT + 2 * PAD + 2;
 const PEEK = 52;
 /** Marge latérale de la barre (charte : 16). */
@@ -152,7 +152,7 @@ export function useTabBarSpace(): number {
 /** Haut de la barre flottante, depuis le bas de l'écran (indicateur d'accueil compris). */
 export function useTabBarTop(): number {
   const insets = useSafeAreaInsets();
-  return Math.max(insets.bottom, space.lg) + BAR_HEIGHT;
+  return Math.max(insets.bottom - 12, 22) + BAR_HEIGHT;
 }
 
 /**
@@ -173,7 +173,8 @@ export function BottomTabBar<K extends string>({
 }: BottomTabBarProps<K>) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
-  const bottom = Math.max(insets.bottom, space.lg);
+  // W-Accueil : la pilule à 22 pt du bas sur un iPhone à barre d'accueil (marge 34), jamais plus près du bord.
+  const bottom = Math.max(insets.bottom - 12, 22);
   const [width, setWidth] = useState(0);
   const index = Math.max(
     0,

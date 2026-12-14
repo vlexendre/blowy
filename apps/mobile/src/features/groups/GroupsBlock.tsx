@@ -24,20 +24,20 @@ export const showGroups = (data: Groups | undefined, liveLinks: number): boolean
 const statusOf = (x: GroupSummary): string | undefined =>
   x.status === 'forming' ? g.forming : x.status === 'asleep' ? g.asleep : x.status === 'closed' ? g.closed : undefined;
 
-export function GroupsBlock({ links, now, onOpen, onCreate }: { links: number; now: Date; onOpen: (id: string) => void; onCreate: () => void }) {
+export function GroupsBlock({ links, now, onOpen, onCreate, invitationsOnly }: { links: number; now: Date; onOpen: (id: string) => void; onCreate: () => void; invitationsOnly?: boolean }) {
   const groups = useGroups();
   const accept = useAcceptGroup();
   const decline = useDeclineGroup();
   const [joining, setJoining] = useState<GroupInvitation | null>(null);
   const data = groups.data;
-  if (!data || !showGroups(data, links)) return null;
+  if (!data || (invitationsOnly ? data.invitations.length === 0 : !showGroups(data, links))) return null;
   const list = sortGroups(data.groups.filter((x) => x.status !== 'closed'));
   const create = () => (data.canCreate ? onCreate() : openPlus('generic'));
   const doAccept = (inv: GroupInvitation) => accept.mutate(inv.groupId, { onSuccess: (detail) => (setJoining(null), onOpen(detail.id)) });
   const failed = accept.isError ? errorText(accept.error, g.actionError) : decline.isError ? errorText(decline.error, g.actionError) : null;
   return (
     <Stack gap={6}>
-      <SectionHeader title={g.section} actionLabel={g.newGroup} actionA11y={g.newGroupA11y} onAction={create} />
+      {invitationsOnly ? null : <SectionHeader title={g.section} actionLabel={g.newGroup} actionA11y={g.newGroupA11y} onAction={create} />}
       {data.invitations.map((inv) => (
         <GroupInviteRow
           key={inv.groupId}
@@ -54,7 +54,7 @@ export function GroupsBlock({ links, now, onOpen, onCreate }: { links: number; n
         />
       ))}
       {failed ? <Banner tone="error" text={failed} onClose={() => (accept.reset(), decline.reset())} closeLabel={groupes.join.cancel} /> : null}
-      {list.map((x, i) => (
+      {(invitationsOnly ? [] : list).map((x, i) => (
         <Appear key={x.id} once={`chats:group:${x.id}`} delay={staggerDelay(i)}>
           <GroupRow
             name={x.name}

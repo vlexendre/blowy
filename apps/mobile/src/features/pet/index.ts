@@ -240,3 +240,6 @@ export function usePetSleep(bornAt: string | null | undefined): PetSleep {
   }, []);
   return petSleep({ now, bornAt });
 }
+
+export { WARDROBE_TABS, type WardrobeTab, wardrobeTab } from './wardrobe';
+export { useCareMode } from './care-mode';

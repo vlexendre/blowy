@@ -1,314 +1,117 @@
 /**
- * Onglet Rencontres (W-Presente) : les bonjours reçus (à accepter), puis les personnes que ton minimoa te présente
- * aujourd'hui (`GET /v1/encounters` : 3, ou 10 avec Minimoa+, dans tes 10 km, ou 20 avec Minimoa+), et l'entrée de la
- * carte « Autour de toi » (`/carte`, un nombre venu du serveur). Personne : on dit pourquoi et ce qui aide (test de
- * vision, position, inviter). « Vu de loin » : de vraies personnes compatibles plus loin (Minimoa+). Les rencontres
- * passées (« Déjà croisés ») vivent en bas des Chats. Photos floues jusqu'au lien noué, jamais une distance exacte.
+ * Onglet Rencontres = « Autour de toi » (W-Carte) : le plan dessiné, le cercle de tes 10 km, les minimoas compatibles
+ * en médaillons (sans Minimoa+ : l'espèce de chaque silhouette du serveur, `MapZ.around`, mailles de ~2 km, jamais une
+ * identité ; avec Minimoa+ : les repères arrondis et décalés du serveur), toi au centre, les silhouettes d'au-delà et
+ * « 12 PLUS LOIN » (`beyond`), puis le bandeau « 3 minimoas compatibles ici » et Minimoa+. Un médaillon touché : la
+ * fiche de la personne quand elle t'est présentée aujourd'hui, sinon Minimoa+ (silhouette) ou la carte détaillée. La
+ * pastille de zone ouvre la carte détaillée (`/carte` : liste, mode discret, changer de ville). Les présentations du
+ * jour s'ouvrent depuis l'accueil, les bonjours à rendre vivent dans Chats. Jamais une distance exacte, jamais un
+ * nombre inventé.
  */
 import { entitlements } from '@blowy/domain';
-import { color } from '@blowy/tokens';
-import {
-  Banner,
-  Button,
-  EmptyState,
-  EncounterMore,
-  EncounterNext,
-  EncounterRow,
-  EncounterSection,
-  EncountersHeader,
-  EncounterWaiting,
-  FarAwayCard,
-  FanIn,
-  Glyph,
-  ListRow,
-  QuartierCard,
-  Skeleton,
-  TabTemplate,
-  usePetBump,
-} from '@blowy/ui';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Platform, RefreshControl } from 'react-native';
+import { AROUND_RADIUS, AroundTemplate, type AroundPerson, Banner } from '@blowy/ui';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Platform, useWindowDimensions } from 'react-native';
 
 import { ScreenMotion } from '@/core';
-import {
-  useAcceptEncounter,
-  useDeclineEncounter,
-  isWaveLimit,
-  useLiveEncounters,
-  useShareInvite,
-  useWave,
-  useWaveBlock,
-  VISION_TEST_ROUTE,
-} from '@/features/encounters';
-import { hasSessionToDo, useCheminMap } from '@/features/chemin';
-import { useShareQuartier } from '@/features/growth';
-import { errorText, timeLabel } from '@/features/links';
-import { AreaSheet, useFreshPosition, useMap } from '@/features/map';
+import { layoutMedals, projectOnCircle, useQuartierMap } from '@/features/autour';
+import { useLiveEncounters } from '@/features/encounters';
+import { AreaSheet, useFreshPosition } from '@/features/map';
 import { useMe } from '@/features/me';
 import { openPlus } from '@/features/plus';
-import { usePet, usePetSleep } from '@/features/pet';
 import { autour } from '@/locales/autour';
 import { chats as chatsText } from '@/locales/chats';
-import { quartier as quartierText } from '@/locales/quartier';
+import { formatNumber } from '@/locales/runtime';
 import { carte as carteText, rencontres as t } from '@/locales/rencontres';
+import { voisins as v } from '@/locales/voisins';
 
-/** Silhouettes du « vu de loin » : un décor, jamais les formes des vraies personnes. */
-const FAR_SPECIES = ['suzie', 'gaston', 'pia', 'nino'] as const;
+/** Au plus six médaillons dans le cercle (au-delà, le nombre du bandeau dit le reste). */
+const MAX_MEDALS = 6;
 
 export default function RencontresScreen() {
   const router = useRouter();
-  const encounters = useLiveEncounters();
-  const pet = usePet();
   const me = useMe();
-  const chemin = useCheminMap();
-  const location = useFreshPosition(me.data);
-  const wave = useWave();
-  const accept = useAcceptEncounter();
-  const decline = useDeclineEncounter();
-  const invite = useShareInvite(t.shareMessage);
-  // « Ouvre ton quartier » : le compteur réel de ta zone quand personne n'est à te présenter (docs/VIRALITE.md).
-  const quartier = useShareQuartier(quartierText.card.message);
-  const zone = quartier.quartier.data?.status ?? null;
-  // La carte « Autour de toi » : son nombre (silhouettes sans Minimoa+), relu à chaque retour sur l'onglet.
-  const map = useMap();
-  const refetchMap = map.refetch;
-  useFocusEffect(
-    useCallback(() => {
-      void refetchMap();
-    }, [refetchMap]),
-  );
-  const [refreshing, setRefreshing] = useState(false);
-  const [areaSheet, setAreaSheet] = useState(false);
-  const bump = usePetBump();
-
-  const myPet = pet.data?.pet;
-  // Premier jour : jamais endormi, même sur l'état vide (on y arrive depuis la bulle du soir de l'accueil).
-  const firstDay = usePetSleep(myPet?.bornAt).firstDay;
-  const petName = myPet?.name ?? chatsText.yourPet;
-  const incoming = encounters.data?.incoming ?? [];
-  const suggestions = encounters.data?.suggestions ?? [];
-  // Trop de coucous (plafond du jour, coucous en attente) : pas une erreur, une explication et des boutons désactivés.
-  const waveBlock = useWaveBlock(wave.error);
-  const actionError = (isWaveLimit(wave.error) ? null : wave.error) ?? accept.error ?? decline.error;
-  const shape = encounters.data?.petShape;
-  const sulking = shape === 'boude';
-  const toPet = () => router.navigate('/(tabs)/pet');
   const m = me.data;
-  const noVision = m ? !m.visionTestDone : false;
-  const noPlace = m ? !m.identity.location.consentAt || !m.identity.location.zone : false;
-  const empty = !!encounters.data && incoming.length + suggestions.length === 0;
+  const location = useFreshPosition(m);
+  const q = useQuartierMap(m);
+  const data = q.map.data;
+  const encounters = useLiveEncounters();
+  const [areaSheet, setAreaSheet] = useState(false);
+  const { width, height } = useWindowDimensions();
 
-  const refresh = async () => {
-    setRefreshing(true);
-    await Promise.all([encounters.refetch(), map.refetch(), me.refetch()]);
-    setRefreshing(false);
-  };
+  const species = m?.pet.species ?? 'nino';
+  const petName = m?.pet.name ?? chatsText.yourPet;
+  const plus = !!m && entitlements(m.plus).mapEverywhere;
+  const center = data?.center ?? null;
+  const radiusKm = data?.radiusKm ?? 10;
+  const km = formatNumber(radiusKm, { maximumFractionDigits: 1 });
+  const bounds = { halfWidth: width / 2, up: 300, down: height - 390 - 190 };
+  const presented = new Set((encounters.data?.suggestions ?? []).map((s) => s.user.id));
+  const noLocation = !!data && (data.status === 'no_location' || !center);
 
-  // Pas de position : ce qui manque, et comment l'activer (ou, refusée, comment l'autoriser dans les Réglages).
-  const denied = location.permission?.status === 'denied' && !location.permission.canAskAgain;
-  // Refusée : choisir sa ville à la main (gratuit, App Review 5.1.1(iv)) ; sinon, activer la localisation.
-  const placeBanner = (
-    <Banner
-      tone="info"
-      title={t.noLocation.title}
-      text={
-        location.result === 'unavailable'
-          ? t.noLocation.unavailable
-          : denied || location.result === 'denied'
-            ? Platform.OS === 'web'
-              ? t.noLocation.deniedWeb
-              : t.noLocation.denied
-            : t.noLocation.text(petName)
+  const people: AroundPerson[] = !center || !data
+    ? []
+    : data.around
+      ? data.around.blurred.slice(0, MAX_MEDALS).map((p, i) => ({
+          key: `a${i}`,
+          ...projectOnCircle(center, p, radiusKm, AROUND_RADIUS, true, bounds),
+          species: data.around?.species?.[i] ?? null,
+          accessibilityLabel: autour.map.silhouetteA11y,
+          onPress: () => openPlus('map'),
+        }))
+      : data.pins.slice(0, MAX_MEDALS).map((p) => ({
+          key: p.user.id,
+          ...projectOnCircle(center, p.position, radiusKm, AROUND_RADIUS, true, bounds),
+          species: p.user.pet.species,
+          outfit: p.user.pet.outfit,
+          accessibilityLabel: autour.map.pinA11y(p.user.displayName),
+          onPress: () => (presented.has(p.user.id) ? router.push({ pathname: '/rencontre/[userId]', params: { userId: p.user.id } }) : router.push('/carte')),
+        }));
+  const far = !center || !data ? [] : data.beyond.blurred.slice(0, 8).map((p) => projectOnCircle(center, p, radiusKm, AROUND_RADIUS, false, bounds));
+
+  const chosen = m?.identity.location.chosenCity;
+  const cityActive = !!m?.identity.location.chosenCityActive && !!chosen;
+  const manual = m?.identity.location.manualArea?.label ?? null;
+  const zoneLabel = cityActive && chosen ? chosen.label : (manual ?? carteText.zoneHome(km));
+  const denied = (location.permission?.status === 'denied' && !location.permission.canAskAgain) || location.result === 'denied';
+
+  const strip = noLocation
+    ? {
+        title: t.noLocation.title,
+        text: location.result === 'unavailable' ? t.noLocation.unavailable : denied ? (Platform.OS === 'web' ? t.noLocation.deniedWeb : t.noLocation.denied) : t.noLocation.text(petName),
+        // Une seule action : activer ; refusée, choisir sa ville à la main (gratuit, App Review 5.1.1(iv)).
+        ctaLabel: denied ? v.chooseCity : v.activate,
+        onCta: denied ? () => setAreaSheet(true) : () => void location.enable(),
       }
-      actionLabel={denied || location.result === 'denied' ? t.noLocation.chooseCity : t.noLocation.action}
-      onAction={
-        denied || location.result === 'denied' ? () => setAreaSheet(true) : () => void location.enable()
-      }
-      actionBelow
-    />
-  );
+    : plus || !data
+      ? null
+      : {
+          title: data.around ? (data.around.count > 0 ? data.around.label : autour.map.plusEmpty) : carteText.plusTitle,
+          text: autour.map.plusText,
+          ctaLabel: autour.map.plusCta,
+          onCta: () => openPlus('map'),
+        };
 
   return (
     <ScreenMotion>
-      <TabTemplate
-        gutter={12}
-        gap={10}
-        top={6}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.mute} />}
-      >
-        <EncountersHeader
-          title={t.screen.title}
-          actionLabel={t.map}
-          actionA11y={t.mapA11y}
-          onAction={() => router.push('/carte')}
-        />
-        {m && !noPlace ? (
-          <ListRow
-            title={autour.entry.title}
-            subtitle={m.plus ? autour.entry.plus : autour.entry.free(map.data?.around?.count ?? 0)}
-            left={<Glyph name="pin" size={22} />}
-            onPress={() => router.push('/carte')}
-            accessibilityLabel={autour.entry.a11y}
-          />
-        ) : null}
-
-        {encounters.isError && !encounters.data ? (
-          <Banner
-            tone="error"
-            title={t.loadError}
-            text={encounters.error.message}
-            actionLabel={t.retry}
-            onAction={() => void encounters.refetch()}
-          />
-        ) : null}
-        {actionError ? (
-          <Banner
-            tone="error"
-            text={errorText(actionError, t.actionError)}
-            onClose={() => {
-              wave.reset();
-              accept.reset();
-              decline.reset();
-            }}
-          />
-        ) : null}
-
-        {encounters.isPending ? (
-          <>
-            <Skeleton height={260} radius="lg" />
-            <Skeleton height={260} radius="lg" />
-          </>
-        ) : null}
-
-        {incoming.length > 0 ? <EncounterSection title={t.screen.waiting(incoming.length)} /> : null}
-        {incoming.map((i, n) => (
-          <FanIn key={i.id} index={n} once={`rencontres:in:${i.id}`} delay={120}>
-            <EncounterWaiting
-              person={i.from}
-              title={t.screen.waitingTitle(i.from.displayName)}
-              sub={t.screen.waitingSub(i.from.pet.name, petName, timeLabel(i.at))}
-              reason={i.explanation?.common[0]?.text ?? null}
-              declineLabel={t.decline}
-              acceptLabel={t.screen.reply}
-              openLabel={t.open}
-              onOpen={() => router.push(`/rencontre/${i.from.id}`)}
-              accepting={accept.isPending && accept.variables === i.id}
-              declining={decline.isPending && decline.variables === i.id}
-              onAccept={() =>
-                accept.mutate(i.id, {
-                  onSuccess: (link) => {
-                    // Les deux minimoas se courent dessus au-dessus de l'écran pendant que le lien s'ouvre.
-                    if (myPet) bump({ left: myPet.species, right: i.from.pet.species });
-                    router.push(`/link/${link.id}`);
-                  },
-                })
-              }
-              onDecline={() => decline.mutate(i.id)}
-            />
-          </FanIn>
-        ))}
-
-        {waveBlock && suggestions.some((s) => !s.waved) ? <Banner tone="info" text={waveBlock} /> : null}
-
-        {suggestions.length > 0 ? <EncounterSection title={t.screen.today(suggestions.length)} /> : null}
-        {suggestions.map((s, n) => (
-          <FanIn key={s.user.id} index={incoming.length + n} once={`rencontres:s:${s.user.id}`} delay={120}>
-            <EncounterRow
-              person={s.user}
-              reason={s.explanation.common[0]?.text ?? s.intro}
-              badge={s.via === 'new' && !s.waved ? t.badgeNew : undefined}
-              status={s.waved ? t.waved : undefined}
-              accessibilityLabel={`${t.open}, ${s.user.displayName}`}
-              onPress={() => router.push(`/rencontre/${s.user.id}`)}
-            />
-          </FanIn>
-        ))}
-        {encounters.data && m && !m.plus && !noVision && !encounters.data.far && suggestions.length > 0 ? (
-          <EncounterMore
-            pets={FAR_SPECIES.slice(0, 2).map((species) => ({ name: '', species }))}
-            title={t.screen.moreTitle}
-            text={t.screen.moreText(entitlements(true).presentationsPerDay)}
-            onPress={() => openPlus('encounters')}
-          />
-        ) : null}
-
-        {/* Personne : on dit pourquoi, et ce qui aide (test de vision, localisation, inviter). */}
-        {encounters.data && noVision ? (
-          <EmptyState
-            peek
-            seed={myPet?.id}
-            species={myPet?.species ?? 'nino'}
-            mood="surpris"
-            title={t.noVision.title}
-            text={t.noVision.text(petName)}
-            actionLabel={t.noVision.action}
-            onAction={() => router.push(VISION_TEST_ROUTE)}
-          />
-        ) : null}
-        {empty && !noVision && zone ? (
-          <QuartierCard
-            kicker={quartierText.card.kicker}
-            title={zone.open ? quartierText.card.openTitle(zone.label) : quartierText.card.title(zone.label)}
-            counter={
-              zone.open
-                ? quartierText.card.openCounter(zone.count)
-                : quartierText.card.counter(zone.count, zone.threshold, zone.label)
-            }
-            progress={zone.open ? 1 : zone.count / Math.max(1, zone.threshold)}
-            text={zone.open ? quartierText.card.openText(petName) : quartierText.card.text(petName)}
-            actionLabel={quartier.copied ? quartierText.card.copied : quartierText.card.action}
-            onAction={() => void quartier.share()}
-            species={myPet?.species ?? 'nino'}
-          />
-        ) : null}
-        {empty && !noVision && !zone ? (
-          <EmptyState
-            peek
-            seed={myPet?.id}
-            species={myPet?.species ?? 'nino'}
-            mood={firstDay ? 'neutre' : 'dodo'}
-            title={t.emptyTitle}
-            text={t.emptyText(petName)}
-            actionLabel={invite.copied ? chatsText.copied : t.emptyAction}
-            onAction={() => void invite.share()}
-          />
-        ) : null}
-        {encounters.data && !noVision && noPlace ? placeBanner : null}
-        {encounters.data && !noVision && noPlace && !(denied || location.result === 'denied') ? (
-          <Button
-            label={carteText.area.choose}
-            variant="glass"
-            size="sm"
-            onPress={() => setAreaSheet(true)}
-          />
-        ) : null}
-
-        {/* Vu de loin : de vraies personnes compatibles hors de ta zone, comptées par le serveur (docs/DESIR.md). */}
-        {encounters.data?.far && m && !m.plus ? (
-          <FarAwayCard
-            kicker={t.far.kicker}
-            title={encounters.data.far.label}
-            text={t.far.text(petName)}
-            ctaLabel={t.far.cta}
-            onPress={() => openPlus('far_away')}
-            species={FAR_SPECIES}
-            count={encounters.data.far.count}
-          />
-        ) : null}
-
-        {/* Demain, quelqu'un d'autre : la séance du jour aide le minimoa à mieux chercher. */}
-        {myPet && chemin.data && !noVision ? (
-          <EncounterNext
-            pet={myPet}
-            title={t.screen.nextTitle}
-            text={hasSessionToDo(chemin.data) ? t.screen.nextTodo(petName) : t.screen.nextDone(petName)}
-            onPress={() =>
-              hasSessionToDo(chemin.data) ? router.push('/chemin/seance') : router.navigate('/(tabs)/pet')
-            }
-          />
-        ) : null}
-      </TabTemplate>
+      <AroundTemplate
+        title={autour.map.heading}
+        zone={{ label: zoneLabel, onPress: () => router.push('/carte'), accessibilityHint: autour.map.zoneHint }}
+        radiusLabel={autour.map.radius(km)}
+        me={{ species, outfit: m?.pet.outfit, label: autour.map.you, accessibilityLabel: autour.map.youA11y(petName) }}
+        people={layoutMedals(people, AROUND_RADIUS)}
+        far={far}
+        farLabel={data && data.beyond.count > 0 ? data.beyond.label.toLocaleUpperCase() : null}
+        strip={strip}
+        notice={
+          q.map.isError ? (
+            <Banner tone="error" title={carteText.loadError} text={v.loadErrorText} actionLabel={carteText.retry} onAction={() => void q.map.refetch()} />
+          ) : m?.identity.discreet ? (
+            <Banner tone="info" text={carteText.discreetOn} />
+          ) : null
+        }
+      />
       <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} />
     </ScreenMotion>
   );

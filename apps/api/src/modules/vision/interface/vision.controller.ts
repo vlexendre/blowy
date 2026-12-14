@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Inject, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Post, Put, Query } from '@nestjs/common';
 import {
   ChosenCityZ,
   LocationBody,
@@ -8,10 +8,11 @@ import {
   type VisionProfileDto,
   type VisionTest,
   VisionTestBody,
+  type VisionPreview,
 } from '@blowy/contract';
 import { type Locale, visionText } from '@blowy/content';
 import { ReqLocale } from '../../../shared/locale';
-import { shapeOf } from '@blowy/domain';
+import { axisConfidences, shapeOf, starsForAnswers } from '@blowy/domain';
 import type { z } from 'zod';
 import type { AuthUser } from '../../../integrations/auth/ports';
 import { CurrentUser, Public } from '../../../shared/auth.guard';
@@ -54,7 +55,7 @@ export const toMapDto = (r: MapResult, locale: Locale = 'fr', faces: BlurredFace
     encounterId: p.relation.kind === 'waved_you' ? p.relation.encounterId : null,
   })),
   beyond: { count: r.beyond.count, strong: r.beyond.strong, label: visionText.in(locale).map.beyond(r.beyond.count), blurred: r.beyond.blurred.map(latLng) },
-  ...(r.around ? { around: { count: r.around.count, label: visionText.in(locale).map.around(r.around.count), blurred: r.around.blurred.map(latLng) } } : {}),
+  ...(r.around ? { around: { count: r.around.count, label: visionText.in(locale).map.around(r.around.count), blurred: r.around.blurred.map(latLng), ...(r.around.species ? { species: r.around.species } : {}) } } : {}),
   discreet: r.discreet,
   canChangeCity: r.canChangeCity,
 });
@@ -82,7 +83,17 @@ export class VisionController {
     @Body(new ZodPipe(VisionTestBody)) body: z.infer<typeof VisionTestBody>,
     @ReqLocale() locale: Locale,
   ): Promise<VisionProfileDto> {
-    return toVisionProfile(await this.vision.retakeTest(user.userId, body.answers), locale);
+    // W-B5b : 3 étoiles par réponse du test repassé.
+    return { ...toVisionProfile(await this.vision.retakeTest(user.userId, body.answers), locale), starsEarned: starsForAnswers(body.answers.length) };
+  }
+
+  /** Aperçu du test repassé, au fil des réponses (W-A3 : « Ta vision se précise ») ; rien n'est enregistré. */
+  @RateLimit('write')
+  @Post('vision/test/preview')
+  @HttpCode(200)
+  async preview(@CurrentUser() user: AuthUser, @Body(new ZodPipe(VisionTestBody)) body: z.infer<typeof VisionTestBody>): Promise<VisionPreview> {
+    const { before, after } = await this.vision.previewTest(user.userId, body.answers);
+    return { before: axisConfidences(before), after: axisConfidences(after) };
   }
 
   @Get('vision')

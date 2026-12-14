@@ -34,7 +34,7 @@ export const onboarding = messages({
     /** V7-Welcome : prends soin de ton minimoa, il te met à la bonne table. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'DES GENS QUI VEULENT LA MÊME VIE' }],
+      title: [{ text: 'TON ENTREMETTEUR SOCIAL' }],
       subtitle: 'Élève ton minimoa. Il apprend ce que tu veux de la vie et te présente les bonnes personnes, près de chez toi.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,
@@ -43,16 +43,8 @@ export const onboarding = messages({
       note: 'Réservé aux adultes. 18 ans et plus.',
     },
     craft: {
-      title: [{ text: 'CHOISIS TON\nMINIMOA' }],
-      text: 'Il grandit avec toi. Tu pourras l’habiller.',
-      speech: (name: string) => `Salut. Moi, c’est ${name}.`,
-      badge: 'Exemplaire unique',
-      nameLabel: 'Son petit nom',
-      namePlaceholder: 'Nino',
-      random: 'Au hasard 🎲',
-      randomLabel: 'Choisir un nom au hasard',
       randomNames: ['Pistache', 'Mochi', 'Biscotte', 'Gribouille', 'Nougat', 'Pépite', 'Cachou', 'Frisbee', 'Bulle', 'Zigzag', 'Praline', 'Tofu'],
-      cta: (name: string) => `Je prends ${name}`,
+      segments: (n: number, total: number) => `Étape ${n} sur ${total}`,
     },
     /** Le test de vision : 12 situations venues de l'API, posées par le minimoa, une par écran. */
     vision: {
@@ -118,6 +110,13 @@ export const onboarding = messages({
       },
       codeUnknown: 'Code inconnu. Vérifie-le, ou continue sans : il est facultatif.',
       cta: 'Continuer',
+      title: 'ET TOI ?',
+      text: 'Ton prénom se voit. Ta date de naissance, jamais : seul ton âge.',
+      firstName: 'Prénom',
+      birth: 'Date de naissance',
+      birthPlaceholder: 'JJ / MM / AAAA',
+      birthOrder: 'dmy' as 'dmy' | 'mdy',
+      birthInvalid: 'Cette date n’existe pas.',
     },
     sexe: {
       /** Sur l'écran du prénom, au-dessus des quatre puces (facultatif). */
@@ -251,7 +250,7 @@ export const onboarding = messages({
   } as const,
   en: {
     questions: {
-      kicker: (n: number, total: number): string => `Your first session · ${n} of ${total}`,
+      kicker: (n: number, total: number): string => `${n} of ${total}`,
       next: 'Continue',
       note: 'There’s no right answer.',
       reactions: { verre: 'People first. Got it.', activite: 'You keep moving forward.', lance: 'I like the momentum.', ecoute: 'Good decisions take their time.', par_coeur: 'Your roots matter. Got it.', arrive: 'The world is big. Got it.', tout_savoir: 'One life, many chapters.', sortie: 'Few things, done well.', tot: 'A direction. I love that.', on_verra: 'We’ll see, together.' } as Record<string, string>,
@@ -261,7 +260,7 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'PEOPLE WHO WANT THE SAME LIFE' }],
+      title: [{ text: 'YOUR SOCIAL MATCHMAKER' }],
       subtitle: 'Raise your minimoa. It learns what you want from life and introduces you to the right people, close to home.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,
@@ -270,16 +269,8 @@ export const onboarding = messages({
       note: 'Adults only. 18 and over.',
     },
     craft: {
-      title: [{ text: 'CHOOSE YOUR\nMINIMOA' }],
-      text: 'It grows with you. You can dress it up.',
-      speech: (name: string) => `Hi. I’m ${name}.`,
-      badge: 'One of a kind',
-      nameLabel: 'Its nickname',
-      namePlaceholder: 'Nino',
-      random: 'Random 🎲',
-      randomLabel: 'Pick a random name',
       randomNames: ['Pistachio', 'Mochi', 'Biscuit', 'Doodle', 'Nougat', 'Nugget', 'Cashew', 'Frisbee', 'Bubble', 'Zigzag', 'Praline', 'Tofu'],
-      cta: (name: string): string => `I’ll take ${name}`,
+      segments: (n: number, total: number): string => `Step ${n} of ${total}`,
     },
     vision: {
       note: 'Answer for you, not to look good.',
@@ -340,6 +331,13 @@ export const onboarding = messages({
       },
       codeUnknown: 'Unknown code. Check it, or carry on without: it’s optional.',
       cta: 'Continue',
+      title: 'AND YOU?',
+      text: 'Your first name is visible. Your date of birth, never: only your age.',
+      firstName: 'First name',
+      birth: 'Date of birth',
+      birthPlaceholder: 'MM / DD / YYYY',
+      birthOrder: 'mdy' as 'dmy' | 'mdy',
+      birthInvalid: 'That date doesn’t exist.',
     },
     sexe: {
       /** Sur l'écran du prénom, au-dessus des quatre puces (facultatif). */
@@ -467,7 +465,7 @@ export const onboarding = messages({
   },
   es: {
     questions: {
-      kicker: (n: number, total: number): string => `Tu primera sesión · ${n} de ${total}`,
+      kicker: (n: number, total: number): string => `${n} de ${total}`,
       next: 'Continuar',
       note: 'No hay respuesta correcta.',
       reactions: { verre: 'La gente primero. Me lo apunto.', activite: 'Tú avanzas.', lance: 'Me gusta ese impulso.', ecoute: 'Las buenas decisiones se toman su tiempo.', par_coeur: 'Tus raíces importan. Me lo apunto.', arrive: 'El mundo es grande. Me lo apunto.', tout_savoir: 'Una vida, varios capítulos.', sortie: 'Poco, pero bien.', tot: 'Un rumbo, me encanta.', on_verra: 'Ya veremos, juntos.' } as Record<string, string>,
@@ -477,7 +475,7 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'GENTE QUE QUIERE LA MISMA VIDA' }],
+      title: [{ text: 'TU CONECTOR SOCIAL' }],
       subtitle: 'Cría a tu minimoa. Aprende lo que quieres de la vida y te presenta a las personas adecuadas, cerca de casa.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,
@@ -486,16 +484,8 @@ export const onboarding = messages({
       note: 'Solo para adultos. Mayores de 18 años.',
     },
     craft: {
-      title: [{ text: 'ELIGE TU\nMINIMOA' }],
-      text: 'Crece contigo. Podrás vestirlo.',
-      speech: (name: string) => `Hola. Soy ${name}.`,
-      badge: 'Ejemplar único',
-      nameLabel: 'Su nombre',
-      namePlaceholder: 'Nino',
-      random: 'Al azar 🎲',
-      randomLabel: 'Elegir un nombre al azar',
       randomNames: ['Pistacho', 'Mochi', 'Galleta', 'Garabato', 'Turrón', 'Pepita', 'Anacardo', 'Frisbee', 'Burbuja', 'Zigzag', 'Praliné', 'Tofu'],
-      cta: (name: string): string => `Me quedo con ${name}`,
+      segments: (n: number, total: number): string => `Paso ${n} de ${total}`,
     },
     vision: {
       note: 'Responde por ti, no para quedar bien.',
@@ -556,6 +546,13 @@ export const onboarding = messages({
       },
       codeUnknown: 'Código desconocido. Revísalo o sigue sin él: es opcional.',
       cta: 'Continuar',
+      title: '¿Y TÚ?',
+      text: 'Tu nombre se ve. Tu fecha de nacimiento, nunca: solo tu edad.',
+      firstName: 'Nombre',
+      birth: 'Fecha de nacimiento',
+      birthPlaceholder: 'DD / MM / AAAA',
+      birthOrder: 'dmy' as 'dmy' | 'mdy',
+      birthInvalid: 'Esa fecha no existe.',
     },
     sexe: {
       /** Sur l'écran du prénom, au-dessus des quatre puces (facultatif). */
@@ -683,7 +680,7 @@ export const onboarding = messages({
   },
   pt: {
     questions: {
-      kicker: (n: number, total: number): string => `Sua primeira sessão · ${n} de ${total}`,
+      kicker: (n: number, total: number): string => `${n} de ${total}`,
       next: 'Continuar',
       note: 'Não existe resposta certa.',
       reactions: { verre: 'As pessoas primeiro. Anotado.', activite: 'Você vai em frente.', lance: 'Gosto desse impulso.', ecoute: 'Boas decisões levam tempo.', par_coeur: 'Suas raízes importam. Anotado.', arrive: 'O mundo é grande. Anotado.', tout_savoir: 'Uma vida, vários capítulos.', sortie: 'Pouco, mas bem.', tot: 'Um rumo, adoro.', on_verra: 'A gente vê, juntos.' } as Record<string, string>,
@@ -693,7 +690,7 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'PESSOAS QUE QUEREM A MESMA VIDA' }],
+      title: [{ text: 'SEU ELO SOCIAL' }],
       subtitle: 'Cuide do seu minimoa. Ele aprende o que você quer da vida e te apresenta as pessoas certas, perto de você.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,
@@ -702,16 +699,8 @@ export const onboarding = messages({
       note: 'Só para adultos. Maiores de 18 anos.',
     },
     craft: {
-      title: [{ text: 'ESCOLHA SEU\nMINIMOA' }],
-      text: 'Ele cresce com você. Você vai poder vesti-lo.',
-      speech: (name: string) => `Oi. Eu sou ${name}.`,
-      badge: 'Exemplar único',
-      nameLabel: 'O apelido dele',
-      namePlaceholder: 'Nino',
-      random: 'Aleatório 🎲',
-      randomLabel: 'Escolher um nome aleatório',
       randomNames: ['Pistache', 'Mochi', 'Biscoito', 'Rabisco', 'Paçoca', 'Pepita', 'Caju', 'Frisbee', 'Bolha', 'Zigue-Zague', 'Brigadeiro', 'Tofu'],
-      cta: (name: string): string => `Quero o ${name}`,
+      segments: (n: number, total: number): string => `Etapa ${n} de ${total}`,
     },
     vision: {
       note: 'Responda por você, não para fazer bonito.',
@@ -772,6 +761,13 @@ export const onboarding = messages({
       },
       codeUnknown: 'Código desconhecido. Confira ou siga sem ele: é opcional.',
       cta: 'Continuar',
+      title: 'E VOCÊ?',
+      text: 'Seu nome aparece. Sua data de nascimento, nunca: só a sua idade.',
+      firstName: 'Nome',
+      birth: 'Data de nascimento',
+      birthPlaceholder: 'DD / MM / AAAA',
+      birthOrder: 'dmy' as 'dmy' | 'mdy',
+      birthInvalid: 'Essa data não existe.',
     },
     sexe: {
       /** Sur l'écran du prénom, au-dessus des quatre puces (facultatif). */
@@ -899,7 +895,7 @@ export const onboarding = messages({
   },
   nl: {
     questions: {
-      kicker: (n: number, total: number): string => `Je eerste sessie · ${n} van ${total}`,
+      kicker: (n: number, total: number): string => `${n} van ${total}`,
       next: 'Doorgaan',
       note: 'Er is geen goed antwoord.',
       reactions: { verre: 'Mensen eerst. Genoteerd.', activite: 'Jij gaat vooruit.', lance: 'Ik hou van die vaart.', ecoute: 'Goede beslissingen nemen hun tijd.', par_coeur: 'Je wortels tellen. Genoteerd.', arrive: 'De wereld is groot. Genoteerd.', tout_savoir: 'Eén leven, veel hoofdstukken.', sortie: 'Weinig, maar goed.', tot: 'Een richting, heerlijk.', on_verra: 'We zien wel, samen.' } as Record<string, string>,
@@ -909,7 +905,7 @@ export const onboarding = messages({
     /** Texte V7 à traduire. */
     welcome: {
       brand: 'minimoa',
-      title: [{ text: 'MENSEN DIE HETZELFDE LEVEN WILLEN' }],
+      title: [{ text: 'JOUW SOCIALE KOPPELAAR' }],
       subtitle: 'Voed je minimoa op. Hij leert wat je van het leven wilt en stelt je voor aan de juiste mensen, dicht bij huis.',
       petName: 'Nino',
       sideNames: ['Suzie', 'Pia'] as const,
@@ -918,16 +914,8 @@ export const onboarding = messages({
       note: 'Alleen voor volwassenen. 18 jaar en ouder.',
     },
     craft: {
-      title: [{ text: 'KIES JE\nMINIMOA' }],
-      text: 'Hij groeit met je mee. Je kunt hem aankleden.',
-      speech: (name: string) => `Hoi. Ik ben ${name}.`,
-      badge: 'Uniek exemplaar',
-      nameLabel: 'Zijn roepnaam',
-      namePlaceholder: 'Nino',
-      random: 'Willekeurig 🎲',
-      randomLabel: 'Kies een willekeurige naam',
       randomNames: ['Pistache', 'Mochi', 'Beschuitje', 'Krabbel', 'Nougat', 'Spikkel', 'Cashew', 'Frisbee', 'Bubbel', 'Zigzag', 'Praline', 'Tofu'],
-      cta: (name: string): string => `Ik neem ${name}`,
+      segments: (n: number, total: number): string => `Stap ${n} van ${total}`,
     },
     vision: {
       note: 'Antwoord voor jezelf, niet om goed over te komen.',
@@ -988,6 +976,13 @@ export const onboarding = messages({
       },
       codeUnknown: 'Onbekende code. Controleer hem, of ga verder zonder: hij is niet verplicht.',
       cta: 'Doorgaan',
+      title: 'EN JIJ?',
+      text: 'Je voornaam is zichtbaar. Je geboortedatum nooit: alleen je leeftijd.',
+      firstName: 'Voornaam',
+      birth: 'Geboortedatum',
+      birthPlaceholder: 'DD / MM / JJJJ',
+      birthOrder: 'dmy' as 'dmy' | 'mdy',
+      birthInvalid: 'Die datum bestaat niet.',
     },
     sexe: {
       /** Sur l'écran du prénom, au-dessus des quatre puces (facultatif). */

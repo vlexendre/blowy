@@ -1,4 +1,5 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Stars } from '../../stars/application/stars.service';
 import { VISION_AXES, VISION_SOURCES, type VisionAnswer, type VisionProfile, type VisionSignal, clampVision, testSignals, visionProfile } from '@blowy/domain';
 import type { Clock } from '../../../shared/clock';
 import { CLOCK } from '../../../shared/tokens';
@@ -22,6 +23,7 @@ export class VisionRecorder implements VisionSignals, VisionReader {
     @Inject(PLACES) private readonly places: PlacesRepository,
     @Inject(MATCH_CACHE) private readonly cache: MatchCacheRepository,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Optional() @Inject(Stars) private readonly stars: Stars | null = null,
   ) {}
 
   /** Port partagé (habitudes, question du jour, soins, « 3 mots »). Les observations invalides sont ignorées. */
@@ -34,8 +36,19 @@ export class VisionRecorder implements VisionSignals, VisionReader {
 
   /** Test passé ou repassé : ses réponses remplacent les précédentes. */
   async answerTest(userId: string, answers: readonly VisionAnswer[]): Promise<VisionSnapshot> {
-    await this.store.replaceTest(userId, testSignals(answers, this.clock.now().toISOString()));
+    const at = this.clock.now().toISOString();
+    await this.store.replaceTest(userId, testSignals(answers, at));
+    // Étoiles : 3 par réponse de ce passage (clé `test:<instant>:<question>`, l'instant de ses observations).
+    await this.stars?.test(userId, at, answers.map((a) => a.questionId));
     return this.refresh(userId);
+  }
+
+  /** Aperçu du test repassé : la vision avec ces réponses à la place du test d'avant (rien n'est enregistré). */
+  async previewTest(userId: string, answers: readonly VisionAnswer[]): Promise<{ before: VisionProfile; after: VisionProfile }> {
+    const signals = await this.store.listSignals(userId, SIGNAL_WINDOW);
+    const now = this.clock.now();
+    const kept = signals.filter((s) => s.source !== 'test');
+    return { before: visionProfile(kept, now), after: visionProfile([...kept, ...testSignals(answers, now.toISOString())], now) };
   }
 
   /** « Repartir de zéro » : les observations d'une source sont oubliées, le profil recalculé. */

@@ -1,15 +1,19 @@
 /**
- * Notifications (V6-GNotifs) : l'heure de la séance, les heures calmes, un interrupteur par type (6 lignes au plus), et l'accord du téléphone (pas encore demandé → le demander ; refusé → passer par les Réglages).
+ * Alertes (W-D3) : la carte « Nino te prévient pour » (présentation, bonjour, message, besoins, habitudes) et la note
+ * des heures calmes et du plafond (valeurs du serveur) ; dessous, au même gabarit, les autres réglages réels (heure de
+ * la séance, heures calmes, série, liens, groupes, offres) ; l'accord du téléphone quand il manque.
  * Les réglages vivent sur le serveur (`api.notifications`) : ils valent pour tous tes appareils.
  */
 import type { NotificationKindDto, NotificationSettings } from '@blowy/contract';
 import { MORNING_HOUR_MAX, MORNING_HOUR_MIN } from '@blowy/domain';
-import { Appear, Banner, Button, ChoiceGrid, DotNote, SettingsSection, SettingsTemplate, SheetTemplate, Skeleton, Stack, Stagger, Text } from '@blowy/ui';
+import { kit } from '@blowy/tokens';
+import { Banner, Button, CardLabel, ChoiceGrid, ItemRow, ListTemplate, NightCard, NightSwitch, SheetTemplate, Skeleton, Text, Typo } from '@blowy/ui';
 import { useState } from 'react';
 import { Linking, Platform } from 'react-native';
 
 import { ScreenMotion } from '@/core';
 import { useNotificationSettings, usePushPermission, useUpdateNotificationSettings } from '@/features/notifications';
+import { useMe } from '@/features/me';
 import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
 import { groupes } from '@/locales/groupes';
@@ -25,6 +29,7 @@ const HOURS = Array.from({ length: MORNING_HOUR_MAX - MORNING_HOUR_MIN + 1 }, (_
 
 export default function Notifications() {
   const settings = useNotificationSettings();
+  const me = useMe();
   const update = useUpdateNotificationSettings();
   const { permission, ask } = usePushPermission();
   const [hourSheet, setHourSheet] = useState(false);
@@ -50,70 +55,69 @@ export default function Notifications() {
     { key: 'group_lives', kinds: ['group_life_lost', 'group_asleep'], ...g.group_lives },
   ];
 
-  const toRows = (s: NotificationSettings, rows: Row[]) =>
-    rows.map((r) => ({
-      key: r.key,
-      title: r.title,
-      subtitle: r.subtitle,
-      switchValue: r.kinds.every((k) => s.kinds[k] !== false),
-      onSwitchChange: (on: boolean) => update.mutate({ kinds: Object.fromEntries(r.kinds.map((k) => [k, on])) }),
-    }));
 
   const s = settings.data;
-
+  const n = t.nuit;
+  const petName = me.data?.pet.name ?? '';
+  // W-D3 : la carte « Nino te prévient pour », cinq lignes (une ligne peut porter plusieurs types).
+  const mainRows: Row[] = [
+    { key: 'encounter', kinds: ['new_encounter'], ...n.rows.encounter },
+    { key: 'waved', kinds: ['waved'], ...n.rows.waved },
+    { key: 'message', kinds: ['message', 'group_message'], ...n.rows.message },
+    { key: 'needs', kinds: ['needs_out'], ...n.rows.needs },
+    { key: 'habits', kinds: ['habit_proof'], ...n.rows.habits },
+  ];
+  const rowOf = (st: NotificationSettings, r: Row) => {
+    const on = r.kinds.every((k) => st.kinds[k] !== false);
+    return (
+      <ItemRow
+        key={r.key}
+        title={r.title}
+        subtitle={r.subtitle}
+        right={<NightSwitch value={on} onValueChange={(v) => update.mutate({ kinds: Object.fromEntries(r.kinds.map((k) => [k, v])) })} accessibilityLabel={r.title} />}
+      />
+    );
+  };
   return (
     <ScreenMotion>
-      <SettingsTemplate title={t.title} onBack={back} backLabel={common.back}>
+      <ListTemplate title={t.title} onBack={back} backLabel={common.back} flowBottom={60}>
         {!s ? (
           settings.isError ? (
             <Banner tone="error" title={t.loadError} text={settings.error.message} actionLabel={common.retry} onAction={() => void settings.refetch()} />
           ) : (
-            <Stack>
-              <Skeleton height={96} radius="lg" />
-              <Skeleton height={112} radius="lg" />
-              <Skeleton height={320} radius="lg" />
-            </Stack>
+            <Skeleton height={330} radius="lg" />
           )
         ) : (
-          <Stagger onceKey="notifications" step={50}>
-            <DotNote key="tip" text={t.banner(s.dailyCap)} />
-            {Platform.OS === 'web' ? (
-              <DotNote key="web" text={t.permission.web} />
-            ) : permission === 'undetermined' ? (
-              <Banner key="perm" tone="info" title={t.permission.undetermined.title} text={t.permission.undetermined.text} actionLabel={t.permission.undetermined.action} onAction={() => void ask()} />
-            ) : permission === 'denied' ? (
-              <Banner key="perm" tone="info" title={t.permission.denied.title} text={t.permission.denied.text} actionLabel={t.permission.denied.action} onAction={() => void Linking.openSettings()} />
+          <>
+            {Platform.OS !== 'web' && permission === 'undetermined' ? (
+              <Banner tone="info" title={t.permission.undetermined.title} text={t.permission.undetermined.text} actionLabel={t.permission.undetermined.action} onAction={() => void ask()} />
+            ) : Platform.OS !== 'web' && permission === 'denied' ? (
+              <Banner tone="info" title={t.permission.denied.title} text={t.permission.denied.text} actionLabel={t.permission.denied.action} onAction={() => void Linking.openSettings()} />
             ) : null}
-            <SettingsSection
-              key="times"
-              rows={[
-                { key: 'morning', title: t.morning.title, right: <Value text={t.morning.value(s.morningHour)} />, onPress: () => setHourSheet(true), chevron: true },
-                { key: 'quiet', title: t.quiet.title, right: <Value text={t.quiet.value(s.quietHours.start, s.quietHours.end)} />, onPress: () => setQuietSheet(true), chevron: true },
-              ]}
-            />
-            <SettingsSection
-              key="pet"
-              title={t.sections.pet}
-              rows={toRows(s, petRows)}
-            />
-            <SettingsSection key="links" title={t.sections.links} rows={toRows(s, linkRows)} />
-            <SettingsSection key="groups" title={g.section} rows={toRows(s, groupRows)} />
-            <SettingsSection
-              key="plus"
-              title={t.sections.plus}
-              rows={[
+            <NightCard paddingHorizontal={14} gap={2}>
+              <CardLabel>{n.label(petName)}</CardLabel>
+              {mainRows.map((r) => rowOf(s, r))}
+            </NightCard>
+            <Typo size={13} leading={1.45} color={kit.texte2} style={{ marginHorizontal: 8 }}>
+              {n.note(s.quietHours.start, s.quietHours.end, s.dailyCap)}
+            </Typo>
+            {/* Hors maquette : les autres réglages réels du serveur, au même gabarit, sous la note. */}
+            <NightCard paddingHorizontal={14} gap={2}>
+              <CardLabel>{n.more}</CardLabel>
+              <ItemRow title={t.morning.title} subtitle={t.morning.value(s.morningHour)} chevron onPress={() => setHourSheet(true)} />
+              <ItemRow title={t.quiet.title} subtitle={t.quiet.value(s.quietHours.start, s.quietHours.end)} chevron onPress={() => setQuietSheet(true)} />
+              {[...petRows, ...linkRows.filter((r) => r.key !== 'encounters' && r.key !== 'messages'), ...groupRows.filter((r) => r.key !== 'group_message')].map((r) => rowOf(s, r))}
+              <ItemRow
+                title={t.rows.marketing.title}
+                subtitle={t.rows.marketing.subtitle}
                 // Offres : accord explicite, désactivé par défaut (App Review 4.5.4).
-                { key: 'marketing', ...t.rows.marketing, switchValue: s.marketing === true, onSwitchChange: (on: boolean) => update.mutate({ marketing: on }) },
-              ]}
-            />
-          </Stagger>
+                right={<NightSwitch value={s.marketing === true} onValueChange={(on) => update.mutate({ marketing: on })} accessibilityLabel={t.rows.marketing.title} />}
+              />
+            </NightCard>
+          </>
         )}
-        {update.isError ? (
-          <Appear key="error">
-            <Banner tone="error" text={t.saveError} onClose={() => update.reset()} closeLabel={common.close} />
-          </Appear>
-        ) : null}
-
+        {update.isError ? <Banner tone="error" text={t.saveError} onClose={() => update.reset()} closeLabel={common.close} /> : null}
+      </ListTemplate>
         <SheetTemplate visible={hourSheet} onClose={() => setHourSheet(false)} title={t.morningTitle} closeLabel={common.close}>
           <Text size={15} muted>
             {t.morningText}
@@ -130,15 +134,6 @@ export default function Notifications() {
         <SheetTemplate visible={quietSheet} onClose={() => setQuietSheet(false)} title={t.quiet.title} closeLabel={common.close} footer={<Button label={common.close} variant="ghost" onPress={() => setQuietSheet(false)} />}>
           <Text size={17}>{s ? t.quiet.text(s.quietHours.start, s.quietHours.end) : ''}</Text>
         </SheetTemplate>
-      </SettingsTemplate>
     </ScreenMotion>
-  );
-}
-
-function Value({ text }: { text: string }) {
-  return (
-    <Text size={15} muted>
-      {text}
-    </Text>
   );
 }

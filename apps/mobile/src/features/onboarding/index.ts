@@ -25,7 +25,7 @@ export * from './permissions';
  * chemin), connexion, préparation, « tout est prêt » (ou « Nino a quelqu'un pour toi »). Les notifications se demandent
  * au moment où elles servent (accueil), les invitations depuis l'accueil.
  */
-export const RESUMABLE = ['craft', 'questions', 'prenom', 'naissance', 'localisation', 'connexion'] as const;
+export const RESUMABLE = ['craft', 'questions', 'test', 'prenom', 'naissance', 'localisation', 'connexion'] as const;
 export type OnboardingStep = (typeof RESUMABLE)[number];
 
 export type PermissionAnswer = 'granted' | 'denied' | 'unavailable';
@@ -141,7 +141,7 @@ export const tastesDone = (t: Partial<TastesAnswers> | undefined): t is TastesAn
   !!t && (Object.keys(TASTE_QUESTIONS) as (keyof TastesAnswers)[]).every((k) => typeof t[k] === 'string');
 
 export function isDraftComplete(d: DraftData = useDraft.getState()): boolean {
-  return !!d.petName.trim() && !!d.displayName.trim() && !!d.gender && isValidBirthdate(d.birthdate) && tastesDone(d.tastes);
+  return !!d.petName.trim() && !!d.displayName.trim() && isValidBirthdate(d.birthdate) && visionDone(d.visionAnswers);
 }
 
 /** Le brouillon a un minimoa (sinon, l'inscription repart de la création). */
@@ -225,7 +225,8 @@ export function onboardBody(d: DraftData = useDraft.getState(), fix: LatLng | nu
     // Un code tapé (créateur, groupe, « 3 mots ») passe avant le premier lien ouvert (docs/VIRALITE.md).
     attribution: code && kind && kind !== 'invite' ? { source: kind, ref: code } : currentAttribution(),
     gender: d.gender ?? 'non_dit',
-    ...(d.languages?.length ? { languages: d.languages.slice(0, 6) } : {}),
+    // « Tu parles » n'est plus demandé à l'inscription (W-A5) : la langue de l'app, sauf réponse d'un ancien brouillon.
+    languages: d.languages?.length ? d.languages.slice(0, 6) : [getLocale()],
     locale: getLocale(),
     consents: { location: !!location },
     ...(location ? { location } : {}),
@@ -273,9 +274,8 @@ export function useVisionTest() {
  */
 const FLOW: readonly [OnboardingStep, number][] = [
   ['craft', 1],
-  ['questions', 5],
+  ['test', 12],
   ['prenom', 1],
-  ['naissance', 1],
   ['localisation', 1],
   ['connexion', 1],
 ];
@@ -355,3 +355,40 @@ export function useDraftGate(): 'loading' | 'ok' | 'missing' {
 
 /** « Fonder un foyer » → « fonder un foyer » (un libellé placé dans une phrase). */
 export const lowerFirst = (s: string): string => (s ? s.charAt(0).toLocaleLowerCase() + s.slice(1) : s);
+
+/** Segments de la barre d'avancement des maquettes (W-A2 à W-A5) : cinq segments, de la création à « Et toi ? ». */
+export const SEGMENTS = 5;
+/**
+ * Segments allumés à une étape : la création en allume 1, les questions 2 à 4 (selon la question, `sub` de 0 à
+ * `count` − 1), « Et toi ? » les 5.
+ */
+export function segmentsAt(step: 'craft' | 'questions' | 'prenom', sub = 0, count = 5): number {
+  if (step === 'craft') return 1;
+  if (step === 'prenom') return SEGMENTS;
+  return Math.min(4, 2 + Math.ceil(((sub + 1) * 2) / Math.max(1, count)) - (sub === 0 ? 1 : 0));
+}
+
+/** Chiffres tapés de la date de naissance (8 au plus) mis en forme « 14 / 03 / 1996 » au fil de la frappe. */
+export function formatBirthDigits(digits: string): string {
+  const d = digits.replace(/\D/g, '').slice(0, 8);
+  return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join(' / ');
+}
+
+/** Date ISO tirée des 8 chiffres tapés (jour-mois-année, ou mois-jour-année en anglais) ; null si elle n'existe pas. */
+export function birthDigitsToIso(digits: string, order: 'dmy' | 'mdy'): string | null {
+  const d = digits.replace(/\D/g, '');
+  if (d.length !== 8) return null;
+  const a = d.slice(0, 2);
+  const b = d.slice(2, 4);
+  const [day, month, year] = order === 'dmy' ? [Number(a), Number(b), Number(d.slice(4, 8))] : [Number(b), Number(a), Number(d.slice(4, 8))];
+  const t = new Date(Date.UTC(year, month - 1, day));
+  if (year < 1900 || t.getUTCFullYear() !== year || t.getUTCMonth() !== month - 1 || t.getUTCDate() !== day) return null;
+  return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** Les 8 chiffres d'une date ISO, dans l'ordre de la langue (pour reprendre un brouillon). */
+export function isoToBirthDigits(iso: string, order: 'dmy' | 'mdy'): string {
+  if (!isValidBirthdate(iso)) return '';
+  const [y, m, day] = iso.split('-');
+  return order === 'dmy' ? `${day}${m}${y}` : `${m}${day}${y}`;
+}

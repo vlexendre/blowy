@@ -1,29 +1,31 @@
-/** Réglages (V6-Reglages) : compte, confidentialité (position, bloqués), langue, aide et pages légales (en feuille), déconnexion. */
-import { Button, SettingsSection, SettingsTemplate, SheetTemplate, Stagger, Text } from '@blowy/ui';
+/**
+ * Réglages (W-D1) : trois cartes, Compte (Mon compte, Minimoa+), Ta présence (mode discret, lecture des chats par le
+ * minimoa, personnes bloquées), Aide (Alertes, Confidentialité), et « Minimoa x.y · Zéro pub. Jamais. ». Derrière
+ * « Confidentialité », en feuille : ce que le minimoa sait de toi, les minimoas dans tes chats, la position, ta photo,
+ * qui tu es, les statistiques d'usage, l'assistance et les pages légales. Se déconnecter et supprimer : Mon compte.
+ */
+import { kit } from '@blowy/tokens';
+import { At, Banner, CardLabel, ItemRow, ListTemplate, NightCard, NightSwitch, SettingsSection, SheetTemplate, Typo } from '@blowy/ui';
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Platform } from 'react-native';
 
-import { ScreenMotion, useApi } from '@/core';
+import { ScreenMotion } from '@/core';
+import { useMyMinimoas, useSetReadingDefault } from '@/features/links';
+import { useDiscreet } from '@/features/map';
 import { setAnalyticsConsent, useAnalyticsConsent } from '@/features/analytics';
 import { openLegal, useMe } from '@/features/me';
 import { openPlus } from '@/features/plus';
-import { unregisterDevice } from '@/features/notifications';
 import { useBlocks } from '@/features/safety';
-import { confirmAction, goBack, useSignOut } from '@/features/session';
+import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
 import { moi } from '@/locales/moi';
-import { getLocale } from '@/locales/runtime';
 
 const t = moi.reglages;
 
 export default function Reglages() {
-  const api = useApi();
   const me = useMe();
   const blocks = useBlocks();
-  const signOut = useSignOut();
-  const [languageSheet, setLanguageSheet] = useState(false);
   const [helpSheet, setHelpSheet] = useState(false);
   /** Une page d'aide ou légale : la feuille se range d'abord. */
   const legal = (page: Parameters<typeof openLegal>[0]) => {
@@ -34,84 +36,78 @@ export default function Reglages() {
     };
   };
   const version = Constants.expoConfig?.version ?? '1.0.0';
+  const discreet = useDiscreet();
+  const minimoas = useMyMinimoas();
+  const setDefault = useSetReadingDefault();
+  /** Une ligne de la feuille « Confidentialité » : la feuille se range d'abord. */
+  const go = (href: Href) => () => {
+    setHelpSheet(false);
+    router.push(href);
+  };
   const m = me.data;
 
-  const askSignOut = () =>
-    confirmAction({
-      title: t.signOutConfirmTitle,
-      message: t.signOutConfirmText,
-      confirm: t.signOutConfirm,
-      cancel: common.cancel,
-      // Le téléphone ne reçoit plus les notifications de ce compte, puis la session se ferme.
-      onConfirm: () =>
-        void unregisterDevice(api).finally(() => signOut.mutate(undefined, { onSuccess: () => router.replace('/(onboarding)/welcome') })),
-    });
 
-  const languageName = t.languageNames[getLocale()] ?? getLocale();
 
   const analyticsOn = useAnalyticsConsent((x) => x.choice === 'granted');
   // Les sections arrivent en cascade (une fois) ; les lignes s'enfoncent au toucher, l'interrupteur file en ressort.
+  const pet = m?.pet.name ?? '';
+  const n = t.nuit;
+  const readingOn = minimoas.readingDefault === 'on';
   return (
     <ScreenMotion>
-    <SettingsTemplate title={t.title} onBack={() => goBack('/(tabs)/moi')} backLabel={common.back} note={t.version(version)}>
-      <Stagger onceKey="reglages" step={50}>
-      <SettingsSection
-        key="account"
-        title={t.sections.account}
-        rows={[
-          { key: 'account', title: t.rows.account.title, subtitle: m ? t.rows.account.subtitle(m.displayName) : undefined, onPress: () => router.push('/moi/compte') },
-          { key: 'identity', title: t.rows.identity.title, subtitle: m ? moi.identite.gender[m.identity.gender] : undefined, onPress: () => router.push('/moi/identite') },
-          { key: 'plus', title: t.rows.plus.title, subtitle: t.rows.plus.subtitle(!!m?.plus), onPress: () => openPlus('generic') },
-          { key: 'notifications', ...t.rows.notifications, onPress: () => router.push('/moi/notifications') },
-        ]}
-      />
-      {/* Le mode discret et l'IA sont sur l'onglet Moi : pas deux fois ici. */}
-      <SettingsSection
-        key="privacy"
-        title={t.sections.privacy}
-        rows={[
-          {
-            key: 'location',
-            title: t.rows.location.title,
-            subtitle: t.rows.location.subtitle(!!m?.identity.location.consentAt),
-            onPress: () => router.push('/moi/position'),
-          },
-          // Statistiques d'usage (Amplitude, États-Unis) : coupées tant que la personne n'a pas dit oui.
-          {
-            key: 'analytics',
-            title: t.rows.analytics.title,
-            subtitle: t.rows.analytics.subtitle(analyticsOn),
-            switchValue: analyticsOn,
-            onSwitchChange: (on: boolean) => setAnalyticsConsent(on),
-          },
-          {
-            key: 'blocked',
-            title: t.rows.blocked.title,
-            subtitle: t.rows.blocked.subtitle(blocks.data ? blocks.data.length : null),
-            onPress: () => router.push('/moi/bloques'),
-          },
-        ]}
-      />
-      <SettingsSection
-        key="app"
-        title={t.sections.app}
-        rows={[
-          { key: 'language', title: t.rows.language.title, subtitle: t.rows.language.subtitle(languageName), onPress: () => setLanguageSheet(true) },
-          // Aide et pages légales : une ligne, les sept liens dans une feuille.
-          { key: 'help', title: t.sections.help, onPress: () => setHelpSheet(true) },
-        ]}
-      />
-      <SettingsSection
-        key="end"
-        rows={[
-          { key: 'signout', ...t.rows.signOut, onPress: askSignOut, chevron: false, disabled: signOut.isPending },
-          { key: 'delete', ...t.rows.delete, destructive: true, chevron: true, onPress: () => router.push('/moi/supprimer') },
-        ]}
-      />
-      </Stagger>
-
-      <SheetTemplate visible={helpSheet} onClose={() => setHelpSheet(false)} title={t.sections.help} closeLabel={common.close}>
+      <ListTemplate
+        title={t.title}
+        onBack={() => goBack('/(tabs)/moi')}
+        backLabel={common.back}
+        fixed={
+          <At bottom={40} left={0} right={0}>
+            <Typo size={13} color={kit.texte2} center>
+              {t.version(version)}
+            </Typo>
+          </At>
+        }
+      >
+        <NightCard paddingHorizontal={14} gap={2}>
+          <CardLabel>{t.sections.account}</CardLabel>
+          <ItemRow title={t.rows.account.title} subtitle={n.accountSub} chevron onPress={() => router.push('/moi/compte')} />
+          <ItemRow title={t.rows.plus.title} subtitle={t.rows.plus.subtitle(!!m?.plus)} chevron onPress={() => openPlus('generic')} />
+        </NightCard>
+        <NightCard paddingHorizontal={14} gap={2}>
+          <CardLabel>{t.sections.privacy}</CardLabel>
+          <ItemRow
+            title={n.discreet.title}
+            subtitle={n.discreet.subtitle}
+            right={<NightSwitch value={!!m?.identity.discreet} onValueChange={(on) => discreet.mutate(on)} accessibilityLabel={n.discreet.title} disabled={!m || discreet.isPending} />}
+          />
+          <ItemRow
+            title={n.reading.title(pet)}
+            subtitle={n.reading.subtitle}
+            right={<NightSwitch value={readingOn} onValueChange={(on) => setDefault.mutate(on ? 'on' : 'off')} accessibilityLabel={n.reading.title(pet)} disabled={setDefault.isPending} />}
+          />
+          <ItemRow title={t.rows.blocked.title} subtitle={t.rows.blocked.subtitle(blocks.data ? blocks.data.length : null)} chevron onPress={() => router.push('/moi/bloques')} />
+        </NightCard>
+        <NightCard paddingHorizontal={14} gap={2}>
+          <CardLabel>{n.help}</CardLabel>
+          <ItemRow title={t.rows.notifications.title} subtitle={n.alertsSub} chevron onPress={() => router.push('/moi/notifications')} />
+          {/* Derrière « Confidentialité » (hors maquette mais exigé) : position, statistiques, qui tu es, minimoas, pages légales. */}
+          <ItemRow title={n.privacy.title} subtitle={n.privacy.subtitle(pet)} chevron onPress={() => setHelpSheet(true)} />
+        </NightCard>
+        {discreet.isError || setDefault.isError ? <Banner tone="error" text={common.genericError} onClose={() => (discreet.reset(), setDefault.reset())} /> : null}
+      </ListTemplate>
+      <SheetTemplate visible={helpSheet} onClose={() => setHelpSheet(false)} title={t.nuit.privacy.title} closeLabel={common.close} scroll>
         <SettingsSection
+          rows={[
+            { key: 'known', title: t.nuit.known(m?.pet.name ?? ''), onPress: go('/moi/vision'), chevron: true },
+            { key: 'minimoas', title: t.nuit.minimoas(m?.pet.name ?? ''), onPress: go('/moi/minimoas'), chevron: true },
+            { key: 'location', title: t.rows.location.title, subtitle: t.rows.location.subtitle(!!m?.identity.location.consentAt), onPress: go('/moi/position'), chevron: true },
+            { key: 'photo', title: moi.compte.photoLabel, onPress: () => (setHelpSheet(false), router.push({ pathname: '/moi/compte', params: { photo: '1' } })), chevron: true },
+            { key: 'identity', title: t.nuit.identity, subtitle: m ? moi.identite.gender[m.identity.gender] : undefined, onPress: go('/moi/identite'), chevron: true },
+            // Statistiques d'usage (Amplitude, États-Unis) : coupées tant que la personne n'a pas dit oui.
+            { key: 'analytics', title: t.rows.analytics.title, subtitle: t.rows.analytics.subtitle(analyticsOn), switchValue: analyticsOn, onSwitchChange: (on: boolean) => setAnalyticsConsent(on) },
+          ]}
+        />
+        <SettingsSection
+          title={t.sections.help}
           rows={[
             { key: 'help', ...t.rows.help, onPress: legal('assistance'), chevron: true },
             { key: 'rules', ...t.rows.rules, onPress: legal('regles'), chevron: true },
@@ -124,22 +120,6 @@ export default function Reglages() {
         />
       </SheetTemplate>
 
-      {/* La langue suit celle du téléphone : on dit laquelle, et où la changer. */}
-      <SheetTemplate
-        visible={languageSheet}
-        onClose={() => setLanguageSheet(false)}
-        title={t.languageTitle}
-        closeLabel={common.close}
-        footer={Platform.OS === 'web' ? undefined : <Button label={t.languageOpen} onPress={() => void Linking.openSettings()} />}
-      >
-        <Text variant="bodyBold" size={17}>
-          {languageName}
-        </Text>
-        <Text size={15} muted>
-          {Platform.OS === 'web' ? t.languageWeb : t.languageText}
-        </Text>
-      </SheetTemplate>
-    </SettingsTemplate>
     </ScreenMotion>
   );
 }

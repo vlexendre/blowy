@@ -20,6 +20,7 @@ import {
   GROUP_NAME_MAX,
   GROUP_STATUSES,
   MEMBER_DAY_STATUSES,
+  SPECIES,
 } from '@blowy/domain';
 import { z } from 'zod';
 import { PersonZ, REPORT_REASONS } from '../index';
@@ -62,6 +63,8 @@ export const GroupSummaryZ = z.object({
   unread: z.number().int(),
   lastMessage: z.object({ preview: z.string(), at: Iso }).nullable(),
   createdAt: Iso,
+  /** Les minimoas des membres qu'on peut te montrer (espèces, toi compris) : les médaillons de W-C7. Absent d'une API plus ancienne. */
+  memberSpecies: z.array(z.enum(SPECIES)).max(12).optional(),
 });
 export type GroupSummary = z.infer<typeof GroupSummaryZ>;
 

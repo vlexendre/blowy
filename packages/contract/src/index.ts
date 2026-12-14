@@ -130,6 +130,8 @@ export const PetViewZ = z.object({
     /** Minimoa+ : aucune attente entre deux changements. */
     unlimited: z.boolean(),
   }),
+  /** `POST /v1/pet/care` seulement : étoiles gagnées par ce geste (10 le premier geste de ce type du jour, sinon 0). Absent ailleurs et d'une API plus ancienne. */
+  starsEarned: z.number().int().min(0).optional(),
 });
 export type PetView = z.infer<typeof PetViewZ>;
 
@@ -198,6 +200,10 @@ export const MeZ = z.object({
   showHabits: z.boolean().optional(),
   /** Plans (ADR 0001) : photo, « Tu es », cinq questions, limites ; absent des anciennes API et pour les anciennes builds. */
   plans: MePlansZ.optional(),
+  /** Ton âge aujourd'hui (Paris), tiré de ta date de naissance (jamais envoyée) : « ALEX, 30 ANS » (W-B7). Absent des anciennes API. */
+  age: z.number().int().min(0).optional(),
+  /** Tes étoiles en tout (registre des gains : réponses, soins). Absent des anciennes API. */
+  stars: z.number().int().min(0).optional(),
 });
 export type Me = z.infer<typeof MeZ>;
 
@@ -320,6 +326,12 @@ export const LinkZ = z.object({
   sharedHabits: SharedHabitsZ.optional(),
   /** Plans (ADR 0001) : lien né d'un plan (« Rencontrés au plan de jeudi ») ; absent sinon et des anciennes API. */
   originPlan: LinkOriginPlanZ.optional(),
+  /**
+   * « Vous deux » (W-C6), seulement dans `GET /v1/links/:id` : compatibilité de vos visions (jamais montrée sans
+   * `explanation`) ; absents si l'une des deux visions est trop peu connue, et d'une API plus ancienne.
+   */
+  compatibility: z.number().int().optional(),
+  explanation: MatchExplanationZ.optional(),
 });
 export type Link = z.infer<typeof LinkZ>;
 
@@ -496,6 +508,11 @@ export const EncountersZ = z.object({
   petShape: ShapeZ,
   /** Tes signes du jour (aussi pour la carte). Absent d'une API plus ancienne. */
   waves: WavesZ.optional(),
+  /**
+   * W-A7p : personnes compatibles présentables dans ton rayon (même règle que les présentations, après `Audience`) :
+   * leur nombre et l'espèce de leur minimoa (8 au plus), jamais un visage ni une position. Absent d'une API plus ancienne.
+   */
+  around: z.object({ count: z.number().int().nonnegative(), species: z.array(SpeciesZ).max(8) }).optional(),
 });
 export type Encounters = z.infer<typeof EncountersZ>;
 
@@ -585,6 +602,10 @@ export const BlockedZ = z.object({
   displayName: z.string(),
   /** `plan` : bloqué depuis une tablée, sans que son identité ait été révélée. Absent : une personne connue. */
   kind: z.enum(['person', 'plan']).optional(),
+  /** Moment du blocage (« Bloqué le 2 décembre », W-D4) ; une personne connue seulement. Absent d'une API plus ancienne. */
+  blockedAt: Iso.optional(),
+  /** L'espèce de son minimoa (médaillon de W-D4) ; une personne connue seulement. */
+  species: SpeciesZ.optional(),
 });
 export type Blocked = z.infer<typeof BlockedZ>;
 export const REPORT_REASONS = [

@@ -34,8 +34,8 @@ export class PetsController {
 
   @Post('care')
   async care(@CurrentUser() user: AuthUser, @Body(new ZodPipe(CareBody)) body: z.infer<typeof CareBody>): Promise<PetView> {
-    await this.carePet.execute(user.userId, body.action);
-    return this.view(user.userId);
+    const { starsEarned } = await this.carePet.execute(user.userId, body.action);
+    return { ...(await this.view(user.userId)), starsEarned };
   }
 
   @Get('wardrobe')

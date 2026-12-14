@@ -1,107 +1,176 @@
-import { useEffect } from 'react';
-import { View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { kit } from '@blowy/tokens';
+import type { ReactNode } from 'react';
+import { Text as RNText, StyleSheet, type StyleProp, View, type ViewStyle } from 'react-native';
+import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
-import { Button } from '../atoms/Button';
-import { Halo } from '../atoms/Halo';
-import { PetImage } from '../atoms/PetImage';
+import { At } from '../atoms/At';
+import { Figure } from '../atoms/Figure';
+import { Glow } from '../atoms/Glow';
 import { Pressable } from '../atoms/Pressable';
-import { Text } from '../atoms/Text';
-import { Title } from '../atoms/Title';
-import { springs, useReducedMotion } from '../lib/motion';
+import { Typo } from '../atoms/Typo';
+import { CtaButton } from '../molecules/NightKit';
 import { Appear } from '../motion/Appear';
-import { color, space, speciesHalo, themed } from '../theme';
+import { titleText } from '../lib/canvas';
 import type { PetLook, TitleContent } from '../types';
+import { Canvas } from './Canvas';
 
 export interface WelcomeTemplateProps {
   title: TitleContent;
   /** Sous le titre, centré (« Élève ton minimoa. Il apprend… »). */
   subtitle?: string;
-  /** Le héros au centre, puis ses deux voisins (gauche, droite), plus petits. */
+  /** Le héros au centre, puis ses deux voisins (gauche, droite). */
   pets: readonly [PetLook, PetLook, PetLook];
   primaryLabel: string;
   onPrimary: () => void;
+  /** Reconnexion (« J’ai déjà un compte ») : seul ajout à la maquette, un lien texte sous la mention d'âge. */
   secondaryLabel: string;
   onSecondary: () => void;
-  /** Ligne sous les boutons (« Réservé aux adultes. 18 ans et plus. »). */
+  /** Ligne sous le bouton (« Réservé aux adultes. 18 ans et plus. »). */
   note?: string;
+  /**
+   * Entrée pilotée de l'extérieur (le film d'ouverture compose cet écran) : une progression par élément, de 0 (caché)
+   * à 1 (à sa place). À 1, l'écran est exactement celui du repos. Sans elle, l'entrée habituelle.
+   */
+  entrance?: WelcomeEntrance;
 }
 
-/** Largeur du héros et de ses voisins (toile 900 × 1000). */
-const HERO = 210;
-const SIDE = 128;
+/** Progressions d'entrée de la bienvenue (0 → 1 ; au-delà de 1, un ressort qui dépasse). */
+export interface WelcomeEntrance {
+  halo: SharedValue<number>;
+  /** Héros, voisin de gauche, voisin de droite : ils arrivent et se posent. */
+  pets: readonly [SharedValue<number>, SharedValue<number>, SharedValue<number>];
+  /**
+   * Où chaque minimoa part (décalage en pt depuis sa place, à progression 0) : le film les fait sortir de la lumière de
+   * la rencontre. Sans lui, ils montent du bas.
+   */
+  petsFrom?: readonly [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }];
+  /** Mots du titre déjà posés (ligne à ligne) ; `undefined` : tout le titre. */
+  titleWords?: number;
+  /** Claque du titre quand une ligne se pose (0 au repos). */
+  titleHit: SharedValue<number>;
+  subtitle: SharedValue<number>;
+  primary: SharedValue<number>;
+  secondary: SharedValue<number>;
+  note: SharedValue<number>;
+}
 
-/** Un minimoa qui monte du bas et se pose (rebond), décalé ; « Réduire les animations » : déjà posé. */
-function Rising({ pet, size, delay, tilt, breathe }: { pet: PetLook; size: number; delay: number; tilt: number; breathe?: boolean }) {
-  const reduced = useReducedMotion();
-  const y = useSharedValue(reduced ? 0 : 1);
-  useEffect(() => {
-    if (!reduced) y.value = withDelay(delay, withSpring(0, springs.pop));
-  }, [reduced, delay, y]);
-  const style = useAnimatedStyle(() => ({ opacity: 1 - y.value * 0.9, transform: [{ translateY: y.value * 60 }, { rotate: `${tilt}deg` }] }));
-  return (
-    <Animated.View style={style}>
-      <PetImage species={pet.species} mood="debout" size={size} animation={breathe ? 'breathe' : 'none'} />
-    </Animated.View>
-  );
+/** Élément qui monte et apparaît selon `progress` ; sans progression, aucun style (le rendu habituel). */
+function Entering({ progress, distance = 18, children, style }: { progress?: SharedValue<number>; distance?: number; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const animated = useAnimatedStyle(() => {
+    if (!progress) return {};
+    const p = progress.value;
+    return { opacity: Math.min(1, Math.max(0, p)), transform: [{ translateY: (1 - p) * distance }] };
+  });
+  return <Animated.View style={[style, animated]}>{children}</Animated.View>;
+}
+
+/** Un minimoa du trio : à progression 0, à `from` (décalage), petit ; à 1, à sa place exacte. */
+function Arriving({ progress, from, children }: { progress?: SharedValue<number>; from?: { x: number; y: number }; children: ReactNode }) {
+  const animated = useAnimatedStyle(() => {
+    if (!progress) return {};
+    const p = progress.value;
+    const k = 1 - p;
+    const o = from ?? { x: 0, y: 140 };
+    return { opacity: Math.min(1, Math.max(0, p * 2.2)), transform: [{ translateX: k * o.x }, { translateY: k * o.y }, { scale: 0.35 + 0.65 * p }] };
+  });
+  return <Animated.View style={animated}>{children}</Animated.View>;
+}
+
+/** Titre écrit ligne à ligne : les mots pas encore posés gardent leur place, en encre transparente. */
+function titleChildren(text: string, words: number | undefined): ReactNode {
+  if (words === undefined) return text;
+  return text.split(' ').map((w, i, all) => (
+    <RNText key={i} style={i >= words ? styles.hidden : null}>
+      {i < all.length - 1 ? `${w} ` : w}
+    </RNText>
+  ));
 }
 
 /**
- * Bienvenue (W-A1) : la nuit, le halo du minimoa au centre, trois minimoas (le héros devant, deux voisins), le titre
- * en capitales centré, une phrase, « Commencer », « J’ai déjà un compte », la mention d'âge. Un héros par écran.
+ * Bienvenue (W-A1), au point près : halo lime de 620 pt, Suzie, Nino et Pia (120, 210, 120 de large) posés à 150 pt,
+ * le titre de 42 pt à 456, la promesse, « Commencer » à 40 pt du bas et la mention d'âge.
  */
-export function WelcomeTemplate({ title, subtitle, pets, primaryLabel, onPrimary, secondaryLabel, onSecondary, note }: WelcomeTemplateProps) {
-  const insets = useSafeAreaInsets();
+export function WelcomeTemplate({ title, subtitle, pets, primaryLabel, onPrimary, secondaryLabel, onSecondary, note, entrance }: WelcomeTemplateProps) {
   const [hero, left, right] = pets;
+  const halo = useAnimatedStyle(() => (entrance ? { opacity: Math.min(1, Math.max(0, entrance.halo.value)) } : {}));
+  const titleHit = useAnimatedStyle(() => {
+    if (!entrance) return {};
+    const k = entrance.titleHit.value;
+    return { transform: [{ scaleX: 1 + 0.05 * k }, { scaleY: 1 - 0.05 * k }] };
+  });
   return (
-    <View style={[styles.root, { paddingTop: insets.top + space.xxl, paddingBottom: Math.max(insets.bottom, space.lg) + space.sm }]}>
-      <Halo color={speciesHalo[hero.species]} cy={0.3} r={0.62} strength={0.42} />
-      <View style={styles.stage} accessible accessibilityRole="image" accessibilityLabel={hero.name}>
-        <View style={[styles.side, styles.left]}>
-          <Rising pet={left} size={SIDE} delay={150} tilt={-6} />
+    <Canvas>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, halo]}>
+        <Glow color={kit.lime} size={620} top={150} opacity={0.36} />
+      </Animated.View>
+      <At top={150} center row>
+        <View accessible accessibilityRole="image" accessibilityLabel={`${left.name}, ${hero.name}, ${right.name}`} style={styles.trio}>
+          <View style={styles.left}>
+            <Arriving progress={entrance?.pets[1]} from={entrance?.petsFrom?.[1]}>
+              <Figure species={left.species} w={120} h={158} rotate={-6} opacity={0.9} />
+            </Arriving>
+          </View>
+          <View style={styles.hero}>
+            <Arriving progress={entrance?.pets[0]} from={entrance?.petsFrom?.[0]}>
+              <Figure species={hero.species} w={210} h={270} animated />
+            </Arriving>
+          </View>
+          <View style={styles.right}>
+            <Arriving progress={entrance?.pets[2]} from={entrance?.petsFrom?.[2]}>
+              <Figure species={right.species} w={120} h={140} rotate={6} opacity={0.9} />
+            </Arriving>
+          </View>
         </View>
-        <View style={styles.hero}>
-          <Rising pet={hero} size={HERO} delay={0} tilt={0} breathe />
-        </View>
-        <View style={[styles.side, styles.right]}>
-          <Rising pet={right} size={SIDE} delay={300} tilt={6} />
-        </View>
-      </View>
-      <Appear delay={200} distance={14} style={styles.text}>
-        <Title text={title} size={60} center />
-        {subtitle ? (
-          <Text size={16} center color={color.mute} style={styles.subtitle}>
-            {subtitle}
-          </Text>
-        ) : null}
-      </Appear>
-      <Appear delay={320} distance={14} style={styles.actions}>
-        <Button label={primaryLabel} onPress={onPrimary} />
-        <Pressable onPress={onSecondary} accessibilityRole="link" accessibilityLabel={secondaryLabel} style={styles.secondary}>
-          <Text variant="bodyBold" size={15} color={color.white}>
-            {secondaryLabel}
-          </Text>
-        </Pressable>
+      </At>
+      <At top={456} left={24} right={24} gap={14}>
+        <Appear delay={150} distance={12} style={styles.text}>
+          <Animated.View style={titleHit}>
+            <Typo size={42} weight="display" upper center leading={0.95} accessibilityRole="header" accessibilityLabel={titleText(title)}>
+              {titleChildren(titleText(title), entrance?.titleWords)}
+            </Typo>
+          </Animated.View>
+          {subtitle ? (
+            <Entering progress={entrance?.subtitle}>
+              <Typo size={16} leading={1.45} color={kit.texte2} center>
+                {subtitle}
+              </Typo>
+            </Entering>
+          ) : null}
+        </Appear>
+      </At>
+      <At bottom={40} left={16} right={16}>
+        <Entering progress={entrance?.primary} distance={40}>
+          <CtaButton label={primaryLabel} onPress={onPrimary} />
+        </Entering>
         {note ? (
-          <Text size={13} center color={color.mute}>
-            {note}
-          </Text>
+          <Entering progress={entrance?.note}>
+            <Typo size={13} color={kit.texte2} center style={styles.note}>
+              {note}
+            </Typo>
+          </Entering>
         ) : null}
-      </Appear>
-    </View>
+      </At>
+      <At bottom={4} left={16} right={16} style={styles.center}>
+        <Entering progress={entrance?.secondary}>
+          <Pressable onPress={onSecondary} accessibilityRole="link" accessibilityLabel={secondaryLabel} hitSlop={{ top: 6, bottom: 6 }} style={styles.secondary}>
+            <Typo size={13} weight={600} color={kit.blanc} center>
+              {secondaryLabel}
+            </Typo>
+          </Pressable>
+        </Entering>
+      </At>
+    </Canvas>
   );
 }
 
-const styles = themed(() => ({
-  root: { flex: 1, backgroundColor: color.night, paddingHorizontal: space.lg, justifyContent: 'space-between' },
-  stage: { height: HERO / 0.9 + 10, marginBottom: -space.xl, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', marginTop: space.xl },
-  hero: { zIndex: 2, marginHorizontal: -36 },
-  side: { zIndex: 1, marginBottom: 6 },
-  left: {},
-  right: {},
-  text: { gap: space.md, paddingHorizontal: space.sm },
-  subtitle: { lineHeight: 22 },
-  actions: { gap: space.xs, alignItems: 'stretch' },
-  secondary: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-}));
+const styles = StyleSheet.create({
+  trio: { flexDirection: 'row', alignItems: 'flex-end' },
+  left: { marginRight: -26 },
+  hero: { zIndex: 1 },
+  right: { marginLeft: -26 },
+  text: { gap: 14 },
+  note: { marginTop: 10 },
+  center: { alignItems: 'center' },
+  secondary: { minHeight: 30, minWidth: 160, justifyContent: 'center' },
+  hidden: { color: 'transparent' },
+});

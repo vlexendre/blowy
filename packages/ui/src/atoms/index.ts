@@ -31,3 +31,8 @@ export { Stack, type StackProps } from './Stack';
 export { CARE_ICONS, CareIcon, type CareIconName, type CareIconProps } from './CareIcon';
 export { WarmWash } from './WarmWash';
 export { PetsPeek } from './PetsPeek';
+export { At, type AtProps } from './At';
+export { Figure, type FigureCrop, type FigureProps } from './Figure';
+export { Glow, type GlowProps } from './Glow';
+export { Medallion, type MedallionProps } from './Medallion';
+export { Typo, type TypoProps, type TypoWeight } from './Typo';

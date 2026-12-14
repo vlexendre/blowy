@@ -1,7 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Clock } from '../../../shared/clock';
 import { DomainError, errorText } from '../../../shared/errors';
-import { BLOCKS, CLOCK, IDS, LINKS, PROFILES } from '../../../shared/tokens';
+import { BLOCKS, CLOCK, IDS, LINKS, PETS, PROFILES } from '../../../shared/tokens';
+import type { Species } from '@blowy/domain';
+import type { PetsRepository } from '../../pets/ports';
 import type { Ids } from '../../../shared/ids';
 import { leaveGroupsSharedWith } from '../../groups/application/group-exits';
 import type { GroupMembersRepository, GroupMessagesRepository } from '../../groups/ports';
@@ -18,6 +20,10 @@ export interface BlockedPerson {
   userId: string;
   displayName: string;
   kind?: 'person' | 'plan';
+  /** Jour du blocage (W-D4 : « Bloqué le 2 décembre ») ; une personne connue seulement. */
+  blockedAt?: string;
+  /** L'espèce de son minimoa (médaillon de W-D4) ; une personne connue seulement. */
+  species?: Species;
 }
 
 /** Bloquer coupe tout : le lien est archivé, la personne disparaît des rencontres (dans les deux sens), on quitte les groupes et les tablées partagés. */
@@ -33,6 +39,7 @@ export class Blocks {
     @Inject(IDS) private readonly ids: Ids,
     @Inject(PlanExits) private readonly planExits: PlanExits,
     @Inject(PLANS) private readonly plans: PlansRepository,
+    @Inject(PETS) private readonly pets: PetsRepository,
   ) {}
 
   /** `viaPlan` : bloqué depuis une tablée par la clé d'une place (identité jamais révélée : `list` le montre sans prénom). */
@@ -66,6 +73,7 @@ export class Blocks {
     const known = rows.filter((r) => !r.viaPlan);
     const profiles = new Map((await this.profiles.findByIds(known.map((r) => r.blocked))).map((p): [string, Profile] => [p.id, p]));
     const plans = new Map((await this.plans.findMany(rows.flatMap((r) => (r.viaPlan && r.viaPlanId ? [r.viaPlanId] : [])))).map((p) => [p.id, p]));
+    const species = new Map((await this.pets.findByOwners(known.map((r) => r.blocked))).map((p) => [p.ownerId, p.species]));
     const t = plansText.in(locale).blocked;
     return rows.flatMap((r): BlockedPerson[] => {
       if (r.viaPlan) {
@@ -77,7 +85,8 @@ export class Blocks {
         return [{ userId: r.ref, displayName: titled ? t.ofPlan(plan.title, date) : t.ofPlanOn(date), kind: 'plan' }];
       }
       const p = profiles.get(r.blocked);
-      return p ? [{ userId: p.id, displayName: p.displayName }] : [];
+      const kind = species.get(r.blocked);
+      return p ? [{ userId: p.id, displayName: p.displayName, blockedAt: r.createdAt, ...(kind ? { species: kind } : {}) }] : [];
     });
   }
 }

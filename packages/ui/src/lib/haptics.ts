@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 
-export type HapticKind = 'light' | 'medium' | 'selection' | 'success' | 'warning';
+export type HapticKind = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning';
 
 /** Retour haptique discret ; sans effet sur le web ou si l'appareil ne le gère pas. */
 export function haptic(kind: HapticKind = 'light'): void {
@@ -16,6 +16,8 @@ export function haptic(kind: HapticKind = 'light'): void {
         return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       case 'medium':
         return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      case 'heavy':
+        return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       default:
         return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }

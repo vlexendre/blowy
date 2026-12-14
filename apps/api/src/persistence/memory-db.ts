@@ -170,6 +170,8 @@ export class MemoryDb {
   readonly habitJokers = new Map<string, string>();
   /** `lifecycle_messages` (messages de fidélisation déjà partis), clé `${userId}|${key}` → `sent_at`. */
   readonly lifecycleMessages = new Map<string, string>();
+  /** `star_grants` : clé `personne|clé` → étoiles et instant. */
+  readonly starGrants = new Map<string, { stars: number; at: string }>();
   /** `profiles.show_habits` vit sur le profil (`Profile.showHabits`). */
 
   /** Croissance (docs/VIRALITE.md) : créateurs (clé code), sources d'arrivée (clé personne), étapes, compteurs du jour. */
@@ -323,6 +325,7 @@ export class MemoryDb {
       if (key.startsWith(`${userId}:`)) this.habitJokers.delete(key);
     for (const key of [...this.lifecycleMessages.keys()])
       if (key.startsWith(`${userId}|`)) this.lifecycleMessages.delete(key);
+    for (const key of [...this.starGrants.keys()]) if (key.startsWith(`${userId}|`)) this.starGrants.delete(key);
     this.acquisitions.delete(userId);
     for (const a of this.acquisitions.values()) if (a.referredBy === userId) a.referredBy = null;
     for (const e of this.growthEvents) if (e.userId === userId) e.userId = null;
