@@ -94,12 +94,12 @@ export const autour = messages({
   },
   es: {
     map: {
-      title: [{ text: 'A TU ' }, { text: 'ALREDEDOR', dim: true }],
+      title: [{ text: 'CERCA ' }, { text: 'DE TI', dim: true }],
       back: 'Volver',
       plusText: 'Mira quién está cerca, hasta 20 km.',
       plusEmpty: 'Por ahora, ningún minimoa compatible a menos de 10 km.',
       plusCta: 'Minimoa+',
-      heading: 'A TU ALREDEDOR',
+      heading: 'CERCA DE TI',
       you: 'Tú',
       youA11y: (pet: string): string => `Tú y ${pet}, en el centro de tus 10 km`,
       radius: (km: string): string => `${km} KM`,
@@ -108,10 +108,10 @@ export const autour = messages({
       zoneHint: 'Abre el mapa detallado, la lista y el modo discreto.',
     },
     entry: {
-      title: 'A tu alrededor',
+      title: 'Cerca de ti',
       free: (n: number): string => (n > 0 ? `${n} ${n === 1 ? 'minimoa compatible' : 'minimoas compatibles'} a menos de 10 km` : 'Los minimoas compatibles a menos de 10 km'),
       plus: 'Los minimoas compatibles hasta 20 km',
-      a11y: 'Abrir el mapa «A tu alrededor»',
+      a11y: 'Abrir el mapa «Cerca de ti»',
     },
     home: {
       kicker: 'Tengo a alguien para ti',

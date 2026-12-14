@@ -174,7 +174,7 @@ export const plansText = defineMessages({
       balade: 'Une balade',
     },
     known: {
-      intro: 'Nino s’en sert pour te présenter des gens qui veulent la même vie. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun.',
+      intro: 'Nino s’en sert pour te présenter des gens qui partagent ta vision. Il ne répète jamais tes réponses : il dit seulement ce que vous avez en commun.',
       seances: (n: number): string => (n === 0 ? 'Pas encore de séance ces 30 derniers jours.' : n === 1 ? '1 séance ces 30 derniers jours.' : `${n} séances ces 30 derniers jours.`),
       notYet: 'Nino ne sait pas encore comment tu t’occupes de lui : il faut une semaine de soins.',
       care: {
@@ -350,7 +350,7 @@ export const plansText = defineMessages({
       balade: 'A walk',
     },
     known: {
-      intro: 'Nino uses this to introduce you to people who want the same life. He never repeats your answers: he only says what you have in common.',
+      intro: 'Nino uses this to introduce you to people who share your vision. He never repeats your answers: he only says what you have in common.',
       seances: (n: number): string => (n === 0 ? 'No session in the last 30 days yet.' : n === 1 ? '1 session in the last 30 days.' : `${n} sessions in the last 30 days.`),
       notYet: 'Nino doesn’t know yet how you look after him: it takes a week of care.',
       care: {
@@ -528,7 +528,7 @@ export const plansText = defineMessages({
       balade: 'Un paseo',
     },
     known: {
-      intro: 'Nino lo usa para presentarte a gente que quiere la misma vida. Nunca repite tus respuestas: solo dice lo que tenéis en común.',
+      intro: 'Nino lo usa para presentarte a gente que comparte tu visión. Nunca repite tus respuestas: solo dice lo que tenéis en común.',
       seances: (n: number): string => (n === 0 ? 'Aún ninguna sesión en los últimos 30 días.' : n === 1 ? '1 sesión en los últimos 30 días.' : `${n} sesiones en los últimos 30 días.`),
       notYet: 'Nino aún no sabe cómo lo cuidas: hace falta una semana de cuidados.',
       care: {
@@ -703,7 +703,7 @@ export const plansText = defineMessages({
       balade: 'Um passeio',
     },
     known: {
-      intro: 'Nino usa isso para te apresentar pessoas que querem a mesma vida. Ele nunca repete suas respostas: só diz o que vocês têm em comum.',
+      intro: 'Nino usa isso para te apresentar pessoas que compartilham sua visão. Ele nunca repete suas respostas: só diz o que vocês têm em comum.',
       seances: (n: number): string => (n === 0 ? 'Nenhuma sessão nos últimos 30 dias ainda.' : n === 1 ? '1 sessão nos últimos 30 dias.' : `${n} sessões nos últimos 30 dias.`),
       notYet: 'Nino ainda não sabe como você cuida dele: leva uma semana de cuidados.',
       care: {
@@ -879,7 +879,7 @@ export const plansText = defineMessages({
       balade: 'Een wandeling',
     },
     known: {
-      intro: 'Nino gebruikt dit om je voor te stellen aan mensen die hetzelfde leven willen. Hij herhaalt nooit je antwoorden: hij zegt alleen wat jullie gemeen hebben.',
+      intro: 'Nino gebruikt dit om je voor te stellen aan mensen die jouw visie delen. Hij herhaalt nooit je antwoorden: hij zegt alleen wat jullie gemeen hebben.',
       seances: (n: number): string => (n === 0 ? 'Nog geen sessie in de afgelopen 30 dagen.' : n === 1 ? '1 sessie in de afgelopen 30 dagen.' : `${n} sessies in de afgelopen 30 dagen.`),
       notYet: 'Nino weet nog niet hoe je voor hem zorgt: daar is een week zorg voor nodig.',
       care: {

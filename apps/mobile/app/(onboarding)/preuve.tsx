@@ -1,5 +1,5 @@
 /**
- * Inscription · la preuve (W-A7p) : « N personnes veulent la même vie que toi », N = les personnes compatibles
+ * Inscription · la preuve (W-A7p) : « N personnes partagent ta vision », N = les personnes compatibles
  * présentables dans le rayon (`Encounters.around.count`, même règle que les présentations, par `Audience`), les
  * minimoas de quatre d'entre elles (l'espèce seulement : jamais un visage, jamais une position), « Voir qui » : la
  * présentation du jour (W-A8).

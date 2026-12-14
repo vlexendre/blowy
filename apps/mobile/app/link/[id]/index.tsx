@@ -203,7 +203,7 @@ export default function LinkScreen() {
           stats={[
             { value: String(l.streak), label: memText.statStreak(l.streak) },
             { value: memText.statLevel(l.level), label: memText.statLevelLabel },
-            // « % même vie » seulement avec son explication ; sinon les messages échangés (vrais chiffres).
+            // « % même vision » seulement avec son explication ; sinon les messages échangés (vrais chiffres).
             ...(l.compatibility !== undefined && l.explanation
               ? [{ value: rencontre.percent(l.compatibility), label: rencontre.sameLifeShort }]
               : msgs !== undefined

@@ -247,14 +247,7 @@ export default function PetHome() {
         heroLabel={asleep ? t.wakeA11y(p.name) : t.petA11yCuddle(p.name)}
         onHeroPress={onHero}
         bubble={speech}
-        cares={
-          careMode
-            ? [
-                ...cares,
-                { key: 'dress', icon: 'couronne', label: t.dress, accessibilityLabel: t.careA11y.dress(p.name), onPress: () => router.push('/pet/garde-robe') },
-              ]
-            : cares
-        }
+        cares={cares}
         gauges={[
           { key: 'hunger', label: t.gauges.hunger, value: p.needs.hunger, percent: pct(p.needs.hunger), tint: kit.lime },
           { key: 'mood', label: t.gauges.mood, value: p.needs.mood, percent: pct(p.needs.mood), tint: kit.violet },
