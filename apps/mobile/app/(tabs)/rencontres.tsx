@@ -18,6 +18,7 @@ import { ScreenMotion } from '@/core';
 import { layoutMedals, projectOnCircle, useQuartierMap } from '@/features/autour';
 import { useLiveEncounters } from '@/features/encounters';
 import { AreaSheet, useFreshPosition } from '@/features/map';
+import { ZoneSheet } from '@/features/map/ZoneSheet';
 import { useMe } from '@/features/me';
 import { openPlus } from '@/features/plus';
 import { autour } from '@/locales/autour';
@@ -38,6 +39,7 @@ export default function RencontresScreen() {
   const data = q.map.data;
   const encounters = useLiveEncounters();
   const [areaSheet, setAreaSheet] = useState(false);
+  const [zoneSheet, setZoneSheet] = useState(false);
   const { width, height } = useWindowDimensions();
 
   const species = m?.pet.species ?? 'nino';
@@ -97,7 +99,7 @@ export default function RencontresScreen() {
     <ScreenMotion>
       <AroundTemplate
         title={autour.map.heading}
-        zone={{ label: zoneLabel, onPress: () => router.push('/carte'), accessibilityHint: autour.map.zoneHint }}
+        zone={{ label: zoneLabel, onPress: () => setZoneSheet(true), accessibilityHint: autour.map.zoneHint }}
         radiusLabel={autour.map.radius(km)}
         me={{ species, outfit: m?.pet.outfit, label: autour.map.you, accessibilityLabel: autour.map.youA11y(petName) }}
         people={layoutMedals(people, AROUND_RADIUS)}
@@ -113,6 +115,8 @@ export default function RencontresScreen() {
         }
       />
       <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} />
+      {/* « Ta zone » : réglages de la zone (ville, rayon ; fermés sans Minimoa+), pas une navigation. */}
+      <ZoneSheet visible={zoneSheet} onClose={() => setZoneSheet(false)} plus={!!plus} km={km} chosenCity={cityActive && chosen ? chosen.label : null} onCityChanged={() => q.recenter()} />
     </ScreenMotion>
   );
 }

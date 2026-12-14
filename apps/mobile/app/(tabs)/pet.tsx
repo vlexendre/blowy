@@ -108,17 +108,9 @@ export default function PetHome() {
     setCareMode(care !== null);
     return () => setCareMode(false);
   }, [care, setCareMode]);
-  // Il s'endort au repos (le jour), se réveille au premier geste ou au toucher.
-  const touched = useRef(Date.now());
-  useEffect(() => {
-    if (sleep.sleepAfter === null || asleep || care) return;
-    const id = setTimeout(() => setAsleep(true), Math.max(0, sleep.sleepAfter - (Date.now() - touched.current)));
-    return () => clearTimeout(id);
-  }, [sleep.sleepAfter, asleep, care]);
-  const wake = () => {
-    touched.current = Date.now();
-    setAsleep(false);
-  };
+  // Il s'endort tout seul au repos (le jour, `petSleep`) et se réveille au toucher ou au premier geste (PetActor) ;
+  // l'écran le sait pour sa bulle et son libellé.
+  const wake = () => setAsleep(false);
 
   const cm = chemin.data;
   // « Ta personne du jour » : la fin de séance que l'API garde pour la journée (D11), sinon celle de cet appareil.
@@ -214,6 +206,11 @@ export default function PetHome() {
     label: t.tiles[d.action] ?? d.action,
     accessibilityLabel: t.careA11y[d.action](p.name),
     onPress: () => doCare(d.action),
+    // Besoin comblé : estompé, un appui le fait « non de la tête » (comme avant) ; glissé jusqu'à lui, il le porte.
+    refused: !available[d.action],
+    refusedLabel: careLabel[d.action]?.refused,
+    onRefused: () => doCare(d.action),
+    carry: play.carry[d.action],
     selected: care?.action === d.action,
   }));
   const careMode = care !== null;
@@ -230,7 +227,7 @@ export default function PetHome() {
     <CountChip icon="flamme" label={t.streakChip(streakDays)} accessibilityLabel={t.streakA11y(streakDays)} onPress={() => setSerie(true)} />
   ) : null;
   // Pose de repos ; le geste lui-même (il croque, joue, s'endort, rit) se joue par-dessus (`reaction`).
-  const pose = asleep ? 'dodo' : formBodyPose(p.form);
+  const pose = formBodyPose(p.form);
   const pct = (v: number) => `${Math.round(Math.max(0, Math.min(100, v)))} %`;
 
   return (
@@ -247,6 +244,8 @@ export default function PetHome() {
         reactionKey={play.reactionKey}
         reactionItem={play.reactionItem}
         seed={p.id}
+        sleepAfter={sleep.sleepAfter}
+        onSleepChange={setAsleep}
         heroLabel={asleep ? t.wakeA11y(p.name) : t.petA11yCuddle(p.name)}
         onHeroPress={onHero}
         bubble={speech}
