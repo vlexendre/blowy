@@ -17,6 +17,7 @@ import { ScreenMotion } from '@/core';
 import { isWaveLimit, useLiveEncounters, useWave, useWaveBlock } from '@/features/encounters';
 import { errorText } from '@/features/links';
 import { AreaSheet, CITIES, useCity, useFreshPosition } from '@/features/map';
+import { ZoneSheet } from '@/features/map/ZoneSheet';
 import { useMe } from '@/features/me';
 import { openPlus } from '@/features/plus';
 import { layoutMedals, NeighborFiche, projectOnCircle, QuartierList, quartierPeople, useQuartierMap } from '@/features/autour';
@@ -45,6 +46,7 @@ export default function AutourScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const [list, setList] = useState(false);
   const [citySheet, setCitySheet] = useState(false);
+  const [zoneSheet, setZoneSheet] = useState(false);
   const [areaSheet, setAreaSheet] = useState(false);
   const { width, height } = useWindowDimensions();
 
@@ -121,7 +123,7 @@ export default function AutourScreen() {
         title={autour.map.heading}
         back={{ onPress: back, label: autour.map.back }}
         // La pastille de zone : changer de ville (Minimoa+), sinon la feuille Minimoa+ ouverte sur « Change de ville ».
-        zone={{ label: zoneLabel, onPress: () => (plus ? setCitySheet(true) : openPlus('change_city')), accessibilityHint: titleText(t.cityTitle) }}
+        zone={{ label: zoneLabel, onPress: () => setZoneSheet(true), accessibilityHint: autour.map.zoneHint }}
         radiusLabel={autour.map.radius(km)}
         me={{ species: m?.pet.species ?? 'nino', outfit: m?.pet.outfit, label: autour.map.you, accessibilityLabel: autour.map.youA11y(petName) }}
         people={layoutMedals(medals, AROUND_RADIUS)}
@@ -193,6 +195,8 @@ export default function AutourScreen() {
         {city.choose.isError ? <Banner tone="error" text={t.cityError} /> : null}
       </SheetTemplate>
       <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} />
+      {/* « Ta zone » : réglages de la zone (ville, rayon ; fermés sans Minimoa+). */}
+      <ZoneSheet visible={zoneSheet} onClose={() => setZoneSheet(false)} plus={!!plus} km={km} chosenCity={cityActive && chosen ? chosen.label : null} onCityChanged={() => q.recenter()} onMap />
     </ScreenMotion>
   );
 }
