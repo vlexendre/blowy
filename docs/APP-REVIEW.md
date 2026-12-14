@@ -81,97 +81,49 @@ du public et le code est limité en essais).
 3. Me › Settings › Sign out. L'examinateur se connectera par « I already have an account » et retrouvera un monde neuf,
    dans la langue de son iPhone.
 
-## 3. Notes de revue (à coller, en anglais)
+## 3. Notes de revue (à coller, en anglais) — version 1.1.0, collées dans App Store Connect le 14 décembre 2026
 
 Remplacer `<review e-mail>`, `<code>` et `<moderation e-mail>`.
 
 ```
-Minimoa is an app for adults (18+) to get to know compatible people nearby; what those connections become is up to them. Each user raises a small
-creature ("minimoa") that represents their outlook on life and only introduces them to people whose outlook is
-compatible (above 70%), always with an explanation (3 things in common, 1 difference).
+Minimoa is an app for adults (18+) to get to know compatible people nearby; what those connections become is up to them (friends or more). Each user raises a small glass creature ("minimoa") that learns their vision of life (12 situations, then daily questions) and introduces them only to people nearby who share it, always explaining why (things in common, one difference). No swiping.
 
-DEMO ACCOUNT
-Sign in with Apple is the public sign-in. For review, use the email sign-in, which only works for this account:
-1. On the welcome screen, tap "I already have an account".
-2. Below the sign-in buttons, tap "Sign in with email".
-3. Email: <review e-mail>   Code: <code>   then tap "Sign in".
-The account opens with sample data visible to this account only (fictional people, never shown to real users,
-reset at every sign-in, written in the iPhone's language):
-- Encounters tab: an incoming introduction ("Accept" / "Not this time") and compatible people with the reasons.
-  "The map" (top right) shows the map of the area; Minimoa+ shows the subscription.
-- Chats tab: a chat with "Léa" (or another first name) and a link "in danger" (2 lives left). On first opening of a
-  chat, a sheet asks for consent to AI reading ("Turn on for this chat" / "No reading", see AI below). Léa has already
-  agreed; if you agree too, the creatures can react to messages. When you write, the fictional person replies.
-- Each chat has two tabs at the top: "Chat" (the conversation) and "The link" (who wrote today, the week, lives, next
-  level, milestones). There is no daily photo; a link's streak grows on days when both people write.
-- My minimoa tab: the daily challenge, a 6-day streak, two habits, and last week's review (weekly reviews are under
-  My minimoa > Personality > Its reviews).
-- Me tab: "AI and you" (what the third-party AI sees, each consent), Settings (account, profile photo, location,
-  blocked people, legal pages, account deletion), Minimoa+.
-You can also create your own account with Sign in with Apple (no sample data then).
-If you delete the demo account, sign in again with the same email and code: sign-up takes about 2 minutes and the
-sample data is created again.
+WHAT'S NEW IN 1.1.0
+New look (night, glass), new onboarding: the egg hatches, the user names it, answers the 12 situations and sees what the creature understood, then optional Minimoa+. Care (feed, play, sleep), wardrobe and stars.
 
-LANGUAGE
-The app follows the iPhone's language: English, French, Spanish, Portuguese or Dutch (English for any other
-language). Tabs: My minimoa (home) · Chats · Encounters (introductions) · Me (profile, settings).
+DEMO ACCOUNT (sample data visible to this account only, reset at each sign-in, in the iPhone's language)
+1. Welcome screen: tap "I already have an account".
+2. Below the Apple button, tap "Sign in with email".
+3. Email: <review e-mail>  Code: <code>, then "Sign in".
+Sign in with Apple is the public sign-in. If you delete the demo account, sign in again with the same email and code.
+
+WHERE TO LOOK
+- Minimoa (home): the creature, care buttons, the daily questions, the wardrobe (top).
+- Encounters: an introduction ("Say hello"), compatible people with reasons; "Around you" map: without Minimoa+ it only shows how many compatible people are in the area, never who.
+- Chats: a chat with a fictional person who replies. Faces are blurred until both people said hello.
+- Me: "AI and you", Settings (account, photo, location, blocked people, legal pages, Delete my account), Minimoa+.
 
 AGE
-Date of birth is asked before sign-in; under 18 the sign-up stops and nothing is stored. The server checks again.
+Date of birth is asked before sign-in; under 18, sign-up stops and nothing is stored. The server checks again.
 
 LOCATION
-Used only while the app is open, to find compatible people around the user. The server never stores the exact
-position: it is rounded to a ~300 m grid before being saved; others see a rounded and shifted position, never in real
-time; "Discreet" mode (map, top right) hides the user from the map. If location is refused, the user picks a city by
-hand for free (Encounters > "Choose my city", or Me > Settings > My location) and still gets introductions.
+Only while the app is open. The exact position is never stored (rounded to a ~300 m grid); others see a rounded, shifted position, never live; "Discreet" mode hides the user. Free radius 10 km. If location is refused, the user picks a city by hand for free (change: once every 30 days; anytime with Minimoa+) and still gets introductions.
 
-AI (third party: Anthropic, United States)
-Every use is disclosed where the data is given and listed in Me > "AI and you", which names the provider.
-(1) Chats: an AI reads a short window of recent messages (authors marked A/B, no names) so the creatures can react,
-only if BOTH people agree on the consent sheet shown at first opening of a chat (provider named, link to the privacy
-policy; change it later in the chat's "..." menu or in Me > "AI and you").
-(2) Habit proof photos: before the first proof, a sheet explains what is sent (the reduced photo and the habit name),
-to whom, why, and that Minimoa deletes it within 24 h; the person picks "Yes, check with AI" or "No AI check" (the
-habit is then confirmed without any photo and counts the same). Without consent the server never sends an image.
-(3) Safety checks: every profile photo is checked before it is shown (nudity, apparent minors, violence, hate, ads);
-this is stated under the photo picker (Me > Settings > My account) and in the picker sheet before a photo is chosen.
-A profile photo is optional. In a chat where both people accepted AI reading, a message the word filter is unsure
-about (e.g. a bare link) may also be checked after it is sent.
-(4) Weekly reviews are rephrased by the AI from figures and generic sentences, without any first name or creature
-name. The daily photo challenge is never sent to an AI.
+THIRD-PARTY AI (Anthropic, United States)
+Disclosed where data is given and listed in Me > "AI and you".
+(1) Chats: an AI reads recent messages (no names) so the creatures can react, only if BOTH people agree on the consent sheet shown at first opening.
+(2) Habit proof photos: sent only after explicit consent ("Yes, check with AI" / "No AI check"); deleted within 24 h.
+(3) Profile photos are safety-checked on upload (stated in the picker).
 
-SAFETY AND MODERATION
-- Report and block: on any introduction (Encounters > person > "..." > "Report or block") and in a chat ("..." menu,
-  or long-press a message > "Report this message"). Reports reach our moderation team by email right away for urgent
-  ones (minor, threats) and in a digest otherwise; target handling time 24 h, with automatic escalation after 24 h.
-- Filtering: names and messages are filtered by the server (multilingual word lists resistant to simple tricks).
-  Clear violations (threats, hate, sexual content involving minors, commercial sex, scams) are not delivered: the chat
-  shows "Message not sent" with the reason and keeps the text so it can be edited (nothing is retried
-  automatically); a refused first name or creature name sends the person back to that field with the reason.
-  Borderline messages (insults, explicit content) are delivered but flagged to moderators, and the sender's creature
-  suggests a pause. Profile photos are checked when uploaded (nudity, minors, violence, hate, ads); a refused photo is
-  deleted and the reason is shown.
-  Accounts reported as a minor by two different people, or using explicit child-abuse vocabulary, are suspended
-  automatically until a moderator reviews them.
-- Contact: <moderation e-mail>. Account deletion: Me > Settings > Delete my account (immediate; revokes the Sign in
-  with Apple token).
+SAFETY AND MODERATION (Guideline 1.2)
+- Report and block: on any introduction ("..." > "Report or block") and in any chat ("..." menu, or long-press a message > "Report this message").
+- Filtering: names and messages are filtered server-side. Clear violations (threats, hate, minors, commercial sex, scams) are not delivered; borderline ones are delivered and flagged. Profile photos are checked; refused photos are deleted.
+- Reports reach moderators by email immediately when urgent, otherwise daily; target handling 24 h. Accounts reported as a minor are suspended pending review.
+- Contact: <moderation e-mail> (support: support@minimoa.app).
+- Account deletion: Me > Settings > Delete my account (immediate; revokes the Sign in with Apple token).
 
-SUBSCRIPTION MINIMOA+
-Me > Minimoa+, or at the end of sign-up (skippable: close button at the top right, or "Continue for free"). Yearly with
-a 1-week free trial (introductory offer), monthly, or weekly (the last two without a trial); prices and the trial are
-read from StoreKit. The yearly discount badge compares the yearly price with twelve monthly payments only. The sheet shows the
-billed price, the trial length and the date of the first payment, auto-renewal and how to cancel, "Restore
-purchases", Terms of Use and Privacy Policy. Everything outside Minimoa+ is free. Purchases are verified by our
-server; sandbox purchases are accepted. A reminder is sent on day 5 of the trial by notification and by email, with the
-end date, the amount and how to cancel.
-
-LOCATION AND PRIVACY LABELS
-Location is declared as Coarse Location: the exact point is never stored (see LOCATION above).
-
-WIDGETS AND LIVE ACTIVITIES
-Home/Lock Screen widgets show the creature, its mood and the streak. A Live Activity starts when the user accepts the
-daily challenge (it shows the time left until midnight and is removed 8 hours after it started at most), and in the
-evening when a link is waiting for a reply ("Your turn to write"); it never shows another person's name.
+MINIMOA+ (auto-renewable, optional)
+Me > Minimoa+, or at the end of sign-up (skippable). Yearly, monthly, weekly; no free trial. Prices come from StoreKit. The sheet shows the billed price, auto-renewal and how to cancel, "Restore purchases", Terms of Use and Privacy Policy. Minimoa+ adds: who is around on the map, up to 20 km instead of 10, 10 introductions a day instead of 3, change city anytime, more habits and groups, premium wardrobe items. Everything else is free. Purchases are verified by our server; sandbox purchases are accepted.
 ```
 
 ## 4. Ce qui reste à vérifier sur un vrai projet (non vérifié ici)
