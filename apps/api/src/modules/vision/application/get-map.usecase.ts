@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { textOf, visionText } from '@blowy/content';
-import { BLUR_GRID_METERS, type GeoPoint, MATCH_RADIUS_KM, type Species, ZONE_RADIUS_KM, dayOf, entitlements, farSummary, snapToGrid } from '@blowy/domain';
+import { BLUR_GRID_METERS, type GeoPoint, MATCH_RADIUS_KM, type Species, ZONE_RADIUS_KM, cellsAround, dayOf, distanceKm, entitlements, farSummary, shownPosition, snapToGrid } from '@blowy/domain';
 import type { Env } from '../../../config/env';
 import { isLean } from '../../../shared/lean-build';
 import type { Clock } from '../../../shared/clock';
@@ -14,7 +14,8 @@ import type { Profile, ProfilesRepository } from '../../me/ports';
 import { livePet } from '../../pets/application/pet-catch-up';
 import type { PetRecord, PetsRepository } from '../../pets/ports';
 import { Audience } from '../../safety/application/audience';
-import type { CachedMatch } from '../ports';
+import type { CachedMatch, PlacesRepository } from '../ports';
+import { PLACES } from '../tokens';
 import { Matchmaker } from './matchmaker';
 
 /** Minimoas montrés au plus sur une carte. */
@@ -28,6 +29,27 @@ export interface MapQueryInput {
   lat?: number;
   lng?: number;
   radiusKm?: number;
+  /** « 1 » : aussi `everyone`, tous les minimoas de la zone (vraie carte). */
+  everyone?: '1';
+  /** Ids présentés aujourd'hui selon l'app (virgules) : nets seulement s'ils sont aussi compatibles et dans la zone. */
+  known?: string;
+}
+
+/** Au plus autant de minimoas dans `everyone` (le contrat le borne aussi). */
+export const EVERYONE_CAP = 60;
+/** Positions lues au plus pour `everyone`. */
+const EVERYONE_READ = 300;
+/** Ids « présentés aujourd'hui » lus au plus dans `known`. */
+const KNOWN_CAP = 20;
+
+/** Un minimoa de la zone (`everyone`) : `profile` et `pet` seulement s'il est net (connu ou Minimoa+). */
+export interface MapEveryoneResult {
+  position: GeoPoint;
+  species: Species | null;
+  compatible: boolean;
+  relation: 'none' | 'linked' | 'waved' | 'waved_you' | 'suggested';
+  profile?: Profile;
+  pet?: PetRecord;
 }
 
 /** Où vous en êtes : rien · tu as salué · on t'a salué (avec la rencontre à accepter). */
@@ -53,6 +75,8 @@ export interface MapResult {
   /** Sans Minimoa+ (builds « une idée ») : compatibles dans le rayon, en silhouettes et un nombre ; `pins` vide. */
   /** `species` : l'espèce du minimoa de chaque silhouette (même ordre que `blurred`), pour un médaillon sans visage ni nom. */
   around?: { count: number; blurred: GeoPoint[]; species?: Species[] };
+  /** Tous les minimoas de la zone (`?everyone=1`). */
+  everyone?: MapEveryoneResult[];
   discreet: boolean;
   canChangeCity: boolean;
 }
@@ -79,14 +103,16 @@ export class GetMap {
     @Inject(ENCOUNTERS) private readonly encounters: EncountersRepository,
     @Inject(RITUAL_STATES) private readonly states: RitualStatesRepository,
     @Inject(ENV) private readonly env: Env,
+    @Inject(PLACES) private readonly places: PlacesRepository,
   ) {}
 
   /** Liens et coucous de la personne : qui écarter de la carte, et où en est chaque coucou en attente. */
-  private async relations(userId: string): Promise<{ excluded: Set<string>; relationOf: (id: string) => PinRelation }> {
+  private async relations(userId: string): Promise<{ excluded: Set<string>; linked: Set<string>; declined: Set<string>; relationOf: (id: string) => PinRelation }> {
     const [links, involved] = await Promise.all([this.links.listForUsers([userId]), this.encounters.listInvolving(userId)]);
     const otherOf = (a: string, b: string): string => (a === userId ? b : a);
-    const excluded = new Set<string>([...links.map((l) => otherOf(l.userA, l.userB))]);
-    for (const e of involved) if (e.status === 'declined') excluded.add(otherOf(e.fromUser, e.toUser));
+    const linked = new Set<string>(links.map((l) => otherOf(l.userA, l.userB)));
+    const declined = new Set<string>(involved.filter((e) => e.status === 'declined').map((e) => otherOf(e.fromUser, e.toUser)));
+    const excluded = new Set<string>([...linked, ...declined]);
     const waved = new Set(involved.filter((e) => e.status === 'waved' && e.fromUser === userId).map((e) => e.toUser));
     const wavedYou = new Map(involved.filter((e) => e.status === 'waved' && e.toUser === userId).map((e) => [e.fromUser, e.id]));
     const relationOf = (id: string): PinRelation => {
@@ -94,7 +120,46 @@ export class GetMap {
       if (encounterId) return { kind: 'waved_you', encounterId };
       return waved.has(id) ? { kind: 'waved' } : { kind: 'none' };
     };
-    return { excluded, relationOf };
+    return { excluded, linked, declined, relationOf };
+  }
+
+  /**
+   * Tous les minimoas de la zone, compatibles ou non (vraie carte) : mêmes règles de visibilité (`Audience` : bloqué,
+   * discret, suspendu, supprimé), jamais une personne refusée. Net (qui c'est) avec Minimoa+, ou si vous êtes liés,
+   * si un coucou attend, ou si l'app la dit présentée aujourd'hui ET qu'elle est compatible et dans la zone (sinon
+   * l'app ne pourrait rien rendre net qu'on ne lui a pas présenté). Flou : l'espèce et une position à ~2 km.
+   */
+  private async everyone(userId: string, center: GeoPoint, radiusKm: number, plus: boolean, compatible: ReadonlySet<string>, rel: Awaited<ReturnType<GetMap['relations']>>, knownRaw: string | undefined): Promise<MapEveryoneResult[]> {
+    const known = new Set((knownRaw ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, KNOWN_CAP));
+    const places = (await this.places.listInCells(cellsAround(center, radiusKm), EVERYONE_READ, userId)).filter(
+      (p) => !rel.declined.has(p.userId) && distanceKm(center, p.home) <= radiusKm,
+    );
+    const consented = new Set((await this.profiles.findByIds(places.map((p) => p.userId))).filter((p) => p.locationConsentAt).map((p) => p.id));
+    const visible = new Map((await this.audience.visible(userId, places.filter((p) => consented.has(p.userId)).map((p) => p.userId), 'map')).map((p) => [p.id, p]));
+    const shown = places.filter((p) => visible.has(p.userId)).slice(0, EVERYONE_CAP);
+    const now = this.clock.now();
+    const pets = new Map((await this.pets.findByOwners(shown.map((p) => p.userId))).map((p) => [p.ownerId, livePet(p, now)]));
+    return shown.map((place): MapEveryoneResult => {
+      const id = place.userId;
+      const r = rel.relationOf(id);
+      const relation: MapEveryoneResult['relation'] = rel.linked.has(id)
+        ? 'linked'
+        : r.kind !== 'none'
+          ? r.kind
+          : known.has(id) && compatible.has(id)
+            ? 'suggested'
+            : 'none';
+      const clear = plus || relation !== 'none';
+      const pet = pets.get(id);
+      const at = shownPosition(place.home, id);
+      return {
+        position: clear ? at : snapToGrid(at, BLUR_GRID_METERS),
+        species: pet?.species ?? null,
+        compatible: compatible.has(id),
+        relation,
+        ...(clear && pet ? { profile: visible.get(id)!, pet } : {}),
+      };
+    });
   }
 
   async execute(userId: string, query: MapQueryInput): Promise<MapResult> {
@@ -134,7 +199,11 @@ export class GetMap {
 
     // Relu à chaque fois (Audience) : un passage en mode discret, un blocage, une suspension ou une suppression comptent tout de suite.
     // Liens et refus aussi (mêmes règles que les rencontres).
-    const { excluded, relationOf } = await this.relations(userId);
+    const rel = await this.relations(userId);
+    const { excluded, relationOf } = rel;
+    // Vraie carte : tous les minimoas de la zone (compatibles ou non), avant d'écarter liens et refus des repères.
+    const compatibleIds = new Set(inside.map((m) => m.userId));
+    const everyone = query.everyone === '1' ? { everyone: await this.everyone(userId, center, radiusKm, can.mapEverywhere, compatibleIds, rel, query.known) } : {};
     inside = inside.filter((m) => !excluded.has(m.userId));
     outside = outside.filter((m) => !excluded.has(m.userId));
     const profiles = await this.audience.visible(userId, [...inside, ...outside].map((m) => m.userId), 'map');
@@ -166,6 +235,7 @@ export class GetMap {
         pins: [],
         around: { count: around.length, blurred: cells.map((c) => c.point), ...(species.every((x): x is Species => x !== null) ? { species } : {}) },
         beyond,
+        ...everyone,
       };
     }
     const shownInside = inside.filter((m) => visible.has(m.userId)).slice(0, PIN_CAP);
@@ -180,6 +250,6 @@ export class GetMap {
       return p && pet ? [{ profile: p, pet, match: m, relation: relationOf(m.userId), activeToday: seen.get(m.userId) === today }] : [];
     });
 
-    return { ...base, status: 'ok', center, radiusKm, pins, beyond };
+    return { ...base, status: 'ok', center, radiusKm, pins, beyond, ...everyone };
   }
 }

@@ -331,13 +331,22 @@ export function createApiClient(opts: ApiClientOptions) {
       clearCity: () => call('DELETE', visionRoutes.city(), LocationStatusZ),
       /** Sans localisation : choisir sa zone à la main (gratuit ; une fois tous les 30 jours sans Minimoa+). */
       chooseArea: (city: ChosenCity) => call('PUT', visionRoutes.area(), LocationStatusZ, city),
-      /** La carte : sa zone (gratuit) ; avec Minimoa+, `at` pour regarder ailleurs. */
-      map: (at?: { lat: number; lng: number; radiusKm?: number }) =>
-        call(
-          'GET',
-          visionRoutes.map() + (at ? `?lat=${at.lat}&lng=${at.lng}${at.radiusKm !== undefined ? `&radiusKm=${at.radiusKm}` : ''}` : ''),
-          MapZ,
-        ),
+      /**
+       * La carte : sa zone (gratuit) ; avec Minimoa+, `at` pour regarder ailleurs. `everyone` : aussi tous les minimoas
+       * de la zone (vraie carte) ; `known` : les personnes présentées aujourd'hui (nettes si compatibles, vérifié côté serveur).
+       */
+      map: (at?: { lat: number; lng: number; radiusKm?: number }, opts?: { everyone?: boolean; known?: readonly string[] }) => {
+        const q = new URLSearchParams();
+        if (at) {
+          q.set('lat', String(at.lat));
+          q.set('lng', String(at.lng));
+          if (at.radiusKm !== undefined) q.set('radiusKm', String(at.radiusKm));
+        }
+        if (opts?.everyone) q.set('everyone', '1');
+        if (opts?.known?.length) q.set('known', opts.known.slice(0, 20).join(','));
+        const qs = q.toString();
+        return call('GET', visionRoutes.map() + (qs ? `?${qs}` : ''), MapZ);
+      },
     },
     /** Compte de revue d'Apple : session par adresse et code (public), remise à neuf de son monde d'exemple. */
     review: {

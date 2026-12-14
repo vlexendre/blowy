@@ -1,8 +1,8 @@
 /**
  * Carte réelle d'« Autour de toi » (Plans d'Apple sur iPhone, sans clé) : le cercle de ta zone, toi au centre, les
- * minimoas compatibles en médaillons à leur position arrondie et décalée par le serveur (jamais exacte, jamais en
- * direct), les silhouettes floues au-delà. Sombre comme l'app ; on la déplace et on zoome comme Plans, sans la tourner
- * ni l'incliner ; « recentrer » revient au cercle.
+ * minimoas compatibles de ta zone en médaillons, à leur position arrondie et décalée par le serveur (jamais exacte,
+ * jamais en direct) ; personne au-delà du cercle. Sombre comme l'app. Avec Minimoa+ on la déplace et on zoome, sans la
+ * tourner ni l'incliner ; sans, elle reste figée sur ta zone.
  */
 import { useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -14,7 +14,14 @@ export type { AroundMapProps, GeoPoint } from './AroundMap.types';
 
 export const HAS_REAL_MAP = true;
 
-export function AroundMap({ center, radiusKm, me, people, far, padding, ring, ringFill, silhouette }: AroundMapProps) {
+/** Distance en km entre deux points (assez précis à l'échelle d'une ville). */
+function km(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
+  const dy = (a.latitude - b.latitude) * 111;
+  const dx = (a.longitude - b.longitude) * 111 * Math.cos((a.latitude * Math.PI) / 180);
+  return Math.hypot(dx, dy);
+}
+
+export function AroundMap({ center, radiusKm, me, people, interactive, padding, ring, ringFill }: AroundMapProps) {
   const map = useRef<MapView>(null);
   // Le cercle entier à l'écran, avec un peu d'air (1 degré de latitude ≈ 111 km).
   const region = useMemo(() => {
@@ -36,6 +43,10 @@ export function AroundMap({ center, radiusKm, me, people, far, padding, ring, ri
         region={region}
         userInterfaceStyle="dark"
         mapPadding={{ top: padding.top, bottom: padding.bottom, left: 0, right: 0 }}
+        // Sans Minimoa+ : la carte ne bouge pas (ta zone seulement) ; avec : on la déplace et on zoome comme Plans.
+        scrollEnabled={interactive}
+        zoomEnabled={interactive}
+        zoomTapEnabled={interactive}
         pitchEnabled={false}
         rotateEnabled={false}
         showsPointsOfInterests={false}
@@ -48,12 +59,8 @@ export function AroundMap({ center, radiusKm, me, people, far, padding, ring, ri
         importantForAccessibility="no-hide-descendants"
       >
         <Circle center={center} radius={radiusKm * 1000} strokeColor={ring} fillColor={ringFill} strokeWidth={2} lineDashPattern={[4, 8]} />
-        {far.map((f, i) => (
-          <Marker key={`far${i}`} coordinate={f} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: silhouette, opacity: 0.55 }} />
-          </Marker>
-        ))}
-        {people.map((p) => (
+        {/* Seulement les gens de ta zone : personne n'est montré au-delà du cercle. */}
+        {people.filter((p) => km(center, p.at) <= radiusKm).map((p) => (
           <Marker key={p.key} coordinate={p.at} anchor={{ x: 0.5, y: 0.5 }}>
             {p.node}
           </Marker>

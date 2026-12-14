@@ -537,6 +537,25 @@ export const MapPinZ = z.object({
   activeToday: z.boolean().optional(),
 });
 export type MapPin = z.infer<typeof MapPinZ>;
+
+/** Au plus autant de minimoas dans `everyone`. */
+export const MAP_EVERYONE_CAP = 60;
+/**
+ * Un minimoa de ta zone sur la vraie carte (`everyone`), compatible ou non. `user` seulement quand tu le connais déjà
+ * ou que tu as Minimoa+ (lien, coucou, présentation du jour) ; sinon un minimoa flou et anonyme, position à ~2 km.
+ * Positions toujours arrondies et décalées, jamais exactes ni en temps réel.
+ */
+export const MapPersonZ = z.object({
+  user: PersonZ.optional(),
+  position: LatLngZ,
+  species: z.enum(SPECIES).nullable(),
+  /** Vous partagez la même vision (compatible selon l'appariement). */
+  compatible: z.boolean(),
+  /** linked : vous êtes liés · waved / waved_you : un coucou attend · suggested : présenté aujourd'hui · none. */
+  relation: z.enum(['none', 'linked', 'waved', 'waved_you', 'suggested']),
+});
+export type MapPerson = z.infer<typeof MapPersonZ>;
+
 export const MapZ = z.object({
   /** no_location : pas de position ou pas d'accord → ni carte ni rencontres proches (`message` le dit). */
   status: z.enum(['ok', 'no_location']),
@@ -555,6 +574,11 @@ export const MapZ = z.object({
    * `pins` est alors vide. Absent avec Minimoa+, pour les anciennes builds et d'une API plus ancienne.
    */
   around: MapAroundZ.optional(),
+  /**
+   * Tous les minimoas de ta zone, compatibles ou non (`?everyone=1`, builds à vraie carte) : flous et anonymes sans
+   * Minimoa+, sauf ceux que tu connais déjà ou qui te sont présentés. Absent sinon et d'une API plus ancienne.
+   */
+  everyone: z.array(MapPersonZ).max(MAP_EVERYONE_CAP).optional(),
   /** Tu es en mode discret : tu n'apparais sur la carte de personne. */
   discreet: z.boolean(),
   canChangeCity: z.boolean(),

@@ -18,17 +18,24 @@ import { Glyph } from '../atoms/Glyph';
 import { Text } from '../atoms/Text';
 import { Appear } from '../motion/Appear';
 import { Panel } from '../atoms/Panel';
-import { Title } from '../atoms/Title';
+import { fitTitleSize, Title, titleWidthEm } from '../atoms/Title';
+import { Pressable } from '../atoms/Pressable';
 import { announce } from '../lib/a11y';
 import { ease, fadeTo, useReducedMotion } from '../lib/motion';
 import { SpeechBubble } from '../molecules/SpeechBubble';
 import type { PetLure } from '../motion/pets/lure';
 import { PetActor, type PetActorHandle, type PetActorReaction, type PetTouch } from '../motion/pets/PetActor';
-import { alpha, color, type GradientName, motion, radius, shadow, speciesGradient, themed } from '../theme';
+import { alpha, color, type GradientName, motion, radius, shadow, speciesGradient, theme, themed } from '../theme';
 import type { PetLook, TitleContent } from '../types';
 
 /** Réaction jouée par le pet : les quatre soins, plus `joy`, `no` (refus), `wave`, `surprise`. */
 export type PetReaction = PetActorReaction;
+
+/** Place laissée à droite du prénom : la pastille « Garde-robe » entière, ou sa couronne seule (44 + marges). */
+const NAME_RIGHT = 150;
+const NAME_RIGHT_ICON = 70;
+/** Le prénom ne descend pas sous ce corps : au-delà, il passe à la ligne. */
+const NAME_MIN = 44;
 
 export interface PetStageAction {
   label: string;
@@ -226,7 +233,13 @@ export function PetStage({
       />
     </View>
   );
-  const nameNode = <Title text={title ?? pet.name.toUpperCase()} variant={titleSize >= POSTER_FROM ? 'hero' : 'h1'} size={titleSize} numberOfLines={1} />;
+  // Le prénom en entier, jamais coupé de « … » : il rapetisse pour tenir sur une ligne (jusqu'à 44), sinon il passe
+  // sur deux lignes. Place : la largeur de la scène moins la marge et la pastille de la garde-robe.
+  const name = title ?? pet.name.toUpperCase();
+  const nameRoom = sceneWidth > 0 ? sceneWidth - 16 - (action?.iconOnly ? NAME_RIGHT_ICON : NAME_RIGHT) : 0;
+  const nameSize = nameRoom > 0 ? fitTitleSize(name, titleSize, nameRoom, NAME_MIN) : titleSize;
+  const nameWraps = nameRoom > 0 && titleWidthEm(name) * nameSize > nameRoom;
+  const nameNode = <Title text={name} variant={nameSize >= POSTER_FROM ? 'hero' : 'h1'} size={nameSize} numberOfLines={nameWraps ? 3 : 1} />;
 
   if (scene) {
     // Le minimoa est centré sur son image utile (centre à 46,5 % de la largeur du dessin), posé à 10,5 % du bas.
@@ -243,7 +256,7 @@ export function PetStage({
             >
               {petNode}
             </View>
-            <View style={styles.sceneName} pointerEvents="box-none">
+            <View style={[styles.sceneName, { right: action?.iconOnly ? NAME_RIGHT_ICON : NAME_RIGHT }]} pointerEvents="box-none">
               {nameNode}
               {moodLabel ? (
                 <Text size={15} color={color.mute} numberOfLines={1} style={styles.moodText}>
@@ -251,17 +264,21 @@ export function PetStage({
                 </Text>
               ) : null}
             </View>
-            {action ? (
+            {action?.iconOnly ? (
+              <Pressable onPress={action.onPress} accessibilityRole="button" accessibilityLabel={action.accessibilityLabel ?? action.label} hitSlop={8} scaleTo={0.92} style={styles.sceneCrown}>
+                {action.verre ? <Verre name={action.verre} size={28} /> : <Glyph name="hanger" size={20} color={color.pure} />}
+              </Pressable>
+            ) : action ? (
               <Button
-                label={action.iconOnly ? '' : action.label}
+                label={action.label}
                 onPress={action.onPress}
-                accessibilityLabel={action.accessibilityLabel ?? action.label}
+                accessibilityLabel={action.accessibilityLabel}
                 variant="onScene"
                 size="sm"
                 labelSize={15}
                 icon={action.verre ? <Verre name={action.verre} size={26} /> : <Glyph name="hanger" size={18} color={color.pure} />}
                 block={false}
-                style={[styles.sceneAction, action.iconOnly ? styles.sceneActionIcon : null]}
+                style={styles.sceneAction}
               />
             ) : null}
             {(speechSamples ?? []).map((sample, k) => (
@@ -455,7 +472,8 @@ const styles = themed(() => ({
   sceneName: { position: 'absolute', left: 16, top: 14, right: 150, alignItems: 'flex-start', zIndex: 3 },
   moodText: { marginTop: -2, lineHeight: 20 },
   sceneAction: { position: 'absolute', right: 14, top: 14, zIndex: 4, height: 44, paddingLeft: 12, paddingRight: 16, borderRadius: radius.button },
-  sceneActionIcon: { width: 44, paddingLeft: 0, paddingRight: 0, borderRadius: 22, gap: 0 },
+  // La couronne seule : un rond de 44, l'objet au centre exact.
+  sceneCrown: { position: 'absolute', right: 14, top: 14, zIndex: 4, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.verre.teinte, borderWidth: 1, borderColor: theme.verre.filet },
   sceneSpeech: { position: 'absolute', right: SCENE_SPEECH.right, top: SCENE_SPEECH.top, maxWidth: SCENE_SPEECH.maxWidth, zIndex: 4 },
   // Pas encore mesurée, ou copie de mesure : invisible, sans place pour VoiceOver.
   measure: { opacity: 0 },

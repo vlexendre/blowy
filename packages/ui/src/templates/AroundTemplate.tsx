@@ -30,6 +30,8 @@ export interface AroundPerson {
   onPress?: () => void;
   /** Position arrondie et décalée par le serveur : sa place sur la carte réelle (iPhone). */
   at?: GeoPoint;
+  /** Minimoa flou et anonyme (sans Minimoa+, personne que tu ne connais pas) : l'espèce seulement, sous un voile. */
+  blurred?: boolean;
 }
 
 export interface AroundTemplateProps {
@@ -57,7 +59,10 @@ export interface AroundTemplateProps {
    * silhouettes floues à leur position. Sans `geo` (ou sur le web) : le plan dessiné.
    */
   geo?: { center: GeoPoint; radiusKm: number } | null;
-  farAt?: readonly GeoPoint[];
+  /** Minimoa+ : la vraie carte se déplace et se zoome ; sans, figée sur ta zone (personne au-delà). */
+  mapInteractive?: boolean;
+  /** Tous les minimoas de la zone pour la vraie carte (compatibles ou non, flous sans Minimoa+) ; défaut : `people`. */
+  mapPeople?: readonly AroundPerson[];
   /** Poignée d'une feuille fermée par défaut (« Aujourd’hui · 3 personnes ») : la toucher ou la tirer l'ouvre. */
   pull?: { title: string; text?: string; onOpen: () => void; accessibilityLabel: string } | null;
 }
@@ -83,6 +88,8 @@ function Medal({ p, i }: { p: AroundPerson; i: number }) {
       ) : (
         <View style={{ marginTop: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: kit.plan.silhouette, opacity: 0.8 }} />
       )}
+      {/* Flou : un voile givré sur le minimoa (ni visage, ni nom, ni position fine). */}
+      {p.blurred ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: kit.plan.silhouette, opacity: 0.62 }} /> : null}
     </View>
   );
   return (
@@ -106,7 +113,7 @@ function Medal({ p, i }: { p: AroundPerson; i: number }) {
  * position exacte : mailles de ~2 km du serveur), toi au centre, les silhouettes floues au-delà et « 12 PLUS LOIN »,
  * puis le bandeau « 3 minimoas compatibles ici » et Minimoa+ au-dessus des onglets.
  */
-export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farLabel, strip, notice, back, bottom, pull, geo, farAt = [] }: AroundTemplateProps) {
+export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farLabel, strip, notice, back, bottom, pull, geo, mapInteractive = false, mapPeople }: AroundTemplateProps) {
   const { width, height } = useWindowDimensions();
   const cx = width / 2;
   const cy = useCanvasTop(CENTER_Y);
@@ -136,12 +143,11 @@ export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farL
           center={geo.center}
           radiusKm={geo.radiusKm}
           me={meNode}
-          people={people.filter((p) => p.at).map((p, i) => ({ key: p.key, at: p.at!, node: <Medal p={p} i={i} /> }))}
-          far={farAt}
+          people={(mapPeople ?? people).filter((p) => p.at).map((p, i) => ({ key: p.key, at: p.at!, node: <Medal p={p} i={i} /> }))}
+          interactive={mapInteractive}
           padding={{ top: 120, bottom: strip ? 210 : 120 }}
           ring={kit.jaune}
           ringFill={kit.plan.cercle}
-          silhouette={kit.plan.silhouette}
         />
       ) : null}
       {real ? null : (
@@ -185,7 +191,7 @@ export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farL
           <TiltTag label={radiusLabel} tone="yellow" rotate={-4} size={13} display={false} />
         </View>
       )}
-      {farLabel ? (
+      {farLabel && !real ? (
         <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: cy - 194 }}>
           <TiltTag label={farLabel} tone="pink" rotate={5} size={15} />
         </View>
