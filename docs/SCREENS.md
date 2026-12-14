@@ -12,17 +12,23 @@ Les écrans ci-dessous reprennent les maquettes W-* (390 × 844) à l'identique,
 (`kit` de `@blowy/tokens`, atomes `Typo`, `At`, `Glow`, `Figure`, `Medallion`, molécules `NightKit`, gabarit `Canvas`).
 Ce tableau prime sur les lignes plus anciennes du grand tableau quand elles divergent.
 
-Ordre de l'inscription : bienvenue (A1) → minimoa (A2) → test de vision (A3) → bilan (B5b) → ta vision (A4) → et toi ? (A5)
-→ position (A6) → connexion → statistiques → préparation (création du compte) → premier bonjour (A8 et W-C2, ou A8b) →
-alertes (A7) → photo prise sur le moment (`/verif`) → prêt.
+Ordre de l'inscription : film → bienvenue (A1) → œuf (A2, `craft.tsx`) → naissance et nom (A2b, `eclosion.tsx`) → test
+de vision (A3, `test.tsx`) → bilan des étoiles (B5b, `/bilan`) → portrait (A4, `vision.tsx` ; « Pas tout à fait » :
+`vision-detail.tsx`) → et toi ? (A5) → position (A6) → connexion, statistiques, préparation (création du compte) →
+`premier-bonjour.tsx` : la preuve (A7p, `preuve.tsx`) → présentation (A8, `/presente/<id>?suite=…`) → bonjour parti
+(W-C2) → `apres-bonjour.tsx` : l'offre (A9, `/moi/blowy-plus?reason=onboarding&suite=…`, seulement après un bonjour
+envoyé, avec `fartherCompatible` > 0, une fois) → alertes (A7) → photo (`/verif`) → prêt. Personne dans le rayon :
+« Nino part chercher » (A8b), puis les alertes.
 
 | Route | Maquette | Gabarit et données |
 |---|---|---|
 | `app/(onboarding)/welcome.tsx` | W-A1 | `WelcomeTemplate` : « Ton entremetteur social » ; « J’ai déjà un compte » en petit lien (hors maquette, seule entrée de reconnexion) |
-| `app/(onboarding)/craft.tsx` | W-A2 | `SpeciesGrid` ; plus de champ de nom (le minimoa porte le nom de son espèce, premier renommage gratuit dans Mon compte) |
+| `app/(onboarding)/craft.tsx` | W-A2 | `EggTemplate` : l'œuf, « Sa couleur » (l'espèce), trois touchers (tremble, se fêle, éclate) ; « Réduire les animations » : « Le réveiller » |
+| `app/(onboarding)/eclosion.tsx` | W-A2b | `NamingTemplate` : il sort de sa coquille, cligne, regarde ; le petit nom (`cleanPetName`, « Au hasard ») ; « C'est <nom> » (saut de joie) |
+| `app/(onboarding)/preuve.tsx` | W-A7p | `ProofTemplate` : `Encounters.around` (nombre réel, espèces) |
 | `app/(onboarding)/test.tsx` (`questions.tsx` redirige ici) | W-A3 | `VisionTestFlow` : les 12 situations et `VisionSharpnessCard` (« nette à N % », cinq mini-jauges : le calcul de la vision du domaine sur les réponses du brouillon, la seule source avant le compte) ; réponses dans le brouillon, envoyées à l'inscription |
 | `app/bilan.tsx` | W-B5b | `BilanTemplate` (film des étoiles sur une horloge, 2,5 à 3 s ; `starsTimeline`, `FlyingStar`, `RollingNumber`, `BeforeAfterGauge`) ; données par `useBilan` : fin du test (inscription : 3 étoiles par réponse, axes de zéro au calcul du domaine ; test repassé : `VisionProfile.starsEarned`, axes avant / après) et des questions du jour (`SeanceResult.starsEarned`, `.vision`) ; pastille : total seulement s'il est connu, sinon le gain |
-| `app/(onboarding)/vision.tsx` | W-A4 | « Ta vision » de l'inscription, calculée sur les réponses du brouillon |
+| `app/(onboarding)/vision.tsx` | W-A4 | `PortraitTemplate` : `portraitOf` (domaine) et `portraitText` (contenu) sur la vision du brouillon ; `vision-detail.tsx` : les cinq axes, « Refaire le test » |
 | `app/(onboarding)/premier-bonjour.tsx` | W-A8, W-A8b | après la création du compte : la première présentation du jour (`GET /v1/encounters`) → `/presente/<id>?suite=…` (« Plus tard », « Dire bonjour » puis W-C2, « Continuer ») ; personne : `SearchingTemplate` (« Nino part chercher », « Inviter quelqu’un ») ; position refusée : `AreaSheet` d'abord ; puis W-A7 |
 | `app/(onboarding)/questions.tsx`, `app/vision-test.tsx` | W-A3, W-A4 | `QuestionTemplate`, `VisionTemplate` |
 | `app/(onboarding)/prenom.tsx` | W-A5 | prénom et date de naissance sur un seul écran ; sexe `non_dit`, langue du téléphone ; `naissance.tsx` redirige ici |

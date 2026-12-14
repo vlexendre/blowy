@@ -1,59 +1,55 @@
 /**
- * Inscription · « Ta vision » (W-A4), après le bilan du test : un point par axe, calculé sur les réponses du brouillon
- * (le calcul de la vision du domaine, le même que celui du serveur à l'inscription). Puis « Et toi ? ».
+ * Inscription · le portrait (W-A4), après le bilan du test : « Voilà ce que j'ai compris de toi », une phrase écrite
+ * à partir des axes nets de la vision (`portraitOf` du domaine, fragments de `portraitText`), leurs libellés en
+ * pastilles, « Encore flou » pour les autres. La vision est celle du calcul du domaine sur les réponses du brouillon (le
+ * même que celui du serveur à l'inscription). « C'est moi » : « Et toi ? » ; « Pas tout à fait » : le détail des axes.
  */
-import { visionText } from '@blowy/content';
-import { VISION_AXES, testSignals, visionProfile } from '@blowy/domain';
-import { VisionTemplate } from '@blowy/ui';
+import { portraitSentence, portraitText, portraitVague, visionText } from '@blowy/content';
+import { portraitOf, testSignals, visionProfile } from '@blowy/domain';
+import { PortraitTemplate } from '@blowy/ui';
 import { Redirect, router } from 'expo-router';
 import { useMemo } from 'react';
 
 import { ScreenMotion } from '@/core';
-import { lowerFirst, SEGMENTS, useDraft, useDraftGate } from '@/features/onboarding';
+import { SEGMENTS, useDraft, useDraftGate } from '@/features/onboarding';
 import { goBack } from '@/features/session';
+import { common } from '@/locales/common';
 import { onboarding } from '@/locales/onboarding';
 import { getLocale } from '@/locales/runtime';
-import { visionTest as vt } from '@/locales/vision-test';
 
-export default function OnboardingVision() {
+export default function OnboardingPortrait() {
   const gate = useDraftGate();
   if (gate === 'missing') return <Redirect href="/" />;
   if (gate === 'loading') return null;
-  return <VisionStep />;
+  return <PortraitStep />;
 }
 
-function VisionStep() {
+function PortraitStep() {
   const species = useDraft((d) => d.species);
+  const petName = useDraft((d) => d.petName) || common.speciesNames[species];
   const answers = useDraft((d) => d.visionAnswers);
-  const profile = useMemo(() => {
+  const { parts, vague } = useMemo(() => {
     const now = new Date();
-    return visionProfile(testSignals(answers, now.toISOString()), now);
+    return portraitOf(visionProfile(testSignals(answers, now.toISOString()), now));
   }, [answers]);
-  const names = visionText.in(getLocale()).axes;
-  const axes = VISION_AXES.map((a) => {
-    const value = profile[a].value;
-    const n = names[a];
-    return {
-      key: a,
-      name: n.name,
-      low: n.low,
-      high: n.high,
-      value,
-      accessibilityLabel: value < -19 ? vt.dotA11y(n.name, lowerFirst(n.low)) : value > 19 ? vt.dotA11y(n.name, lowerFirst(n.high)) : vt.between(n.name),
-    };
-  });
+  const t = portraitText.in(getLocale());
+  const axes = visionText.in(getLocale()).axes;
   return (
     <ScreenMotion>
-      <VisionTemplate
+      <PortraitTemplate
         onBack={() => goBack('/(onboarding)/test')}
         backLabel={onboarding.vision.previous}
         segments={{ done: 4, total: SEGMENTS, label: onboarding.craft.segments(4, SEGMENTS) }}
         species={species}
-        title={vt.title}
-        subtitle={vt.subtitle}
-        axes={axes}
-        primaryLabel={vt.itsMe}
-        onPrimary={() => router.push('/(onboarding)/prenom')}
+        petLabel={petName}
+        intro={t.intro}
+        sentence={portraitSentence(t, parts)}
+        pills={parts.map((p) => axes[p.axis][p.pole])}
+        vague={portraitVague(t, vague)}
+        confirmLabel={t.confirm}
+        onConfirm={() => router.push('/(onboarding)/prenom')}
+        notQuiteLabel={t.notQuite}
+        onNotQuite={() => router.push('/(onboarding)/vision-detail')}
       />
     </ScreenMotion>
   );

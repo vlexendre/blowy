@@ -26,7 +26,7 @@ describe('portrait (W-A4)', () => {
   });
   it('1, 2, 3 axes nets : « Une vie … », fragments séparés par des virgules, un seul point final', () => {
     expect(portraitSentence(fr, [{ axis: 'ancrage', pole: 'low' }, { axis: 'foyer', pole: 'high' }, { axis: 'elan', pole: 'high' }])).toBe(
-      'Une vie ancrée ici, près des tiens, avec de grands projets.',
+      'Une vie posée ici, près des tiens, avec de grands projets.',
     );
     expect(portraitSentence(fr, [{ axis: 'rythme', pole: 'low' }])).toBe('Une vie au calme.');
   });

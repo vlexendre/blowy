@@ -28,10 +28,10 @@ const fr: PortraitDictionary = {
   none: 'Je commence à peine à te connaître.',
   head: 'Une vie',
   fragments: {
-    ancrage: { low: 'ancrée ici', high: 'ouverte à l’ailleurs' },
+    ancrage: { low: 'posée ici', high: 'prête à partir' },
     foyer: { low: 'libre de tes mouvements', high: 'près des tiens' },
     elan: { low: 'avec du temps pour toi', high: 'avec de grands projets' },
-    rythme: { low: 'au calme', high: 'qui bouge' },
+    rythme: { low: 'au calme', high: 'dehors et intense' },
     cap: { low: 'au jour le jour', high: 'bien prévue' },
   },
   vague: {
