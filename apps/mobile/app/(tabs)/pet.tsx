@@ -59,8 +59,6 @@ const GAIN_FROM = { x: -108, y: 197 };
 
 /** Le besoin que comble chaque geste (le gain « + 10 » de W-Soin). */
 const NEED_OF: Record<CareAction, keyof Needs> = { feed: 'hunger', play: 'mood', nap: 'energy', cuddle: 'mood' };
-/** La pose du minimoa pendant un geste (W-Soin : il mange, joue, dort). */
-const POSE_OF: Record<CareAction, 'mange' | 'joue' | 'dodo' | 'joie'> = { feed: 'mange', play: 'joue', nap: 'dodo', cuddle: 'joie' };
 /** Après le dernier geste, l'accueil reprend sa forme de repos. */
 /** W-Soin : on revient à l'accueil après 8 s sans geste (chaque geste relance l'attente). */
 const CARE_MS = 8_000;
@@ -231,7 +229,8 @@ export default function PetHome() {
   ) : streakDays >= 1 ? (
     <CountChip icon="flamme" label={t.streakChip(streakDays)} accessibilityLabel={t.streakA11y(streakDays)} onPress={() => setSerie(true)} />
   ) : null;
-  const pose = asleep ? 'dodo' : careMode ? POSE_OF[care.action] : formBodyPose(p.form);
+  // Pose de repos ; le geste lui-même (il croque, joue, s'endort, rit) se joue par-dessus (`reaction`).
+  const pose = asleep ? 'dodo' : formBodyPose(p.form);
   const pct = (v: number) => `${Math.round(Math.max(0, Math.min(100, v)))} %`;
 
   return (
@@ -244,6 +243,10 @@ export default function PetHome() {
         species={p.species}
         outfit={p.outfit}
         pose={pose}
+        reaction={play.reaction}
+        reactionKey={play.reactionKey}
+        reactionItem={play.reactionItem}
+        seed={p.id}
         heroLabel={asleep ? t.wakeA11y(p.name) : t.petA11yCuddle(p.name)}
         onHeroPress={onHero}
         bubble={speech}

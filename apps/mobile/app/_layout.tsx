@@ -38,8 +38,11 @@ if (!amplitudeKey) {
   });
 }
 
-/** Écran présenté en feuille : modale transparente, l'écran fait sa feuille lui-même (`SheetTemplate asScreen`). */
-const SHEET = { presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } } as const;
+/**
+ * Écran présenté en tiroir du bas : modale transparente, l'écran fait sa feuille lui-même (`SheetScreen`,
+ * `SheetTemplate asScreen`) qui monte du bas et redescend ; aucune transition de la route (jamais un fondu).
+ */
+const SHEET = { presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } } as const;
 
 /** Barre de statut : texte clair sur la nuit. */
 function ThemedStatusBar() {
@@ -86,6 +89,9 @@ export default function RootLayout() {
                 <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.night }, animation: 'slide_from_right' }}>
                   {/* Minimoa+ : feuille qui monte du bas par-dessus l'écran d'où on vient (Moi, garde-robe, carte). */}
                   <Stack.Screen name="moi/blowy-plus" options={SHEET} />
+                  {/* Les présentations (« Nino te présente … ») : tiroir du bas par-dessus l'écran d'où on vient. */}
+                  <Stack.Screen name="rencontre/[userId]" options={SHEET} />
+                  <Stack.Screen name="presente/[userId]" options={SHEET} />
                   {/* W-B9 « C’est ouvert », juste après l'achat ou le début de l'essai : on en sort par « Voir qui est autour ». */}
                   <Stack.Screen name="moi/plus-ouvert" options={{ animation: 'fade' }} />
                   {/* Avant la demande de notifications : plein écran, on n'en sort que par « Continuer » (HIG Privacy). */}

@@ -1,8 +1,8 @@
 import { kit } from '@blowy/tokens';
 import type { ReactNode } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
-import { CanvasShiftProvider, useCanvasTop } from '../lib/canvas';
+import { CanvasShiftProvider, useCanvasHeight, useCanvasTop } from '../lib/canvas';
 
 export interface CanvasProps {
   /**
@@ -29,7 +29,7 @@ export interface CanvasProps {
 }
 
 function Flow({ top, gap, bottom, head, children, reserve = 0 }: { top: number; gap: number; bottom: number; head?: ReactNode; children?: ReactNode; reserve?: number }) {
-  const { height } = useWindowDimensions();
+  const height = useCanvasHeight();
   const t = useCanvasTop(top);
   return (
     <ScrollView style={{ flex: 1, marginBottom: reserve }} contentContainerStyle={{ minHeight: height - reserve, paddingTop: t, paddingBottom: bottom }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>

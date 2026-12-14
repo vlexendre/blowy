@@ -21,7 +21,7 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { ScreenMotion } from '@/core';
+import { SheetScreen } from '@/core';
 import {
   isWaveLimit,
   useAcceptEncounter,
@@ -88,7 +88,7 @@ export default function RencontreScreen() {
 
   if (!person) {
     return (
-      <ScreenMotion>
+      <SheetScreen onClose={back} closeLabel={t.back}>
         <ScreenTemplate header={header} background="violet">
           {/* Acceptée ou refusée à l'instant : on part déjà, pas de « plus là » pendant une image. */}
           {accept.isSuccess || decline.isSuccess ? null : encounter.isPending ? (
@@ -115,14 +115,14 @@ export default function RencontreScreen() {
             />
           )}
         </ScreenTemplate>
-      </ScreenMotion>
+      </SheetScreen>
     );
   }
 
   // W-C2 : bonjour parti (à l'instant ou plus tôt) : l'écran le dit, et ce qui se passe ensuite.
   if (!incoming && (suggestion?.waved || wave.isSuccess)) {
     return (
-      <ScreenMotion>
+      <SheetScreen onClose={back} closeLabel={t.back}>
         <HelloSentTemplate
           me={myPet ? { species: myPet.species, outfit: myPet.outfit, label: t.me(myPetName) } : null}
           them={{ species: person.pet.species, outfit: person.pet.outfit, label: t.them(person.pet.name, person.displayName) }}
@@ -131,12 +131,14 @@ export default function RencontreScreen() {
           actionLabel={t.backTo(myPetName)}
           onAction={() => router.replace('/(tabs)/pet')}
         />
-      </ScreenMotion>
+      </SheetScreen>
     );
   }
 
   return (
-    <ScreenMotion>
+    <SheetScreen onClose={back} closeLabel={t.back}>
+      {(close) => (
+      <>
       <PresentTemplate
         kicker={incoming ? t.theySay(person.pet.name) : t.presents(myPetName)}
         title={t.pair(person.pet.name, person.displayName)}
@@ -162,11 +164,11 @@ export default function RencontreScreen() {
                 onPress: () => {
                   // Optimiste : la rencontre quitte la liste tout de suite, on n'attend pas l'API pour revenir.
                   decline.mutate(incoming.id);
-                  back();
+                  close();
                 },
                 disabled: accept.isPending,
               }
-            : { label: t.pass, onPress: back }
+            : { label: t.pass, onPress: close }
         }
         primary={
           incoming
@@ -233,6 +235,8 @@ export default function RencontreScreen() {
             })
           }
         />
-    </ScreenMotion>
+          </>
+      )}
+      </SheetScreen>
   );
 }

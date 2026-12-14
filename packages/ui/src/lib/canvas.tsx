@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
@@ -16,16 +17,45 @@ interface Shift {
 
 const CanvasShift = createContext<Shift | null>(null);
 
+/**
+ * Cadre d'un écran W-* posé dans un tiroir du bas (`SheetTemplate bare`) plutôt qu'en plein écran : le haut du tiroir
+ * est déjà sous la barre d'état, donc les blocs remontent de la marge de la maquette (`top` : décalage du haut, à la
+ * place de celui de l'encoche) ; `height` : la hauteur du tiroir, pour la colonne qui défile et les boutons du bas.
+ */
+interface Frame {
+  top: number;
+  height: number;
+}
+const CanvasFrame = createContext<Frame | null>(null);
+
+export function CanvasFrameProvider({ top, height, children }: { top: number; height: number; children?: ReactNode }) {
+  const value = useMemo(() => ({ top, height }), [top, height]);
+  return <CanvasFrame.Provider value={value}>{children}</CanvasFrame.Provider>;
+}
+
+/** Hauteur où l'écran W-* est posé : celle de la fenêtre, ou du tiroir qui le porte. */
+export function useCanvasHeight(): number {
+  const frame = useContext(CanvasFrame);
+  const { height } = useWindowDimensions();
+  return frame?.height ?? height;
+}
+
 export function CanvasShiftProvider({ children }: { children?: ReactNode }) {
   const insets = useSafeAreaInsets();
-  const value = useMemo(() => ({ top: Math.max(0, insets.top - DESIGN_TOP_INSET), bottom: Math.max(0, insets.bottom - DESIGN_BOTTOM_INSET) }), [insets.top, insets.bottom]);
+  const frame = useContext(CanvasFrame);
+  const frameTop = frame?.top;
+  const value = useMemo(
+    () => ({ top: frameTop ?? Math.max(0, insets.top - DESIGN_TOP_INSET), bottom: Math.max(0, insets.bottom - DESIGN_BOTTOM_INSET) }),
+    [frameTop, insets.top, insets.bottom],
+  );
   return <CanvasShift.Provider value={value}>{children}</CanvasShift.Provider>;
 }
 
 function useShift(): Shift {
   const ctx = useContext(CanvasShift);
+  const frame = useContext(CanvasFrame);
   const insets = useSafeAreaInsets();
-  return ctx ?? { top: Math.max(0, insets.top - DESIGN_TOP_INSET), bottom: Math.max(0, insets.bottom - DESIGN_BOTTOM_INSET) };
+  return ctx ?? { top: frame?.top ?? Math.max(0, insets.top - DESIGN_TOP_INSET), bottom: Math.max(0, insets.bottom - DESIGN_BOTTOM_INSET) };
 }
 
 /** Haut d'un bloc de la maquette, sur ce téléphone. */
