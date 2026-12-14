@@ -20,10 +20,12 @@ export const abonnement: LegalPage = {
     { h2: 'Wat Minimoa+ toevoegt', id: 'contenu' },
     {
       ul: [
-        '**De hele kaart**, en **van stad wisselen wanneer je wilt**, zonder te verhuizen. Zonder Minimoa+ zie je je gebied (ongeveer 1,5 km om je heen); zonder locatie kies je zelf je stad, maximaal eens per 30 dagen.',
+        '**Zien wie er bij je in de buurt is**, op de kaart. Zonder Minimoa+ laat de kaart alleen zien hoeveel passende minimoas er in je gebied zijn.',
+        '**Mensen tot 20 km in plaats van 10.**',
+        '**Van stad wisselen wanneer je wilt**, zonder te verhuizen. Zonder Minimoa+ en zonder locatie kies je zelf je stad, maximaal eens per 30 dagen.',
         '**10 mensen per dag voorgesteld in plaats van 3.**',
         '**3 reeksjokers per week** om je reeks te beschermen (zonder Minimoa+: één per week).',
-        '**Tot 6 gewoontes** tegelijk (zonder Minimoa+: 2).',
+        '**Tot 6 gewoontes** tegelijk (zonder Minimoa+: 2), en **tot 10 groepen** (zonder Minimoa+: 2).',
         'Het **uitgebreide zondagsoverzicht**: hoe je kijk over 4 weken is veranderd en een check-up van elke band.',
         '**Je minimoa een andere naam geven wanneer je wilt** (zonder Minimoa+: eens per 60 dagen).',
         '**Alle premiumvoorwerpen uit de kledingkast**: ze zijn van je minimoa en kunnen meteen worden gedragen, zolang het abonnement loopt.',

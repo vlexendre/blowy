@@ -9,7 +9,7 @@ export const abonnement: LegalPage = {
   summary: {
     title: 'En resumen',
     items: [
-      '**59,99 € al año** (es decir, 5,00 € al mes), **15,00 € al mes** o **2,99 € a la semana**. Sin prueba gratuita: pagas al comprar.',
+      '**59,99 € al año** (es decir, 5,00 € al mes), **14,99 € al mes** o **2,99 € a la semana**. Sin prueba gratuita: pagas al comprar.',
       'La suscripción **se renueva automáticamente** mientras no la canceles.',
       'Minimoa+ se compra en iPhone: te factura **Apple**, y se cancela en los ajustes de tu iPhone.',
       'Eliminar la app o tu cuenta **no cancela** la suscripción.',
@@ -20,10 +20,12 @@ export const abonnement: LegalPage = {
     { h2: 'Lo que añade Minimoa+', id: 'contenu' },
     {
       ul: [
-        '**Todo el mapa**, y **cambiar de ciudad cuando quieras**, sin moverte. Sin Minimoa+, ves tu zona (unos 1,5 km a tu alrededor); sin ubicación, eliges tu ciudad a mano, como mucho una vez cada 30 días.',
+        '**Ver quién está cerca de ti**, en el mapa. Sin Minimoa+, el mapa solo muestra cuántos minimoas compatibles hay en tu zona.',
+        '**Gente hasta a 20 km en lugar de 10.**',
+        '**Cambiar de ciudad cuando quieras**, sin moverte. Sin Minimoa+ y sin ubicación, eliges tu ciudad a mano, como mucho una vez cada 30 días.',
         '**10 personas presentadas al día en vez de 3.**',
         '**3 comodines de racha por semana** para proteger tu racha (sin Minimoa+: uno por semana).',
-        '**Hasta 6 hábitos** a la vez (sin Minimoa+: 2).',
+        '**Hasta 6 hábitos** a la vez (sin Minimoa+: 2), y **hasta 10 grupos** (sin Minimoa+: 2).',
         'El **resumen detallado del domingo**: la evolución de tu visión en 4 semanas y el balance de cada vínculo.',
         '**Cambiar el nombre de tu minimoa cuando quieras** (sin Minimoa+: una vez cada 60 días).',
         '**Todos los objetos premium del armario**: son de tu minimoa y se pueden poner enseguida, mientras dure la suscripción.',
@@ -37,7 +39,7 @@ export const abonnement: LegalPage = {
         head: ['Plan', 'Precio', 'Prueba gratuita'],
         rows: [
           ['Anual', '59,99 € al año, es decir, 5,00 € al mes', 'Sin prueba'],
-          ['Mensual', '15,00 € al mes', 'Sin prueba'],
+          ['Mensual', '14,99 € al mes', 'Sin prueba'],
           ['Semanal', '2,99 € a la semana', 'Sin prueba'],
         ],
       },

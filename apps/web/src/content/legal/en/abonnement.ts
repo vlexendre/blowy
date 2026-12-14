@@ -20,10 +20,12 @@ export const abonnement: LegalPage = {
     { h2: 'What Minimoa+ adds', id: 'contenu' },
     {
       ul: [
-        '**The whole map**, and **change city whenever you like**, without moving. Without Minimoa+, you see your area (about 1.5 km around you); without location, you pick your city by hand, at most once every 30 days.',
+        '**See who’s around you**, on the map. Without Minimoa+, the map only shows how many compatible minimoas are in your area.',
+        '**People up to 20 km away instead of 10.**',
+        '**Change city whenever you like**, without moving. Without Minimoa+ and without location, you pick your city by hand, at most once every 30 days.',
         '**10 people introduced a day instead of 3.**',
         '**3 streak jokers per week** to protect your streak (without Minimoa+: one per week).',
-        '**Up to 6 habits** followed at the same time (without Minimoa+: 2).',
+        '**Up to 6 habits** followed at the same time (without Minimoa+: 2), and **up to 10 groups** (without Minimoa+: 2).',
         'The **detailed Sunday review**: how your vision has changed over 4 weeks and a check-up of each connection.',
         '**Rename your minimoa whenever you like** (without Minimoa+: once every 60 days).',
         '**All the premium wardrobe items**: they belong to your minimoa and can be worn straight away, as long as the subscription lasts.',

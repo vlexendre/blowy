@@ -9,7 +9,7 @@ export const abonnement: LegalPage = {
   summary: {
     title: 'En bref',
     items: [
-      '**59,99 € par an** (soit 5,00 € par mois), **15,00 € par mois** ou **2,99 € par semaine**. Pas d’essai gratuit : tu paies à l’achat.',
+      '**59,99 € par an** (soit 5,00 € par mois), **14,99 € par mois** ou **2,99 € par semaine**. Pas d’essai gratuit : tu paies à l’achat.',
       'L’abonnement **se renouvelle automatiquement** tant que tu ne l’annules pas.',
       'Minimoa+ s’achète sur iPhone : c’est **Apple** qui te facture, et c’est dans les réglages de ton iPhone que tu l’annules.',
       'Supprimer l’app ou ton compte **n’annule pas** l’abonnement.',
@@ -20,10 +20,12 @@ export const abonnement: LegalPage = {
     { h2: 'Ce que Minimoa+ ajoute', id: 'contenu' },
     {
       ul: [
-        '**Toute la carte**, et **changer de ville quand tu veux**, sans bouger. Sans Minimoa+, tu vois ta zone (environ 1,5 km autour de toi) ; sans localisation, tu choisis ta ville à la main, au plus une fois tous les 30 jours.',
+        '**Voir qui est autour de toi**, sur la carte. Sans Minimoa+, la carte montre seulement combien de minimoas compatibles sont dans ta zone.',
+        '**Des gens jusqu’à 20 km au lieu de 10.**',
+        '**Changer de ville quand tu veux**, sans bouger. Sans Minimoa+ et sans localisation, tu choisis ta ville à la main, au plus une fois tous les 30 jours.',
         '**10 personnes présentées par jour au lieu de 3.**',
         '**3 jokers de série par semaine** pour protéger ta série (sans Minimoa+ : un par semaine).',
-        '**Jusqu’à 6 habitudes** suivies en même temps (sans Minimoa+ : 2).',
+        '**Jusqu’à 6 habitudes** suivies en même temps (sans Minimoa+ : 2), et **jusqu’à 10 groupes** (sans Minimoa+ : 2).',
         'Le **bilan détaillé du dimanche** : l’évolution de ta vision sur 4 semaines et l’audit de chaque lien.',
         '**Renommer ton minimoa quand tu veux** (sans Minimoa+ : une fois tous les 60 jours).',
         '**Tous les objets premium de la garde-robe** : ils sont à ton minimoa et se portent tout de suite, tant que l’abonnement dure.',
@@ -39,7 +41,7 @@ export const abonnement: LegalPage = {
         head: ['Offre', 'Prix', 'Essai gratuit'],
         rows: [
           ['Annuelle', '59,99 € par an, soit 5,00 € par mois', 'Pas d’essai'],
-          ['Mensuelle', '15,00 € par mois', 'Pas d’essai'],
+          ['Mensuelle', '14,99 € par mois', 'Pas d’essai'],
           ['Hebdomadaire', '2,99 € par semaine', 'Pas d’essai'],
         ],
       },

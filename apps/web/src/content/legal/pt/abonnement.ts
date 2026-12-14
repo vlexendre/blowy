@@ -20,10 +20,12 @@ export const abonnement: LegalPage = {
     { h2: 'O que o Minimoa+ acrescenta', id: 'contenu' },
     {
       ul: [
-        '**O mapa inteiro**, e **mudar de cidade quando quiser**, sem sair do lugar. Sem o Minimoa+, você vê a sua região (cerca de 1,5 km ao seu redor); sem localização, você escolhe sua cidade manualmente, no máximo uma vez a cada 30 dias.',
+        '**Ver quem está ao seu redor**, no mapa. Sem o Minimoa+, o mapa mostra apenas quantos minimoas compatíveis há na sua região.',
+        '**Pessoas até 20 km em vez de 10.**',
+        '**Mudar de cidade quando quiser**, sem sair do lugar. Sem o Minimoa+ e sem localização, você escolhe sua cidade manualmente, no máximo uma vez a cada 30 dias.',
         '**10 pessoas apresentadas por dia em vez de 3.**',
         '**3 coringas de sequência por semana** para proteger sua sequência (sem o Minimoa+: um por semana).',
-        '**Até 6 hábitos** acompanhados ao mesmo tempo (sem o Minimoa+: 2).',
+        '**Até 6 hábitos** acompanhados ao mesmo tempo (sem o Minimoa+: 2), e **até 10 grupos** (sem o Minimoa+: 2).',
         'O **resumo detalhado de domingo**: a evolução da sua visão em 4 semanas e a análise de cada vínculo.',
         '**Renomear seu minimoa quando quiser** (sem o Minimoa+: uma vez a cada 60 dias).',
         '**Todos os itens premium do guarda-roupa**: eles são do seu minimoa e podem ser usados na hora, enquanto a assinatura durar.',
