@@ -29,3 +29,25 @@ describe('netteté de la vision', () => {
     expect(visionSharpness(after)).toBeGreaterThan(0);
   });
 });
+
+describe('registre des gains', () => {
+  it('reprise : un soin par geste et par jour, réponses non passées, le test actuel ; mêmes clés que les gains du moment', async () => {
+    const { historyGrants, careGrant, seanceGrants, starKeys } = await import('./index');
+    const grants = historyGrants({
+      care: [
+        { action: 'feed', day: '2026-12-01' },
+        { action: 'feed', day: '2026-12-01' },
+        { action: 'nap', day: '2026-12-01' },
+      ],
+      seance: [
+        { day: '2026-12-02', questionId: 'q1', skipped: false },
+        { day: '2026-12-02', questionId: 'q2', skipped: true },
+      ],
+      test: { passage: '2026-11-30T10:00:00+00:00', questionIds: ['a', 'b'] },
+    });
+    expect(grants.reduce((n, g) => n + g.stars, 0)).toBe(10 + 10 + 3 + 3 + 3);
+    expect(grants.map((g) => g.key)).toContain(careGrant('feed', '2026-12-01').key);
+    expect(grants.map((g) => g.key)).toContain(seanceGrants('2026-12-02', ['q1'])[0]!.key);
+    expect(starKeys.test('2026-11-30T10:00:00+00:00', 'a')).toBe(starKeys.test('2026-11-30T10:00:00.000Z', 'a'));
+  });
+});

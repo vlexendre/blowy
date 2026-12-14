@@ -73,7 +73,8 @@ export default function Presente() {
           title={rt.sentTitle}
           text={rt.sentText(name, petName)}
           actionLabel={suite ? etoiles.first.cta : rt.backTo(petName)}
-          onAction={() => router.replace((suite ?? '/(tabs)/pet') as never)}
+          // Inscription : la suite sait qu'un bonjour est vraiment parti (l'offre de fin d'inscription n'existe qu'alors).
+          onAction={() => router.replace((suite ? `${suite}${suite.includes('?') ? '&' : '?'}waved=1` : '/(tabs)/pet') as never)}
         />
       </ScreenMotion>
     );

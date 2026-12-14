@@ -202,6 +202,8 @@ export const MeZ = z.object({
   plans: MePlansZ.optional(),
   /** Ton âge aujourd'hui (Paris), tiré de ta date de naissance (jamais envoyée) : « ALEX, 30 ANS » (W-B7). Absent des anciennes API. */
   age: z.number().int().min(0).optional(),
+  /** Tes étoiles en tout (registre des gains : réponses, soins). Absent des anciennes API. */
+  stars: z.number().int().min(0).optional(),
 });
 export type Me = z.infer<typeof MeZ>;
 
@@ -506,6 +508,11 @@ export const EncountersZ = z.object({
   petShape: ShapeZ,
   /** Tes signes du jour (aussi pour la carte). Absent d'une API plus ancienne. */
   waves: WavesZ.optional(),
+  /**
+   * W-A7p : personnes compatibles présentables dans ton rayon (même règle que les présentations, après `Audience`) :
+   * leur nombre et l'espèce de leur minimoa (8 au plus), jamais un visage ni une position. Absent d'une API plus ancienne.
+   */
+  around: z.object({ count: z.number().int().nonnegative(), species: z.array(SpeciesZ).max(8) }).optional(),
 });
 export type Encounters = z.infer<typeof EncountersZ>;
 

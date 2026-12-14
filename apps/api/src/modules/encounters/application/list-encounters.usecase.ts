@@ -45,6 +45,8 @@ export interface EncountersResult {
   waves: WaveAllowance;
   /** « Vu de loin » (sans Minimoa+) : vraies personnes compatibles au-delà de la zone, pas encore présentées ; null sinon. */
   far: FarSummary | null;
+  /** W-A7p : personnes compatibles présentables dans le rayon (après `Audience`), et l'espèce de leur minimoa. */
+  around?: { count: number; species: import('@blowy/domain').Species[] };
 }
 
 /** Amis d'amis examinés au plus (ils échappent au filtre de zone, pas aux autres). */
@@ -190,7 +192,10 @@ export class ListEncounters {
     if (opts.record !== false) await this.recordProposals(userId, today, suggestions, !!me.reviewWorld);
     const far = seeker.plus ? null : await this.farAway(userId, around, new Set([...suggestions.map((s) => s.profile.id), ...myWaves]));
     const waves = await this.guard.allowance(me);
-    return { incoming: incomingOut, suggestions, petShape, waves, far };
+    // W-A7p : toutes les personnes compatibles présentables dans le rayon (pas seulement celles du jour).
+    const aroundIds = nearby.map((m) => m.userId).filter((id) => profileById.has(id) && petByOwner.has(id));
+    const compatibleAround = { count: aroundIds.length, species: aroundIds.slice(0, 8).map((id) => petByOwner.get(id)!.species) };
+    return { incoming: incomingOut, suggestions, petShape, waves, far, around: compatibleAround };
   }
 
   /**

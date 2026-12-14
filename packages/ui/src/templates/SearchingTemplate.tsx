@@ -21,6 +21,8 @@ export interface SearchingTemplateProps {
   text: string;
   primary: { label: string; onPress: () => void };
   secondary?: { label: string; onPress: () => void } | null;
+  /** Une ligne vraie de plus sous la phrase (« 3 minimoas compatibles entre 10 et 20 km ») et son bouton. */
+  further?: { line: string; label: string; onPress: () => void } | null;
 }
 
 /** Les trois cercles pointillés qui s'éloignent du minimoa (centre à 270). */
@@ -34,7 +36,7 @@ const RINGS = [
  * « Nino part chercher » (W-A8b) : personne d'assez proche pour l'instant. Le minimoa qui regarde autour de lui au
  * centre de trois cercles pointillés, le titre, la phrase, « Continuer » et « Inviter quelqu’un ».
  */
-export function SearchingTemplate({ onBack, backLabel, segments, species, petLabel, title, text, primary, secondary }: SearchingTemplateProps) {
+export function SearchingTemplate({ onBack, backLabel, segments, species, petLabel, title, text, primary, secondary, further }: SearchingTemplateProps) {
   const { width } = useWindowDimensions();
   const cy = useCanvasTop(270);
   return (
@@ -60,11 +62,17 @@ export function SearchingTemplate({ onBack, backLabel, segments, species, petLab
           <Typo size={16} leading={1.45} color={kit.texte2} center>
             {text}
           </Typo>
+          {further ? (
+            <Typo size={15} weight={700} color={kit.jaune} center>
+              {further.line}
+            </Typo>
+          ) : null}
         </Appear>
       </At>
       <BottomBar>
         <CtaButton label={primary.label} onPress={primary.onPress} />
-        {secondary ? <CtaButton label={secondary.label} tone="outline" height={48} weight={600} onPress={secondary.onPress} /> : null}
+        {further ? <CtaButton label={further.label} tone="outline" height={48} weight={600} onPress={further.onPress} /> : null}
+        {secondary ? <CtaButton label={secondary.label} tone={further ? 'text' : 'outline'} height={48} weight={600} onPress={secondary.onPress} /> : null}
       </BottomBar>
     </Canvas>
   );

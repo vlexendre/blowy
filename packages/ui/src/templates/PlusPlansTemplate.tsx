@@ -80,6 +80,12 @@ export interface PlusPlansTemplateProps<K extends string> {
   restoreLoading?: boolean;
   /** Conditions, Confidentialité : toujours visibles, même si l'offre n'a pas chargé. */
   links: readonly { label: string; onPress: () => void }[];
+  /**
+   * Offre de fin d'inscription (W-A9) : « Ton bonjour est parti. » au-dessus d'un titre de 21 pt, les avantages à 226,
+   * le bouton à 596 et « Continuer sans Minimoa+ » (48 pt) sous la ligne du prix.
+   */
+  kicker?: string | null;
+  continueAction?: { label: string; onPress: () => void } | null;
 }
 
 const STATUS_TINT = { info: kit.texte2, success: kit.jaune, error: kit.dangerTexte } as const;
@@ -142,7 +148,10 @@ export function PlusPlansTemplate<K extends string>({
   onRestore,
   restoreLoading,
   links,
+  kicker,
+  continueAction,
 }: PlusPlansTemplateProps<K>) {
+  const a9 = !!kicker;
   const sheet = useSheet();
   const close = sheet ? sheet.close : onClose;
   const legal = [...(restoreLabel && onRestore ? [{ label: restoreLabel, onPress: onRestore, restore: true }] : []), ...links.map((l) => ({ ...l, restore: false }))];
@@ -155,8 +164,13 @@ export function PlusPlansTemplate<K extends string>({
           <Verre name="cadenas" size={84} />
         </View>
       </At>
-      <At top={140} left={24} right={24}>
-        <Typo size={25} weight="display" upper center leading={1.04} accessibilityRole="header">
+      <At top={a9 ? 132 : 140} left={24} right={24}>
+        {kicker ? (
+          <Typo size={14} weight={600} color={kit.jaune} center style={{ marginBottom: 6 }}>
+            {kicker}
+          </Typo>
+        ) : null}
+        <Typo size={a9 ? 21 : 25} weight="display" upper center leading={a9 ? 1.06 : 1.04} accessibilityRole="header">
           {headline}
         </Typo>
       </At>
@@ -164,7 +178,8 @@ export function PlusPlansTemplate<K extends string>({
   );
   // Le bouton et les mentions restent à 652 (W-B8) ; la colonne des formules défile au-dessus, sans passer dessous.
   const { height } = useWindowDimensions();
-  const reserve = Math.max(0, height - useCanvasTop(652) + 8);
+  const ctaTop = useCanvasTop(a9 ? 596 : 652);
+  const reserve = Math.max(0, height - ctaTop + 8);
   const fixedBlock = (
         <View style={{ gap: 10 }}>
         {status ? (
@@ -177,6 +192,13 @@ export function PlusPlansTemplate<K extends string>({
           <Typo size={14} leading={1.4} center>
             {legalLine}
           </Typo>
+        ) : null}
+        {continueAction ? (
+          <Pressable onPress={continueAction.onPress} accessibilityRole="button" accessibilityLabel={continueAction.label} style={{ height: 48, marginTop: -6, alignItems: 'center', justifyContent: 'center' }}>
+            <Typo size={16} weight={600}>
+              {continueAction.label}
+            </Typo>
+          </Pressable>
         ) : null}
         <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: -10 }}>
           {legal.map((l, i) => (
@@ -197,7 +219,7 @@ export function PlusPlansTemplate<K extends string>({
       </View>
   );
   return (
-    <Canvas scroll head={head} flowTop={210} gap={0} flowBottom={16} reserveBottom={reserve} fixed={<At top={652} left={16} right={16}>{fixedBlock}</At>}>
+    <Canvas scroll head={head} flowTop={a9 ? 226 : 210} gap={0} flowBottom={16} reserveBottom={reserve} fixed={<At top={a9 ? 596 : 652} left={16} right={16}>{fixedBlock}</At>}>
       <NightCard gap={2} padding={0}>
         <View style={{ paddingVertical: 10, paddingHorizontal: 12, gap: 2 }}>
           {perks.map((p) => (

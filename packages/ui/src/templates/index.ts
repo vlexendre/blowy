@@ -28,3 +28,7 @@ export { type GroupNightMember, GroupNightTemplate, type GroupNightTemplateProps
 export { BilanTemplate, type BilanGauge, type BilanTemplateProps } from './BilanTemplate';
 export { SearchingTemplate, type SearchingTemplateProps } from './SearchingTemplate';
 export { FilmTemplate, type FilmTemplateProps } from './FilmTemplate';
+export { EGG_BURST_MS, EGG_CRACK_MS, EGG_SHAKE_MS, EGG_TAPS, EggTemplate, type EggTemplateProps } from './EggTemplate';
+export { BIRTH, NamingTemplate, type NamingTemplateProps } from './NamingTemplate';
+export { PortraitTemplate, type PortraitTemplateProps } from './PortraitTemplate';
+export { ProofTemplate, type ProofTemplateProps } from './ProofTemplate';

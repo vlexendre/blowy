@@ -6,18 +6,21 @@
 import { MATCH_RADIUS_KM, trialReminderAt } from '@blowy/domain';
 import { CtaButton, PetImage, PromiseTemplate } from '@blowy/ui';
 import { kit } from '@blowy/tokens';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { ScreenMotion } from '@/core';
 import { useMe } from '@/features/me';
 import { useSubscription } from '@/features/plus';
 import { common } from '@/locales/common';
+import { etoiles } from '@/locales/etoiles';
 import { plus } from '@/locales/plus';
 import { formatDate } from '@/locales/runtime';
 
 const t = plus.nuit.open;
 
 export default function PlusOuvert() {
+  // `suite` : acheté depuis l'offre de fin d'inscription (W-A9) : « Continuer » mène aux alertes.
+  const { suite } = useLocalSearchParams<{ suite?: string }>();
   const me = useMe();
   const sub = useSubscription();
   const pet = me.data?.pet;
@@ -44,7 +47,7 @@ export default function PlusOuvert() {
         text={t.text(petName, MATCH_RADIUS_KM)}
         note={note}
         actionsBottom={30}
-        actions={<CtaButton label={t.cta} onPress={() => router.replace('/carte')} />}
+        actions={<CtaButton label={suite ? etoiles.first.cta : t.cta} onPress={() => router.replace((suite ?? '/carte') as never)} />}
       />
     </ScreenMotion>
   );

@@ -42,6 +42,7 @@ export const toEncountersDto = (r: EncountersResult, locale: Locale = 'fr', face
   })),
   petShape: r.petShape,
   waves: { left: r.waves.left, blocked: r.waves.blocked, message: blockedMessage(r.waves.blocked, locale) },
+  ...(r.around ? { around: r.around } : {}),
   far: r.far ? { count: r.far.count, strong: r.far.strong, label: visionText.in(locale).map.far(r.far.count, r.far.strong) } : null,
 });
 

@@ -28,3 +28,4 @@ export * from './progression';
 export * from './plans';
 export * from './seance';
 export * from './stars';
+export * from './portrait';

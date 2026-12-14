@@ -82,7 +82,7 @@ function Prep() {
   const refused = onboard.error instanceof ApiError && onboard.error.code === 'content_refused' ? onboard.error : null;
   const fixRefused = () => {
     if (!refused) return;
-    const pathname = refused.field === 'petName' ? '/(onboarding)/craft' : '/(onboarding)/prenom';
+    const pathname = refused.field === 'petName' ? '/(onboarding)/eclosion' : '/(onboarding)/prenom';
     router.replace({ pathname, params: { fix: '1', reason: refused.message } });
   };
   const tick = usePrepTicker({ succeeded: onboard.isSuccess, failed });

@@ -114,3 +114,31 @@ describe('maquette fidèle : feuille de Minimoa+', () => {
     expect(moved.consentAt).not.toBeNull();
   });
 });
+
+/** W-A7p : le nombre réel de personnes compatibles présentables dans le rayon, et leurs espèces (après `Audience`). */
+describe('maquette fidèle : la preuve de l’inscription', () => {
+  let world: TestWorld;
+  beforeAll(async () => {
+    world = await startWorld();
+  });
+  afterAll(() => world.close());
+
+  it('compte les personnes compatibles dans les 10 km, sans celles qu’on a bloquées ni celles d’au-delà', async () => {
+    const ana = world.client();
+    await ana.api.me.onboard(onboardBody({ displayName: 'Ana' }));
+    const near = world.client();
+    await near.api.me.onboard(onboardBody({ displayName: 'Près', location: { latitude: 48.83, longitude: 2.4 }, pet: { name: 'Pia', species: 'pia' } }));
+    const near2 = world.client();
+    await near2.api.me.onboard(onboardBody({ displayName: 'Près2', location: { latitude: 48.84, longitude: 2.39 } }));
+    const far = world.client();
+    await far.api.me.onboard(onboardBody({ displayName: 'Loin', location: { latitude: 49.0024, longitude: 2.3636 } }));
+    world.clock.advanceDays(1);
+    const e = await ana.api.encounters.list();
+    expect(e.around?.count).toBe(2);
+    expect([...(e.around?.species ?? [])].sort()).toEqual(['nino', 'pia']);
+    expect(JSON.stringify(e.around)).not.toContain(near.id);
+    await ana.api.safety.block(near2.id);
+    world.clock.advanceDays(1);
+    expect((await ana.api.encounters.list()).around).toEqual({ count: 1, species: ['pia'] });
+  });
+});

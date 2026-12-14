@@ -19,6 +19,7 @@ import { Linking } from 'react-native';
 import { keys, type SignedPurchase, useApi, usePorts, useSession } from '@/core';
 import { openLegal } from '@/features/me/links';
 import { common } from '@/locales/common';
+import { naissance } from '@/locales/naissance';
 import { plus as t } from '@/locales/plus';
 import { formatPrice, hasCents } from '@/locales/runtime';
 import { noteReviewPurchase } from '@/features/review';
@@ -190,12 +191,17 @@ export interface PlusOfferProps {
   onClose: () => void;
   /** « Continuer gratuitement » (le paywall de l'inscription mène à l'app, ailleurs on revient en arrière). */
   onContinue: () => void;
+  /**
+   * Offre de fin d'inscription (W-A9) : « Ton bonjour est parti. », « N autres minimoas compatibles entre 10 et 20 km »,
+   * « Continuer sans Minimoa+ » ; fermer, continuer ou acheter (après W-B9) mènent à `suite`.
+   */
+  onboarding?: { suite: string } | null;
 }
 
 /** Ordre des offres : 1 an, 1 mois, 1 semaine (celles que l'API sert, jamais une offre inventée). */
 const PERIOD_ORDER = ['year', 'month', 'week'] as const;
 
-export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: PlusOfferProps) {
+export function PlusOffer({ pet, reason = 'generic', member = false, onClose, onContinue, onboarding }: PlusOfferProps) {
   const n = t.nuit;
   const { purchases } = usePorts();
   const paywall = usePaywall();
@@ -256,7 +262,7 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
         if (r.status === 'pending') setStatus({ tone: 'info', text: t.status.pending });
         // W-B9 : juste après l'achat ou le début de l'essai (jamais après une restauration).
         if (r.status === 'purchased') {
-          if (r.subscription.plus) router.replace('/moi/plus-ouvert');
+          if (r.subscription.plus) router.replace(onboarding ? { pathname: '/moi/plus-ouvert', params: { suite: onboarding.suite } } : '/moi/plus-ouvert');
           else setStatus({ tone: 'success', text: t.status.welcome(pet.name) });
         }
       },
@@ -276,7 +282,12 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
   };
   const perks: PlusPlansPerk[] = perkOrder(reason).map((key) => ({ key, objet: PERK_VERRE[key], title: n.perks[key][0], text: n.perks[key][1] }));
   const farther = data?.teaser.fartherCompatible ?? 0;
-  const headline = farther > 0 ? n.headlineCount(farther, FREE_MATCH_RADIUS_KM, MATCH_RADIUS_KM) : n.headline;
+  const headline =
+    onboarding && farther > 0
+      ? naissance.offer.headline(farther, FREE_MATCH_RADIUS_KM, MATCH_RADIUS_KM)
+      : farther > 0
+        ? n.headlineCount(farther, FREE_MATCH_RADIUS_KM, MATCH_RADIUS_KM)
+        : n.headline;
   const trial = chosenTile && chosenTile.trialDays > 0 ? chosenTile.trialDays : 0;
   const timeline = chosenTile && trial > 0 ? trialTimeline(new Date(), trial, chosenTile.renewal, pet.name, data?.trial) : null;
   // App Store 3.1.2 : le montant facturé et sa période, l'essai et ce qui est prélevé ensuite, le renouvellement.
@@ -325,6 +336,8 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose }: 
         restoreLabel={t.plans.restore}
         onRestore={purchases.available ? doRestore : undefined}
         restoreLoading={restore.isPending}
+        kicker={onboarding ? naissance.offer.kicker : null}
+        continueAction={onboarding ? { label: naissance.offer.continue, onPress: onContinue } : null}
         links={[
           { label: t.links.terms, onPress: openLegal('conditions') },
           { label: t.links.privacy, onPress: openLegal('confidentialite') },
