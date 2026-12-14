@@ -49,7 +49,7 @@ export const leMans: CityPage = {
         '**L’Arche de la Nature** : 500 hectares de prairies, de bocage et de forêt en accès libre, à dix minutes du centre en tram. Les clubs de course et de marche nordique y ont leurs habitudes.',
         '**Les 24 Heures et le sport** : en juin, la ville vit au rythme de la course, tenue en partie par des commissaires de piste bénévoles. Le reste de l’année, un match du MSB à Antarès ou du Mans FC te place à côté de supporters ravis d’expliquer leur club.',
         '**L’accueil et les associations** : l’AVF du Mans organise des activités pensées pour les nouveaux arrivants. Pour aller plus loin, lis nos conseils pour [repartir de zéro après un déménagement](/guides/se-faire-des-amis-nouvelle-ville/), notre sélection d’[associations et de loisirs où l’on tisse de vrais liens](/guides/associations-activites-rencontrer-du-monde/), et nos pistes pour [sortir et rencontrer du monde quand on est seul](/guides/rencontrer-des-gens-seul/).',
-        'Tu bouges souvent dans l’Ouest ? Vois comment [se lier avec des Angevins, à une heure de route](/se-faire-des-amis/angers/), comment [trouver sa bande à Rennes](/se-faire-des-amis/rennes/), comment [rencontrer du monde du côté de Tours](/se-faire-des-amis/tours/) ou, si ton bureau est resté dans la capitale, comment [se faire des amis à Paris malgré le rythme](/se-faire-des-amis/paris/). Pour Minimoa, [ouvre ton quartier manceau](/quartier/) ; pour connaître ton style d’ami, [fais le quiz du minimoa](/quiz/).',
+        'Tu bouges souvent dans l’Ouest ? Vois comment [se lier avec des Angevins, à une heure de route](/se-faire-des-amis/angers/), comment [trouver sa bande à Rennes](/se-faire-des-amis/rennes/), comment [rencontrer du monde du côté de Tours](/se-faire-des-amis/tours/), comment [nouer des amitiés à Orléans](/se-faire-des-amis/orleans/) ou, si ton bureau est resté dans la capitale, comment [se faire des amis à Paris malgré le rythme](/se-faire-des-amis/paris/). Pour Minimoa, [ouvre ton quartier manceau](/quartier/) ; pour connaître ton style d’ami, [fais le quiz du minimoa](/quiz/).',
       ],
     },
   ],
@@ -57,7 +57,7 @@ export const leMans: CityPage = {
     title: 'Minimoa au Mans',
     blocks: [
       'Ton minimoa se charge du premier pas. Chaque jour, il te présente une personne de ton coin qui partage tes envies : une doctorante qui cherche quelqu’un pour courir à l’Arche de la Nature, un navetteur des Jacobins qui veut enfin profiter de ses samedis.',
-      'Si ça accroche, installez un rendez-vous rituel, le café du dimanche au marché par exemple, ou formez une petite bande de 3 à 8 personnes pour la prochaine Nuit des Chimères. Chaque lien commence avec 7 vies, de quoi survivre aux semaines chargées.',
+      'Si ça accroche, installez un rendez-vous rituel, le café du dimanche au marché par exemple, ou formez une petite bande de 3 à 8 personnes pour la prochaine Nuit des Chimères. Chaque lien commence avec 7 vies.',
       'Rien ne remplace un club ou un festival ; Minimoa sert à faire la première rencontre. L’essentiel de l’app est gratuit et sans pub, ta position reste floue et n’est jamais partagée en direct, et l’inscription est réservée aux adultes.',
     ],
   },

@@ -338,6 +338,20 @@ SEO quand `treg` est disponible.
   Positions (treg, 4 requêtes, 0,017 $ ; volumes 0,016 $) : absent du top 30 sur « application / appli pour se faire des
   amis », Besançon (mesure de départ) et « rencontrer des gens à strasbourg ». Maillage : 0 page orpheline sur 113
   indexables, profondeur ≤ 3. Prochaine ville : Orléans.
+- 14 décembre 2026 : page ville `/se-faire-des-amis/orleans/` (prochaine grande ville absente par population ; Insee,
+  population de référence 2023 : 116 357 ; requêtes « se faire des amis / rencontrer des gens à Orléans ») : Université
+  d'Orléans (20 213 étudiants en janvier 2026, campus de La Source), navetteurs vers Paris ; centre ancien (Martroi,
+  Sainte-Croix, Carmes), Bourgogne, Dunois, Saint-Marceau, Madeleine-Argonne-Blossières, La Source ; guinguettes des quais
+  (Le Ponton, L'Annexe, La Capitainerie, guide 2026 de la Métropole), marchés du quai du Roi (samedi matin) et nocturne du
+  Martroi (vendredi 16 h-22 h), Loire à Vélo et île Charlemagne, L'Astrolabe (SMAC, association Antirouille), Théâtre
+  d'Orléans, fêtes de Jeanne d'Arc (597e édition, 29 avril-10 mai 2026, PCI de France depuis 2018, set électro le 7 mai),
+  Festival de Loire (13e édition en 2027, plus de 220 bateaux, près de 500 000 visiteurs), marché de Noël (27 novembre-
+  27 décembre 2026), Orléans Loiret Basket à CO'Met ; FAQ (3) ; sans zone de quartier. Les Halles Châtelet, en halle
+  provisoire avant restructuration, ne sont pas citées. Citée dans le texte de Tours, du Mans, de Paris et du guide
+  « nouvelle ville » (Tours et Le Mans resserrés pour rester sous 900 mots). Santé : 114 URLs en 200, aucune erreur (lien
+  Cloudflare `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 91-100-100, Besançon 96-100-100. Positions (treg,
+  4 requêtes, 0,017 $) : absent du top 30 sur « application / appli pour se faire des amis », « rencontrer des gens à
+  montpellier » et « se faire des amis à lille ». Prochaine ville : Rouen (puis Caen : vérifier l'ordre Insee).
 
 ## 6. Blog d'actualité et GEO
 
