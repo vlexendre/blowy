@@ -54,6 +54,12 @@ export interface BottomTabBarProps<K extends string = string> {
   peek?: { species: Species; mood?: Mood | PetPose; seed?: string };
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /**
+   * Barre rangée (W-Soin : on s'occupe du minimoa) : elle glisse sous le bord de l'écran et ne capte plus rien, mais
+   * reste montée. Le verre natif (`GlassView`) ne doit jamais être retiré de la hiérarchie pendant que la lentille
+   * bouge : le démonter à chaque soin faisait planter l'app sur iPhone.
+   */
+  hidden?: boolean;
 }
 
 /** Pilule de 64 pt : onglets de 50 (pictogramme + libellé) + 2 × 6 de marge intérieure + 2 × 1 de filet. */
@@ -170,6 +176,7 @@ export function BottomTabBar<K extends string>({
   peek,
   accessibilityLabel,
   style,
+  hidden = false,
 }: BottomTabBarProps<K>) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -204,10 +211,18 @@ export function BottomTabBar<K extends string>({
     last.current = activeKey;
   }, [activeKey, peek, reduced, index]);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+  // Rangée : elle descend sous le bord (et s'efface) ; de retour : elle remonte.
+  const away = useSharedValue(hidden ? 1 : 0);
+  useEffect(() => {
+    away.value = reduced ? withTiming(hidden ? 1 : 0, { duration: 160 }) : withSpring(hidden ? 1 : 0, { damping: 22, stiffness: 240 });
+  }, [hidden, reduced, away]);
+  const slide = useAnimatedStyle(() => ({ opacity: 1 - away.value, transform: [{ translateY: away.value * (BAR_HEIGHT + 60) }] }));
   return (
-    <View
-      pointerEvents="box-none"
-      style={[floating ? styles.floating : null, { paddingBottom: bottom }, styles.outer, style]}
+    <Animated.View
+      pointerEvents={hidden ? 'none' : 'box-none'}
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+      style={[floating ? styles.floating : null, { paddingBottom: bottom }, styles.outer, style, slide]}
     >
       {peek && peekAt.key > 0 && width > 0 ? (
         <TabPeek
@@ -261,7 +276,7 @@ export function BottomTabBar<K extends string>({
           ))}
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
