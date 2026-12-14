@@ -71,11 +71,11 @@ export default function TabsLayout() {
       <Tabs
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.night } }}
         tabBar={({ state, navigateToTab }) => {
-          // W-Soin : pas de barre d'onglets pendant qu'on s'occupe du minimoa.
-          if (careMode) return null;
           const current = state.routes[state.index]?.name;
           return (
             <BottomTabBar
+              // W-Soin : la barre se range pendant qu'on s'occupe du minimoa (jamais démontée : verre natif).
+              hidden={careMode}
               items={items}
               activeKey={isTab(current) ? current : (current && PARENT[current]) || 'pet'}
               accessibilityLabel={tabs.a11y}
