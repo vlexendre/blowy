@@ -1,10 +1,9 @@
 /**
  * « Ta zone · 10 km » touchée (Rencontres, carte) : une feuille de réglages, pas une navigation. Deux réglages,
  * fermés sans Minimoa+ (cadenas, l'offre s'ouvre sur ce réglage) : changer de ville sans bouger, voir jusqu'à 20 km.
- * Avec Minimoa+, « Changer de ville » ouvre le choix des villes dans la même feuille. En bas : la carte en détail.
+ * Avec Minimoa+, « Changer de ville » ouvre le choix des villes dans la même feuille.
  */
 import { Banner, Button, ChoiceGrid, SettingsSection, SheetTemplate, Text, titleText, Verre } from '@blowy/ui';
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -25,8 +24,6 @@ export interface ZoneSheetProps {
   chosenCity: string | null;
   /** Après un changement de ville : recentrer la carte. */
   onCityChanged?: () => void;
-  /** Masquer « Voir la carte en détail » (on y est déjà). */
-  onMap?: boolean;
 }
 
 /** Cadenas des réglages fermés sans Minimoa+. */
@@ -36,7 +33,7 @@ const Lock = () => (
   </View>
 );
 
-export function ZoneSheet({ visible, onClose, plus, km, chosenCity, onCityChanged, onMap }: ZoneSheetProps) {
+export function ZoneSheet({ visible, onClose, plus, km, chosenCity, onCityChanged }: ZoneSheetProps) {
   const city = useCity();
   const [step, setStep] = useState<'menu' | 'city'>('menu');
   useEffect(() => {
@@ -113,20 +110,6 @@ export function ZoneSheet({ visible, onClose, plus, km, chosenCity, onCityChange
           },
         ]}
       />
-      {onMap ? null : (
-        <SettingsSection
-          rows={[
-            {
-              key: 'map',
-              title: z.list,
-              onPress: () => {
-                onClose();
-                router.push('/carte');
-              },
-            },
-          ]}
-        />
-      )}
     </SheetTemplate>
   );
 }

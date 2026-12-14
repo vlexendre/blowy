@@ -10,7 +10,8 @@ import { WarmWash } from '../atoms/WarmWash';
 import { alpha, color, speciesColor, theme, themed } from '../theme';
 
 /** Marges latérales de l'accueil (V7-Accueil `.defile` : 16). */
-const GUTTER = 16;
+/** Marge latérale de l'accueil : la scène et les cartes prennent presque toute la largeur. */
+const GUTTER = 10;
 
 export interface HomeTemplateProps {
   /** Les blocs de l'accueil, dans l'ordre : la scène du minimoa, la séance du jour, puis « Ce soir ». */

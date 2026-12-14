@@ -84,7 +84,7 @@ export function HomePanel({
       scene={{ straddle: GAP + GAUGES_HEIGHT + GAP + GLASS_TILE_HEIGHT, careSize: 0 }}
       mood={pose}
       sleep={{ after: sleepAfter, wakeLabel: t.wake, wakeA11y: t.wakeA11y(pet.name), onSleepChange }}
-      action={{ label: t.wardrobe, onPress: onWardrobe, accessibilityLabel: t.wardrobeA11y, verre: 'couronne' }}
+      action={{ label: t.wardrobe, onPress: onWardrobe, accessibilityLabel: t.wardrobeA11y, verre: 'couronne', iconOnly: true }}
       reaction={play.reaction}
       reactionKey={play.reactionKey}
       reactionItem={play.reactionItem}
