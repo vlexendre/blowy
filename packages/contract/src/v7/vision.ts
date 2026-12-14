@@ -189,6 +189,13 @@ export const MapQuery = z.object({
   lat: z.coerce.number().min(-90).max(90).optional(),
   lng: z.coerce.number().min(-180).max(180).optional(),
   radiusKm: z.coerce.number().min(0.5).max(25).optional(),
+  /** « 1 » : renvoyer aussi `everyone` (tous les minimoas de la zone). */
+  everyone: z.enum(['1']).optional(),
+  /**
+   * Personnes présentées aujourd'hui (ids séparés par des virgules, 20 au plus), lues par l'app dans ses rencontres :
+   * nettes sur la carte seulement si elles sont aussi compatibles et dans ta zone (vérifié par le serveur).
+   */
+  known: z.string().max(800).optional(),
 });
 export type MapQuery = z.infer<typeof MapQuery>;
 

@@ -28,6 +28,20 @@ export interface MapAt {
 
 const round3 = (v: number): number => Math.round(v * 1000) / 1000;
 
+/**
+ * La vraie carte de Rencontres : ta zone avec tous ses minimoas (`everyone`) ; `known` : les personnes présentées
+ * aujourd'hui (le serveur ne les rend nettes que si elles sont compatibles et dans ta zone).
+ */
+export function useZoneEveryone(known: readonly string[]) {
+  const api = useApi();
+  const key = [...known].sort().join(',');
+  return useQuery({
+    queryKey: [...mapKey, 'everyone', key],
+    queryFn: () => api.vision.map(undefined, { everyone: true, known }),
+    placeholderData: (prev) => prev,
+  });
+}
+
 export function useMap(at?: MapAt | null) {
   const api = useApi();
   return useQuery({

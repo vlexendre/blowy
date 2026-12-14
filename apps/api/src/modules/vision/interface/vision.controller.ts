@@ -55,6 +55,17 @@ export const toMapDto = (r: MapResult, locale: Locale = 'fr', faces: BlurredFace
     encounterId: p.relation.kind === 'waved_you' ? p.relation.encounterId : null,
   })),
   beyond: { count: r.beyond.count, strong: r.beyond.strong, label: visionText.in(locale).map.beyond(r.beyond.count), blurred: r.beyond.blurred.map(latLng) },
+  ...(r.everyone
+    ? {
+        everyone: r.everyone.map((e) => ({
+          ...(e.profile && e.pet ? { user: toPerson(e.profile, toPublicPet(e.pet, moodForShape(shapeOf(e.pet.needs))), faceOf(faces, e.profile.id).face, faceOf(faces, e.profile.id).avatarUrl) } : {}),
+          position: latLng(e.position),
+          species: e.species,
+          compatible: e.compatible,
+          relation: e.relation,
+        })),
+      }
+    : {}),
   ...(r.around ? { around: { count: r.around.count, label: visionText.in(locale).map.around(r.around.count), blurred: r.around.blurred.map(latLng), ...(r.around.species ? { species: r.around.species } : {}) } } : {}),
   discreet: r.discreet,
   canChangeCity: r.canChangeCity,
@@ -135,6 +146,6 @@ export class VisionController {
   @Get('map')
   async map(@CurrentUser() user: AuthUser, @Query(new ZodPipe(MapQuery)) query: z.infer<typeof MapQuery>, @ReqLocale() locale: Locale): Promise<MapDto> {
     const map = await this.getMap.execute(user.userId, query);
-    return toMapDto(map, locale, await this.blurs.urls(map.pins.map((p) => p.profile)));
+    return toMapDto(map, locale, await this.blurs.urls([...map.pins.map((p) => p.profile), ...(map.everyone ?? []).flatMap((e) => (e.profile ? [e.profile] : []))]));
   }
 }

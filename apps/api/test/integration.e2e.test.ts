@@ -210,6 +210,25 @@ describe('parcours complet V7 (mémoire)', () => {
     expect((await ben.api.vision.map()).scope).toBe('everywhere');
   });
 
+  it('vraie carte : tous les minimoas de la zone, flous et anonymes sans Minimoa+ sauf la personne présentée', async () => {
+    cheerUp(ana.id, ben.id, dan.id);
+    expect((await ana.api.me.get()).plus).toBeFalsy();
+    const blind = await ana.api.vision.map(undefined, { everyone: true });
+    expect(blind.everyone?.length).toBeGreaterThan(0);
+    // Sans Minimoa+ : anonyme sauf si vous êtes liés ou qu'un coucou attend ; jamais « présenté » sans `known`.
+    expect(blind.everyone?.every((e) => (e.relation === 'none' ? e.user === undefined : e.user !== undefined))).toBe(true);
+    expect(blind.everyone?.some((e) => e.relation === 'suggested')).toBe(false);
+    // Présentée aujourd'hui (et compatible, dans la zone) : nette.
+    const seen = await ana.api.vision.map(undefined, { everyone: true, known: [dan.id] });
+    const danOnMap = seen.everyone?.find((e) => e.user?.id === dan.id);
+    expect(danOnMap).toMatchObject({ relation: 'suggested', compatible: true });
+    // Un id quelconque passé par l'app ne rend personne net s'il n'est pas compatible et dans la zone.
+    const forged = await ana.api.vision.map(undefined, { everyone: true, known: ['00000000-0000-4000-8000-0000000000ff'] });
+    expect(forged.everyone?.some((e) => e.relation === 'suggested')).toBe(false);
+    // Sans `everyone`, rien ne change pour les anciennes builds.
+    expect((await ana.api.vision.map()).everyone).toBeUndefined();
+  });
+
   it('signalement → suspension : compte bloqué, plus proposé ni sur la carte, plus de push, plus de page publique', async () => {
     cheerUp(ana.id, ben.id, dan.id);
     expect((await ana.api.encounters.list()).suggestions.map((s) => s.user.id)).toContain(dan.id);

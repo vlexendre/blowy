@@ -17,7 +17,7 @@ import { Platform, useWindowDimensions } from 'react-native';
 import { ScreenMotion } from '@/core';
 import { layoutMedals, projectOnCircle, useQuartierMap } from '@/features/autour';
 import { useLiveEncounters } from '@/features/encounters';
-import { AreaSheet, useFreshPosition } from '@/features/map';
+import { AreaSheet, useFreshPosition, useZoneEveryone } from '@/features/map';
 import { ZoneSheet } from '@/features/map/ZoneSheet';
 import { useMe } from '@/features/me';
 import { openPlus } from '@/features/plus';
@@ -38,6 +38,10 @@ export default function RencontresScreen() {
   const q = useQuartierMap(m);
   const data = q.map.data;
   const encounters = useLiveEncounters();
+  // Vraie carte : tous les minimoas de la zone ; nets seulement ceux que tu connais (présentés aujourd'hui, coucous,
+  // liens) ou avec Minimoa+ — le serveur vérifie.
+  const knownIds = [...(encounters.data?.suggestions ?? []).map((x) => x.user.id), ...(encounters.data?.incoming ?? []).map((x) => x.from.id)];
+  const zoneAll = useZoneEveryone(knownIds);
   const [areaSheet, setAreaSheet] = useState(false);
   const [zoneSheet, setZoneSheet] = useState(false);
   const { width, height } = useWindowDimensions();
@@ -72,6 +76,23 @@ export default function RencontresScreen() {
           accessibilityLabel: autour.map.pinA11y(p.user.displayName),
           onPress: () => (presented.has(p.user.id) ? router.push({ pathname: '/rencontre/[userId]', params: { userId: p.user.id } }) : router.push('/carte')),
         }));
+  // Vraie carte : tout le monde dans la zone (compatibles ou non) ; flous sans Minimoa+ sauf ceux que tu connais.
+  const everyone = zoneAll.data?.everyone;
+  const mapPeople: AroundPerson[] | undefined = everyone?.map((e, i) => ({
+    key: e.user?.id ?? `z${i}`,
+    dx: 0,
+    dy: 0,
+    at: e.position,
+    species: e.species,
+    outfit: e.user?.pet.outfit,
+    blurred: !e.user,
+    accessibilityLabel: e.user ? autour.map.pinA11y(e.user.displayName) : autour.map.silhouetteA11y,
+    onPress: !e.user
+      ? () => openPlus('map')
+      : e.relation === 'suggested' || e.relation === 'waved_you' || presented.has(e.user.id)
+        ? () => router.push({ pathname: '/rencontre/[userId]', params: { userId: e.user!.id } })
+        : undefined,
+  }));
   const far = !center || !data ? [] : data.beyond.blurred.slice(0, 8).map((p) => projectOnCircle(center, p, radiusKm, AROUND_RADIUS, false, bounds));
 
   const chosen = m?.identity.location.chosenCity;
@@ -108,7 +129,8 @@ export default function RencontresScreen() {
         far={far}
         farLabel={data && data.beyond.count > 0 ? data.beyond.label.toLocaleUpperCase() : null}
         geo={center ? { center, radiusKm } : null}
-        farAt={!center || !data ? [] : data.beyond.blurred.slice(0, 8)}
+        mapInteractive={plus}
+        mapPeople={mapPeople}
         strip={strip}
         notice={
           q.map.isError ? (
