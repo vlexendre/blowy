@@ -115,7 +115,7 @@ export function PresentTemplate({ kicker, title, me, them, match, person, common
         ) : null}
       </>
     } fixed={
-      <BottomBar row>
+      <BottomBar row veil>
         <CtaButton label={secondary.label} tone="outline" weight={600} width={96} onPress={secondary.onPress} disabled={secondary.disabled} />
         <CtaButton label={primary.label} flex onPress={primary.onPress} loading={primary.loading} disabled={primary.disabled} />
       </BottomBar>

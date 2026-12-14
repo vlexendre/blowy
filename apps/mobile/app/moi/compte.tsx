@@ -141,7 +141,7 @@ export default function Compte() {
         onBack={back}
         backLabel={common.back}
         fixed={
-          <BottomBar>
+          <BottomBar veil={122}>
             <CtaButton label={t.nuit.signOut} tone="outline" onPress={askSignOut} disabled={signOut.isPending} />
             <CtaButton label={moi.reglages.rows.delete.title} tone="dangerText" onPress={() => router.push('/moi/supprimer')} />
           </BottomBar>

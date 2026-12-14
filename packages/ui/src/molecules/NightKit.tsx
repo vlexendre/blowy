@@ -4,6 +4,7 @@
  * réponse en pilule, champ en pilule, étiquette penchée, interrupteur, bulle du minimoa.
  */
 import type { Species } from '@blowy/domain';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { type StyleProp, TextInput, type TextInputProps, View, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -14,6 +15,8 @@ import { Pressable } from '../atoms/Pressable';
 import { Typo } from '../atoms/Typo';
 import { Verre } from '../atoms/Verre';
 import { font, kit } from '@blowy/tokens';
+
+import { theme } from '../theme';
 
 // ── Retour ──────────────────────────────────────────────────────────────────
 
@@ -139,11 +142,26 @@ export function CtaButton({ label, onPress, tone = 'primary', height, width, fle
 }
 
 /** Bouton principal du bas d'écran (left 16, right 16, bottom 34) et ce qui va dessous. */
-export function BottomBar({ children, bottom = 34, gap = 10, row }: { children?: ReactNode; bottom?: number; gap?: number; row?: boolean }) {
+/**
+ * Barre du bas (bouton principal). `veil` : sur un écran qui défile, un fondu vers le fond de l'écran passe sous la
+ * barre, pour que le contenu ne se voie pas, coupé, entre le bouton et le bas de l'écran. Un nombre : la hauteur
+ * des boutons quand ils sont empilés (56 par défaut).
+ */
+export function BottomBar({ children, bottom = 34, gap = 10, row, veil }: { children?: ReactNode; bottom?: number; gap?: number; row?: boolean; veil?: boolean | number }) {
   return (
-    <At bottom={bottom} left={16} right={16} style={{ gap, flexDirection: row ? 'row' : 'column' }}>
-      {children}
-    </At>
+    <>
+      {veil ? (
+        <LinearGradient
+          pointerEvents="none"
+          colors={[theme.fonduBas[0], kit.fond, kit.fond]}
+          locations={[0, 0.42, 1]}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: bottom + (typeof veil === 'number' ? veil : 56) + 48 }}
+        />
+      ) : null}
+      <At bottom={bottom} left={16} right={16} style={{ gap, flexDirection: row ? 'row' : 'column' }}>
+        {children}
+      </At>
+    </>
   );
 }
 
