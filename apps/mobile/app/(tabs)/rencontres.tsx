@@ -59,6 +59,7 @@ export default function RencontresScreen() {
           key: `a${i}`,
           ...projectOnCircle(center, p, radiusKm, AROUND_RADIUS, true, bounds),
           species: data.around?.species?.[i] ?? null,
+          at: { latitude: p.latitude, longitude: p.longitude },
           accessibilityLabel: autour.map.silhouetteA11y,
           onPress: () => openPlus('map'),
         }))
@@ -67,6 +68,7 @@ export default function RencontresScreen() {
           ...projectOnCircle(center, p.position, radiusKm, AROUND_RADIUS, true, bounds),
           species: p.user.pet.species,
           outfit: p.user.pet.outfit,
+          at: p.position,
           accessibilityLabel: autour.map.pinA11y(p.user.displayName),
           onPress: () => (presented.has(p.user.id) ? router.push({ pathname: '/rencontre/[userId]', params: { userId: p.user.id } }) : router.push('/carte')),
         }));
@@ -105,6 +107,8 @@ export default function RencontresScreen() {
         people={layoutMedals(people, AROUND_RADIUS)}
         far={far}
         farLabel={data && data.beyond.count > 0 ? data.beyond.label.toLocaleUpperCase() : null}
+        geo={center ? { center, radiusKm } : null}
+        farAt={!center || !data ? [] : data.beyond.blurred.slice(0, 8)}
         strip={strip}
         notice={
           q.map.isError ? (

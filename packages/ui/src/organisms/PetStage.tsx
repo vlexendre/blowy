@@ -38,11 +38,14 @@ export interface PetStageAction {
   objet?: ObjetName;
   /** Objet de verre devant le libellé (la couronne pour la garde-robe) ; prioritaire sur `objet`. */
   verre?: VerreName;
+  /** Seulement l'objet, sans libellé (pastille ronde de 44) : le libellé reste lu par VoiceOver. */
+  iconOnly?: boolean;
 }
 
 /**
  * Le pet peut s'endormir au repos (`after`, de `petSleep` : jamais les premières 24 h ni la nuit). Endormi, l'écran le
- * dit : à la place des soins, un bouton blanc « Le réveiller » (`wakeLabel`) ; le toucher le réveille aussi.
+ * dit ; les soins restent là (un soin le réveille) ; sans soins, un bouton blanc « Le réveiller » (`wakeLabel`) ; le
+ * toucher le réveille aussi.
  * `onSleepChange` prévient l'écran (puce d'humeur, bulle « Zzz… » hors du panneau).
  */
 export interface PetStageSleep {
@@ -250,15 +253,15 @@ export function PetStage({
             </View>
             {action ? (
               <Button
-                label={action.label}
+                label={action.iconOnly ? '' : action.label}
                 onPress={action.onPress}
-                accessibilityLabel={action.accessibilityLabel}
+                accessibilityLabel={action.accessibilityLabel ?? action.label}
                 variant="onScene"
                 size="sm"
                 labelSize={15}
                 icon={action.verre ? <Verre name={action.verre} size={26} /> : <Glyph name="hanger" size={18} color={color.pure} />}
                 block={false}
-                style={styles.sceneAction}
+                style={[styles.sceneAction, action.iconOnly ? styles.sceneActionIcon : null]}
               />
             ) : null}
             {(speechSamples ?? []).map((sample, k) => (
@@ -316,7 +319,7 @@ export function PetStage({
             ) : null}
           </Panel>
         </View>
-        {dozing ? (
+        {dozing && !care ? (
           <View style={[styles.sceneRow, { top: height - 22 }]} pointerEvents="box-none">
             <Button
               label={sleep.wakeLabel}
@@ -452,6 +455,7 @@ const styles = themed(() => ({
   sceneName: { position: 'absolute', left: 16, top: 14, right: 150, alignItems: 'flex-start', zIndex: 3 },
   moodText: { marginTop: -2, lineHeight: 20 },
   sceneAction: { position: 'absolute', right: 14, top: 14, zIndex: 4, height: 44, paddingLeft: 12, paddingRight: 16, borderRadius: radius.button },
+  sceneActionIcon: { width: 44, paddingLeft: 0, paddingRight: 0, borderRadius: 22, gap: 0 },
   sceneSpeech: { position: 'absolute', right: SCENE_SPEECH.right, top: SCENE_SPEECH.top, maxWidth: SCENE_SPEECH.maxWidth, zIndex: 4 },
   // Pas encore mesurée, ou copie de mesure : invisible, sans place pour VoiceOver.
   measure: { opacity: 0 },

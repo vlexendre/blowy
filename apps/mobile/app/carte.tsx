@@ -196,7 +196,7 @@ export default function AutourScreen() {
       </SheetTemplate>
       <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} />
       {/* « Ta zone » : réglages de la zone (ville, rayon ; fermés sans Minimoa+). */}
-      <ZoneSheet visible={zoneSheet} onClose={() => setZoneSheet(false)} plus={!!plus} km={km} chosenCity={cityActive && chosen ? chosen.label : null} onCityChanged={() => q.recenter()} onMap />
+      <ZoneSheet visible={zoneSheet} onClose={() => setZoneSheet(false)} plus={!!plus} km={km} chosenCity={cityActive && chosen ? chosen.label : null} onCityChanged={() => q.recenter()} />
     </ScreenMotion>
   );
 }

@@ -11,6 +11,7 @@ import { Typo } from '../atoms/Typo';
 import { Verre } from '../atoms/Verre';
 import { useCanvasTop } from '../lib/canvas';
 import { BackDisc, CtaButton, NightCard, speciesRing, TiltTag } from '../molecules/NightKit';
+import { AroundMap, type GeoPoint, HAS_REAL_MAP } from '../organisms/AroundMap';
 import { Canvas } from './Canvas';
 
 /** Rayon du cercle des 10 km (W-Carte), en points ; centre à 390 du haut. */
@@ -27,6 +28,8 @@ export interface AroundPerson {
   outfit?: Outfit | null;
   accessibilityLabel: string;
   onPress?: () => void;
+  /** Position arrondie et décalée par le serveur : sa place sur la carte réelle (iPhone). */
+  at?: GeoPoint;
 }
 
 export interface AroundTemplateProps {
@@ -49,6 +52,12 @@ export interface AroundTemplateProps {
   back?: { onPress: () => void; label: string } | null;
   /** Bas de l'écran, à la place de la poignée (fiche d'une personne touchée). */
   bottom?: ReactNode;
+  /**
+   * Zone réelle (centre arrondi, rayon) : sur iPhone, une vraie carte (Plans) remplace le plan dessiné ; `farAt` : les
+   * silhouettes floues à leur position. Sans `geo` (ou sur le web) : le plan dessiné.
+   */
+  geo?: { center: GeoPoint; radiusKm: number } | null;
+  farAt?: readonly GeoPoint[];
   /** Poignée d'une feuille fermée par défaut (« Aujourd’hui · 3 personnes ») : la toucher ou la tirer l'ouvre. */
   pull?: { title: string; text?: string; onOpen: () => void; accessibilityLabel: string } | null;
 }
@@ -97,13 +106,45 @@ function Medal({ p, i }: { p: AroundPerson; i: number }) {
  * position exacte : mailles de ~2 km du serveur), toi au centre, les silhouettes floues au-delà et « 12 PLUS LOIN »,
  * puis le bandeau « 3 minimoas compatibles ici » et Minimoa+ au-dessus des onglets.
  */
-export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farLabel, strip, notice, back, bottom, pull }: AroundTemplateProps) {
+export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farLabel, strip, notice, back, bottom, pull, geo, farAt = [] }: AroundTemplateProps) {
   const { width, height } = useWindowDimensions();
   const cx = width / 2;
   const cy = useCanvasTop(CENTER_Y);
   const sx = width / 390;
+  // Vraie carte (iPhone, zone connue) : Plans remplace le plan dessiné ; les médaillons y sont posés à leur position.
+  const real = HAS_REAL_MAP && !!geo;
+  const meNode = (
+        <View style={{ width: 78, height: 100 }} accessible accessibilityRole="image" accessibilityLabel={me.accessibilityLabel}>
+          <View style={{ width: 78, height: 78, borderRadius: 39, borderWidth: 4, borderColor: speciesRing[me.species], backgroundColor: kit.fond, overflow: 'hidden', alignItems: 'center' }}>
+            <View style={{ marginTop: 10 }}>
+              <Figure species={me.species} outfit={me.outfit} w={74} h={88} flat />
+            </View>
+          </View>
+          <View style={{ position: 'absolute', top: 72, left: 0, right: 0, alignItems: 'center' }}>
+            <View style={{ backgroundColor: kit.blanc, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 10 }}>
+              <Typo size={13} weight={700} color={kit.encreJaune}>
+                {me.label}
+              </Typo>
+            </View>
+          </View>
+        </View>
+  );
   return (
     <Canvas background={kit.plan.fond}>
+      {real && geo ? (
+        <AroundMap
+          center={geo.center}
+          radiusKm={geo.radiusKm}
+          me={meNode}
+          people={people.filter((p) => p.at).map((p, i) => ({ key: p.key, at: p.at!, node: <Medal p={p} i={i} /> }))}
+          far={farAt}
+          padding={{ top: 120, bottom: strip ? 210 : 120 }}
+          ring={kit.jaune}
+          ringFill={kit.plan.cercle}
+          silhouette={kit.plan.silhouette}
+        />
+      ) : null}
+      {real ? null : (
       <Svg width={width} height={height} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
         <Path d={`M${-10 * sx} 720 C ${80 * sx} 660, ${150 * sx} 760, ${400 * sx} 690 L ${400 * sx} ${height + 20} L ${-10 * sx} ${height + 20} Z`} fill={kit.plan.eau} />
         <Rect x={170 * sx} y={cy - 180} width={70} height={90} rx={18} fill={kit.plan.parc} />
@@ -115,6 +156,7 @@ export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farL
           <Circle key={i} cx={cx + f.dx} cy={cy + f.dy} r={20} fill={kit.plan.silhouette} opacity={0.55} />
         ))}
       </Svg>
+      )}
       {back ? <BackDisc onPress={back.onPress} accessibilityLabel={back.label} /> : null}
       <At top={58} left={back ? 72 : 16} right={16} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexShrink: 1, maxWidth: back ? 150 : 170 }}>
@@ -138,33 +180,26 @@ export function AroundTemplate({ title, zone, radiusLabel, me, people, far, farL
           {notice}
         </At>
       ) : null}
-      <View pointerEvents="none" style={{ position: 'absolute', left: cx - 63, top: cy - 164 }}>
-        <TiltTag label={radiusLabel} tone="yellow" rotate={-4} size={13} display={false} />
-      </View>
+      {real ? null : (
+        <View pointerEvents="none" style={{ position: 'absolute', left: cx - 63, top: cy - 164 }}>
+          <TiltTag label={radiusLabel} tone="yellow" rotate={-4} size={13} display={false} />
+        </View>
+      )}
       {farLabel ? (
         <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: cy - 194 }}>
           <TiltTag label={farLabel} tone="pink" rotate={5} size={15} />
         </View>
       ) : null}
-      {people.map((p, i) => (
-        <View key={p.key} style={{ position: 'absolute', left: cx + p.dx - 35, top: cy + p.dy - 35 }}>
-          <Medal p={p} i={i} />
-        </View>
-      ))}
-      <View style={{ position: 'absolute', left: cx - 39, top: cy - 38 }} accessible accessibilityRole="image" accessibilityLabel={me.accessibilityLabel}>
-        <View style={{ width: 78, height: 78, borderRadius: 39, borderWidth: 4, borderColor: speciesRing[me.species], backgroundColor: kit.fond, overflow: 'hidden', alignItems: 'center' }}>
-          <View style={{ marginTop: 10 }}>
-            <Figure species={me.species} outfit={me.outfit} w={74} h={88} flat />
-          </View>
-        </View>
-        <View style={{ position: 'absolute', top: 72, left: 0, right: 0, alignItems: 'center' }}>
-          <View style={{ backgroundColor: kit.blanc, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 10 }}>
-            <Typo size={13} weight={700} color={kit.encreJaune}>
-              {me.label}
-            </Typo>
-          </View>
-        </View>
-      </View>
+      {real
+        ? null
+        : people.map((p, i) => (
+            <View key={p.key} style={{ position: 'absolute', left: cx + p.dx - 35, top: cy + p.dy - 35 }}>
+              <Medal p={p} i={i} />
+            </View>
+          ))}
+      {real ? null : (
+        <View style={{ position: 'absolute', left: cx - 39, top: cy - 38 }}>{meNode}</View>
+      )}
       {strip ? (
         <At bottom={102} left={16} right={16}>
           <NightCard glass padding={14} paddingLeft={12} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
