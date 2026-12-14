@@ -1,5 +1,5 @@
 /**
- * Une présentation ou un bonjour reçu (W-Presente, W-C2) : les deux minimoas, « 86 % même vie » seulement avec son
+ * Une présentation ou un bonjour reçu (W-Presente, W-C2) : les deux minimoas, « 86 % même vision » seulement avec son
  * explication, la carte de la personne (visage flou, prénom et âge, où), trois points communs et la différence,
  * « Passer » / « Dire bonjour » (ou « Pas cette fois » / « Accepter »). Toucher la carte de la personne : signaler ou
  * bloquer. Bonjour parti : les deux minimoas et la main de verre, « Retour à Nino ».

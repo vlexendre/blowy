@@ -20,7 +20,7 @@ export interface PresentTemplateProps {
   title: string;
   me: { species: Species; outfit?: Outfit | null; label: string } | null;
   them: { species: Species; outfit?: Outfit | null; label: string };
-  /** « 86 % » et « même vie », seulement avec l'explication (jamais un chiffre seul). */
+  /** « 86 % » et « même vision », seulement avec l'explication (jamais un chiffre seul). */
   match?: { value: string; label: string; accessibilityLabel: string } | null;
   /** La carte : visage flou, « Léa, 29 ans », « Dans ton quartier · visage flou jusqu’au lien ». */
   person: { name: string; line: string; blurredUrl?: string | null; onPress?: () => void; accessibilityHint?: string };
@@ -56,7 +56,7 @@ function BlurredFace({ url }: { url?: string | null }) {
 
 /**
  * Nino te présente (W-Presente), au point près : les deux halos, « Nino te présente » / « SUZIE ET LÉA », les deux
- * minimoas côte à côte (170 pt, penchés), l'étiquette blanche penchée « 86 % même vie » sur leurs pieds, la carte
+ * minimoas côte à côte (170 pt, penchés), l'étiquette blanche penchée « 86 % même vision » sur leurs pieds, la carte
  * (visage flou, prénom et âge, la ligne), trois points communs et la différence en pointillés, « Passer » et
  * « Dire bonjour ».
  */

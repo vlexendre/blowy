@@ -35,7 +35,7 @@ const SPOTS = [
 
 /**
  * La preuve (W-A7p) : ton minimoa entouré des minimoas de vraies personnes compatibles (l'espèce seulement), leur
- * nombre réel en grand, « personnes veulent la même vie que toi », « Voir qui ».
+ * nombre réel en grand, « personnes partagent ta vision », « Voir qui ».
  */
 export function ProofTemplate({ segments, me, others, count, title, text, accessibilityLabel, ctaLabel, onCta }: ProofTemplateProps) {
   return (

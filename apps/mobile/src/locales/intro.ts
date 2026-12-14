@@ -9,7 +9,7 @@ import { messages } from './runtime';
 export const intro = messages({
   fr: {
     /** Ce que dit VoiceOver du film, en une phrase. */
-    label: 'Film d’ouverture de Minimoa. Nino, ton entremetteur social, te présente ceux qui veulent la même vie que toi.',
+    label: 'Film d’ouverture de Minimoa. Nino, ton entremetteur social, te présente ceux qui partagent ta vision.',
     skip: 'Passer',
     ready: 'On y va ?',
     swipe: 'SWIPER.',
@@ -19,10 +19,10 @@ export const intro = messages({
     what: 'Et si quelqu’un cherchait pour toi ?',
     meet: 'VOICI NINO.',
     learns: 'Il apprend ce que tu veux de la vie.',
-    introduces: 'Il te présente ceux qui veulent la même.',
+    introduces: 'Il te présente ceux qui partagent ta vision.',
   },
   en: {
-    label: 'Minimoa opening film. Nino, your social matchmaker, introduces you to people who want the same life.',
+    label: 'Minimoa opening film. Nino, your social matchmaker, introduces you to people who share your vision.',
     skip: 'Skip',
     ready: 'Ready?',
     swipe: 'SWIPE.',
@@ -32,10 +32,10 @@ export const intro = messages({
     what: 'What if someone looked for you?',
     meet: 'MEET NINO.',
     learns: 'It learns what you want from life.',
-    introduces: 'It introduces people who want the same.',
+    introduces: 'It introduces people who share your vision.',
   },
   es: {
-    label: 'Película de apertura de Minimoa. Nino, tu conector social, te presenta a quienes quieren la misma vida.',
+    label: 'Película de apertura de Minimoa. Nino, tu conector social, te presenta a quienes comparten tu visión.',
     skip: 'Saltar',
     ready: '¿Vamos?',
     swipe: 'DESLIZAR.',
@@ -45,10 +45,10 @@ export const intro = messages({
     what: '¿Y si alguien buscara por ti?',
     meet: 'ESTE ES NINO.',
     learns: 'Aprende lo que quieres de la vida.',
-    introduces: 'Te presenta a quienes quieren lo mismo.',
+    introduces: 'Te presenta a quienes comparten tu visión.',
   },
   pt: {
-    label: 'Filme de abertura do Minimoa. Nino, seu elo social, te apresenta quem quer a mesma vida.',
+    label: 'Filme de abertura do Minimoa. Nino, seu elo social, te apresenta quem compartilha sua visão.',
     skip: 'Pular',
     ready: 'Bora?',
     swipe: 'DESLIZAR.',
@@ -58,10 +58,10 @@ export const intro = messages({
     what: 'E se alguém procurasse por você?',
     meet: 'ESTE É O NINO.',
     learns: 'Ele aprende o que você quer da vida.',
-    introduces: 'Ele te apresenta quem quer o mesmo.',
+    introduces: 'Ele te apresenta quem compartilha sua visão.',
   },
   nl: {
-    label: 'Openingsfilm van Minimoa. Nino, jouw sociale koppelaar, stelt je voor aan mensen die hetzelfde leven willen.',
+    label: 'Openingsfilm van Minimoa. Nino, jouw sociale koppelaar, stelt je voor aan mensen die jouw visie delen.',
     skip: 'Overslaan',
     ready: 'Klaar?',
     swipe: 'SWIPEN.',
@@ -71,6 +71,6 @@ export const intro = messages({
     what: 'Wat als iemand voor jou zocht?',
     meet: 'DIT IS NINO.',
     learns: 'Hij leert wat jij van het leven wilt.',
-    introduces: 'Hij stelt je voor aan wie hetzelfde wil.',
+    introduces: 'Hij stelt je voor aan wie jouw visie deelt.',
   },
 });
