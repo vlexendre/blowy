@@ -2,8 +2,8 @@ import { kit } from '@blowy/tokens';
 import { View } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
-import { Typo, type TypoWeight } from '../atoms/Typo';
-import { digitPosition, shownCount } from '../lib/count';
+import { Typo, type TypoWeight } from '../../atoms/Typo';
+import { digitPosition, shownCount } from '../../lib/count';
 
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'] as const;
 

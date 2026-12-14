@@ -15,6 +15,7 @@ import {
   Button,
   CountChip,
   formBodyPose,
+  haptic,
   HomeNightTemplate,
   ItemRow,
   Medallion,
@@ -23,6 +24,7 @@ import {
   SheetTemplate,
   Skeleton,
   speciesRing,
+  StarGainChip,
   Stack,
   StreakHead,
   type StreakDayState,
@@ -50,6 +52,9 @@ import { autour } from '@/locales/autour';
 import { common } from '@/locales/common';
 import { etoiles } from '@/locales/etoiles';
 import { careLabel } from '@/locales/content';
+
+/** D'où part l'étoile du gain (pt, depuis l'étoile de la pastille) : le cœur du minimoa de W-Soin. */
+const GAIN_FROM = { x: -108, y: 197 };
 
 /** Le besoin que comble chaque geste (le gain « + 10 » de W-Soin). */
 const NEED_OF: Record<CareAction, keyof Needs> = { feed: 'hunger', play: 'mood', nap: 'energy', cuddle: 'mood' };
@@ -213,7 +218,8 @@ export default function PetHome() {
   }));
   const careMode = care !== null;
   const chip = careMode ? (
-    gain > 0 ? <CountChip icon="etoile" label={t.gain(gain)} accessibilityLabel={etoiles.bilan.a11y(gain)} /> : null
+    // L'étoile du gain part du minimoa (au centre, sous la pastille) et se pose dans la pastille ; rejouée à chaque soin.
+    gain > 0 ? <StarGainChip key={care.at} label={t.gain(gain)} accessibilityLabel={etoiles.bilan.a11y(gain)} from={GAIN_FROM} onImpact={() => haptic('success')} /> : null
   ) : streakDays >= 1 ? (
     <CountChip icon="flamme" label={t.streakChip(streakDays)} accessibilityLabel={t.streakA11y(streakDays)} onPress={() => setSerie(true)} />
   ) : null;

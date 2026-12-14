@@ -64,7 +64,4 @@ export { useTypingPause } from './typing';
 export { PetRise, type PetRiseGesture, type PetRiseProps } from './pets/PetRise';
 export { type SceneStepsOptions, useSceneSteps } from './scene';
 export { flameScale, StreakFlame, type StreakFlameProps } from './pets/StreakFlame';
-export { FlyingStar, type FlyingStarProps } from './FlyingStar';
-export { RollingNumber, type RollingNumberProps } from './RollingNumber';
-export { impactsBefore, MAX_FLYING_STARS, STARS_MAX_MS, STARS_MIN_MS, starsTimeline, type StarsTimeline, totalAfter, within } from './starsTimeline';
 export * from './film';

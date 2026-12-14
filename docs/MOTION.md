@@ -80,6 +80,16 @@ si bien que tout reste calé et qu'un même `t` donne la même image.
   pixel change. Jamais joué avec « Réduire les animations », ni pour une personne connectée ; l'écran de lancement
   natif est sa première image (`splash-dot.png`).
 
+### Film des étoiles (W-B5b) et gain d'un soin (W-Soin)
+Même kit (`packages/ui/src/motion/film`), même principe : une horloge, une partition pure (`stars.ts` :
+`starsTimeline`, `kick` — un rebond qui s'annule exactement, pour que le repos soit la maquette au pixel près).
+`BilanTemplate` : Nino en pied entre et se pose ; une pastille par réponse s'allume sur une nappe de lumière, puis se
+change en grande étoile de verre (`FlyingStar`, 84 pt au sommet, rotation, traînée) avec éclats (`Sparks`) ; à
+chaque impact, la pastille du total pulse, une onde part (`ShockRing`), le total roule d'un cran avec un rebond
+(`RollingNumber`), Nino saute, le halo gonfle, le téléphone vibre ; « + N ÉTOILES » claque, les jauges se remplissent
+et « plus net » claque ; éclat, bouton. `StarGainChip` (W-Soin, « + 10 ») : la même étoile en version courte
+(moins d'une seconde). « Réduire les animations » : l'état final directement.
+
 ## Les pets jouent avec l'écran (`PetActor`, `PetPeek`, `PetRefresh`, `KeyboardPeek`, `HelloPeek`, `PetEntrance`, `PetRise`)
 - **Poses du pack** (`PetActor` dès 96 pt ou habillé) : chaque humeur est une pose en pied (même ligne de sol) ; on
   passe de l'une à l'autre en fondu-enchaîné de 130 ms au creux d'un petit rebond (fondu seul en animations réduites).

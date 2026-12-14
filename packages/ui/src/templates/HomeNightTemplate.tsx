@@ -54,7 +54,6 @@ export function HomeNightTemplate({ mode, kicker, name, chip, species, outfit, p
   const head = (
     <>
       <Glow color={speciesRing[species]} size={560} top={care ? 110 : 120} opacity={care ? 0.4 : 0.42} />
-      <NightHeader kicker={kicker} title={name} size={40} right={chip} />
       <At top={care ? 128 : 150} center>
         <Pressable onPress={onHeroPress} disabled={!onHeroPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={heroLabel}>
           {hero}
@@ -89,6 +88,8 @@ export function HomeNightTemplate({ mode, kicker, name, chip, species, outfit, p
           ))}
         </At>
       )}
+      {/* L'en-tête par-dessus : l'étoile du gain d'un soin (« + 10 ») vole du minimoa vers sa pastille. */}
+      <NightHeader kicker={kicker} title={name} size={40} right={chip} />
     </>
   );
   return (

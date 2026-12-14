@@ -14,6 +14,8 @@ export interface BeforeAfterGaugeProps {
   after: number;
   /** Avancement du remplissage (0 → 1), piloté par l'horloge de l'écran. */
   progress: SharedValue<number>;
+  /** Claque de « plus net » à son arrivée (0 au repos), pilotée par l'horloge de l'écran. */
+  hit?: SharedValue<number>;
   accessibilityLabel: string;
 }
 
@@ -21,9 +23,12 @@ export interface BeforeAfterGaugeProps {
  * Jauge avant / après (W-B5b) : l'ancienne valeur en jaune sombre, la nouvelle en jaune qui se remplit de l'une à
  * l'autre ; « plus net » apparaît quand elle arrive.
  */
-export function BeforeAfterGauge({ label, sharperLabel, before, after, progress, accessibilityLabel }: BeforeAfterGaugeProps) {
+export function BeforeAfterGauge({ label, sharperLabel, before, after, progress, hit, accessibilityLabel }: BeforeAfterGaugeProps) {
   const fill = useAnimatedStyle(() => ({ width: `${before + (after - before) * progress.value}%` }));
-  const tag = useAnimatedStyle(() => ({ opacity: progress.value >= 0.98 ? 1 : 0, transform: [{ scale: progress.value >= 0.98 ? 1 : 0.9 }] }));
+  const tag = useAnimatedStyle(() => {
+    const k = hit ? hit.value : 0;
+    return { opacity: progress.value >= 0.98 ? 1 : 0, transform: [{ scale: progress.value >= 0.98 ? 1 + 0.45 * k : 0.9 }, { rotate: `${-6 * k}deg` }] };
+  });
   return (
     <View accessible accessibilityLabel={accessibilityLabel} style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 import { Typo } from '../atoms/Typo';
 import { springs, useAnimatedNumber, useReducedMotion } from '../lib/motion';
-import { RollingNumber } from '../motion/RollingNumber';
+import { RollingNumber } from '../motion/film/RollingNumber';
 
 export interface SharpnessAxis {
   key: string;

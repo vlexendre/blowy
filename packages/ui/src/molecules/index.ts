@@ -115,3 +115,4 @@ export {
 } from './NightKit';
 export { BeforeAfterGauge, type BeforeAfterGaugeProps } from './BeforeAfterGauge';
 export { VisionSharpnessCard, type SharpnessAxis, type VisionSharpnessCardProps } from './VisionSharpnessCard';
+export { StarGainChip, type StarGainChipProps } from './StarGainChip';
