@@ -508,6 +508,11 @@ export const EncountersZ = z.object({
   petShape: ShapeZ,
   /** Tes signes du jour (aussi pour la carte). Absent d'une API plus ancienne. */
   waves: WavesZ.optional(),
+  /**
+   * W-A7p : personnes compatibles présentables dans ton rayon (même règle que les présentations, après `Audience`) :
+   * leur nombre et l'espèce de leur minimoa (8 au plus), jamais un visage ni une position. Absent d'une API plus ancienne.
+   */
+  around: z.object({ count: z.number().int().nonnegative(), species: z.array(SpeciesZ).max(8) }).optional(),
 });
 export type Encounters = z.infer<typeof EncountersZ>;
 
