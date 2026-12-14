@@ -1,15 +1,15 @@
 import type { Outfit, Species } from '@blowy/domain';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { View } from 'react-native';
 
+import type { CareProp } from '../assets/misc';
 import type { BodyPose, PetPose } from '../assets/pets';
 import type { VerreName } from '../assets/verre';
 import { At } from '../atoms/At';
-import { Figure } from '../atoms/Figure';
 import { Glow } from '../atoms/Glow';
-import { Pressable } from '../atoms/Pressable';
 import { CareDisc, CareTile, NightCard, NightGauge, NightHeader, SayBubble, speciesRing } from '../molecules/NightKit';
 import { Appear } from '../motion/Appear';
+import { PetActor, type PetActorHandle, type PetActorReaction } from '../motion/pets/PetActor';
 import { Canvas } from './Canvas';
 
 export interface HomeCare {
@@ -31,7 +31,17 @@ export interface HomeNightTemplateProps {
   chip?: ReactNode;
   species: Species;
   outfit?: Outfit | null;
+  /** Pose de repos (forme d'évolution, `dodo` endormi) : les soins se jouent par-dessus (`reaction`). */
   pose?: PetPose | BodyPose;
+  /**
+   * Le geste à jouer (il croque le cookie, joue à la balle, s'endort, rit au câlin, fait non…) ; chaque nouvelle
+   * `reactionKey` le rejoue, même identique. `reactionItem` : l'objet du soin qu'il tient.
+   */
+  reaction?: PetActorReaction | null;
+  reactionKey?: number;
+  reactionItem?: CareProp | null;
+  /** Graine du hasard de sa vie au repos (l'id du minimoa). */
+  seed?: string;
   heroLabel: string;
   onHeroPress?: () => void;
   bubble?: string | null;
@@ -48,16 +58,42 @@ export interface HomeNightTemplateProps {
  * pastille à droite, le minimoa de 300 pt sur son halo, la bulle jaune droite, trois disques de soin ; après un soin,
  * le minimoa dans la pose du geste, la carte des trois jauges et quatre tuiles de verre (la dernière cerclée).
  */
-export function HomeNightTemplate({ mode, kicker, name, chip, species, outfit, pose, heroLabel, onHeroPress, bubble, bubbleKey, cares, gauges, children }: HomeNightTemplateProps) {
+/** Largeur de la toile du minimoa (hauteur = largeur / 0,9) : la même à l'accueil et pendant le soin, pour qu'il ne
+ * soit jamais remonté (sa chorégraphie continue d'un état à l'autre). */
+const HERO = 300;
+
+export function HomeNightTemplate({ mode, kicker, name, chip, species, outfit, pose, reaction, reactionKey = 0, reactionItem, seed, heroLabel, onHeroPress, bubble, bubbleKey, cares, gauges, children }: HomeNightTemplateProps) {
   const care = mode === 'care';
-  const hero = care ? <Figure species={species} outfit={outfit} pose={pose} crop="reaction" w={330} h={318} animated /> : <Figure species={species} outfit={outfit} pose={pose} w={300} h={386} animated />;
+  const actor = useRef<PetActorHandle>(null);
+  // Chaque nouvelle réaction (même identique) rejoue sa chorégraphie : objet du soin, croc, balle, sieste, câlin.
+  const played = useRef(reactionKey);
+  useEffect(() => {
+    if (!reaction || played.current === reactionKey) return;
+    played.current = reactionKey;
+    actor.current?.react(reaction, reactionItem);
+    // `reactionItem` accompagne la réaction : lu avec elle.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reaction, reactionKey]);
+  const hero = (
+    <PetActor
+      ref={actor}
+      species={species}
+      outfit={outfit}
+      size={HERO}
+      mood={pose}
+      body
+      seed={seed}
+      onTouch={(t) => {
+        if (t === 'tap' || t === 'double') onHeroPress?.();
+      }}
+      accessibilityLabel={heroLabel}
+    />
+  );
   const head = (
     <>
       <Glow color={speciesRing[species]} size={560} top={care ? 110 : 120} opacity={care ? 0.4 : 0.42} />
-      <At top={care ? 128 : 150} center>
-        <Pressable onPress={onHeroPress} disabled={!onHeroPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={heroLabel}>
-          {hero}
-        </Pressable>
+      <At top={care ? 108 : 150} center>
+        {hero}
       </At>
       {bubble ? (
         <At top={care ? 446 : 500} left={16} right={16} style={{ alignItems: 'center' }}>

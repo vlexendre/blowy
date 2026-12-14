@@ -1,6 +1,6 @@
 import type { Species } from '@blowy/domain';
 import { kit } from '@blowy/tokens';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { VerreName } from '../assets/verre';
 import { At } from '../atoms/At';
@@ -9,7 +9,7 @@ import { Pressable } from '../atoms/Pressable';
 import { Typo } from '../atoms/Typo';
 import { Verre } from '../atoms/Verre';
 import { BackDisc, CtaButton, NightCard } from '../molecules/NightKit';
-import { useCanvasTop } from '../lib/canvas';
+import { useCanvasTop, useCanvasHeight } from '../lib/canvas';
 import { Canvas } from './Canvas';
 import { useSheet } from './SheetTemplate';
 
@@ -177,7 +177,7 @@ export function PlusPlansTemplate<K extends string>({
     </>
   );
   // Le bouton et les mentions restent à 652 (W-B8) ; la colonne des formules défile au-dessus, sans passer dessous.
-  const { height } = useWindowDimensions();
+  const height = useCanvasHeight();
   const ctaTop = useCanvasTop(a9 ? 596 : 652);
   const reserve = Math.max(0, height - ctaTop + 8);
   const fixedBlock = (

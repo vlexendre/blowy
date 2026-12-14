@@ -8,6 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { IconButton } from '../atoms/IconButton';
 import { Title } from '../atoms/Title';
 import { hapticFor } from '../lib/haptics';
+import { CanvasFrameProvider, DESIGN_TOP_INSET } from '../lib/canvas';
 import { InkProvider } from '../lib/ink';
 import { fadeTo, springs, useReducedMotion } from '../lib/motion';
 import { useOverlay } from '../lib/overlay';
@@ -72,6 +73,8 @@ export function SheetHandle({ children, style }: { children: ReactNode; style?: 
 
 /** Écart laissé en haut d'une feuille haute (on voit l'écran d'en dessous : c'est une feuille, pas une page). */
 const BARE_GAP = 10;
+/** Dans le tiroir, un écran W-* remonte de la barre d'état de la maquette, en gardant 14 pt d'air sous la poignée. */
+const BARE_CANVAS_TOP = 14 - DESIGN_TOP_INSET;
 
 /** Ressort de montée : rapide, un soupçon de dépassement, se pose (feuille = masse). */
 const RISE = { ...springs.soft, stiffness: 190, damping: 21 } as const;
@@ -227,7 +230,10 @@ export function SheetTemplate({ visible, onClose, title, children, footer, close
     >
       <SheetContext.Provider value={control}>
         <InkProvider value={color.white} mute={color.mute}>
-          {children}
+          {/* Un écran W-* dans le tiroir : il remonte de la barre d'état (la poignée garde son air) et tient dans sa hauteur. */}
+          <CanvasFrameProvider top={BARE_CANVAS_TOP} height={win.height - insets.top - BARE_GAP}>
+            {children}
+          </CanvasFrameProvider>
         </InkProvider>
       </SheetContext.Provider>
       <View pointerEvents="none" style={[styles.grabber, styles.bareGrabber]} />

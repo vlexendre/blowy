@@ -10,7 +10,7 @@ import { Banner, Header, HelloSentTemplate, PresentTemplate, ScreenTemplate, Set
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { ScreenMotion } from '@/core';
+import { SheetScreen } from '@/core';
 import { ConfirmSheet, errorText, ReportSheet } from '@/features/links';
 import { useBlock } from '@/features/safety';
 import { options as optionsText } from '@/locales/chats';
@@ -54,11 +54,11 @@ export default function Presente() {
 
   if (!s) {
     return (
-      <ScreenMotion>
+      <SheetScreen onClose={back} closeLabel={common.close}>
         <ScreenTemplate header={header} wash={pet?.species}>
           <Text muted>{t.gone}</Text>
         </ScreenTemplate>
-      </ScreenMotion>
+      </SheetScreen>
     );
   }
   const name = s.user.displayName;
@@ -66,7 +66,7 @@ export default function Presente() {
   const waved = sent || s.waved;
   if (waved) {
     return (
-      <ScreenMotion>
+      <SheetScreen onClose={back} closeLabel={common.close}>
         <HelloSentTemplate
           me={pet ? { species: pet.species, outfit: pet.outfit, label: rt.me(petName) } : null}
           them={{ species: s.user.pet.species, outfit: s.user.pet.outfit, label: rt.them(s.user.pet.name, name) }}
@@ -76,11 +76,13 @@ export default function Presente() {
           // Inscription : la suite sait qu'un bonjour est vraiment parti (l'offre de fin d'inscription n'existe qu'alors).
           onAction={() => router.replace((suite ? `${suite}${suite.includes('?') ? '&' : '?'}waved=1` : '/(tabs)/pet') as never)}
         />
-      </ScreenMotion>
+      </SheetScreen>
     );
   }
   return (
-    <ScreenMotion>
+    <SheetScreen onClose={back} closeLabel={common.close}>
+      {(close) => (
+      <>
       <PresentTemplate
         kicker={rt.presents(petName)}
         title={rt.pair(s.user.pet.name, name)}
@@ -103,7 +105,7 @@ export default function Presente() {
             const day = seanceDay ?? Object.entries(useSeanceResults.getState().results).find(([, r]) => r.people?.some((p) => p.suggestion.user.id === s.user.id))?.[0];
             if (day) hide(day, s.user.id);
             skip.mutate(s.user.id);
-            back();
+            close();
           },
         }}
         primary={{ label: rt.sayHi, loading: wave.isPending, onPress: () => wave.mutate(s.user.id, { onSuccess: () => (setSent(true), announce(t.helloSentLine)) }) }}
@@ -142,6 +144,8 @@ export default function Presente() {
           error={block.isError ? errorText(block.error, optionsText.error) : null}
           onConfirm={() => block.mutate(s.user.id, { onSuccess: () => (setSheet(null), router.replace('/(tabs)/pet')) })}
         />
-    </ScreenMotion>
+          </>
+      )}
+      </SheetScreen>
   );
 }

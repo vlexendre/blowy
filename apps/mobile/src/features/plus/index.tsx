@@ -10,7 +10,7 @@
 import { ApiError } from '@blowy/api-client';
 import type { Paywall, PlanDto, Subscription } from '@blowy/contract';
 import { FREE_MATCH_RADIUS_KM, MATCH_RADIUS_KM, OFFERS, PLUS_TRIGGERS, type PlusTrigger, type Species, monthlyEquivalentMinor } from '@blowy/domain';
-import { type PlusPlanCard, PlusPlansTemplate, type PlusPlansPerk } from '@blowy/ui';
+import { type PlusPlanCard, PlusPlansTemplate, type PlusPlansPerk, SheetTemplate } from '@blowy/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -294,54 +294,57 @@ export function PlusOffer({ pet, reason = 'generic', member = false, onClose, on
   const legalLine = chosenTile ? (trial > 0 ? `${n.freeThen(trial, chosenTile.renewal)}${n.renewalRest}` : `${chosenTile.renewal}${n.renewalRestToday}`) : null;
 
   return (
-    <PlusPlansTemplate
-        onClose={onClose}
-        closeLabel={common.close}
-        title={n.lockA11y}
-        headline={headline}
-        perks={perks}
-        timeline={isMember ? null : timeline}
-        timelineLabel={n.timelineLabel}
-        offers={isMember ? undefined : visible}
-        selected={chosenTile?.key}
-        onSelect={(k) => {
-          setPlan(k);
-          setStatus(null);
-        }}
-        offersLabel={t.offersLabel}
-        moreLabel={!expanded && tiles.length > 1 ? n.more : undefined}
-        onMore={() => setExpanded(true)}
-        legalLine={legalLine}
-        // Hors iPhone (rien à vendre ici) : pas de bouton désactivé, la ligne d'état le dit.
-        ctaLabel={unavailable ? t.cta.retry : !sellable ? undefined : trial > 0 ? n.tryFor(trial) : t.plans.subscribe}
-        onCta={unavailable ? retry : sellable && chosenTile && !buy.isPending ? buyTile : undefined}
-        ctaDisabled={unavailable ? paywall.isFetching || store.isFetching : !sellable || !chosenTile}
-        ctaLoading={buy.isPending || paywall.isLoading || storeLoading}
-        status={
-          status ??
-          (paywall.isError
-            ? { tone: 'error', text: t.status.loadError }
-            : storeDown
-              ? { tone: 'error', text: storeEmpty ? t.status.noOffers : t.status.pricesError }
-              : !sellable && data
-                ? { tone: 'info', text: t.status.unavailable }
-                : null)
-        }
-        devNote={purchases.simulated && !isMember ? t.status.simulated : null}
-        member={
-          isMember
-            ? { title: t.member.title, summary: sub?.summary ?? t.member.fallback, manageLabel: sub?.store === 'apple' || purchases.available ? t.member.manage : undefined, onManage: () => void manage() }
-            : null
-        }
-        restoreLabel={t.plans.restore}
-        onRestore={purchases.available ? doRestore : undefined}
-        restoreLoading={restore.isPending}
-        kicker={onboarding ? naissance.offer.kicker : null}
-        continueAction={onboarding ? { label: naissance.offer.continue, onPress: onContinue } : null}
-        links={[
-          { label: t.links.terms, onPress: openLegal('conditions') },
-          { label: t.links.privacy, onPress: openLegal('confidentialite') },
-        ]}
-    />
+    // Tiroir du bas : il monte par-dessus l'écran d'où on vient, se tire vers le bas pour le fermer (jamais un fondu).
+    <SheetTemplate asScreen bare visible onClose={onClose} closeLabel={common.close}>
+      <PlusPlansTemplate
+          onClose={onClose}
+          closeLabel={common.close}
+          title={n.lockA11y}
+          headline={headline}
+          perks={perks}
+          timeline={isMember ? null : timeline}
+          timelineLabel={n.timelineLabel}
+          offers={isMember ? undefined : visible}
+          selected={chosenTile?.key}
+          onSelect={(k) => {
+            setPlan(k);
+            setStatus(null);
+          }}
+          offersLabel={t.offersLabel}
+          moreLabel={!expanded && tiles.length > 1 ? n.more : undefined}
+          onMore={() => setExpanded(true)}
+          legalLine={legalLine}
+          // Hors iPhone (rien à vendre ici) : pas de bouton désactivé, la ligne d'état le dit.
+          ctaLabel={unavailable ? t.cta.retry : !sellable ? undefined : trial > 0 ? n.tryFor(trial) : t.plans.subscribe}
+          onCta={unavailable ? retry : sellable && chosenTile && !buy.isPending ? buyTile : undefined}
+          ctaDisabled={unavailable ? paywall.isFetching || store.isFetching : !sellable || !chosenTile}
+          ctaLoading={buy.isPending || paywall.isLoading || storeLoading}
+          status={
+            status ??
+            (paywall.isError
+              ? { tone: 'error', text: t.status.loadError }
+              : storeDown
+                ? { tone: 'error', text: storeEmpty ? t.status.noOffers : t.status.pricesError }
+                : !sellable && data
+                  ? { tone: 'info', text: t.status.unavailable }
+                  : null)
+          }
+          devNote={purchases.simulated && !isMember ? t.status.simulated : null}
+          member={
+            isMember
+              ? { title: t.member.title, summary: sub?.summary ?? t.member.fallback, manageLabel: sub?.store === 'apple' || purchases.available ? t.member.manage : undefined, onManage: () => void manage() }
+              : null
+          }
+          restoreLabel={t.plans.restore}
+          onRestore={purchases.available ? doRestore : undefined}
+          restoreLoading={restore.isPending}
+          kicker={onboarding ? naissance.offer.kicker : null}
+          continueAction={onboarding ? { label: naissance.offer.continue, onPress: onContinue } : null}
+          links={[
+            { label: t.links.terms, onPress: openLegal('conditions') },
+            { label: t.links.privacy, onPress: openLegal('confidentialite') },
+          ]}
+      />
+    </SheetTemplate>
   );
 }

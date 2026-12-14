@@ -5,7 +5,7 @@ export type { AuthProvider, PickedImage, Ports, PurchaseOutcome, Session, Signed
 export { LOCAL_CODE } from './adapters/local';
 export { captureStory, shareStoryImage, type StoryShareResult } from './adapters/story-share';
 export { presentShare, settleUi } from './share-sheet';
-export { ScreenMotion } from './motion';
+export { ScreenMotion, SheetScreen } from './motion';
 export { LocaleRoot, useAppLocale } from './locale';
 export { widgets } from './widgets';
 export type { ActivityToken, Dismissal, RunningActivity, WidgetFrame, WidgetSnapshot } from './widgets';
