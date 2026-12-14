@@ -68,7 +68,7 @@ export default function ReportScreen() {
         flowBottom={170}
         fixed={
           l ? (
-            <BottomBar>
+            <BottomBar veil>
               <CtaButton label={n.reportAndBlock} onPress={() => send(true)} loading={report.isPending || (block.isPending && !!reason)} />
               <CtaButton label={n.blockOnly} tone="text" onPress={() => send(false)} disabled={block.isPending} />
               {/* En danger : le rappel des numéros d'urgence (hors maquette, gardé). */}

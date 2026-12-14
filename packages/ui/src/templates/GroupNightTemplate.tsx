@@ -73,7 +73,7 @@ export function GroupNightTemplate({ onBack, backLabel, icon, glow, title, subti
       reserveBottom={34 + 56 + 12}
       flowBottom={24}
       fixed={
-        <BottomBar row>
+        <BottomBar row veil>
           <CtaButton label={write.label} tone="outline" flex onPress={write.onPress} />
           {done ? <CtaButton label={done.label} tone={done.disabled ? 'muted' : 'primary'} size={16} weight={700} flex onPress={done.onPress} disabled={false} loading={done.loading} /> : null}
         </BottomBar>

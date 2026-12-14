@@ -42,7 +42,7 @@ export const BODY_BOUNDS: Record<Species, Record<BodyPose, Box>> = {
     bebe: [181, 312, 719, 959],
     oeuf: [117, 173, 782, 970],
     oeuf_fele: [118, 5, 781, 917],
-    eclosion: [22, 59, 882, 978],
+    eclosion: [75, 79, 823, 981],
     fantome: [108, 28, 795, 895],
     danger: [44, 53, 857, 970],
   },

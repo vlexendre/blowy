@@ -74,7 +74,7 @@ export function LinkNightTemplate({ onBack, backLabel, onOptions, optionsLabel, 
     </>
   );
   return (
-    <Canvas scroll head={head} flowTop={374} flowBottom={110} fixed={<BottomBar><CtaButton label={primaryLabel} onPress={onPrimary} /></BottomBar>}>
+    <Canvas scroll head={head} flowTop={374} flowBottom={110} fixed={<BottomBar veil><CtaButton label={primaryLabel} onPress={onPrimary} /></BottomBar>}>
       <StatTriple items={stats} />
       {together ? (
         <NightCard gap={8}>

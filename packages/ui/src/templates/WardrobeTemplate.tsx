@@ -83,7 +83,7 @@ export function WardrobeTemplate({ title, chip, species, outfit, petLabel, tabs,
     </>
   );
   return (
-    <Canvas scroll head={head} flowTop={482} gap={10} flowBottom={110} fixed={<BottomBar><CtaButton label={primaryLabel} onPress={onPrimary} /></BottomBar>}>
+    <Canvas scroll head={head} flowTop={482} gap={10} flowBottom={110} fixed={<BottomBar veil><CtaButton label={primaryLabel} onPress={onPrimary} /></BottomBar>}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {tiles.map((it) => {
           const worn = it.state === 'worn';
