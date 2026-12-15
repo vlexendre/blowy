@@ -30,7 +30,7 @@ export const orleans: CityPage = {
         {
           list: [
             '**Le centre ancien** : du Martroi à la cathédrale Sainte-Croix, rues piétonnes, pans de bois et commerces des Carmes.',
-            '**Bourgogne** : la rue de Bourgogne, l’une des plus anciennes de la ville, aligne bars et restaurants .',
+            '**Bourgogne** : la rue de Bourgogne, l’une des plus anciennes de la ville, aligne bars et restaurants.',
             '**Dunois** : un quartier résidentiel à l’ouest du centre, avec sa place et son marché de fin d’après-midi le jeudi.',
             '**Saint-Marceau** : sur la rive sud, côté Loire, des maisons avec jardin, des familles et le marché du mardi matin place de la Bascule.',
             '**La Madeleine, l’Argonne et les Blossières** : des quartiers vivants, chacun avec son marché, ses clubs et ses maisons d’associations.',

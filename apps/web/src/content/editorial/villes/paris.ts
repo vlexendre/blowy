@@ -58,7 +58,7 @@ export const paris: CityPage = {
             '**Les grands rendez-vous** : la Fête de la musique en juin ou la Nuit blanche à l’automne transforment la ville en terrasse géante. Parfait pour sortir avec une connaissance et en rencontrer d’autres.',
           ],
         },
-        'Tu hésites ? Le guide des [clubs et associations où l’on se fait des amis](/guides/associations-activites-rencontrer-du-monde/) t’aide à choisir. Si Paris te pèse, [Lille, à une heure de TGV](/se-faire-des-amis/lille/), [la vie rennaise](/se-faire-des-amis/rennes/), [Reims](/se-faire-des-amis/reims/), [Le Havre](/se-faire-des-amis/le-havre/), [Le Mans](/se-faire-des-amis/le-mans/), [la vie orléanaise](/se-faire-des-amis/orleans/) ou [Amiens](/se-faire-des-amis/amiens/) ont leurs pages. Et [notre quiz](/quiz/) te dit quel ami tu es.',
+        'Tu hésites ? Le guide des [clubs et associations où l’on se fait des amis](/guides/associations-activites-rencontrer-du-monde/) t’aide à choisir. Si Paris te pèse, [Lille](/se-faire-des-amis/lille/), [Rouen](/se-faire-des-amis/rouen/), [la vie rennaise](/se-faire-des-amis/rennes/), [Reims](/se-faire-des-amis/reims/), [Le Havre](/se-faire-des-amis/le-havre/), [Le Mans](/se-faire-des-amis/le-mans/), [la vie orléanaise](/se-faire-des-amis/orleans/) ou [Amiens](/se-faire-des-amis/amiens/) ont leurs pages. Et [notre quiz](/quiz/) te dit quel ami tu es.',
       ],
     },
   ],

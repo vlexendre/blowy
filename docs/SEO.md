@@ -352,6 +352,19 @@ SEO quand `treg` est disponible.
   Cloudflare `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 91-100-100, Besançon 96-100-100. Positions (treg,
   4 requêtes, 0,017 $) : absent du top 30 sur « application / appli pour se faire des amis », « rencontrer des gens à
   montpellier » et « se faire des amis à lille ». Prochaine ville : Rouen (puis Caen : vérifier l'ordre Insee).
+- 15 décembre 2026 : page ville `/se-faire-des-amis/rouen/` (prochaine grande ville absente par population ; Insee,
+  population de référence 2023 : 117 662, devant Orléans ; requêtes « se faire des amis / rencontrer des gens à Rouen ») :
+  Université de Rouen Normandie (30 419 étudiants au 15 janvier 2025 : Mont-Saint-Aignan, Martainville, Pasteur,
+  Madrillet) ; Vieux-Marché et Gros-Horloge, Saint-Maclou et Martainville, Saint-Marc et Croix de Pierre, Saint-Sever et
+  rive gauche ; marchés Saint-Marc (vendredi-dimanche), Vieux-Marché (mardi-dimanche), Emmurées (mardi, jeudi, samedi),
+  quais rive droite, le 106, Cathédrale de lumière (gratuite, 29 mai-26 septembre 2026), Dragons de Rouen à l'île
+  Lacroix, côte Sainte-Catherine, marché de Noël (25 novembre-27 décembre 2026, 47 chalets place de la Cathédrale),
+  Armada (17-27 juin 2027) ; FAQ (3) ; 880 mots, similarité max 23,6 % (Besançon). Citée dans le texte du Havre (qui la
+  met en ville proche), d'Amiens, de Paris et du guide « nouvelle ville ». Coquille d'Orléans corrigée. Santé : 115 URLs
+  en 200, aucune erreur (lien Cloudflare `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 93-100-100, Orléans
+  99-100-100. Positions (treg, 3 requêtes, 0,013 $) : absent du top 30 sur « application pour se faire des amis »,
+  Orléans et Rouen (mesures de départ). Maillage : 0 page orpheline sur 116 indexables, profondeur ≤ 3. Prochaine
+  ville : Caen (vérifier l'ordre Insee avec Mulhouse et Nancy).
 
 ## 6. Blog d'actualité et GEO
 
