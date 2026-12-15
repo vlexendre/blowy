@@ -47,6 +47,11 @@ export function filmShader(name: keyof typeof SOURCES): SkRuntimeEffect {
   return effect;
 }
 
+/** Compile tous les shaders du film d'avance (pendant le chargement) : un échec y est rattrapé, jamais au dessin. */
+export function warmFilmShaders(): void {
+  for (const name of Object.keys(SOURCES) as (keyof typeof SOURCES)[]) filmShader(name);
+}
+
 /** Couleur `#RRGGBB` en flottants (pour un uniforme `float4`, alpha 1). */
 export function rgba(hex: string, alpha = 1): number[] {
   const n = parseInt(hex.replace('#', ''), 16);
