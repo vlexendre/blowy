@@ -23,6 +23,7 @@ import {
   SkSoft,
   SkTicker,
   SkWindow,
+  warmFilmShaders,
 } from '@blowy/ui/film-skia';
 import { Asset } from 'expo-asset';
 
@@ -48,6 +49,8 @@ async function readAsset(module: number) {
 
 /** Caractères et images du film, lus et décodés par Skia avant le départ. */
 export async function loadFilmAssets(): Promise<{ faces: FilmFaces; images: FilmImages }> {
+  // Shaders compilés ici : une erreur tombe dans le `catch` du chargement (pas de film), pas pendant le dessin.
+  warmFilmShaders();
   const faceEntries = await Promise.all(
     (Object.keys(FACE_FILES) as (keyof typeof filmFont)[]).map(async (name) => {
       const face = Skia.Typeface.MakeFreeTypeFaceFromData(await readAsset(FACE_FILES[name]));

@@ -10,7 +10,7 @@ import { eased, FilmTemplate } from '@blowy/ui';
 import type { FilmFaces, FilmImages } from '@blowy/ui/film-skia';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname } from 'expo-router';
-import { type ComponentType, useCallback, useEffect, useMemo, useState } from 'react';
+import { Component, type ComponentType, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { cancelAnimation, Easing, ReduceMotion, type SharedValue, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { create } from 'zustand';
@@ -38,6 +38,23 @@ export const useIntroSplashHold = (): boolean => useIntroStore((s) => s.hold);
 
 /** Entrée de la bienvenue quand le film la compose ; `undefined` sinon (entrée habituelle). */
 export const useWelcomeEntrance = (): WelcomeEntrance | undefined => useIntroStore((s) => s.entrance);
+
+/**
+ * Garde du film : une erreur pendant son dessin (Skia, caractères, images) ne doit jamais fermer l'app. Le film
+ * disparaît et la bienvenue, déjà dessous, reste telle quelle.
+ */
+class FilmGuard extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 type Phase = 'deciding' | 'loading' | 'ready' | 'playing' | 'leaving' | 'gone';
 
@@ -209,6 +226,13 @@ export function IntroOverlay() {
     },
   );
 
+  // Le film a échoué en se dessinant : la bienvenue telle quelle, l'écran de lancement retiré.
+  const failed = useCallback(() => {
+    cancelAnimation(clock);
+    close();
+    release();
+  }, [clock, close, release]);
+
   const skip = useCallback(() => {
     setPhase('leaving');
     setWords(undefined);
@@ -225,17 +249,19 @@ export function IntroOverlay() {
   if (phase === 'deciding' || phase === 'loading' || phase === 'gone' || !loaded) return null;
   const { Stage, faces, images } = loaded;
   return (
-    <FilmTemplate
-      clock={clock}
-      presence={presence}
-      reveal={WELCOME.reveal}
-      skipFade={SKIP_FADE}
-      interactive={interactive && phase !== 'leaving'}
-      label={intro.label}
-      skipLabel={intro.skip}
-      onSkip={skip}
-    >
-      <Stage faces={faces} images={images} />
-    </FilmTemplate>
+    <FilmGuard onError={failed}>
+      <FilmTemplate
+        clock={clock}
+        presence={presence}
+        reveal={WELCOME.reveal}
+        skipFade={SKIP_FADE}
+        interactive={interactive && phase !== 'leaving'}
+        label={intro.label}
+        skipLabel={intro.skip}
+        onSkip={skip}
+      >
+        <Stage faces={faces} images={images} />
+      </FilmTemplate>
+    </FilmGuard>
   );
 }
