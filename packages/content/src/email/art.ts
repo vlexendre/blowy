@@ -25,28 +25,28 @@ const of = (species: keyof typeof speciesGradient, width: number, height: number
 });
 
 export const EMAIL_ART = {
-  'nino-coucou': of('nino', 184, 210),
-  'nino-pense': of('nino', 148, 200),
-  'nino-check': of('nino', 171, 200),
-  'nino-accueil': of('nino', 207, 200),
-  'suzie-coucou': of('suzie', 172, 200),
-  'suzie-dodo': of('suzie', 143, 170),
-  'suzie-timide': of('suzie', 142, 190),
-  'gaston-joie': of('gaston', 210, 200),
-  'gaston-neutre': of('gaston', 186, 190),
-  'gaston-pense': of('gaston', 164, 190),
-  'gaston-assis': of('gaston', 166, 170),
-  'pia-assis': of('pia', 179, 180),
-  'pia-fete': of('pia', 206, 200),
-  'pia-check': of('pia', 113, 120),
+  'nino-coucou': of('nino', 159, 210),
+  'nino-pense': of('nino', 156, 200),
+  'nino-check': of('nino', 173, 200),
+  'nino-accueil': of('nino', 199, 200),
+  'suzie-coucou': of('suzie', 182, 200),
+  'suzie-dodo': of('suzie', 144, 170),
+  'suzie-timide': of('suzie', 150, 190),
+  'gaston-joie': of('gaston', 218, 200),
+  'gaston-neutre': of('gaston', 187, 190),
+  'gaston-pense': of('gaston', 156, 190),
+  'gaston-assis': of('gaston', 162, 170),
+  'pia-assis': of('pia', 172, 180),
+  'pia-fete': of('pia', 223, 200),
+  'pia-check': of('pia', 122, 120),
   'duo-rencontre': { width: 294, height: 190, panel: 'wine', speaker: 'duo' },
-  'bande-fete': { width: 513, height: 180, panel: 'violet', speaker: 'band' },
+  'bande-fete': { width: 529, height: 180, panel: 'violet', speaker: 'band' },
 } as const satisfies Record<string, Art>;
 
 export type EmailScene = keyof typeof EMAIL_ART;
 
 /** Têtes des quatre minimoas, en pied de chaque e-mail. */
-export const EMAIL_FACES = { file: 'bande-tetes', width: 148, height: 34 } as const;
+export const EMAIL_FACES = { file: 'bande-tetes', width: 154, height: 34 } as const;
 
 export const emailArtUrl = (file: string): string => `${EMAIL_ASSETS_URL}/${file}.png`;
 
