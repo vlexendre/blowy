@@ -9,7 +9,7 @@ import SnapSection from '../../molecules/SnapSection.astro';
 import { PLUS_PET, sections } from '../../../content/landing';
 import type { Locale } from '../../../i18n/site';
 import { landingText } from '../../../content/landing-text';
-import { OFFERS, TRIAL_DAYS, monthlyEquivalentMinor } from '@blowy/domain';
+import { OFFERS, monthlyEquivalentMinor } from '@blowy/domain';
 import { formatPrice } from '@blowy/content';
 import { legalPath } from '../../../i18n/legal';
 interface Props {
@@ -34,9 +34,9 @@ const yearMonthly = price(monthlyEquivalentMinor(OFFERS.yearly));
       <ul>{c.free.items.map((i) => <li>{i}</li>)}</ul>
     </div>
     <div class="plan pro" data-r="card">
-      <h3>{c.pro.name} <small>{c.pro.note(TRIAL_DAYS)}</small></h3>
+      <h3>{c.pro.name} <small>{c.pro.note}</small></h3>
       <ul>{c.pro.items.map((i) => <li>{i}</li>)}</ul>
-      <div class="price"><b>{c.pro.price(year)}</b><span>{c.pro.priceNote(yearMonthly, TRIAL_DAYS)}</span></div>
+      <div class="price"><b>{c.pro.price(year)}</b><span>{c.pro.priceNote(yearMonthly)}</span></div>
       <p class="pfine">{c.pro.others(month, week)} {c.pro.renew} <a href={legalPath(locale, 'abonnement')}>{c.pro.terms}</a></p>
       <Button variant="l" href="/plus">{c.pro.cta}</Button>
       <img class="pia" src={PLUS_PET} alt={c.petAlt} width="500" height="600" loading="lazy" decoding="async" />

@@ -1,7 +1,7 @@
 ---
 /**
- * « Fais-en ta story » : cinq moments de l'app au format story (9:16), tels qu'on les partage. La série qui monte, la
- * personne présentée, le point commun d'une question surprise, la ligue, les trophées. Rangée qui défile au doigt sur
+ * « Fais-en ta story » : trois moments de l'app au format story (9:16), tels qu'on les partage. La série qui monte, la
+ * personne présentée, le point commun d'une question surprise. Rangée qui défile au doigt sur
  * téléphone, éventail incliné sur grand écran.
  */
 import { smallest } from '../../../lib/img';
@@ -15,7 +15,6 @@ interface Props {
 }
 const { locale } = Astro.props;
 const c = landingText[locale].stories;
-const V = '/img/v7';
 const days = c.streak.days;
 ---
 <SnapSection section={sections.stories} panel="p-violet s-stories">
@@ -24,7 +23,7 @@ const days = c.streak.days;
   </SectionTitle>
   <div class="strow" role="list" aria-label={c.label}>
     <article class="st st-serie" role="listitem" aria-label={c.streak.alt}>
-      <div class="st-bars" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      <div class="st-bars" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
       <p class="st-who" aria-hidden="true"><img src={smallest('/img/nino_face.webp')} alt="" loading="lazy" />Nino · {c.ago}</p>
       <img class="st-pet" src={smallest(`${IMG}/nino_fier.webp`)} alt="" loading="lazy" />
       <p class="st-big">13</p>
@@ -32,14 +31,14 @@ const days = c.streak.days;
       <div class="st-week" aria-hidden="true">{days.map((d, i) => <span class={i < 3 ? 'ok' : undefined}><b>{d}</b><i>{i < 3 ? '✓' : ''}</i></span>)}</div>
     </article>
     <article class="st st-intro" role="listitem" aria-label={c.intro.alt}>
-      <div class="st-bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="st-bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
       <p class="st-who" aria-hidden="true"><img src={smallest('/img/nino_face.webp')} alt="" loading="lazy" />Nino · {c.ago}</p>
       <p class="st-head">{c.intro.head}</p>
       <img class="st-duo" src={smallest(`${IMG}/duo_check.webp`)} alt="" loading="lazy" />
       <p class="st-chip">{c.intro.chip}</p>
     </article>
     <article class="st st-commun" role="listitem" aria-label={c.common.alt}>
-      <div class="st-bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <div class="st-bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div>
       <p class="st-who" aria-hidden="true"><img src={smallest('/img/suzie_face.webp')} alt="" loading="lazy" />Suzie · {c.ago}</p>
       <img class="st-suzie" src={smallest('/img/suzie_amour.webp')} alt="" loading="lazy" />
       <div class="st-chat" aria-hidden="true">
@@ -48,24 +47,6 @@ const days = c.streak.days;
         <span class="them">{c.common.them}</span>
       </div>
       <p class="st-win">{c.common.win}</p>
-    </article>
-    <article class="st st-ligue" role="listitem" aria-label={c.league.alt}>
-      <div class="st-bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
-      <p class="st-who" aria-hidden="true"><img src={smallest('/img/pia_face.webp')} alt="" loading="lazy" />Pia · {c.ago}</p>
-      <img class="st-badge" src={`${V}/ligue_couronne.webp`} alt="" loading="lazy" />
-      <p class="st-head">{c.league.head}</p>
-      <p class="st-chip">{c.league.chip}</p>
-    </article>
-    <article class="st st-troph" role="listitem" aria-label={c.trophies.alt}>
-      <div class="st-bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
-      <p class="st-who" aria-hidden="true"><img src={smallest('/img/gaston_face.webp')} alt="" loading="lazy" />Gaston · {c.ago}</p>
-      <div class="st-cups" aria-hidden="true">
-        <img src={`${V}/trophee_bonjour_argent.webp`} alt="" loading="lazy" />
-        <img class="mid" src={`${V}/trophee_serie_or.webp`} alt="" loading="lazy" />
-        <img src={`${V}/trophee_communs_bronze.webp`} alt="" loading="lazy" />
-      </div>
-      <p class="st-head">{c.trophies.head}</p>
-      <p class="st-chip">{c.trophies.chip}</p>
     </article>
   </div>
   <p class="st-tag" data-r="up">{c.tag}</p>
@@ -108,23 +89,13 @@ const days = c.streak.days;
 .st-chat .me{align-self:flex-end;background:#FFB800;color:var(--ink);border-radius:16px 16px 4px 16px}
 .st-chat .them{background:#fff;color:var(--ink);border-radius:16px 16px 16px 4px}
 .st-win{margin:12px 0 0;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:calc(var(--w) * .11);line-height:.95;color:#fff;text-shadow:0 4px 0 rgba(140,29,79,.35);rotate:-3deg}
-/* 4. La ligue : violet profond, le badge */
-.st-ligue{background:radial-gradient(circle at 50% 38%,#9A6BFF 0,#5B2BD9 55%,#2C1478 100%)}
-.st-badge{width:76%;margin-top:auto;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
-/* 5. Les trophées : nuit, trois coupes */
-.st-troph{background:radial-gradient(circle at 50% 30%,#3A2F6B 0,#17142A 70%)}
-.st-cups{display:flex;align-items:flex-end;justify-content:center;margin-top:auto;width:100%}
-.st-cups img{width:34%;margin:0 -4%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))}
-.st-cups .mid{width:46%;z-index:1;translate:0 -10%}
 .st-tag{margin:0;font-weight:800;font-size:14px;opacity:.85}
 @media (min-width:900px){
   .strow{--h:min(50svh,520px);justify-content:center;overflow:visible;gap:0;padding:28px 0 10px}
   .st{margin:0 -10px;transition:transform .3s}
-  .st:nth-child(1){rotate:-8deg;translate:0 22px}
-  .st:nth-child(2){rotate:-4deg;translate:0 6px;z-index:1}
-  .st:nth-child(3){z-index:2;scale:1.06}
-  .st:nth-child(4){rotate:4deg;translate:0 6px;z-index:1}
-  .st:nth-child(5){rotate:8deg;translate:0 22px}
+  .st:nth-child(1){rotate:-6deg;translate:0 14px}
+  .st:nth-child(2){z-index:1;scale:1.06}
+  .st:nth-child(3){rotate:6deg;translate:0 14px}
   .st:hover{transform:translateY(-12px)}
 }
 @media (prefers-reduced-motion:reduce){.st{transition:none}.st:hover{transform:none}}

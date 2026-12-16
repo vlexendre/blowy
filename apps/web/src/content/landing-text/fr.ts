@@ -9,7 +9,7 @@ export const fr = {
   meta: {
     title: 'Minimoa — Ton entremetteur social, près de chez toi',
     description:
-      'Ton minimoa apprend à te connaître, puis te présente des gens près de chez toi qui te ressemblent. Des potes, et pourquoi pas plus. Gratuit, zéro swipe.',
+      'Ton minimoa apprend ta vision de la vie, puis te présente des gens près de chez toi qui la partagent. Des potes, et pourquoi pas plus. Gratuit, zéro swipe.',
     ogAlt: 'Nino croque une pomme, puis fait un check à Suzie, le minimoa de Léa, sous le titre « Prends soin de ton minimoa. Il te présente des potes. »',
   },
   dots: {
@@ -39,7 +39,7 @@ export const fr = {
   },
   hero: {
     title: [{ text: 'TON' }, { text: 'ENTREMETTEUR', dim: true }, { text: 'SOCIAL.', dim: true }] as TitleLine[],
-    lead: 'Ton minimoa apprend à te connaître, et toi avec. Puis il te présente des gens près de chez toi qui te ressemblent. Des potes, et pourquoi pas plus.',
+    lead: 'Ton minimoa naît d’un œuf et apprend ta vision de la vie. Puis il te présente des gens près de chez toi qui la partagent. Des potes, et pourquoi pas plus.',
     primary: 'Quel minimoa es-tu ?',
     secondary: 'Ouvre ton quartier',
     b1: { who: 'Léa', text: 'On marche demain matin ?' },
@@ -51,23 +51,21 @@ export const fr = {
   how: {
     title: [{ text: 'COMMENT' }, { text: 'ÇA MARCHE.', dim: true }] as TitleLine[],
     steps: [
-      { title: 'Il apprend à te connaître', meta: 'chaque jour', text: 'Quelques questions par jour. En te présentant à lui, tu apprends aussi à te connaître.' },
-      { title: 'Il te présente des gens près de chez toi', meta: 'et dit pourquoi', text: 'Des personnes qui te ressemblent, avec vos points communs. Des potes, et pourquoi pas plus.' },
-      { title: 'Vous vous écrivez, vous vous voyez', meta: 'rien sans ton accord', text: 'Tu dis bonjour, l’autre accepte. Personne ne t’écrit sans ton oui.' },
+      { title: 'Il naît et apprend ta vision', meta: 'chaque jour', text: 'Touche l’œuf, donne-lui un nom. Puis douze situations, sans bonne réponse.' },
+      { title: 'Il te présente des gens qui la partagent', meta: 'et dit pourquoi', text: 'À moins de 10 km. Vos points communs, vos différences. Des potes, et pourquoi pas plus.' },
+      { title: 'Vous vous écrivez, vous vous voyez', meta: 'rien sans ton accord', text: 'Tu dis bonjour, l’autre répond. Les visages restent flous jusque-là.' },
     ],
     cta: 'Quel minimoa es-tu ?',
     quartier: 'Ton quartier ouvre à 50',
   },
   stories: {
     title: [{ text: 'FAIS-EN' }, { text: 'TA STORY.', dim: true }] as TitleLine[],
-    lead: 'Ta série, la personne qu’il t’a présentée, vos points communs, ta ligue : chaque moment se partage en un geste.',
+    lead: 'Ta série, la personne qu’il t’a présentée, vos points communs : chaque moment se partage en un geste.',
     label: 'Moments de Minimoa au format story',
     ago: '2 h',
     streak: { days: ['L', 'M', 'M', 'J', 'V', 'S', 'D'], unit: 'jours d’affilée', alt: 'Story : 13 jours d’affilée avec Nino' },
     intro: { head: 'Il m’a présenté Léa 👀', chip: '3 points communs', alt: 'Story : Nino m’a présenté Léa, 3 points communs' },
     common: { question: 'Question surprise : café ou thé ?', me: 'Café, sans hésiter', them: 'Café ☕ évidemment', win: 'Point commun n°3 !', alt: 'Story : une question surprise, et un point commun de plus' },
-    league: { head: 'Ligue Couronne', chip: '4ᵉ de mon quartier', alt: 'Story : je suis en ligue Couronne' },
-    trophies: { head: '3 trophées', chip: 'Série en feu · or', alt: 'Story : trois trophées gagnés' },
     tag: 'Fais une capture, poste, tague @minimoa.app',
   },
   alive: {
@@ -221,7 +219,7 @@ export const fr = {
     map: {
       label: 'La carte',
       zone: 'Ta zone',
-      more: '12 minimoas plus loin',
+      more: 'Les autres, floutés sans Minimoa+',
       facts: ['Position arrondie à 300 m environ, et décalée', 'Jamais en direct', 'Mode discret : tu disparais de la carte'],
     },
     meet: { title: 'Avant de voir Léa', text: 'Un lieu public, un proche prévenu, ton propre trajet. Et tu pars quand tu veux.' },
@@ -250,29 +248,30 @@ export const fr = {
     listLabel: 'Écrans de l’app',
     /** Texte alternatif de chaque capture (nom de fichier sans largeur). */
     shots: {
-      '01-des-potes': '« Des potes près de chez toi. » L’accueil de l’app : la carte « Léa te fait signe » (son minimoa, Suzie, est venu dire bonjour) et Nino, en chapeau de fête et monocle, à 92 % d’envie de sortir ; Suzie et Pia saluent autour.',
-      '02-pourquoi': '« Qui voient la vie comme toi. » La rencontre de Nino et Pia, compatibles à 83 %, et la carte « Léa te fait signe » : 78 % compatibles, 3 points communs, 1 différence à explorer, « Pas cette fois » ou « Accepter ».',
-      '03-groupe': '« Une habitude, à plusieurs. » Le groupe « Marche du matin » : qui a tenu aujourd’hui, la semaine en cours, l’habitude Marcher à prouver en photo et « Il manque 2 personnes pour lancer la série » ; Suzie et Nino se saluent.',
-      '04-sortie': '« Vois-les pour de vrai. » Le chat du groupe « Les potes du 11e », où Malo propose un apéro jeudi et Yanis ramène des chips, et ce que Nino dit de Pia, rencontrée par Malo ; Pia éclate de rire.',
-      '05-soins': '« Il prend soin de toi. » Nino et ses soins (Nourrir, Jouer, Sieste), et la carte « Moi, en 3 mots » où ses potes le décrivent : drôle, tendre, cash ; Nino croque une pomme.',
-      '06-garde-robe': '« Habille-le comme toi. » La garde-robe : Nino en chapeau de fête et monocle, 14 objets sur 74, des objets à gagner par séries de jours et des objets Minimoa+ (auréole, cornes, tricorne de pirate, bonnet d’hiver), entourés d’une casquette, d’un bob, d’une couronne et d’une écharpe.',
-      '07-quartier': '« Ton quartier, en vrai. » La carte « Autour de toi » : ta zone de 1,5 km, Yanis, Inès et Léa à des positions arrondies, le mode discret, et la carte « Cette semaine, Nino a trouvé 5 personnes ».',
+      '01-presente': '« Ton entremetteur social. » Nino présente Basile et Yanis : 91 % de même vision, ce qu’ils ont en commun et ce qui les différencie, et le bouton « Dire bonjour » ; le visage de Yanis reste flou jusqu’au lien.',
+      '02-naissance': '« Il naît pour toi. » Nino sort de son œuf : « Il est là. Il te regarde. Comment tu l’appelles ? », et le champ de son petit nom.',
+      '03-test': '« Il apprend ce que tu veux. » Une des douze situations : « On te propose un poste à l’autre bout du monde. » Deux réponses, et la jauge « Ta vision se précise ».',
+      '04-portrait': '« Il t’a compris. » Ce que Nino a compris : « Une vie avec de grands projets, bien prévue », et les boutons « C’est moi » ou « Pas tout à fait ».',
+      '05-autour': '« À moins de 10 km. » La carte « Autour de toi » : ta zone de 10 km, toi au centre et des minimoas compatibles autour, à des positions arrondies.',
+      '06-accueil': '« Prends soin de lui. » Nino à l’accueil, ses soins et les cinq questions du jour.',
+      '07-garde-robe': '« Habille-le comme toi. » La garde-robe : Nino et ses objets, bob, casquette, bonnet, chapeau de fête, nœud, antennes, certains à gagner par jours de soins.',
+      '08-chats': '« Et vous vous écrivez. » Les chats : Léa t’a dit bonjour (79 %, 3 points communs), Malo, le groupe « Les potes du 11e » et « Marche du matin ».',
     } as Record<string, string>,
   },
   plus: {
     title: [{ text: 'MINIMOA+.' }, { text: 'POUR ALLER', dim: true }, { text: 'PLUS LOIN.', dim: true }] as TitleLine[],
-    lead: 'L’essentiel est gratuit, sans pub. Minimoa+ ouvre la carte, les jokers et la collection Hiver.',
+    lead: 'L’essentiel est gratuit, sans pub. Minimoa+ te montre qui est autour de toi, et voit plus loin.',
     free: {
       name: 'Gratuit',
       note: (zero: string) => `${zero}, pour toujours`,
-      items: ['3 personnes présentées par jour', 'Ton minimoa, ses soins, sa garde-robe', '2 habitudes, 2 groupes', '1 joker par semaine', 'Ta zone sur la carte', 'Zéro pub. Jamais.'],
+      items: ['3 personnes présentées par jour', 'À moins de 10 km', 'Ton minimoa, ses soins, sa garde-robe', '2 habitudes, 2 groupes', '1 joker par semaine', 'Zéro pub. Jamais.'],
     },
     pro: {
       name: 'Minimoa+',
-      note: (days: number) => `${days} jours offerts sur l’annuel`,
-      items: ['10 personnes par jour au lieu de 3', 'Toute la carte, et changer de ville', '3 jokers par semaine', '6 habitudes, 10 groupes', 'Le bilan détaillé du dimanche', 'La collection Hiver'],
+      note: 'Facultatif',
+      items: ['Voir qui est autour de toi sur la carte', 'Jusqu’à 20 km au lieu de 10', '10 personnes par jour au lieu de 3', 'Changer de ville sans bouger', '6 habitudes, 10 groupes', 'Tous les objets premium de la garde-robe'],
       price: (year: string) => `${year} par an`,
-      priceNote: (month: string, days: number) => `soit ${month} par mois · ${days} jours offerts`,
+      priceNote: (month: string) => `soit ${month} par mois`,
       others: (month: string, week: string) => `Ou ${month} par mois, ou ${week} par semaine, sans essai.`,
       renew: 'Renouvellement automatique, annulable à tout moment dans les réglages de ton téléphone.',
       terms: 'Conditions de Minimoa+',
@@ -295,8 +294,8 @@ export const fr = {
     ],
     price: {
       q: 'C’est payant ?',
-      a: (year: string, days: number, month: string, week: string) =>
-        `Non. Minimoa est gratuit et sans pub. <b>Minimoa+</b> coûte ${year} par an (${days} jours offerts), ${month} par mois ou ${week} par semaine.`,
+      a: (year: string, month: string, week: string) =>
+        `Non. Minimoa est gratuit et sans pub. <b>Minimoa+</b> coûte ${year} par an, ${month} par mois ou ${week} par semaine.`,
     },
   },
   final: {
