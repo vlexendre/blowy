@@ -65,7 +65,7 @@ function AppleAroundMap({ center, radiusKm, me, people, interactive, padding, ri
   const map = useRef<MapView>(null);
   // Le cercle entier à l'écran, avec un peu d'air (1 degré de latitude ≈ 111 km).
   const region = useMemo(() => {
-    const span = ((frameKm ? frameKm * 2 : radiusKm * 2 * 1.35)) / 111;
+    const span = (frameKm ? frameKm * 2 : radiusKm * 2 * 1.35) / 111;
     return {
       latitude: center.latitude,
       longitude: center.longitude,
@@ -82,7 +82,7 @@ function AppleAroundMap({ center, radiusKm, me, people, interactive, padding, ri
         initialRegion={region}
         region={region}
         userInterfaceStyle="dark"
-        mapPadding={{ top: padding.top, bottom: padding.bottom, left: 0, right: 0 }}
+        mapPadding={{ top: padding.top, bottom: padding.bottom, left: padding.left ?? 0, right: padding.right ?? 0 }}
         // Sans Minimoa+ : la carte ne bouge pas (ta zone seulement) ; avec : on la déplace et on zoome comme Plans.
         scrollEnabled={interactive}
         zoomEnabled={interactive}
@@ -98,7 +98,7 @@ function AppleAroundMap({ center, radiusKm, me, people, interactive, padding, ri
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <Circle center={center} radius={radiusKm * 1000} strokeColor={ring} fillColor={ringFill} strokeWidth={2} lineDashPattern={[4, 8]} />
+        <Circle center={center} radius={radiusKm * 1000} strokeColor={ring} fillColor={ringFill} strokeWidth={0} />
         {/* Seulement les gens de ta zone : personne n'est montré au-delà du cercle. */}
         {people.filter((p) => km(center, p.at) <= radiusKm).map((p) => (
           <Marker key={p.key} coordinate={p.at} anchor={{ x: 0.5, y: 0.5 }}>

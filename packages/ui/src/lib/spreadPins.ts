@@ -1,6 +1,5 @@
 /**
- * Carte des rencontres : cadre la carte sur les gens présents (comme TripBFF) et écarte les pastilles qui se
- * chevaucheraient, pour qu'aucun visage n'en cache un autre ni le tien au centre. Les positions reçues sont déjà
+ * Carte des rencontres : écarte les pastilles qui se chevaucheraient, sans les sortir de la zone, pour qu'aucun visage n'en cache un autre ni le tien au centre. Les positions reçues sont déjà
  * arrondies et décalées par le serveur ; l'écart ajouté ne les rend pas plus précises.
  */
 export interface LatLng {
@@ -8,21 +7,12 @@ export interface LatLng {
   longitude: number;
 }
 
-/** Demi-côté du cadre (km) : tout le monde visible avec de l'air, entre 1,2 km et le cercle entier. */
-export function frameFor(center: LatLng, points: readonly LatLng[], radiusKm: number): number {
-  const cos = Math.cos((center.latitude * Math.PI) / 180);
-  let far = 0;
-  for (const p of points) {
-    far = Math.max(far, Math.abs((p.longitude - center.longitude) * 111 * cos), Math.abs((p.latitude - center.latitude) * 111));
-  }
-  return Math.min(radiusKm * 1.15, Math.max(1.2, far * 1.3));
-}
-
 /**
  * Écarte les points pour qu'ils soient à `gapPt` points l'un de l'autre au moins, et à `mePt` du centre, à l'échelle
- * `ptPerKm`. Quelques passes de répulsion ; l'ordre et le nombre de points ne changent pas.
+ * `ptPerKm`, sans sortir d'un disque de `maxPt` points (la zone). Quelques passes de répulsion ; l'ordre et le nombre de
+ * points ne changent pas.
  */
-export function spreadPins<T extends { at: LatLng }>(center: LatLng, pins: readonly T[], ptPerKm: number, gapPt: number, mePt: number): T[] {
+export function spreadPins<T extends { at: LatLng }>(center: LatLng, pins: readonly T[], ptPerKm: number, gapPt: number, mePt: number, maxPt = Infinity): T[] {
   const cos = Math.max(0.2, Math.cos((center.latitude * Math.PI) / 180));
   const xy = pins.map((p, i) => {
     let x = (p.at.longitude - center.longitude) * 111 * cos * ptPerKm;
@@ -38,6 +28,12 @@ export function spreadPins<T extends { at: LatLng }>(center: LatLng, pins: reado
     let moved = false;
     for (let i = 0; i < xy.length; i++) {
       const a = xy[i]!;
+      // Jamais hors de la zone : ramené au bord intérieur du cercle.
+      const out = Math.hypot(a.x, a.y);
+      if (out > maxPt) {
+        a.x *= maxPt / out;
+        a.y *= maxPt / out;
+      }
       const dc = Math.hypot(a.x, a.y);
       if (dc < mePt) {
         const k = (mePt - dc) / Math.max(dc, 0.01);

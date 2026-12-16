@@ -16,7 +16,7 @@ export interface AroundMapProps {
   /** Minimoa+ : on déplace et on zoome la carte ; sans Minimoa+, elle reste figée sur ta zone. */
   interactive: boolean;
   /** Marges de la carte sous le titre et le bandeau (pt) : le cercle reste visible entre les deux. */
-  padding: { top: number; bottom: number };
+  padding: { top: number; bottom: number; left?: number; right?: number };
   /** Couleurs du cercle (contour, remplissage). */
   ring: string;
   ringFill: string;

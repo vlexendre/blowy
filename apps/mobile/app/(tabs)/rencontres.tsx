@@ -192,7 +192,8 @@ export default function RencontresScreen() {
             hint: mm.hint,
             cards,
             empty: mm.empty,
-            cta: total === 0 ? null : plus ? { label: mm.seeAll(total), onPress: () => router.push('/carte') } : { label: mm.seeAllPlus, onPress: () => openPlus('map') },
+            // Tout le monde : la liste avec Minimoa+, sinon l'offre.
+            cta: total === 0 ? null : { label: mm.seeAll, onPress: plus ? () => router.push('/carte') : () => openPlus('map') },
           }}
         />
         <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} />

@@ -14,7 +14,7 @@ import type { AroundMapProps } from './AroundMap.types';
 const STYLE = JSON.stringify(minimoaNightStyle());
 let tokenSet: string | null = null;
 
-export function MapboxAroundMap({ center, radiusKm, me, people, interactive, padding, ring, ringFill, mapboxToken, frameKm, inZone }: AroundMapProps & { inZone: (p: { latitude: number; longitude: number }) => boolean }) {
+export function MapboxAroundMap({ center, radiusKm, me, people, interactive, padding, ringFill, mapboxToken, frameKm, inZone }: AroundMapProps & { inZone: (p: { latitude: number; longitude: number }) => boolean }) {
   if (mapboxToken && tokenSet !== mapboxToken) {
     void Mapbox.setAccessToken(mapboxToken);
     tokenSet = mapboxToken;
@@ -30,10 +30,10 @@ export function MapboxAroundMap({ center, radiusKm, me, people, interactive, pad
       sw: [center.longitude - dLng, center.latitude - dLat],
       paddingTop: padding.top,
       paddingBottom: padding.bottom,
-      paddingLeft: 12,
-      paddingRight: 12,
+      paddingLeft: padding.left ?? 12,
+      paddingRight: padding.right ?? 12,
     };
-  }, [center.latitude, center.longitude, radiusKm, frameKm, padding.top, padding.bottom]);
+  }, [center.latitude, center.longitude, radiusKm, frameKm, padding.top, padding.bottom, padding.left, padding.right]);
   return (
     <Mapbox.MapView
       style={StyleSheet.absoluteFill}
@@ -55,7 +55,6 @@ export function MapboxAroundMap({ center, radiusKm, me, people, interactive, pad
       <Mapbox.Camera bounds={bounds} animationDuration={0} />
       <Mapbox.ShapeSource id="zone" shape={zone}>
         <Mapbox.FillLayer id="zone-fond" style={{ fillColor: ringFill }} />
-        <Mapbox.LineLayer id="zone-bord" style={{ lineColor: ring, lineWidth: 2, lineDasharray: [1, 3] }} />
       </Mapbox.ShapeSource>
       {/* Seulement les gens de ta zone : personne n'est montré au-delà du cercle. */}
       {people

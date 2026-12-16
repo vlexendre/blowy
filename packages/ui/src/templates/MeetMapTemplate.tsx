@@ -10,7 +10,8 @@ import type { Outfit, Species } from '@blowy/domain';
 import { kit } from '@blowy/tokens';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
@@ -19,7 +20,8 @@ import { Glyph, type GlyphName } from '../atoms/Glyph';
 import { PetBadge } from '../atoms/PetBadge';
 import { Pressable } from '../atoms/Pressable';
 import { Typo } from '../atoms/Typo';
-import { frameFor, spreadPins } from '../lib/spreadPins';
+import { useMotionActive, useReducedMotion } from '../lib/motion';
+import { spreadPins } from '../lib/spreadPins';
 import { CtaButton, speciesRing } from '../molecules/NightKit';
 import { AroundMap, type GeoPoint, HAS_REAL_MAP } from '../organisms/AroundMap';
 import { Canvas } from './Canvas';
@@ -78,8 +80,37 @@ export interface MeetMapTemplateProps {
 }
 
 /** Hauteur du tiroir au-dessus des onglets (titre, cartes, bouton), et place réservée aux onglets. */
-const SHEET_H = 318;
+const SHEET_H = 300;
 const TABS_H = 100;
+
+/**
+ * Aura qui pulse autour d'un profil : elle grandit et s'efface, en boucle, décalée d'une pastille à l'autre
+ * (`delay`) pour ne pas battre toutes ensemble. Fixe avec « Réduire les animations » ou écran en pause.
+ */
+function Aura({ size, color, strength, delay }: { size: number; color: string; strength: number; delay: number }) {
+  const reduced = useReducedMotion();
+  const active = useMotionActive();
+  const t = useSharedValue(0.5);
+  useEffect(() => {
+    if (reduced || !active) {
+      cancelAnimation(t);
+      t.value = 0.5;
+      return;
+    }
+    t.value = 0;
+    t.value = withDelay(delay, withRepeat(withTiming(1, { duration: 2200, easing: Easing.out(Easing.quad) }), -1, false));
+    return () => cancelAnimation(t);
+  }, [reduced, active, delay, t]);
+  const style = useAnimatedStyle(() => ({ opacity: strength * (reduced ? 1 : 1.6 * (1 - t.value)), transform: [{ scale: reduced ? 1 : 0.78 + 0.42 * t.value }] }));
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: size, height: size, borderRadius: size / 2, backgroundColor: color }, style]} />;
+}
+
+/** Délai stable d'une pastille (0 à 2 s), tiré de sa clé. */
+const pulseDelay = (key: string): number => {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return h % 2000;
+};
 
 /** Pastille ronde d'une personne : halo, anneau de son espèce, photo (ou son minimoa), minimoa en petit. */
 function PinDisc({ p }: { p: MeetPin }) {
@@ -88,7 +119,7 @@ function PinDisc({ p }: { p: MeetPin }) {
   const d = sharp ? 62 : 54;
   const body = (
     <View style={{ width: d + 22, height: d + 22, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ position: 'absolute', width: d + 22, height: d + 22, borderRadius: (d + 22) / 2, backgroundColor: ring, opacity: sharp ? 0.28 : 0.16 }} />
+      <Aura size={d + 22} color={ring} strength={sharp ? 0.3 : 0.18} delay={pulseDelay(p.key)} />
       <View style={{ width: d, height: d, borderRadius: d / 2, borderWidth: 3, borderColor: sharp ? ring : kit.filetMedaillon, backgroundColor: kit.carte, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', shadowColor: kit.ombreMedaillon, shadowOpacity: 1, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } }}>
         {p.photo ? (
           <Image source={{ uri: p.photo.url }} style={{ width: d - 6, height: d - 6 }} contentFit="cover" blurRadius={sharp ? 0 : 6} transition={160} />
@@ -117,7 +148,7 @@ function PinDisc({ p }: { p: MeetPin }) {
 function MeDisc({ me }: { me: MeetMapTemplateProps['me'] }) {
   return (
     <View style={{ width: 112, height: 112, alignItems: 'center', justifyContent: 'center' }} accessible accessibilityRole="image" accessibilityLabel={me.accessibilityLabel}>
-      <View style={{ position: 'absolute', width: 112, height: 112, borderRadius: 56, backgroundColor: kit.jaune, opacity: 0.18 }} />
+      <Aura size={112} color={kit.jaune} strength={0.22} delay={0} />
       <View style={{ width: 88, height: 88, borderRadius: 44, borderWidth: 4, borderColor: kit.jaune, backgroundColor: kit.carte, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
         {me.photo ? <Image source={{ uri: me.photo }} style={{ width: 80, height: 80 }} contentFit="cover" /> : <PetBadge species={me.species} outfit={me.outfit} size={80} background={kit.carte} />}
       </View>
@@ -144,7 +175,7 @@ function Card({ c }: { c: MeetCard }) {
       ) : null}
       <View style={{ position: 'absolute', left: 10, right: 8, bottom: 9, gap: 1 }}>
         {c.name ? (
-          <Typo size={17} weight={800} numberOfLines={1}>
+          <Typo size={15} weight={600} numberOfLines={1}>
             {c.name}
           </Typo>
         ) : (
@@ -184,15 +215,18 @@ export function MeetMapTemplate({ geo, mapboxToken, interactive, me, pins, place
   const sheetTop = height - SHEET_H - TABS_H;
   const c = kit.carteNuit;
   // Plan dessiné (web) : le cercle de ta zone entre la barre du haut et le tiroir.
-  const mapTop = 170;
+  const mapTop = 152;
   const mapH = Math.max(160, sheetTop - mapTop);
   const cx = width / 2;
   const cy = mapTop + mapH / 2;
-  // Cadre sur les gens présents (comme TripBFF), puis pastilles écartées : aucune n'en cache une autre ni toi.
-  const frameKm = frameFor(geo.center, pins.map((p) => p.at), geo.radiusKm);
-  const half = Math.min(width / 2 - 24, mapH / 2 - 10);
-  const ptPerKm = half / frameKm;
-  const placed = spreadPins(geo.center, pins, ptPerKm, 72, 92);
+  // Toute la zone à l'écran, entre les barres du haut et le tiroir : 15 % de marge au moins de chaque côté en largeur.
+  // Puis pastilles écartées : aucune n'en cache une autre ni toi.
+  const diam = Math.min(width * 0.7, mapH - 24);
+  const half = diam / 2;
+  const ptPerKm = half / geo.radiusKm;
+  const side = (width - diam) / 2;
+  const vert = (mapH - diam) / 2;
+  const placed = spreadPins(geo.center, pins, ptPerKm, 64, 84, Math.max(40, half - 26));
   const r = geo.radiusKm * ptPerKm;
   const project = (p: GeoPoint) => {
     const k = ptPerKm;
@@ -208,9 +242,9 @@ export function MeetMapTemplate({ geo, mapboxToken, interactive, me, pins, place
           radiusKm={geo.radiusKm}
           me={<MeDisc me={me} />}
           people={placed.map((p) => ({ key: p.key, at: p.at, node: <PinDisc p={p} /> }))}
-          frameKm={frameKm}
+          frameKm={geo.radiusKm}
           interactive={interactive}
-          padding={{ top: mapTop, bottom: height - sheetTop + 12 }}
+          padding={{ top: mapTop + vert, bottom: height - sheetTop + vert, left: side, right: side }}
           ring={kit.jaune}
           ringFill={kit.plan.cercle}
           mapboxToken={mapboxToken}
@@ -223,7 +257,7 @@ export function MeetMapTemplate({ geo, mapboxToken, interactive, me, pins, place
             {STREETS.map(([x1, y1, x2, y2, w], i) => (
               <Line key={i} x1={(x1 * width) / 390} y1={y1 + mapTop - 40} x2={(x2 * width) / 390} y2={y2 + mapTop - 40} stroke={w > 8 ? c.grandeRue : c.rue} strokeWidth={w} strokeLinecap="round" />
             ))}
-            <Circle cx={cx} cy={cy} r={r} fill={kit.plan.cercle} stroke={kit.jaune} strokeWidth={2} strokeDasharray="3 9" strokeLinecap="round" />
+            <Circle cx={cx} cy={cy} r={r} fill={kit.plan.cercle} />
           </Svg>
           {placed.map((p) => {
             const at = project(p.at);
@@ -240,24 +274,24 @@ export function MeetMapTemplate({ geo, mapboxToken, interactive, me, pins, place
         </>
       )}
       {/* Barre de la ville (TripBFF : le champ de recherche) et puces de filtre. */}
-      <At top={58} left={16} right={16} gap={10}>
+      <At top={58} left={16} right={16} gap={8}>
         <Pressable onPress={place.onPress} accessibilityRole="button" accessibilityLabel={place.label} accessibilityHint={place.accessibilityHint} scaleTo={0.99}>
-          <View style={{ height: 54, borderRadius: 999, backgroundColor: kit.bandeau, borderWidth: 1, borderColor: kit.filetChamp, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, shadowColor: kit.ombreMedaillon, shadowOpacity: 1, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
-            <Glyph name="pin" size={22} color={kit.jaune} />
+          <View style={{ height: 46, borderRadius: 999, backgroundColor: kit.bandeau, borderWidth: 1, borderColor: kit.filetChamp, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, shadowColor: kit.ombreMedaillon, shadowOpacity: 1, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
+            <Glyph name="pin" size={18} color={kit.jaune} />
             <View style={{ flex: 1 }}>
-              <Typo size={17} weight={600} numberOfLines={1}>
-                {place.label}
+              <Typo size={15} weight={400} numberOfLines={1}>
+              {place.label}
               </Typo>
             </View>
-            <Glyph name="down" size={18} color={kit.texte2} />
+            <Glyph name="down" size={16} color={kit.texte2} />
           </View>
         </Pressable>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 16 }} style={{ marginRight: -16 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingRight: 16 }} style={{ marginRight: -16 }}>
           {chips.map((ch) => (
             <Pressable key={ch.key} onPress={ch.onPress} accessibilityRole="button" accessibilityState={{ selected: !!ch.active }} accessibilityLabel={ch.label} scaleTo={0.97}>
-              <View style={{ height: 42, borderRadius: 999, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: ch.active ? kit.jaune : kit.bandeau, borderWidth: 1, borderColor: ch.active ? kit.jaune : kit.filetChamp }}>
-                {ch.glyph ? <Glyph name={ch.glyph} size={16} color={ch.active ? kit.encreJaune : kit.blanc} /> : null}
-                <Typo size={15} weight={600} color={ch.active ? kit.encreJaune : kit.blanc}>
+              <View style={{ height: 28, borderRadius: 999, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: ch.active ? kit.jaune : kit.bandeau, borderWidth: 1, borderColor: ch.active ? kit.jaune : kit.filetChamp }}>
+                {ch.glyph ? <Glyph name={ch.glyph} size={12} color={ch.active ? kit.encreJaune : kit.blanc} /> : null}
+                <Typo size={12} weight={400} color={ch.active ? kit.encreJaune : kit.blanc}>
                   {ch.label}
                 </Typo>
               </View>
@@ -269,22 +303,22 @@ export function MeetMapTemplate({ geo, mapboxToken, interactive, me, pins, place
       {/* Tiroir du bas : le nombre, les cartes, le bouton ; les onglets passent dessous. */}
       <View style={{ position: 'absolute', left: 0, right: 0, top: sheetTop, bottom: 0, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: kit.carte, borderTopWidth: 1, borderColor: kit.filetCarte, paddingTop: 10, alignItems: 'center' }}>
         <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: kit.filetBouton }} />
-        <View style={{ marginTop: 14, paddingHorizontal: 20, alignItems: 'center', gap: 4 }}>
-          <Typo size={24} weight="display" center accessibilityRole="header">
+        <View style={{ marginTop: 10, paddingHorizontal: 20, alignItems: 'center', gap: 2 }}>
+          <Typo size={20} weight={600} center accessibilityRole="header">
             {sheet.title}
           </Typo>
-          <Typo size={14} color={kit.texte2} center>
+          <Typo size={13} color={kit.texte2} center>
             {sheet.hint}
           </Typo>
         </View>
         {sheet.cards.length > 0 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 14, alignSelf: 'stretch', flexGrow: 0 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 12, alignSelf: 'stretch', flexGrow: 0 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
             {sheet.cards.map((card) => (
               <Card key={card.key} c={card} />
             ))}
           </ScrollView>
         ) : (
-          <View style={{ height: 150, marginTop: 14, justifyContent: 'center', paddingHorizontal: 32 }}>
+          <View style={{ height: 150, marginTop: 12, justifyContent: 'center', paddingHorizontal: 32 }}>
             {sheet.empty ? (
               <Typo size={15} color={kit.texte2} center>
                 {sheet.empty}
@@ -293,8 +327,8 @@ export function MeetMapTemplate({ geo, mapboxToken, interactive, me, pins, place
           </View>
         )}
         {sheet.cta ? (
-          <View style={{ alignSelf: 'stretch', paddingHorizontal: 16, marginTop: 14 }}>
-            <CtaButton label={sheet.cta.label} onPress={sheet.cta.onPress} />
+          <View style={{ alignSelf: 'stretch', paddingHorizontal: 16, marginTop: 12 }}>
+            <CtaButton label={sheet.cta.label} onPress={sheet.cta.onPress} plain weight={600} size={16} height={48} />
           </View>
         ) : null}
       </View>
