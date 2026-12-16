@@ -5,7 +5,7 @@ export const nl: LandingText = {
   meta: {
     title: 'Minimoa — De app om vrienden te maken in je buurt',
     description:
-      'De app om vrienden te maken in je buurt: je minimoa stelt je voor aan mensen die het leven zien zoals jij. Gratis, nul swipes, vanaf 18 jaar.',
+      'Maak vrienden in je buurt: je minimoa leert jouw kijk op het leven en stelt je voor aan mensen dichtbij die die visie delen. Gratis, nul swipes, 18+.',
     ogAlt: 'Nino neemt een hap van een appel en geeft daarna Suzie, de minimoa van Léa, een high five, onder de titel „Zorg voor je minimoa. Hij stelt je vrienden voor.”',
   },
   dots: {
@@ -35,7 +35,7 @@ export const nl: LandingText = {
   },
   hero: {
     title: [{ text: 'VRIENDEN' }, { text: 'BIJ JOU', dim: true }, { text: 'IN DE BUURT.', dim: true }],
-    lead: 'Jij zorgt voor je minimoa. Hij stelt je voor aan mensen die het leven zien zoals jij.',
+    lead: 'Je minimoa komt uit een ei en leert jouw kijk op het leven. Daarna stelt hij je voor aan mensen in je buurt die die visie delen. Vrienden, en misschien meer.',
     primary: 'Welke minimoa ben jij?',
     secondary: 'Open je buurt',
     b1: { who: 'Léa', text: 'Morgenochtend samen wandelen?' },
@@ -47,23 +47,21 @@ export const nl: LandingText = {
   how: {
     title: [{ text: 'HOE' }, { text: 'HET WERKT.', dim: true }],
     steps: [
-      { title: 'Zorg voor je minimoa', meta: 'elke dag', text: 'Eten, spelen, naar buiten: hoe vaker je weggaat, hoe meer mensen hij voorstelt.' },
-      { title: 'Hij stelt je voor aan mensen in je buurt', meta: 'en zegt waarom', text: '3 dingen gemeen, 1 verschil om te ontdekken. Nooit zomaar een getal.' },
-      { title: 'Jullie schrijven, jullie spreken af', meta: 'niets zonder jouw ja', text: 'Jij zegt hallo, de ander accepteert. Niemand schrijft je zonder jouw ja.' },
+      { title: 'Hij komt uit en leert je visie', meta: 'elke dag', text: 'Tik op het ei, geef hem een naam. Dan twaalf situaties, geen goed antwoord.' },
+      { title: 'Hij stelt je voor aan wie die deelt', meta: 'en zegt waarom', text: 'Binnen 10 km. Wat jullie delen, waar jullie verschillen. Vrienden, en misschien meer.' },
+      { title: 'Jullie schrijven, jullie spreken af', meta: 'niets zonder jouw ja', text: 'Jij zegt hallo, de ander antwoordt. Tot dan blijven gezichten wazig.' },
     ],
     cta: 'Welke minimoa ben jij?',
     quartier: 'Je buurt gaat open bij 50',
   },
   stories: {
     title: [{ text: 'MAAK ER' }, { text: 'JE STORY VAN.', dim: true }],
-    lead: 'Je reeks, de persoon die hij voorstelde, wat jullie gemeen hebben, je league: elk moment deel je met één tik.',
+    lead: 'Je reeks, de persoon die hij voorstelde, wat jullie gemeen hebben: elk moment deel je met één tik.',
     label: 'Minimoa-momenten in story-formaat',
     ago: '2 u',
     streak: { days: ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'], unit: 'dagen op rij', alt: 'Story: 13 dagen op rij met Nino' },
     intro: { head: 'Hij stelde me voor aan Léa 👀', chip: '3 dingen gemeen', alt: 'Story: Nino stelde me voor aan Léa, 3 dingen gemeen' },
     common: { question: 'Verrassingsvraag: koffie of thee?', me: 'Koffie, duidelijk', them: 'Koffie ☕ altijd', win: 'Gemeenschappelijk punt #3!', alt: 'Story: een verrassingsvraag en nog iets gemeen' },
-    league: { head: 'Kroon-league', chip: '4e in mijn buurt', alt: 'Story: ik zit in de Kroon-league' },
-    trophies: { head: '3 trofeeën', chip: 'Reeks in vuur · goud', alt: 'Story: drie trofeeën gewonnen' },
     tag: 'Maak een screenshot, post, tag @minimoa.app',
   },
   alive: {
@@ -211,7 +209,7 @@ export const nl: LandingText = {
     map: {
       label: 'De kaart',
       zone: 'Jouw zone',
-      more: '12 minimoa’s verderop',
+      more: 'De rest wazig zonder Minimoa+',
       facts: ['Positie afgerond op zo’n 300 m, en verschoven', 'Nooit live', 'Discrete modus: je verdwijnt van de kaart'],
     },
     meet: { title: 'Voordat je Léa ziet', text: 'Een openbare plek, iemand die je vertrouwt op de hoogte, je eigen vervoer. En je gaat weg wanneer je wilt.' },
@@ -237,29 +235,30 @@ export const nl: LandingText = {
     frenchShots: '(Screenshots in het Frans.)',
     listLabel: 'Schermen van de app',
     shots: {
-      '01-des-potes': '„Vrienden bij jou in de buurt.” Het startscherm: de kaart „Léa zwaait naar je” (haar minimoa, Suzie, kwam even hallo zeggen) en Nino, met feesthoedje en monocle, heeft 92% zin om uit te gaan; Suzie en Pia zwaaien eromheen.',
-      '02-pourquoi': '„Die het leven zien zoals jij.” Nino ontmoet Pia, 83% match, en de kaart „Léa zwaait naar je”: 78% match, 3 dingen gemeen, 1 verschil om te ontdekken, „Deze keer niet” of „Accepteren”.',
-      '03-groupe': '„Eén gewoonte, met z’n allen.” De groep „Ochtendwandeling”: wie het vandaag volhield, de week tot nu toe, de gewoonte Wandelen om met een foto te bewijzen en „Nog 2 mensen nodig om de reeks te starten”; Suzie en Nino zwaaien.',
-      '04-sortie': '„Zie ze in het echt.” De chat van de groep „De vrienden uit de 11e”, waar Malo donderdag een borrel voorstelt en Yanis chips meeneemt, en wat Nino vertelt over Pia, ontmoet via Malo; Pia ligt dubbel van het lachen.',
-      '05-soins': '„Hij zorgt voor jou.” Nino en zijn zorg (Eten geven, Spelen, Dutje), en de kaart „Ik, in 3 woorden” waarin zijn vrienden hem beschrijven: grappig, lief, eerlijk; Nino neemt een hap van een appel.',
-      '06-garde-robe': '„Kleed hem aan zoals jij.” De garderobe: Nino met feesthoedje en monocle, 14 van de 74 items, items die je verdient met reeksen dagen en Minimoa+-items (aureool, hoorns, piratenhoed, wintermuts), omringd door een baseballcap, een vissershoedje, een kroon en een sjaal.',
-      '07-quartier': '„Jouw buurt, in het echt.” De kaart „Om je heen”: je zone van 1,5 km, Yanis, Inès en Léa op afgeronde posities, de discrete modus en de kaart „Deze week vond Nino 5 mensen”.',
+      '01-presente': '„Jouw sociale koppelaar.” Nino stelt Basile en Yanis voor: 91% dezelfde visie, wat ze gemeen hebben en waar ze verschillen, en de knop „Hallo zeggen”; het gezicht van Yanis blijft wazig tot jullie contact hebben.',
+      '02-naissance': '„Hij komt uit voor jou.” Nino komt uit zijn ei: „Hij is er. Hij kijkt naar je. Hoe noem je hem?”, met het veld voor zijn naam.',
+      '03-test': '„Hij leert wat je wilt.” Een van de twaalf situaties: „Je krijgt een baan aangeboden aan de andere kant van de wereld.” Twee antwoorden en de meter „Je visie wordt scherper”.',
+      '04-portrait': '„Hij snapt je.” Wat Nino begreep: „Een leven met grote plannen, goed voorbereid”, met „Dat ben ik” of „Niet helemaal”.',
+      '05-autour': '„Binnen 10 km.” De kaart „Om je heen”: je zone van 10 km, jij in het midden en minimoa’s die bij je passen eromheen, op afgeronde posities.',
+      '06-accueil': '„Zorg voor hem.” Nino op het startscherm, zijn verzorging en de vijf vragen van de dag.',
+      '07-garde-robe': '„Kleed hem zoals jij.” De garderobe: Nino en zijn items, vissershoedje, cap, muts, feesthoedje, strik, voelsprieten, sommige te winnen met dagen verzorging.',
+      '08-chats': '„En jullie schrijven.” De chats: Léa zei hallo (79%, 3 dingen gemeen), Malo, de groep „Les potes du 11e” en „Ochtendwandeling”.',
     },
   },
   plus: {
     title: [{ text: 'MINIMOA+.' }, { text: 'OM VERDER', dim: true }, { text: 'TE GAAN.', dim: true }],
-    lead: 'Het belangrijkste is gratis, zonder advertenties. Minimoa+ opent de hele kaart, meer jokers en de Wintercollectie.',
+    lead: 'De basis is gratis, zonder advertenties. Minimoa+ laat zien wie er om je heen is, en reikt verder.',
     free: {
       name: 'Gratis',
       note: (zero: string) => `${zero}, voor altijd`,
-      items: ['3 mensen voorgesteld per dag', 'Je minimoa, de zorg, de garderobe', '2 gewoontes, 2 groepen', '1 joker per week', 'Jouw zone op de kaart', 'Nul advertenties. Nooit.'],
+      items: ['3 mensen per dag voorgesteld', 'Binnen 10 km', 'Je minimoa, zijn verzorging, zijn garderobe', '2 gewoontes, 2 groepen', '1 joker per week', 'Nul advertenties. Nooit.'],
     },
     pro: {
       name: 'Minimoa+',
-      note: (days: number) => `${days} dagen gratis bij het jaarabonnement`,
-      items: ['10 mensen per dag in plaats van 3', 'De hele kaart, en van stad wisselen', '3 jokers per week', '6 gewoontes, 10 groepen', 'Het uitgebreide zondagoverzicht', 'De Wintercollectie'],
+      note: 'Optioneel',
+      items: ['Zien wie er om je heen is op de kaart', 'Tot 20 km in plaats van 10', '10 mensen per dag in plaats van 3', 'Van stad wisselen zonder te verhuizen', '6 gewoontes, 10 groepen', 'Alle premium items van de garderobe'],
       price: (year: string) => `${year} per jaar`,
-      priceNote: (month: string, days: number) => `dus ${month} per maand · ${days} dagen gratis`,
+      priceNote: (month: string) => `oftewel ${month} per maand`,
       others: (month: string, week: string) => `Of ${month} per maand, of ${week} per week, zonder proefperiode.`,
       renew: 'Wordt automatisch verlengd, op elk moment op te zeggen in de instellingen van je telefoon.',
       terms: 'Voorwaarden van Minimoa+',
@@ -281,8 +280,8 @@ export const nl: LandingText = {
     ],
     price: {
       q: 'Kost het geld?',
-      a: (year: string, days: number, month: string, week: string) =>
-        `Nee. Minimoa is gratis en zonder advertenties. <b>Minimoa+</b> kost ${year} per jaar (${days} dagen gratis), ${month} per maand of ${week} per week.`,
+      a: (year: string, month: string, week: string) =>
+        `Nee. Minimoa is gratis en zonder advertenties. <b>Minimoa+</b> kost ${year} per jaar, ${month} per maand of ${week} per week.`,
     },
   },
   final: {

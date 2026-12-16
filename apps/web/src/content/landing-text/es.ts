@@ -5,7 +5,7 @@ export const es: LandingText = {
   meta: {
     title: 'Minimoa — La app para hacer amigos cerca de ti',
     description:
-      'La app para hacer amigos cerca de ti: tu minimoa te presenta a gente que ve la vida como tú. Haz el test. Gratis, sin swipes, para mayores de 18.',
+      'Haz amigos cerca de ti: tu minimoa aprende tu visión de la vida y te presenta a gente cerca que la comparte. Haz el test. Gratis, sin swipes, +18.',
     ogAlt: 'Nino muerde una manzana y luego choca la mano con Suzie, el minimoa de Léa, bajo el título «Cuida de tu minimoa. Te presenta a amigos.»',
   },
   dots: {
@@ -35,7 +35,7 @@ export const es: LandingText = {
   },
   hero: {
     title: [{ text: 'AMIGOS' }, { text: 'CERCA', dim: true }, { text: 'DE TI.', dim: true }],
-    lead: 'Tú cuidas de tu minimoa. Él te presenta a gente que ve la vida como tú.',
+    lead: 'Tu minimoa nace de un huevo y aprende tu visión de la vida. Luego te presenta a gente cerca de ti que la comparte. Amigos, y por qué no algo más.',
     primary: '¿Qué minimoa eres?',
     secondary: 'Abre tu barrio',
     b1: { who: 'Léa', text: '¿Caminamos mañana por la mañana?' },
@@ -47,23 +47,21 @@ export const es: LandingText = {
   how: {
     title: [{ text: 'CÓMO' }, { text: 'FUNCIONA.', dim: true }],
     steps: [
-      { title: 'Cuida de tu minimoa', meta: 'cada día', text: 'Dale de comer, juega, sal: cuanto más sales, a más gente te presenta.' },
-      { title: 'Te presenta a gente cerca de ti', meta: 'y te dice por qué', text: '3 cosas en común, 1 diferencia por explorar. Nunca una cifra sin más.' },
-      { title: 'Os escribís, os veis', meta: 'nada sin tu permiso', text: 'Tú dices hola, la otra persona acepta. Nadie te escribe sin tu sí.' },
+      { title: 'Nace y aprende tu visión', meta: 'cada día', text: 'Toca el huevo y ponle nombre. Luego, doce situaciones sin respuesta correcta.' },
+      { title: 'Te presenta a gente que la comparte', meta: 'y te dice por qué', text: 'A menos de 10 km. Lo que compartís y en qué diferís. Amigos, y quizá algo más.' },
+      { title: 'Os escribís, os veis', meta: 'nada sin tu permiso', text: 'Tú dices hola, la otra persona responde. Hasta entonces, caras difuminadas.' },
     ],
     cta: '¿Qué minimoa eres?',
     quartier: 'Tu barrio abre con 50',
   },
   stories: {
     title: [{ text: 'HAZLO' }, { text: 'TU STORY.', dim: true }],
-    lead: 'Tu racha, la persona que te presentó, lo que tenéis en común, tu liga: cada momento se comparte en un gesto.',
+    lead: 'Tu racha, la persona que te presentó, lo que tenéis en común: cada momento se comparte en un gesto.',
     label: 'Momentos de Minimoa en formato story',
     ago: '2 h',
     streak: { days: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], unit: 'días seguidos', alt: 'Story: 13 días seguidos con Nino' },
     intro: { head: 'Me presentó a Léa 👀', chip: '3 cosas en común', alt: 'Story: Nino me presentó a Léa, 3 cosas en común' },
     common: { question: 'Pregunta sorpresa: ¿café o té?', me: 'Café, sin duda', them: 'Café ☕ claro', win: '¡Punto en común n.º 3!', alt: 'Story: una pregunta sorpresa y un punto en común más' },
-    league: { head: 'Liga Corona', chip: '4.º de mi barrio', alt: 'Story: estoy en la liga Corona' },
-    trophies: { head: '3 trofeos', chip: 'Racha en llamas · oro', alt: 'Story: tres trofeos ganados' },
     tag: 'Haz captura, publica, etiqueta a @minimoa.app',
   },
   alive: {
@@ -211,7 +209,7 @@ export const es: LandingText = {
     map: {
       label: 'El mapa',
       zone: 'Tu zona',
-      more: '12 minimoas más lejos',
+      more: 'Los demás, difuminados sin Minimoa+',
       facts: ['Ubicación redondeada a unos 300 m, y desplazada', 'Nunca en directo', 'Modo discreto: desapareces del mapa'],
     },
     meet: { title: 'Antes de ver a Léa', text: 'Un lugar público, alguien de confianza avisado, tu propio trayecto. Y te vas cuando quieras.' },
@@ -237,29 +235,30 @@ export const es: LandingText = {
     frenchShots: '(Capturas en francés.)',
     listLabel: 'Pantallas de la app',
     shots: {
-      '01-des-potes': '«Amigos cerca de ti.» La pantalla de inicio: la tarjeta «Léa te dice hola» (su minimoa, Suzie, ha venido a decir hola) y Nino, con gorro de fiesta y monóculo, con un 92 % de ganas de salir; Suzie y Pia saludan alrededor.',
-      '02-pourquoi': '«Que ven la vida como tú.» El encuentro de Nino y Pia, compatibles al 83 %, y la tarjeta «Léa te dice hola»: 78 % compatibles, 3 puntos en común, 1 diferencia por explorar, «Esta vez no» o «Aceptar».',
-      '03-groupe': '«Un hábito, entre varios.» El grupo «Paseo matutino»: quién ha cumplido hoy, la semana en curso, el hábito Caminar que se demuestra con una foto y «Faltan 2 personas para empezar la racha»; Suzie y Nino se saludan.',
-      '04-sortie': '«Veos de verdad.» El chat del grupo «Los colegas del 11», donde Malo propone unas cañas el jueves y Yanis lleva patatas fritas, y lo que Nino cuenta de Pia, conocida a través de Malo; Pia se parte de risa.',
-      '05-soins': '«Cuida de ti.» Nino y sus cuidados (Dar de comer, Jugar, Siesta), y la tarjeta «Yo, en 3 palabras» donde sus amigos lo describen: gracioso, tierno, directo; Nino muerde una manzana.',
-      '06-garde-robe': '«Vístelo como tú.» El armario: Nino con gorro de fiesta y monóculo, 14 objetos de 74, objetos que se ganan con rachas de días y objetos Minimoa+ (aureola, cuernos, sombrero pirata, gorro de invierno), rodeado de una gorra, un sombrero de pescador, una corona y una bufanda.',
-      '07-quartier': '«Tu barrio, de verdad.» El mapa «A tu alrededor»: tu zona de 1,5 km, Yanis, Inès y Léa en ubicaciones redondeadas, el modo discreto y la tarjeta «Esta semana, Nino ha encontrado 5 personas».',
+      '01-presente': '«Tu conector social.» Nino presenta a Basile y Yanis: 91 % de misma visión, lo que comparten y en qué se diferencian, y el botón «Saludar»; la cara de Yanis sigue difuminada hasta que conectéis.',
+      '02-naissance': '«Nace para ti.» Nino sale del huevo: «Ya está aquí. Te mira. ¿Cómo lo llamas?», con el campo para su nombre.',
+      '03-test': '«Aprende lo que quieres.» Una de las doce situaciones: «Te ofrecen un puesto en la otra punta del mundo.» Dos respuestas y el indicador «Tu visión se afina».',
+      '04-portrait': '«Te ha entendido.» Lo que Nino ha entendido: «Una vida con grandes proyectos, bien planificada», con «Soy yo» o «No del todo».',
+      '05-autour': '«A menos de 10 km.» El mapa «Cerca de ti»: tu zona de 10 km, tú en el centro y minimoas compatibles alrededor, en ubicaciones redondeadas.',
+      '06-accueil': '«Cuídalo.» Nino en la pantalla de inicio, sus cuidados y las cinco preguntas del día.',
+      '07-garde-robe': '«Vístelo como tú.» El armario: Nino y sus objetos, sombrero de pescador, gorra, gorro, sombrero de fiesta, lazo, antenas, algunos se ganan con días de cuidados.',
+      '08-chats': '«Y os escribís.» Los chats: Léa te ha saludado (79 %, 3 puntos en común), Malo, el grupo «Les potes du 11e» y «Paseo matutino».',
     },
   },
   plus: {
     title: [{ text: 'MINIMOA+.' }, { text: 'PARA LLEGAR', dim: true }, { text: 'MÁS LEJOS.', dim: true }],
-    lead: 'Lo esencial es gratis y sin anuncios. Minimoa+ abre todo el mapa, más comodines y la colección Invierno.',
+    lead: 'Lo esencial es gratis y sin anuncios. Minimoa+ te muestra quién hay a tu alrededor, y llega más lejos.',
     free: {
       name: 'Gratis',
       note: (zero: string) => `${zero}, para siempre`,
-      items: ['3 personas presentadas al día', 'Tu minimoa, sus cuidados, su armario', '2 hábitos, 2 grupos', '1 comodín por semana', 'Tu zona en el mapa', 'Cero anuncios. Nunca.'],
+      items: ['3 personas presentadas al día', 'A menos de 10 km', 'Tu minimoa, sus cuidados, su armario', '2 hábitos, 2 grupos', '1 comodín por semana', 'Cero anuncios. Nunca.'],
     },
     pro: {
       name: 'Minimoa+',
-      note: (days: number) => `${days} días gratis en el plan anual`,
-      items: ['10 personas al día en vez de 3', 'Todo el mapa, y cambiar de ciudad', '3 comodines por semana', '6 hábitos, 10 grupos', 'El resumen detallado del domingo', 'La colección Invierno'],
+      note: 'Opcional',
+      items: ['Ver quién hay a tu alrededor en el mapa', 'Hasta 20 km en vez de 10', '10 personas al día en vez de 3', 'Cambiar de ciudad sin moverte', '6 hábitos, 10 grupos', 'Todos los objetos premium del armario'],
       price: (year: string) => `${year} al año`,
-      priceNote: (month: string, days: number) => `es decir, ${month} al mes · ${days} días gratis`,
+      priceNote: (month: string) => `es decir, ${month} al mes`,
       others: (month: string, week: string) => `O ${month} al mes, o ${week} a la semana, sin prueba.`,
       renew: 'Renovación automática, cancelable en cualquier momento desde los ajustes de tu teléfono.',
       terms: 'Condiciones de Minimoa+',
@@ -281,8 +280,8 @@ export const es: LandingText = {
     ],
     price: {
       q: '¿Es de pago?',
-      a: (year: string, days: number, month: string, week: string) =>
-        `No. Minimoa es gratis y sin anuncios. <b>Minimoa+</b> cuesta ${year} al año (${days} días gratis), ${month} al mes o ${week} a la semana.`,
+      a: (year: string, month: string, week: string) =>
+        `No. Minimoa es gratis y sin anuncios. <b>Minimoa+</b> cuesta ${year} al año, ${month} al mes o ${week} a la semana.`,
     },
   },
   final: {

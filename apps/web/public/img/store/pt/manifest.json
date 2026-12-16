@@ -1,0 +1,56 @@
+{
+  "widths": [
+    360,
+    720
+  ],
+  "shots": [
+    {
+      "name": "01-presente",
+      "width": 1320,
+      "height": 2868,
+      "alt": null
+    },
+    {
+      "name": "02-naissance",
+      "width": 1320,
+      "height": 2868,
+      "alt": null
+    },
+    {
+      "name": "03-test",
+      "width": 1320,
+      "height": 2868,
+      "alt": null
+    },
+    {
+      "name": "04-portrait",
+      "width": 1320,
+      "height": 2868,
+      "alt": null
+    },
+    {
+      "name": "05-autour",
+      "width": 1320,
+      "height": 2868,
+      "alt": null
+    },
+    {
+      "name": "06-accueil",
+      "width": 1320,
+      "height": 2868,
+      "alt": null
+    },
+    {
+      "name": "07-garde-robe",
+      "width": 1320,
+      "height": 2868,
+      "alt": null
+    },
+    {
+      "name": "08-chats",
+      "width": 1320,
+      "height": 2868,
+      "alt": null
+    }
+  ]
+}
