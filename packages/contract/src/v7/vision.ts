@@ -67,6 +67,8 @@ export const IdentityZ = z.object({
   location: LocationStatusZ,
   /** « Tu parles » (D7), montrées à la personne seule ; absent d'une ancienne API. */
   languages: z.array(z.string()).optional(),
+  /** « Ma photo nette sur la carte » : peut être parmi les cinq photos nettes du jour ; absent d'une ancienne API. */
+  mapPhoto: z.boolean().optional(),
 });
 export type Identity = z.infer<typeof IdentityZ>;
 
@@ -96,6 +98,8 @@ export const UpdateIdentityFields = {
   discreet: z.boolean().optional(),
   /** « Tu parles » (D7) : remplace la liste ; `[]` l'efface. */
   languages: SpokenLanguagesZ.optional(),
+  /** « Ma photo nette sur la carte ». */
+  mapPhoto: z.boolean().optional(),
 };
 
 /** Position relevée à l'ouverture de l'app. `consent: true` la première fois (accord horodaté). */

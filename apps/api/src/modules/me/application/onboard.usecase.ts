@@ -159,6 +159,8 @@ export class Onboard {
       ...identity,
       locale: body.locale,
       discreet: false,
+      // Photo nette possible sur la carte (cinq par jour) : oui à l'inscription, dit dans la confidentialité, réglable.
+      mapPhoto: true,
       ...(body.languages && body.languages.length > 0 ? { languages: [...new Set(body.languages)] } : {}),
       locationConsentAt: body.consents.location ? now : null,
       avatarPath: null,

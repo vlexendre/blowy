@@ -147,6 +147,8 @@ for (const file of walk(path.join(root, 'packages/ui/src'))) {
     if (!t || /^[\w.:/@#%-]+$/.test(t)) continue;
     // Code SkSL (shaders du film d'ouverture, `motion/film/skia/shaders.ts`) : du code, pas un texte vu par les gens.
     if (/\bhalf4 main\(/.test(t)) continue;
+    // Polices des tuiles Mapbox (style « nuit Minimoa », `lib/mapStyle.ts`) : des noms de polices, pas un texte vu par les gens.
+    if (/^(DIN Pro|Arial Unicode MS) (Regular|Medium|Bold)$/.test(t)) continue;
     if ((l.jsx || FRENCH.test(t)) && /[a-zà-ÿ]/i.test(t) && !/^(left|right|center|top|bottom)( \w+)*$/.test(t)) problems.push(`${rel(file)}:${l.line} : texte en dur « ${t.slice(0, 60)} »`);
   }
 }

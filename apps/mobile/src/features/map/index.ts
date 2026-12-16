@@ -173,6 +173,24 @@ export function useDiscreet() {
   });
 }
 
+/** « Ma photo nette sur la carte » : peut être parmi les cinq photos nettes du jour des gens de sa zone. */
+export function useMapPhoto() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (mapPhoto: boolean) => api.me.update({ mapPhoto }),
+    onMutate: (mapPhoto) => {
+      const before = qc.getQueryData<Me>(keys.me);
+      if (before) qc.setQueryData<Me>(keys.me, { ...before, identity: { ...before.identity, mapPhoto } });
+      return { before };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.before) qc.setQueryData(keys.me, ctx.before);
+    },
+    onSuccess: (me) => qc.setQueryData(keys.me, me),
+  });
+}
+
 /** Sans localisation : choisir sa ville à la main (gratuit). */
 export function useArea() {
   const api = useApi();

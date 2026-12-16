@@ -103,6 +103,8 @@ export interface CtaButtonProps {
   size?: number;
   /** Graisse du libellé (600 ou 700 selon la maquette). */
   weight?: 600 | 700;
+  /** Libellé en Allo (`weight`, défaut 700) au lieu du titre en Bricolage du bouton principal. */
+  plain?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -110,13 +112,13 @@ export interface CtaButtonProps {
  * Les boutons des maquettes : plein jaune (titre 19), contour (filet 0,22, 16 gras), texte seul, rouge (contour ou
  * texte), atténué, blanc, petits boutons de ligne (44 pt).
  */
-export function CtaButton({ label, onPress, tone = 'primary', height, width, flex, disabled, loading, accessibilityLabel, accessibilityHint, size, weight, style }: CtaButtonProps) {
+export function CtaButton({ label, onPress, tone = 'primary', height, width, flex, disabled, loading, accessibilityLabel, accessibilityHint, size, weight, plain, style }: CtaButtonProps) {
   const small = tone === 'small' || tone === 'smallOutline';
   const h = height ?? (small ? 44 : tone === 'text' || tone === 'dangerText' ? 48 : 56);
   const bg = tone === 'primary' || tone === 'small' ? kit.jaune : tone === 'muted' ? kit.surface : tone === 'white' ? kit.blanc : 'transparent';
   const border = tone === 'outline' || tone === 'smallOutline' ? kit.filetBouton : tone === 'danger' ? kit.dangerTexte : undefined;
   const ink = tone === 'primary' || tone === 'small' || tone === 'white' ? kit.encreJaune : tone === 'muted' ? kit.texte2 : tone === 'danger' || tone === 'dangerText' ? kit.dangerTexte : kit.blanc;
-  const title = tone === 'primary';
+  const title = tone === 'primary' && !plain;
   const px = size ?? (title ? 19 : small ? 14 : tone === 'dangerText' || tone === 'text' ? 15 : 16);
   return (
     <Pressable

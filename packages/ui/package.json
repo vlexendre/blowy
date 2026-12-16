@@ -29,12 +29,14 @@
     "react": "*",
     "react-native": "*",
     "react-native-maps": "*",
+    "@rnmapbox/maps": "*",
     "react-native-reanimated": "*",
     "react-native-safe-area-context": "*",
     "react-native-svg": "*"
   },
   "devDependencies": {
     "@masko/player-react-native": "^0.1.21",
+    "@rnmapbox/maps": "10.3.19",
     "@shopify/react-native-skia": "2.14.0",
     "@types/react": "~19.3.0",
     "expo": "~58.0.22",

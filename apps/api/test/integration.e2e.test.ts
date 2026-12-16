@@ -229,6 +229,29 @@ describe('parcours complet V7 (mémoire)', () => {
     expect((await ana.api.vision.map()).everyone).toBeUndefined();
   });
 
+  it('carte : cinq photos nettes au hasard, seulement chez qui l’accepte ; les autres en vignette floue', async () => {
+    cheerUp(ana.id, ben.id, dan.id);
+    const storage = w.app.get<MemoryStorage>(STORAGE);
+    const photo = { bytes: Buffer.from([1, 2, 3]), contentType: 'image/jpeg' };
+    await storage.write(`avatars/${dan.id}/a.jpg`, photo);
+    await storage.write(`blurred/${dan.id}/a.jpg`, photo);
+    const danProfile = db.profiles.get(dan.id)!;
+    db.profiles.set(dan.id, { ...danProfile, avatarPath: `avatars/${dan.id}/a.jpg`, avatarCheckedAt: w.clock.now().toISOString(), mapPhoto: false });
+    // Pas d'accord : vignette floue seulement, personne nommée.
+    const before = (await ana.api.vision.map(undefined, { everyone: true })).everyone?.find((e) => e.photo?.url.includes(`blurred/${dan.id}`));
+    expect(before).toMatchObject({ photo: { sharp: false } });
+    expect(before?.user).toBeUndefined();
+    // Avec l'accord (et moins de cinq candidates) : photo nette, visage net, prénom.
+    db.profiles.set(dan.id, { ...db.profiles.get(dan.id)!, mapPhoto: true });
+    const map = await ana.api.vision.map(undefined, { everyone: true });
+    const after = map.everyone?.find((e) => e.user?.id === dan.id);
+    expect(after).toMatchObject({ photo: { sharp: true }, user: { face: 'clear' } });
+    expect(after?.photo?.url).toContain(`avatars/${dan.id}`);
+    expect(map.everyone?.filter((e) => e.photo?.sharp).length).toBeLessThanOrEqual(5);
+    expect(map.everyoneTotal).toBeGreaterThanOrEqual(map.everyone?.length ?? 0);
+    db.profiles.set(dan.id, { ...danProfile });
+  });
+
   it('signalement → suspension : compte bloqué, plus proposé ni sur la carte, plus de push, plus de page publique', async () => {
     cheerUp(ana.id, ben.id, dan.id);
     expect((await ana.api.encounters.list()).suggestions.map((s) => s.user.id)).toContain(dan.id);

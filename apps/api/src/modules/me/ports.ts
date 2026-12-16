@@ -35,12 +35,14 @@ export interface Profile {
   selfiePendingPath?: string | null;
   /** « Tu parles » (D7) : codes ISO 639-1, six au plus ; absent : aucune. */
   languages?: string[];
+  /** « Ma photo nette sur la carte » : peut être parmi les cinq photos nettes du jour (absent : non). */
+  mapPhoto?: boolean;
 }
 
 export type ProfilePatch = Partial<
   Pick<
     Profile,
-    'displayName' | 'avatarPath' | 'welcomeSentAt' | 'gender' | 'locale' | 'discreet' | 'locationConsentAt' | 'reviewWorld' | 'avatarCheckedAt' | 'showHabits' | 'selfieVerifiedAt' | 'genderSetAt' | 'selfiePendingPath' | 'languages'
+    'displayName' | 'avatarPath' | 'welcomeSentAt' | 'gender' | 'locale' | 'discreet' | 'locationConsentAt' | 'reviewWorld' | 'avatarCheckedAt' | 'showHabits' | 'selfieVerifiedAt' | 'genderSetAt' | 'selfiePendingPath' | 'languages' | 'mapPhoto'
   >
 >;
 

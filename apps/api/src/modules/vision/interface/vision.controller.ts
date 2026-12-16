@@ -22,7 +22,7 @@ import { AvatarBlurs, type BlurredFaces, NO_BLURRED_FACES, faceOf } from '../../
 import { toPerson } from '../../me/interface/person.presenter';
 import { moodForShape } from '../../pets/application/pet-catch-up';
 import { toPublicPet } from '../../pets/interface/pet.presenter';
-import { GetMap, type MapResult } from '../application/get-map.usecase';
+import { GetMap, type MapEveryoneResult, type MapResult } from '../application/get-map.usecase';
 import { type LocationState, Locations } from '../application/locations';
 import { MyVision } from '../application/vision.usecases';
 import { toExplanation, toLocationStatus, toVisionProfile, toVisionTest } from './vision.presenter';
@@ -36,7 +36,27 @@ const pinPerson = (p: MapResult['pins'][number], faces: BlurredFaces) => {
   return toPerson(p.profile, toPublicPet(p.pet, moodForShape(shapeOf(p.pet.needs))), face, avatarUrl);
 };
 
-export const toMapDto = (r: MapResult, locale: Locale = 'fr', faces: BlurredFaces = NO_BLURRED_FACES): MapDto => ({
+/**
+ * Pastille d'un minimoa de la zone : la photo nette pour les cinq du jour (personnes qui l'acceptent), sinon la
+ * vignette très floue ; rien sans photo vérifiée (le minimoa à la place).
+ */
+const photoOf = (e: MapEveryoneResult, faces: BlurredFaces, sharp: BlurredFaces): { photo?: { url: string; sharp: boolean } } => {
+  const sharpUrl = e.sharp ? sharp.get(e.photoOf.id) : undefined;
+  if (sharpUrl) return { photo: { url: sharpUrl, sharp: true } };
+  const blurred = faces.get(e.photoOf.id);
+  return blurred ? { photo: { url: blurred, sharp: false } } : {};
+};
+
+/** La personne nommée (connue, Minimoa+ ou photo nette du jour) : visage net seulement pour les cinq du jour. */
+const everyonePerson = (e: MapEveryoneResult, faces: BlurredFaces, sharp: BlurredFaces) => {
+  const pet = toPublicPet(e.pet!, moodForShape(shapeOf(e.pet!.needs)));
+  const sharpUrl = e.sharp ? sharp.get(e.profile!.id) : undefined;
+  if (sharpUrl) return toPerson(e.profile!, pet, 'clear', sharpUrl);
+  const f = faceOf(faces, e.profile!.id);
+  return toPerson(e.profile!, pet, f.face, f.avatarUrl);
+};
+
+export const toMapDto = (r: MapResult, locale: Locale = 'fr', faces: BlurredFaces = NO_BLURRED_FACES, sharp: BlurredFaces = NO_BLURRED_FACES): MapDto => ({
   status: r.status,
   message: r.status === 'no_location' ? visionText.in(locale).map.noLocation : null,
   scope: r.scope,
@@ -58,12 +78,14 @@ export const toMapDto = (r: MapResult, locale: Locale = 'fr', faces: BlurredFace
   ...(r.everyone
     ? {
         everyone: r.everyone.map((e) => ({
-          ...(e.profile && e.pet ? { user: toPerson(e.profile, toPublicPet(e.pet, moodForShape(shapeOf(e.pet.needs))), faceOf(faces, e.profile.id).face, faceOf(faces, e.profile.id).avatarUrl) } : {}),
+          ...(e.profile && e.pet ? { user: everyonePerson(e, faces, sharp) } : {}),
           position: latLng(e.position),
           species: e.species,
           compatible: e.compatible,
           relation: e.relation,
+          ...photoOf(e, faces, sharp),
         })),
+        ...(r.everyoneTotal !== undefined ? { everyoneTotal: r.everyoneTotal } : {}),
       }
     : {}),
   ...(r.around ? { around: { count: r.around.count, label: visionText.in(locale).map.around(r.around.count), blurred: r.around.blurred.map(latLng), ...(r.around.species ? { species: r.around.species } : {}) } } : {}),
@@ -146,6 +168,11 @@ export class VisionController {
   @Get('map')
   async map(@CurrentUser() user: AuthUser, @Query(new ZodPipe(MapQuery)) query: z.infer<typeof MapQuery>, @ReqLocale() locale: Locale): Promise<MapDto> {
     const map = await this.getMap.execute(user.userId, query);
-    return toMapDto(map, locale, await this.blurs.urls([...map.pins.map((p) => p.profile), ...(map.everyone ?? []).flatMap((e) => (e.profile ? [e.profile] : []))]));
+    const everyone = map.everyone ?? [];
+    const [faces, sharp] = await Promise.all([
+      this.blurs.urls([...map.pins.map((p) => p.profile), ...everyone.map((e) => e.photoOf)]),
+      this.blurs.sharpUrls(everyone.filter((e) => e.sharp).map((e) => e.photoOf)),
+    ]);
+    return toMapDto(map, locale, faces, sharp);
   }
 }

@@ -16,8 +16,15 @@ export interface AroundMapProps {
   /** Minimoa+ : on déplace et on zoome la carte ; sans Minimoa+, elle reste figée sur ta zone. */
   interactive: boolean;
   /** Marges de la carte sous le titre et le bandeau (pt) : le cercle reste visible entre les deux. */
-  padding: { top: number; bottom: number };
+  padding: { top: number; bottom: number; left?: number; right?: number };
   /** Couleurs du cercle (contour, remplissage). */
   ring: string;
   ringFill: string;
+  /**
+   * Clé publique Mapbox (`EXPO_PUBLIC_MAPBOX_TOKEN`, lue par l'app) : la carte « nuit Minimoa » dessinée par Mapbox.
+   * Absente, ou si Mapbox ne s'ouvre pas : Plans d'Apple, en sombre.
+   */
+  mapboxToken?: string | null;
+  /** Demi-côté du cadre à montrer autour du centre, en km (défaut : tout le cercle, avec un peu d'air). */
+  frameKm?: number;
 }

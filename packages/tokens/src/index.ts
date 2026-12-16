@@ -435,6 +435,27 @@ export const kit = {
   pastilleCarte: 'rgba(27,15,36,0.85)',
   ombreTitre: 'rgba(12,1,15,0.9)',
   ombreMedaillon: 'rgba(0,0,0,0.5)',
+  /**
+   * Vraie carte de « Rencontres » (Mapbox, style « nuit Minimoa ») : fond prune, rues en verre sombre, parcs et eau qui
+   * brillent doucement, noms de quartiers lisibles. Couleurs du style Mapbox (`packages/ui/src/lib/mapStyle.ts`).
+   */
+  carteNuit: {
+    fond: '#120818',
+    terre: '#160B1E',
+    parc: '#1E3A1C',
+    parcLueur: '#3E6B1E',
+    eau: '#16254F',
+    eauLueur: '#3354C8',
+    batiment: '#1D1027',
+    rue: '#2B1B38',
+    rueBord: '#3A2549',
+    grandeRue: '#4A2E5E',
+    grandeRueLueur: '#7A4BA8',
+    rail: '#3A2747',
+    nom: '#D9CDE6',
+    nomQuartier: '#A893BE',
+    nomHalo: '#0C010F',
+  },
   /** Plan dessiné de « Autour de toi » (W-Carte). */
   plan: { fond: '#140A1B', eau: '#101B33', parc: '#17261A', rue: '#2A1A36', cercle: 'rgba(255,184,0,0.07)', silhouette: '#8E77A3', silhouetteBord: '#3A2747' },
   /** Visage flou d'avant le lien (W-Presente) : trois teintes du dégradé. */

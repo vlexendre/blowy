@@ -103,11 +103,23 @@ export class AvatarBlurs {
    * monde reste caché (le minimoa), la carte et les rencontres s'affichent quand même.
    */
   async urls(profiles: readonly Pick<Profile, 'id' | 'avatarPath'>[]): Promise<BlurredFaces> {
+    return this.sign(profiles, (path) => blurPathOf(path), 'vignettes floues');
+  }
+
+  /**
+   * URL signées des photos d'origine : seulement pour les cinq photos nettes du jour de la carte (personnes qui
+   * l'acceptent, photo vérifiée), jamais ailleurs avant le lien. Une panne : table vide, les vignettes floues restent.
+   */
+  async sharpUrls(profiles: readonly Pick<Profile, 'id' | 'avatarPath'>[]): Promise<BlurredFaces> {
+    return this.sign(profiles, (path) => path, 'photos nettes de la carte');
+  }
+
+  private async sign(profiles: readonly Pick<Profile, 'id' | 'avatarPath'>[], pathOf: (avatarPath: string) => string, what: string): Promise<BlurredFaces> {
     const withPhoto = profiles.filter((p): p is Pick<Profile, 'id'> & { avatarPath: string } => !!p.avatarPath);
     if (withPhoto.length === 0) return NO_BLURRED_FACES;
     try {
       const urls = await this.storage.signedUrls(
-        withPhoto.map((p) => blurPathOf(p.avatarPath)),
+        withPhoto.map((p) => pathOf(p.avatarPath)),
         MEDIA_URL_SECONDS,
       );
       const out = new Map<string, string>();
@@ -117,7 +129,7 @@ export class AvatarBlurs {
       });
       return out;
     } catch (err) {
-      this.logger.warn(`vignettes floues non signées : ${err instanceof Error ? err.message : 'erreur inconnue'}`);
+      this.logger.warn(`${what} non signées : ${err instanceof Error ? err.message : 'erreur inconnue'}`);
       return NO_BLURRED_FACES;
     }
   }

@@ -205,6 +205,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   web: { bundler: 'metro', output: 'single', favicon: './assets/images/icon.png' },
   plugins: [
     'expo-router',
+    // Carte des rencontres (Mapbox, style « nuit Minimoa »). Clé publique lue au lancement : EXPO_PUBLIC_MAPBOX_TOKEN.
+    '@rnmapbox/maps',
     'expo-font',
     // Pas de Face ID : rien n'est protégé par la biométrie (sinon un texte d'autorisation anglais générique est ajouté).
     ['expo-secure-store', { faceIDPermission: false }],
