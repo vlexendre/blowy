@@ -21,6 +21,7 @@ export { WardrobeTemplate, type WardrobeTemplateProps, type WardrobeTile } from 
 export { ListTemplate, type ListTemplateProps } from './ListTemplate';
 export { MeNightTemplate, type MeNightTemplateProps } from './MeNightTemplate';
 export { AROUND_RADIUS, type AroundPerson, AroundTemplate, type AroundTemplateProps } from './AroundTemplate';
+export { type MeetCard, MeetMapTemplate, type MeetMapTemplateProps, type MeetPhoto, type MeetPin } from './MeetMapTemplate';
 export { PresentTemplate, type PresentTemplateProps } from './PresentTemplate';
 export { HelloSentTemplate, type HelloSentTemplateProps } from './HelloSentTemplate';
 export { LinkNightTemplate, type LinkNightTemplateProps } from './LinkNightTemplate';

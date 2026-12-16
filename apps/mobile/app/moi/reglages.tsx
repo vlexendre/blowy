@@ -12,13 +12,14 @@ import { useState } from 'react';
 
 import { ScreenMotion } from '@/core';
 import { useMyMinimoas, useSetReadingDefault } from '@/features/links';
-import { useDiscreet } from '@/features/map';
+import { useDiscreet, useMapPhoto } from '@/features/map';
 import { setAnalyticsConsent, useAnalyticsConsent } from '@/features/analytics';
 import { openLegal, useMe } from '@/features/me';
 import { openPlus } from '@/features/plus';
 import { useBlocks } from '@/features/safety';
 import { goBack } from '@/features/session';
 import { common } from '@/locales/common';
+import { meetmap } from '@/locales/meetmap';
 import { moi } from '@/locales/moi';
 
 const t = moi.reglages;
@@ -37,6 +38,7 @@ export default function Reglages() {
   };
   const version = Constants.expoConfig?.version ?? '1.0.0';
   const discreet = useDiscreet();
+  const mapPhoto = useMapPhoto();
   const minimoas = useMyMinimoas();
   const setDefault = useSetReadingDefault();
   /** Une ligne de la feuille « Confidentialité » : la feuille se range d'abord. */
@@ -80,6 +82,11 @@ export default function Reglages() {
             right={<NightSwitch value={!!m?.identity.discreet} onValueChange={(on) => discreet.mutate(on)} accessibilityLabel={n.discreet.title} disabled={!m || discreet.isPending} />}
           />
           <ItemRow
+            title={meetmap.setting.label}
+            subtitle={meetmap.setting.text}
+            right={<NightSwitch value={!!m?.identity.mapPhoto} onValueChange={(on) => mapPhoto.mutate(on)} accessibilityLabel={meetmap.setting.label} disabled={!m || mapPhoto.isPending} />}
+          />
+          <ItemRow
             title={n.reading.title(pet)}
             subtitle={n.reading.subtitle}
             right={<NightSwitch value={readingOn} onValueChange={(on) => setDefault.mutate(on ? 'on' : 'off')} accessibilityLabel={n.reading.title(pet)} disabled={setDefault.isPending} />}
@@ -92,7 +99,7 @@ export default function Reglages() {
           {/* Derrière « Confidentialité » (hors maquette mais exigé) : position, statistiques, qui tu es, minimoas, pages légales. */}
           <ItemRow title={n.privacy.title} subtitle={n.privacy.subtitle(pet)} chevron onPress={() => setHelpSheet(true)} />
         </NightCard>
-        {discreet.isError || setDefault.isError ? <Banner tone="error" text={common.genericError} onClose={() => (discreet.reset(), setDefault.reset())} /> : null}
+        {discreet.isError || setDefault.isError || mapPhoto.isError ? <Banner tone="error" text={common.genericError} onClose={() => (discreet.reset(), setDefault.reset(), mapPhoto.reset())} /> : null}
       </ListTemplate>
       <SheetTemplate visible={helpSheet} onClose={() => setHelpSheet(false)} title={t.nuit.privacy.title} closeLabel={common.close} scroll>
         <SettingsSection

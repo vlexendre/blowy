@@ -51,6 +51,8 @@ export type Database = {
           selfie_pending_path: string | null;
           /** Migration 20261211101000_profiles_languages : « Tu parles » (ISO 639-1, six au plus). */
           languages: string[];
+          /** Migration 20261216100000_profiles_map_photo : « Ma photo nette sur la carte » (faux par défaut). */
+          map_photo: boolean;
         },
         | 'gender'
         | 'seeking'
@@ -75,6 +77,7 @@ export type Database = {
         | 'gender_set_at'
         | 'selfie_pending_path'
         | 'languages'
+        | 'map_photo'
       >;
       pets: Table<
         {

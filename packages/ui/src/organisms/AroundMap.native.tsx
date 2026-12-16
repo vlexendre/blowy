@@ -1,10 +1,11 @@
 /**
- * Carte réelle d'« Autour de toi » (Plans d'Apple sur iPhone, sans clé) : le cercle de ta zone, toi au centre, les
+ * Carte réelle des rencontres : Mapbox, style « nuit Minimoa », quand l'app a une clé (`AroundMapMapbox`) ; sinon,
+ * ou si Mapbox ne s'ouvre pas, Plans d'Apple en sombre (sans clé) : le cercle de ta zone, toi au centre, les
  * minimoas compatibles de ta zone en médaillons, à leur position arrondie et décalée par le serveur (jamais exacte,
  * jamais en direct) ; personne au-delà du cercle. Sombre comme l'app. Avec Minimoa+ on la déplace et on zoome, sans la
  * tourner ni l'incliner ; sans, elle reste figée sur ta zone.
  */
-import { useMemo, useRef } from 'react';
+import { Component, type ReactNode, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapView, { Circle, Marker, PROVIDER_DEFAULT } from 'react-native-maps';
 
@@ -21,18 +22,57 @@ function km(a: { latitude: number; longitude: number }, b: { latitude: number; l
   return Math.hypot(dx, dy);
 }
 
-export function AroundMap({ center, radiusKm, me, people, interactive, padding, ring, ringFill }: AroundMapProps) {
+/** Module Mapbox chargé à la demande : une app sans le module natif (ancienne build) ne le touche jamais. */
+type MapboxModule = typeof import('./AroundMapMapbox.native');
+let mapbox: MapboxModule | null | undefined;
+function loadMapbox(): MapboxModule | null {
+  if (mapbox === undefined) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      mapbox = require('./AroundMapMapbox.native') as MapboxModule;
+    } catch {
+      mapbox = null;
+    }
+  }
+  return mapbox;
+}
+
+/** Si Mapbox échoue en se dessinant, la carte d'Apple prend la place : jamais d'écran vide ni de plantage. */
+class MapboxGuard extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+export function AroundMap(props: AroundMapProps) {
+  const apple = <AppleAroundMap {...props} />;
+  const mod = props.mapboxToken ? loadMapbox() : null;
+  if (!mod) return apple;
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      <MapboxGuard fallback={apple}>
+        <mod.MapboxAroundMap {...props} inZone={(p) => km(props.center, p) <= props.radiusKm} />
+      </MapboxGuard>
+    </View>
+  );
+}
+
+function AppleAroundMap({ center, radiusKm, me, people, interactive, padding, ring, ringFill, frameKm }: AroundMapProps) {
   const map = useRef<MapView>(null);
   // Le cercle entier à l'écran, avec un peu d'air (1 degré de latitude ≈ 111 km).
   const region = useMemo(() => {
-    const span = (radiusKm * 2 * 1.35) / 111;
+    const span = ((frameKm ? frameKm * 2 : radiusKm * 2 * 1.35)) / 111;
     return {
       latitude: center.latitude,
       longitude: center.longitude,
       latitudeDelta: span,
       longitudeDelta: span / Math.max(0.2, Math.cos((center.latitude * Math.PI) / 180)),
     };
-  }, [center.latitude, center.longitude, radiusKm]);
+  }, [center.latitude, center.longitude, radiusKm, frameKm]);
   return (
     <View style={StyleSheet.absoluteFill}>
       <MapView

@@ -1,5 +1,11 @@
 /**
- * Onglet Rencontres = « Autour de toi » (W-Carte) : le plan dessiné, le cercle de tes 10 km, les minimoas compatibles
+ * Onglet Rencontres. Zone connue (16 déc. 2026) : la carte plein écran façon TripBFF, en « nuit Minimoa »
+ * (`MeetMapTemplate`) : Mapbox (clé `EXPO_PUBLIC_MAPBOX_TOKEN`, sinon Plans d'Apple), tout le monde dans ta zone en
+ * pastilles (cinq photos nettes par jour chez qui l'accepte, les autres floues), la barre de ta ville, les puces
+ * « Même vision » et « Photos nettes », le tiroir « N minimoas autour de toi » et ses cartes. Sans position : l'ancien
+ * écran ci-dessous (« Autour de toi », W-Carte) pour activer la position ou choisir sa ville.
+ *
+ * « Autour de toi » (W-Carte) : le plan dessiné, le cercle de tes 10 km, les minimoas compatibles
  * en médaillons (sans Minimoa+ : l'espèce de chaque silhouette du serveur, `MapZ.around`, mailles de ~2 km, jamais une
  * identité ; avec Minimoa+ : les repères arrondis et décalés du serveur), toi au centre, les silhouettes d'au-delà et
  * « 12 PLUS LOIN » (`beyond`), puis le bandeau « 3 minimoas compatibles ici » et Minimoa+. Un médaillon touché : la
@@ -9,7 +15,8 @@
  * nombre inventé.
  */
 import { entitlements } from '@blowy/domain';
-import { AROUND_RADIUS, AroundTemplate, type AroundPerson, Banner } from '@blowy/ui';
+import { AROUND_RADIUS, AroundTemplate, type AroundPerson, Banner, type MeetCard, MeetMapTemplate, type MeetPin } from '@blowy/ui';
+import type { MapPerson } from '@blowy/contract';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
@@ -25,7 +32,11 @@ import { autour } from '@/locales/autour';
 import { chats as chatsText } from '@/locales/chats';
 import { formatNumber } from '@/locales/runtime';
 import { carte as carteText, rencontres as t } from '@/locales/rencontres';
+import { meetmap as mm } from '@/locales/meetmap';
 import { voisins as v } from '@/locales/voisins';
+
+/** Clé publique Mapbox (style « nuit Minimoa ») : posée dans EAS, jamais dans le dépôt. Absente : Plans d'Apple. */
+const MAPBOX_TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? null;
 
 /** Au plus six médaillons dans le cercle (au-delà, le nombre du bandeau dit le reste). */
 const MAX_MEDALS = 6;
@@ -44,6 +55,8 @@ export default function RencontresScreen() {
   const zoneAll = useZoneEveryone(knownIds);
   const [areaSheet, setAreaSheet] = useState(false);
   const [zoneSheet, setZoneSheet] = useState(false);
+  const [onlyVision, setOnlyVision] = useState(false);
+  const [onlySharp, setOnlySharp] = useState(false);
   const { width, height } = useWindowDimensions();
 
   const species = m?.pet.species ?? 'nino';
@@ -117,6 +130,76 @@ export default function RencontresScreen() {
           ctaLabel: autour.map.plusCta,
           onCta: () => openPlus('map'),
         };
+
+  // Carte plein écran (zone connue, minimoas de la zone reçus) : façon TripBFF.
+  const all = zoneAll.data?.everyone;
+  if (center && !noLocation && all) {
+    const open = (e: MapPerson): (() => void) | undefined =>
+      e.user && (e.relation === 'suggested' || e.relation === 'waved_you' || presented.has(e.user.id))
+        ? () => router.push({ pathname: '/rencontre/[userId]', params: { userId: e.user!.id } })
+        : plus
+          ? () => router.push('/carte')
+          : () => openPlus('map');
+    const shown = all.filter((e) => (!onlyVision || e.compatible) && (!onlySharp || e.photo?.sharp));
+    const pins: MeetPin[] = shown.map((e, i) => ({
+      key: e.user?.id ?? `z${i}`,
+      at: e.position,
+      photo: e.photo ?? null,
+      species: e.species,
+      outfit: e.user?.pet.outfit,
+      accessibilityLabel: e.user ? (e.photo?.sharp ? mm.pinSharp(e.user.displayName) : mm.pinNamed(e.user.displayName)) : mm.pinBlurred,
+      onPress: open(e),
+    }));
+    // Cartes du tiroir : les photos nettes d'abord, puis les personnes nommées, puis les autres.
+    const rank = (e: MapPerson) => (e.photo?.sharp ? 0 : e.user ? 1 : 2);
+    const cards: MeetCard[] = [...shown]
+      .sort((a, b) => rank(a) - rank(b))
+      .slice(0, 12)
+      .map((e, i) => ({
+        key: e.user?.id ?? `c${i}`,
+        name: e.user?.displayName ?? null,
+        photo: e.photo ?? null,
+        species: e.species,
+        outfit: e.user?.pet.outfit,
+        tag: e.compatible ? mm.sameVision : null,
+        accessibilityLabel: e.user ? mm.pinNamed(e.user.displayName) : mm.cardBlurred,
+        onPress: open(e),
+      }));
+    const total = zoneAll.data?.everyoneTotal ?? all.length;
+    return (
+      <ScreenMotion>
+        <MeetMapTemplate
+          geo={{ center, radiusKm }}
+          mapboxToken={MAPBOX_TOKEN}
+          interactive={plus}
+          me={{ species, outfit: m?.pet.outfit, photo: m?.avatarUrl ?? null, accessibilityLabel: mm.me(petName) }}
+          pins={pins}
+          place={{ label: zoneLabel, onPress: () => setZoneSheet(true), accessibilityHint: mm.placeHint }}
+          chips={[
+            { key: 'filters', label: mm.chips.filters, glyph: 'list', onPress: () => setZoneSheet(true) },
+            { key: 'vision', label: mm.chips.vision, active: onlyVision, onPress: () => setOnlyVision((x) => !x) },
+            { key: 'sharp', label: mm.chips.sharp, active: onlySharp, onPress: () => setOnlySharp((x) => !x) },
+          ]}
+          notice={
+            q.map.isError || zoneAll.isError ? (
+              <Banner tone="error" title={carteText.loadError} text={v.loadErrorText} actionLabel={carteText.retry} onAction={() => void zoneAll.refetch()} />
+            ) : m?.identity.discreet ? (
+              <Banner tone="info" text={carteText.discreetOn} />
+            ) : null
+          }
+          sheet={{
+            title: mm.title(total),
+            hint: mm.hint,
+            cards,
+            empty: mm.empty,
+            cta: total === 0 ? null : plus ? { label: mm.seeAll(total), onPress: () => router.push('/carte') } : { label: mm.seeAllPlus, onPress: () => openPlus('map') },
+          }}
+        />
+        <AreaSheet visible={areaSheet} onClose={() => setAreaSheet(false)} />
+        <ZoneSheet visible={zoneSheet} onClose={() => setZoneSheet(false)} plus={!!plus} km={km} chosenCity={cityActive && chosen ? chosen.label : null} onCityChanged={() => q.recenter()} />
+      </ScreenMotion>
+    );
+  }
 
   return (
     <ScreenMotion>

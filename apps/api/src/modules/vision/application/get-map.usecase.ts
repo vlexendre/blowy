@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { textOf, visionText } from '@blowy/content';
-import { BLUR_GRID_METERS, type GeoPoint, MATCH_RADIUS_KM, type Species, ZONE_RADIUS_KM, cellsAround, dayOf, distanceKm, entitlements, farSummary, shownPosition, snapToGrid } from '@blowy/domain';
+import { BLUR_GRID_METERS, type GeoPoint, MATCH_RADIUS_KM, type Species, ZONE_RADIUS_KM, cellsAround, dayOf, distanceKm, entitlements, farSummary, mapSpotlight, shownPosition, snapToGrid } from '@blowy/domain';
 import type { Env } from '../../../config/env';
 import { isLean } from '../../../shared/lean-build';
 import type { Clock } from '../../../shared/clock';
@@ -50,6 +50,10 @@ export interface MapEveryoneResult {
   relation: 'none' | 'linked' | 'waved' | 'waved_you' | 'suggested';
   profile?: Profile;
   pet?: PetRecord;
+  /** Personne dont la pastille montre la photo (vignette floue, ou nette si `sharp`) : jamais envoyée telle quelle. */
+  photoOf: Pick<Profile, 'id' | 'avatarPath'>;
+  /** Une des cinq photos nettes du jour (`mapSpotlight`), parmi celles qui l'acceptent. */
+  sharp: boolean;
 }
 
 /** Où vous en êtes : rien · tu as salué · on t'a salué (avec la rencontre à accepter). */
@@ -77,6 +81,8 @@ export interface MapResult {
   around?: { count: number; blurred: GeoPoint[]; species?: Species[] };
   /** Tous les minimoas de la zone (`?everyone=1`). */
   everyone?: MapEveryoneResult[];
+  /** Nombre de minimoas visibles dans la zone (avant la limite `EVERYONE_CAP`). */
+  everyoneTotal?: number;
   discreet: boolean;
   canChangeCity: boolean;
 }
@@ -129,17 +135,21 @@ export class GetMap {
    * si un coucou attend, ou si l'app la dit présentée aujourd'hui ET qu'elle est compatible et dans la zone (sinon
    * l'app ne pourrait rien rendre net qu'on ne lui a pas présenté). Flou : l'espèce et une position à ~2 km.
    */
-  private async everyone(userId: string, center: GeoPoint, radiusKm: number, plus: boolean, compatible: ReadonlySet<string>, rel: Awaited<ReturnType<GetMap['relations']>>, knownRaw: string | undefined): Promise<MapEveryoneResult[]> {
+  private async everyone(userId: string, center: GeoPoint, radiusKm: number, plus: boolean, compatible: ReadonlySet<string>, rel: Awaited<ReturnType<GetMap['relations']>>, knownRaw: string | undefined): Promise<{ everyone: MapEveryoneResult[]; everyoneTotal: number }> {
     const known = new Set((knownRaw ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, KNOWN_CAP));
     const places = (await this.places.listInCells(cellsAround(center, radiusKm), EVERYONE_READ, userId)).filter(
       (p) => !rel.declined.has(p.userId) && distanceKm(center, p.home) <= radiusKm,
     );
     const consented = new Set((await this.profiles.findByIds(places.map((p) => p.userId))).filter((p) => p.locationConsentAt).map((p) => p.id));
     const visible = new Map((await this.audience.visible(userId, places.filter((p) => consented.has(p.userId)).map((p) => p.userId), 'map')).map((p) => [p.id, p]));
-    const shown = places.filter((p) => visible.has(p.userId)).slice(0, EVERYONE_CAP);
+    const visiblePlaces = places.filter((p) => visible.has(p.userId));
+    const shown = visiblePlaces.slice(0, EVERYONE_CAP);
     const now = this.clock.now();
+    // Les cinq photos nettes du jour : parmi celles qui l'acceptent et dont la photo a passé le filtre.
+    const sharpOk = (p: Profile) => !!p.mapPhoto && !!p.avatarPath && !!p.avatarCheckedAt && !p.selfiePendingPath;
+    const sharp = new Set(mapSpotlight(userId, dayOf(now), shown.map((p) => visible.get(p.userId)!).filter(sharpOk).map((p) => p.id)));
     const pets = new Map((await this.pets.findByOwners(shown.map((p) => p.userId))).map((p) => [p.ownerId, livePet(p, now)]));
-    return shown.map((place): MapEveryoneResult => {
+    const list = shown.map((place): MapEveryoneResult => {
       const id = place.userId;
       const r = rel.relationOf(id);
       const relation: MapEveryoneResult['relation'] = rel.linked.has(id)
@@ -149,17 +159,22 @@ export class GetMap {
           : known.has(id) && compatible.has(id)
             ? 'suggested'
             : 'none';
-      const clear = plus || relation !== 'none';
+      const isSharp = sharp.has(id);
+      const clear = plus || relation !== 'none' || isSharp;
       const pet = pets.get(id);
       const at = shownPosition(place.home, id);
+      const profile = visible.get(id)!;
       return {
         position: clear ? at : snapToGrid(at, BLUR_GRID_METERS),
         species: pet?.species ?? null,
         compatible: compatible.has(id),
         relation,
-        ...(clear && pet ? { profile: visible.get(id)!, pet } : {}),
+        ...(clear && pet ? { profile, pet } : {}),
+        photoOf: { id, avatarPath: profile.avatarPath },
+        sharp: isSharp,
       };
     });
+    return { everyone: list, everyoneTotal: visiblePlaces.length };
   }
 
   async execute(userId: string, query: MapQueryInput): Promise<MapResult> {
@@ -203,7 +218,7 @@ export class GetMap {
     const { excluded, relationOf } = rel;
     // Vraie carte : tous les minimoas de la zone (compatibles ou non), avant d'écarter liens et refus des repères.
     const compatibleIds = new Set(inside.map((m) => m.userId));
-    const everyone = query.everyone === '1' ? { everyone: await this.everyone(userId, center, radiusKm, can.mapEverywhere, compatibleIds, rel, query.known) } : {};
+    const everyone = query.everyone === '1' ? await this.everyone(userId, center, radiusKm, can.mapEverywhere, compatibleIds, rel, query.known) : {};
     inside = inside.filter((m) => !excluded.has(m.userId));
     outside = outside.filter((m) => !excluded.has(m.userId));
     const profiles = await this.audience.visible(userId, [...inside, ...outside].map((m) => m.userId), 'map');

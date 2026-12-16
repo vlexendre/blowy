@@ -20,4 +20,11 @@ export interface AroundMapProps {
   /** Couleurs du cercle (contour, remplissage). */
   ring: string;
   ringFill: string;
+  /**
+   * Clé publique Mapbox (`EXPO_PUBLIC_MAPBOX_TOKEN`, lue par l'app) : la carte « nuit Minimoa » dessinée par Mapbox.
+   * Absente, ou si Mapbox ne s'ouvre pas : Plans d'Apple, en sombre.
+   */
+  mapboxToken?: string | null;
+  /** Demi-côté du cadre à montrer autour du centre, en km (défaut : tout le cercle, avec un peu d'air). */
+  frameKm?: number;
 }

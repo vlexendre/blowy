@@ -84,4 +84,5 @@ export const toIdentity = (profile: Profile, place: PlaceRecord | null, plus: bo
   discreet: profile.discreet,
   location: toLocationStatus(profile, place, plus),
   languages: profile.languages ?? [],
+  mapPhoto: profile.mapPhoto ?? false,
 });

@@ -553,6 +553,11 @@ export const MapPersonZ = z.object({
   compatible: z.boolean(),
   /** linked : vous êtes liés · waved / waved_you : un coucou attend · suggested : présenté aujourd'hui · none. */
   relation: z.enum(['none', 'linked', 'waved', 'waved_you', 'suggested']),
+  /**
+   * Photo de la pastille (absente d'une ancienne API, ou sans photo vérifiée) : `sharp` pour les cinq photos nettes du
+   * jour (parmi celles qui l'acceptent, `MAP_SHARP_PER_DAY`), sinon la vignette très floue faite par le serveur.
+   */
+  photo: z.object({ url: z.string(), sharp: z.boolean() }).optional(),
 });
 export type MapPerson = z.infer<typeof MapPersonZ>;
 
@@ -579,6 +584,8 @@ export const MapZ = z.object({
    * Minimoa+, sauf ceux que tu connais déjà ou qui te sont présentés. Absent sinon et d'une API plus ancienne.
    */
   everyone: z.array(MapPersonZ).max(MAP_EVERYONE_CAP).optional(),
+  /** Nombre de minimoas dans ta zone (peut dépasser `MAP_EVERYONE_CAP`, la liste montrée). Avec `everyone`. */
+  everyoneTotal: z.number().int().min(0).optional(),
   /** Tu es en mode discret : tu n'apparais sur la carte de personne. */
   discreet: z.boolean(),
   canChangeCity: z.boolean(),
