@@ -365,6 +365,22 @@ SEO quand `treg` est disponible.
   99-100-100. Positions (treg, 3 requêtes, 0,013 $) : absent du top 30 sur « application pour se faire des amis »,
   Orléans et Rouen (mesures de départ). Maillage : 0 page orpheline sur 116 indexables, profondeur ≤ 3. Prochaine
   ville : Caen (vérifier l'ordre Insee avec Mulhouse et Nancy).
+- 16 décembre 2026 : page ville `/se-faire-des-amis/caen/` (prochaine grande ville absente par population ; Insee,
+  population de référence 2023 : 109 400, devant Mulhouse 104 978 et Nancy 103 671 ; Montreuil et Argenteuil laissées à
+  la page Paris, Saint-Paul de La Réunion hors périmètre ; requêtes « se faire des amis / rencontrer des gens à Caen ») :
+  université de Caen Normandie (32 838 étudiants en 2024-2025, plaquette chiffres Unicaen) ; Vaugueux et château,
+  Saint-Pierre et rue Écuyère, port et bassin Saint-Pierre, Presqu'île, rive droite et Vaucelles ; marché Saint-Pierre
+  du dimanche (place Courtonne, quai Vendeuvre) et Saint-Sauveur du vendredi (règlement des marchés 2026), bibliothèque
+  Alexis-de-Tocqueville (2017, entrée libre), Cargö et NDK (ex-Nördik Impakt, 7-11 octobre 2026), voie verte du canal
+  jusqu'à Ouistreham, Prairie et Colline aux Oiseaux, Stade Malherbe, Drakkars, Au Fil de l'Orne (paddles, canoës),
+  Beauregard (19e édition, 30 juin-4 juillet 2027), marché de Noël (place de la République, jusqu'au 29 décembre
+  2026) ; FAQ (3). Citée dans le texte de Rouen, du Havre (qui la mettent en ville proche), de Rennes et du guide
+  « nouvelle ville » ; Le Havre resserré pour rester sous 900 mots. Santé : 116 URLs en 200, aucune erreur ;
+  Lighthouse mobile / 94-100-100, Rouen 100-100-100. Positions (treg, 4 requêtes, 0,017 $) : absent du top 30 sur
+  « application pour se faire des amis », Rouen (2e mesure), « rencontrer des gens à bordeaux » et « se faire des amis
+  à paris ». Maillage : 0 page orpheline sur 117 indexables, profondeur ≤ 3. Prochaine action : après 30 pages villes
+  sans aucun classement, enrichir une page existante à fort volume (Paris ou le guide « application ») plutôt
+  qu'ajouter Mulhouse ; vérifier l'indexation dans Search Console.
 
 ## 6. Blog d'actualité et GEO
 
