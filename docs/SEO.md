@@ -381,6 +381,19 @@ SEO quand `treg` est disponible.
   à paris ». Maillage : 0 page orpheline sur 117 indexables, profondeur ≤ 3. Prochaine action : après 30 pages villes
   sans aucun classement, enrichir une page existante à fort volume (Paris ou le guide « application ») plutôt
   qu'ajouter Mulhouse ; vérifier l'indexation dans Search Console.
+- 17 décembre 2026 : **amélioration de `/se-faire-des-amis/paris/`** (plus gros volume ville, 1 350/mois ; jamais dans
+  le top 30 ; la première page de « rencontrer des gens à paris » est faible : sites de célibataires, forums, Meetup, et
+  dès la 10e place des résultats hors sujet) : liste « où rencontrer des gens » refaite avec des repères vérifiés sur
+  paris.fr — 49 centres Paris Anim' ouverts à tous (tarif au quotient familial, inscriptions surtout en juin et septembre,
+  puis toute l'année selon les places), jardins partagés (adhésion par l'association du jardin, ouverture au public pour
+  les signataires de la charte Main verte), Maisons de la vie associative et citoyenne (MVAC) pour trouver une
+  association ou un bénévolat ; Fête des voisins née dans le 17e en 1999 (fin mai) ; FAQ « activités » réécrite ;
+  description remaniée, `updated` au 17/12 ; 897 mots (texte resserré ailleurs pour rester sous 900). Santé : 117 URLs
+  en 200, aucune erreur (lien Cloudflare `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 89-100-100, Caen
+  97-100-100. Positions (treg, 5 requêtes, 0,018 $) : absent du top 30 sur « application / appli pour se faire des
+  amis », Caen (mesure de départ), « rencontrer des gens à paris » et Nice. Maillage : 0 page orpheline sur 117 URLs du
+  sitemap, profondeur ≤ 3. Prochaine action : enrichir le guide « application » (6e le 8/12, hors top 30 depuis) ou
+  Lyon (2e volume ville) ; décision du propriétaire : vérifier l'indexation dans Search Console.
 
 ## 6. Blog d'actualité et GEO
 
