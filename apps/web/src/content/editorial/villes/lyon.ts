@@ -6,7 +6,7 @@ export const lyon: CityPage = {
   country: 'fr',
   meta: {
     title: 'Se faire des amis à Lyon : où rencontrer des gens',
-    description: 'Rencontrer des gens à Lyon : Croix-Rousse, Guillotière, berges du Rhône, associations. Et ton minimoa qui te présente du monde près de chez toi.',
+    description: 'Rencontrer des gens à Lyon : marché de la Croix-Rousse, berges du Rhône, MJC, jardins partagés. Et ton minimoa qui te présente du monde près de chez toi.',
   },
   h1: 'Se faire des amis à Lyon',
   lead: 'Lyon a la réputation d’une ville un peu réservée, où les bandes se forment au lycée et ne bougent plus. C’est à moitié vrai. L’autre moitié, ce sont des berges pleines de monde dès qu’il fait beau, et des quartiers où l’on se dit bonjour.',
@@ -34,8 +34,8 @@ export const lyon: CityPage = {
           list: [
             '**La Croix-Rousse** (1er sur les pentes, 4e sur le plateau) : l’esprit village par excellence. Le marché du boulevard, les petites places et les cafés où l’on devient vite un habitué.',
             '**La Guillotière** (7e) : animée, mélangée, étudiante. On y sort beaucoup, et on y croise toujours quelqu’un.',
-            '**La Presqu’île** (1er et 2e) : le centre, entre Rhône et Saône. Pratique pour se retrouver, moins pour s’enraciner.',
-            '**Le Vieux Lyon** (5e) : très touristique, mais les pentes de Fourvière offrent de belles balades à faire à plusieurs.',
+            '**La Presqu’île** (1er et 2e) : le centre, entre Rhône et Saône. Pratique pour se retrouver.',
+            '**Le Vieux Lyon** (5e) : touristique, mais les pentes de Fourvière se prêtent aux balades à plusieurs.',
             '**Monplaisir, Gerland, Vaise** : plus résidentiels, avec des parcs, des clubs de sport et une vie de quartier discrète mais réelle.',
           ],
         },
@@ -46,15 +46,16 @@ export const lyon: CityPage = {
       blocks: [
         {
           list: [
-            '**Les berges du Rhône** : un long ruban piéton où l’on court, roule, pique-nique et joue à la pétanque. Les groupes de course du soir y sont nombreux et accueillent les débutants.',
-            '**Le parc de la Tête d’Or** : le grand rendez-vous du week-end. Idéal pour un footing à plusieurs ou un pique-nique où chacun ramène quelqu’un.',
-            '**Les quais de Saône** : plus calmes, parfaits pour une balade du dimanche avec une personne rencontrée la veille.',
-            '**La Fête des Lumières** en décembre : la ville entière dehors pendant plusieurs soirs. Une belle occasion de proposer une sortie à une connaissance.',
-            '**Les associations** : sport, théâtre, chorale, jardins partagés. Lyon en compte des milliers, et ta mairie d’arrondissement peut t’orienter vers celles de ton quartier.',
+            '**Le marché de la Croix-Rousse** : sur le boulevard, du mardi au dimanche matin, avec 95 commerçants les mardis, vendredis et week-ends d’après la Ville. Revenir chaque semaine aux mêmes étals, c’est devenir vite un visage connu.',
+            '**Les berges du Rhône** : près de 5 kilomètres aménagés rive gauche, du pont Raymond-Poincaré au parc de Gerland, avec des espaces pour le foot, le roller et la pétanque. Les groupes de course du soir y sont nombreux et accueillent les débutants.',
+            '**Le parc de la Tête d’Or** : le rendez-vous du week-end, pour courir à plusieurs ou pique-niquer.',
+            '**Les jardins partagés** : la Ville en recense une soixantaine, animés en réseau avec l’association Le Passe-jardins. On vient pour les tomates, on reste pour les voisins.',
+            '**Les MJC** : du Vieux Lyon à Monplaisir, en passant par Jean-Macé ou la Duchère, elles proposent chorale, théâtre, randonnée ou couture le soir. Un cours par semaine, ce sont les mêmes visages toute l’année.',
+            '**Les grands rendez-vous** : la Fête des Lumières autour du 8 décembre et les Nuits de Fourvière l’été, au théâtre antique. De bonnes excuses pour proposer une sortie.',
           ],
         },
         'Ne sous-estime pas les bouchons et les tables partagées : manger côte à côte délie les langues. Pour les plus réservés, notre guide [se faire des amis quand on est timide](/guides/se-faire-des-amis-timide/) propose des façons douces de se lancer.',
-        'Lyon est aussi un carrefour. Si ton travail ou tes amis t’emmènent souvent vers la Suisse ou la Méditerranée, nos pages pour [se faire des amis à Genève](/se-faire-des-amis/geneve/) et pour [rencontrer du monde à Marseille](/se-faire-des-amis/marseille/) donnent les adresses qui comptent là-bas. Et si tu pars t’installer à une heure à l’ouest, vois comment [se faire des amis à Saint-Étienne](/se-faire-des-amis/saint-etienne/), entre Jacquard et le Pilat ; côté Alpes, notre page pour [rencontrer du monde à Grenoble, entre Bastille et Saint-Bruno](/se-faire-des-amis/grenoble/) t’attend. Juste de l’autre côté du boulevard, [Villeurbanne, ses Gratte-Ciel et son grand campus](/se-faire-des-amis/villeurbanne/) a aussi sa page, et plus au nord, la Bourgogne t’attend avec notre page pour [rencontrer du monde à Dijon, entre Halles et canal](/se-faire-des-amis/dijon/). À deux heures à l’ouest, au pied des volcans, découvre aussi [comment se faire une bande à Clermont-Ferrand](/se-faire-des-amis/clermont-ferrand/). Pour faire venir Minimoa chez toi, [ouvre ton quartier lyonnais](/quartier/), et [essaie le quiz d’amitié](/quiz/).',
+        'Lyon est aussi un carrefour. Vers la Suisse ou la Méditerranée, vois comment [se faire des amis à Genève](/se-faire-des-amis/geneve/) ou [rencontrer du monde à Marseille](/se-faire-des-amis/marseille/). À une heure à l’ouest, [se faire des amis à Saint-Étienne](/se-faire-des-amis/saint-etienne/), entre Jacquard et le Pilat ; côté Alpes, [rencontrer du monde à Grenoble, entre Bastille et Saint-Bruno](/se-faire-des-amis/grenoble/). Juste à côté, [Villeurbanne, ses Gratte-Ciel et son grand campus](/se-faire-des-amis/villeurbanne/) a sa page ; plus au nord, [rencontrer du monde à Dijon, entre Halles et canal](/se-faire-des-amis/dijon/) ; au pied des volcans, [comment se faire une bande à Clermont-Ferrand](/se-faire-des-amis/clermont-ferrand/). Pour faire venir Minimoa chez toi, [ouvre ton quartier lyonnais](/quartier/), et [essaie le quiz d’amitié](/quiz/).',
       ],
     },
   ],
@@ -77,7 +78,7 @@ export const lyon: CityPage = {
     },
     {
       q: 'Où rencontrer des gens à Lyon ?',
-      a: 'Sur les berges du Rhône et au parc de la Tête d’Or pour le sport en groupe, à la Croix-Rousse pour l’ambiance de quartier, et dans les associations de ton arrondissement pour des rencontres qui durent.',
+      a: 'Sur les berges du Rhône et au parc de la Tête d’Or pour le sport en groupe, au marché de la Croix-Rousse pour l’ambiance de quartier, et dans les MJC, les jardins partagés ou les associations de ton arrondissement pour des rencontres qui durent.',
     },
     {
       q: 'Comment se faire des amis à Lyon après ses études ?',
@@ -88,5 +89,5 @@ export const lyon: CityPage = {
   guides: ['se-faire-des-amis-timide', 'se-faire-des-amis-adulte', 'associations-activites-rencontrer-du-monde'],
   image: { src: '/img/m/duo_check.webp', width: 700, height: 456, alt: 'Nino et Pia, deux minimoas, qui se font un check' },
   og: { lines: ['SE FAIRE', 'DES AMIS', 'À LYON.'], panel: 'coral' },
-  updated: '2026-11-19',
+  updated: '2026-12-18',
 };

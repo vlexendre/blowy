@@ -394,6 +394,19 @@ SEO quand `treg` est disponible.
   amis », Caen (mesure de départ), « rencontrer des gens à paris » et Nice. Maillage : 0 page orpheline sur 117 URLs du
   sitemap, profondeur ≤ 3. Prochaine action : enrichir le guide « application » (6e le 8/12, hors top 30 depuis) ou
   Lyon (2e volume ville) ; décision du propriétaire : vérifier l'indexation dans Search Console.
+- 18 décembre 2026 : **amélioration de `/se-faire-des-amis/lyon/`** (2e volume ville, 250/mois ; absent du top 30 ; la
+  première page de « se faire des amis à lyon » est faible : blogs de drague, Meetup, Reddit, groupes Facebook, puis dès la
+  12e place des résultats hors sujet) : liste « où rencontrer des gens » refaite avec des repères vérifiés sur lyon.fr —
+  marché de la Croix-Rousse (boulevard, mardi-dimanche matin, 95 commerçants mardi, vendredi et week-end), berges du
+  Rhône (près de 5 km rive gauche, du pont Raymond-Poincaré au parc de Gerland), une soixantaine de jardins partagés
+  (réseau Le Passe-jardins), MJC (Vieux Lyon, Jean-Macé, Monplaisir, Duchère…), Fête des Lumières et Nuits de
+  Fourvière ; FAQ « où rencontrer » et description remaniées, paragraphe des villes proches resserré (mêmes liens),
+  `updated` au 18/12 ; 898 mots. Santé : 117 URLs en 200, aucune erreur (lien Cloudflare `/cdn-cgi/l/email-protection`
+  seul) ; Lighthouse mobile / 95-100-100, Paris 99-100-100. Positions (treg, 4 requêtes, 0,015 $) : absent du top 30
+  sur « application pour se faire des amis », « se faire des amis à lyon », « rencontrer des gens à toulouse » et
+  « rencontrer des gens près de chez soi ». Maillage : 0 page orpheline sur 117 indexables, profondeur ≤ 3. Prochaine
+  action : enrichir le guide « application » (6e le 8/12, hors top 30 depuis) ; décision du propriétaire : vérifier
+  l'indexation dans Search Console.
 
 ## 6. Blog d'actualité et GEO
 
