@@ -407,6 +407,18 @@ SEO quand `treg` est disponible.
   « rencontrer des gens près de chez soi ». Maillage : 0 page orpheline sur 117 indexables, profondeur ≤ 3. Prochaine
   action : enrichir le guide « application » (6e le 8/12, hors top 30 depuis) ; décision du propriétaire : vérifier
   l'indexation dans Search Console.
+- 19 décembre 2026 : **amélioration de `/guides/application-pour-se-faire-des-amis/`** (requête de tête, ~6 500/mois ;
+  6e le 8/12, hors top 30 depuis ; filtres Google sur la requête : « Fille », « Étranger », « Proximité », « Jeux » ;
+  premiers résultats : knockk, Reddit, franceinfo, xder, Quora, comparatifs) : section « applis ciblées » étendue aux
+  expatriés (InterNations, communautés dans quelque 420 villes, adhésion requise, fiche App Store vérifiée), conseil
+  contre l'arnaque aux sentiments (Service-public.fr F34124, vérifié le 10 novembre 2026), FAQ « quel site pour se
+  faire des amis, sans appli ? » (intention « site »), texte resserré ailleurs ; 1 796 mots, `updated` au 19/12. Santé :
+  117 URLs en 200, aucune erreur (lien Cloudflare `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile /
+  95-100-100, Lyon 100-100-100. Positions (treg, 4 requêtes, 0,014 $) : absent du top 30 sur « application / site
+  pour se faire des amis », Marseille et « rencontrer des gens à nantes » (SERP de 19 résultats seulement, dont des
+  pages hors sujet dès la 10e place). Maillage : 0 page orpheline sur 117 indexables, profondeur ≤ 3. Prochaine
+  action : enrichir Marseille (3e volume ville, première page faible) ; décision du propriétaire : vérifier
+  l'indexation dans Search Console.
 
 ## 6. Blog d'actualité et GEO
 

@@ -81,6 +81,14 @@ export const SOURCES = {
     label: 'Peanut, fiche de l’App Store, consultée en décembre 2026',
     url: 'https://apps.apple.com/app/peanut-find-friends-support/id1178656034',
   },
+  internationsStore: {
+    label: 'InterNations, fiche de l’App Store (réseau de personnes qui vivent et travaillent à l’étranger), consultée en décembre 2026',
+    url: 'https://apps.apple.com/app/id1059342646',
+  },
+  arnaqueSentiments: {
+    label: 'Service-public.fr, « Arnaque aux sentiments : escroquerie, chantage, sextorsion », vérifié le 10 novembre 2026',
+    url: 'https://www.service-public.gouv.fr/particuliers/vosdroits/F34124',
+  },
   fdfSolitudesPage: {
     label: 'Fondation de France, « Isolement rural et solitude urbaine, un Français sur 4 se sent seul », étude Solitudes (15e édition, Crédoc), 20 janvier 2026',
     url: 'https://www.fondationdefrance.org/fr/les-solitudes-en-france/etude-solitudes-2026',
