@@ -419,6 +419,20 @@ SEO quand `treg` est disponible.
   pages hors sujet dès la 10e place). Maillage : 0 page orpheline sur 117 indexables, profondeur ≤ 3. Prochaine
   action : enrichir Marseille (3e volume ville, première page faible) ; décision du propriétaire : vérifier
   l'indexation dans Search Console.
+- 20 décembre 2026 : **amélioration de `/se-faire-des-amis/marseille/`** (3e volume ville ; absent du top 30 ; la
+  première page de « rencontrer des gens à marseille » est faible : sites de rencontre locaux, Meetup, groupes Facebook,
+  Reddit, puis dès la 12e place des résultats hors sujet — tribunal, opéra, ZFE) : liste « où rencontrer des gens »
+  refaite avec des repères vérifiés — marché de Noailles (lundi-samedi, 8 h-19 h, office de tourisme), Parc national des
+  Calanques (créé le 18 avril 2012, calanques-parcnational.fr), près de 90 jardins collectifs (marseille.fr), CIQ
+  (singularité marseillaise, premiers en 1886, Made in Marseille), forums des associations par secteur en septembre 2026
+  à la place de Vivacité (Fréquence Sud, marseille.fr) ; villes proches de la fiche : Aix-en-Provence, Toulon, Nice (au
+  lieu de Montpellier, Nice, Lyon) ; FAQ « où rencontrer » et description remaniées, `updated` au 20/12 ; 900 mots,
+  0 % de phrases communes avec les autres villes. Santé : 117 URLs en 200, aucune erreur (lien Cloudflare
+  `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 95-100-100, Marseille 99-100-100. Positions (treg,
+  4 requêtes, 0,017 $) : absent du top 30 sur « application / appli pour se faire des amis », « rencontrer des gens à
+  marseille » et « se faire des amis à toulouse ». Maillage : 0 page orpheline sur 117 indexables, profondeur ≤ 3.
+  Prochaine action : enrichir Toulouse (4e volume ville, première page faible : forums, blogs de rencontre) ; décision
+  du propriétaire : vérifier l'indexation dans Search Console.
 
 ## 6. Blog d'actualité et GEO
 
