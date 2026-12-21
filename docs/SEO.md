@@ -433,6 +433,23 @@ SEO quand `treg` est disponible.
   marseille » et « se faire des amis à toulouse ». Maillage : 0 page orpheline sur 117 indexables, profondeur ≤ 3.
   Prochaine action : enrichir Toulouse (4e volume ville, première page faible : forums, blogs de rencontre) ; décision
   du propriétaire : vérifier l'indexation dans Search Console.
+- 21 décembre 2026 : **amélioration de `/se-faire-des-amis/toulouse/`** (4e volume ville ; absent du top 30 ; première
+  page de « se faire des amis à toulouse » faible : coupdunsoir, Meetup, mingle, Pages jaunes, groupes Facebook, forum
+  aufeminin, sites de rencontre, puis dès la 12e place des résultats hors sujet — académie, CHU, université) : liste « où
+  rencontrer des gens » refaite avec des repères vérifiés — marchés Saint-Aubin (dimanche 7 h-14 h), Carmes, Victor-Hugo
+  et Saint-Cyprien (mardi-dimanche matin, toulouse-tourisme.com), canal du Midi (Unesco depuis 1996), Rio Loco sur la
+  prairie des Filtres (10-14 juin 2026, office de tourisme), jardins partagés (jeu de données de la Mairie sur
+  data.gouv.fr), forums des associations par quartier début septembre (Saint-Simon, Bagatelle, agenda Toulouse
+  Métropole) ; FAQ « sur Toulouse quand on vient d'arriver » ajoutée, description remaniée, `updated` au 21/12 ; 888 mots,
+  similarité max du site inchangée (Besançon / Rouen 23,6 %). Santé : 117 URLs en 200, aucune erreur (lien Cloudflare
+  `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 90-100-100, Toulouse 98-100-100. Positions (treg,
+  4 requêtes, 0,017 $) : **8e sur « application pour se faire des amis »** (guide « application ») ; absent du top 30
+  sur Toulouse, « rencontrer des gens à bordeaux » et « comment se faire des amis à 40 ans ». Attention : DataForSEO
+  renvoie désormais `domain: google.com` et des URL `google.com/goto?…` pour tous les résultats ; la vraie adresse
+  n'est plus que dans `breadcrumb` (et `title`). Les relevés « absent » des jours précédents fondés sur `domain`/`url`
+  sont donc douteux (le guide « application » était sans doute classé). Maillage : 0 page orpheline sur 117
+  indexables, profondeur ≤ 3. Prochaine action : enrichir Bordeaux (2e-3e volume ville, première page faite de sites de
+  rencontre) ; décision du propriétaire : vérifier l'indexation dans Search Console.
 
 ## 6. Blog d'actualité et GEO
 
