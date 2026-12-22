@@ -6,7 +6,7 @@ export const bordeaux: CityPage = {
   country: 'fr',
   meta: {
     title: 'Se faire des amis à Bordeaux : rencontrer du monde',
-    description: 'Se faire des amis à Bordeaux : quais de la Garonne, Chartrons, Saint-Michel, rive droite. Où rencontrer des gens, et ouvre ton quartier sur Minimoa.',
+    description: 'Se faire des amis à Bordeaux : marchés, quais, Darwin, jardins partagés, Rentrée des assos. Où rencontrer des gens, et ouvre ton quartier sur Minimoa.',
   },
   h1: 'Se faire des amis à Bordeaux',
   lead: 'Bordeaux attire chaque année des gens qui veulent changer de vie. Résultat : une ville pleine de nouveaux venus qui, passé le premier été en terrasse, se demandent comment on se fait de vrais amis ici.',
@@ -21,8 +21,8 @@ export const bordeaux: CityPage = {
     {
       title: 'Une ville qui a changé de visage',
       blocks: [
-        'En une vingtaine d’années, Bordeaux est passée de « belle endormie » à ville qui attire. Les quais ont été rendus aux piétons, la ligne à grande vitesse a rapproché Paris, et beaucoup d’actifs sont arrivés avec leur ordinateur portable et aucune connaissance sur place.',
-        'C’est une chance : tu n’es pas le seul à repartir de zéro. Le revers, c’est qu’on se croise beaucoup sans se revoir. Les terrasses sont pleines, mais une amitié naît rarement entre deux verres avec des inconnus. Elle naît de la répétition.',
+        'En une vingtaine d’années, Bordeaux est passée de « belle endormie » à ville qui attire. Les quais ont été rendus aux piétons, la grande vitesse a rapproché Paris, et beaucoup d’actifs sont arrivés sans connaître personne.',
+        'C’est une chance : tu n’es pas le seul à repartir de zéro. Le revers : on se croise beaucoup sans se revoir. Une amitié naît rarement entre deux verres avec des inconnus. Elle naît de la répétition.',
       ],
     },
     {
@@ -42,11 +42,17 @@ export const bordeaux: CityPage = {
     {
       title: 'Les bons endroits pour rencontrer des gens à Bordeaux',
       blocks: [
-        '**Les quais de la Garonne** sont le terrain de jeu commun : course à pied, roller, vélo, pique-nique. Plusieurs clubs et groupes de course s’y retrouvent en fin de journée et acceptent les nouveaux.',
-        '**Les marchés** du week-end, aux Chartrons, aux Capucins ou à Saint-Michel, sont des endroits parfaits pour devenir un visage familier. Un habitué finit toujours par connaître les autres habitués.',
-        '**Le Jardin public** et le parc Bordelais accueillent pique-niques, lectures au soleil et parties de molkky, qui se rejoignent volontiers.',
-        '**Le sport collectif** : rugby à toucher, volley sur sable, aviron. Bordeaux a une vraie culture sportive, et les clubs loisirs cherchent souvent des joueurs.',
-        '**Le vin**, évidemment. Les ateliers de dégustation, souvent en petit groupe, sont un excellent prétexte pour parler à des inconnus sans malaise.',
+        {
+          list: [
+            '**Les quais de la Garonne** : le cœur du « Port de la Lune », inscrit au patrimoine mondial de l’Unesco le 28 juin 2007. Des groupes de course s’y retrouvent en fin de journée et accueillent volontiers les nouveaux.',
+            '**Les marchés**, d’après la Ville : les Capucins du mardi au vendredi de 6 h à 13 h (jusqu’à 14 h le week-end), le marché des quais aux Chartrons le dimanche de 7 h à 14 h, le marché royal Saint-Michel, place Canteloup, le samedi matin. Choisis-en un et reviens chaque semaine : un habitué finit toujours par connaître les autres habitués.',
+            '**Darwin, à la Bastide** : installé depuis 2014 dans une partie de l’ancienne caserne Niel, ce tiers-lieu réunit skate-park, bar, restaurant, boutiques et coworking. Une première sortie rive droite sans enjeu.',
+            '**Les jardins partagés** : la Ville en recense 39, partagés ou familiaux, classés par quartier avec l’association qui les anime et son contact. Désherber à plusieurs, c’est se parler sans avoir à chercher un sujet.',
+            '**La Rentrée des assos** : chaque septembre, place Pey-Berland, plus de 200 associations se répartissent en 15 villages thématiques. Le jour pour trouver ton activité de l’année.',
+            '**Le Jardin public et le parc Bordelais** : pique-niques et parties de molkky, qui se rejoignent volontiers.',
+            '**Le sport collectif et le vin** : rugby à toucher, volley ou aviron en club loisir ; ateliers de dégustation en petit groupe, pour parler à des inconnus sans malaise.',
+          ],
+        },
         'Tu viens de poser tes cartons ? Lis aussi notre guide pour [te construire un cercle quand tu viens d’arriver](/guides/se-faire-des-amis-nouvelle-ville/).',
         'Si tu gardes un pied ailleurs dans le Sud-Ouest ou sur la façade atlantique, jette un œil à nos pistes pour [se faire des amis à Toulouse](/se-faire-des-amis/toulouse/), pour [rencontrer des gens à Nantes](/se-faire-des-amis/nantes/), ou pour [te faire une place à Limoges, au cœur du Limousin](/se-faire-des-amis/limoges/). Et pour que Minimoa arrive dans ta rue, [ouvre ton quartier](/quartier/) ; avant ta première sortie, [fais le test d’amitié du minimoa](/quiz/).',
       ],
@@ -77,10 +83,14 @@ export const bordeaux: CityPage = {
       q: 'Quel quartier de Bordeaux pour rencontrer du monde ?',
       a: 'Saint-Michel et la Victoire pour l’animation, les Chartrons pour l’ambiance de village, les Bassins à flot pour croiser d’autres nouveaux arrivants. Le meilleur reste celui où tu habites : la proximité fait plus que le quartier à la mode.',
     },
+    {
+      q: 'Où se faire des amis à Bordeaux le week-end ?',
+      a: 'Le samedi au marché royal Saint-Michel, le dimanche au marché des quais aux Chartrons, puis une balade sur les quais ou un après-midi à Darwin, rive droite. Garde le même rituel plusieurs semaines : c’est en revoyant les mêmes têtes que la conversation s’installe.',
+    },
   ],
   near: ['toulouse', 'nantes', 'montpellier'],
   guides: ['se-faire-des-amis-nouvelle-ville', 'associations-activites-rencontrer-du-monde', 'rencontrer-des-gens-seul'],
   image: { src: '/img/m/nino_marche.webp', width: 450, height: 500, alt: 'Nino, un minimoa vert à mèche orange, qui part en balade' },
   og: { lines: ['SE FAIRE', 'DES AMIS', 'À BORDEAUX.'], panel: 'wine' },
-  updated: '2026-11-19',
+  updated: '2026-12-22',
 };

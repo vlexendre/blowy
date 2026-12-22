@@ -450,6 +450,21 @@ SEO quand `treg` est disponible.
   sont donc douteux (le guide « application » était sans doute classé). Maillage : 0 page orpheline sur 117
   indexables, profondeur ≤ 3. Prochaine action : enrichir Bordeaux (2e-3e volume ville, première page faite de sites de
   rencontre) ; décision du propriétaire : vérifier l'indexation dans Search Console.
+- 22 décembre 2026 : **amélioration de `/se-faire-des-amis/bordeaux/`** (2e-3e volume ville ; absent du top 30 ;
+  première page de « se faire des amis à bordeaux » faite de forums — Doctissimo, Yabiladi, dailyfriends, Reddit —,
+  d'un domaine à vendre, de sites de rencontre et de Meetic) : liste « où rencontrer des gens » refaite avec des repères
+  vérifiés sur bordeaux.fr — Port de la Lune à l'Unesco (28 juin 2007), marchés des Capucins (mardi-vendredi 6 h-13 h,
+  week-end jusqu'à 14 h), des quais aux Chartrons (dimanche 7 h-14 h) et royal Saint-Michel (samedi, place Canteloup),
+  Darwin dans l'ancienne caserne Niel depuis 2014, 39 jardins partagés et familiaux recensés par la Ville, Rentrée des
+  assos (septembre, place Pey-Berland, plus de 200 associations, 15 villages) ; Bordeaux Fête le Vin écarté (dates 2026
+  non confirmées) ; FAQ « le week-end » ajoutée, description remaniée, `updated` au 22/12 ; 899 mots, similarité max
+  du site inchangée (Besançon / Rouen 23,6 %). Santé : 117 URLs en 200, aucune erreur (lien Cloudflare
+  `/cdn-cgi/l/email-protection` seul) ; Lighthouse mobile / 94-100-100, Bordeaux 99-100-100. Positions (treg MCP,
+  5 requêtes, 0,017 $, lecture de `breadcrumb`) : absent du top 30 sur Bordeaux, « application » (8e hier : à
+  confirmer, SERP volatile), « site pour se faire des amis », « rencontrer des gens à lille », « se faire des amis à
+  nantes ». Maillage : 0 page orpheline sur 117 indexables, ≥ 3 liens contextuels partout, profondeur ≤ 3. Prochaine
+  action : enrichir Nantes (première page faite de forums et d'Ur My Type) ; décision du propriétaire : vérifier
+  l'indexation dans Search Console.
 
 ## 6. Blog d'actualité et GEO
 
