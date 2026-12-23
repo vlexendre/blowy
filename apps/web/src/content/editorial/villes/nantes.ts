@@ -6,7 +6,7 @@ export const nantes: CityPage = {
   country: 'fr',
   meta: {
     title: 'Se faire des amis à Nantes : où rencontrer des gens',
-    description: 'Se faire des amis à Nantes : île de Nantes, Bouffay, bords de l’Erdre, Talensac, associations. Où rencontrer des gens, et comment ouvrir ton quartier.',
+    description: 'Se faire des amis à Nantes : marchés, jardins partagés, Rendez-vous de l’Erdre, associations. Où rencontrer des gens, et comment ouvrir ton quartier.',
   },
   h1: 'Se faire des amis à Nantes',
   lead: 'Nantes a une réputation de ville douce à vivre, et elle attire. Beaucoup de gens y arrivent pour un travail ou pour quitter Paris, avec la même question une fois installés : par où commencer quand on ne connaît personne ?',
@@ -34,7 +34,7 @@ export const nantes: CityPage = {
             '**L’île de Nantes** : anciens chantiers navals transformés, grands espaces, hangars, et un quartier en pleine construction où beaucoup d’habitants sont nouveaux.',
             '**Graslin et Talensac** : plus bourgeois, avec le marché de Talensac comme rendez-vous du week-end.',
             '**Chantenay et Zola** : plus résidentiels, une vraie vie de quartier, des familles et des jeunes actifs.',
-            '**Les bords de l’Erdre** : au nord, une rivière bordée de chemins, de guinguettes en été et de clubs d’aviron.',
+            '**Les bords de l’Erdre** : au nord, une rivière bordée de chemins, de guinguettes en été et de clubs d’aviron ou de canoë, où l’on rame en petit groupe et où les liens se créent vite.',
           ],
         },
       ],
@@ -42,11 +42,15 @@ export const nantes: CityPage = {
     {
       title: 'Les occasions de rencontrer du monde à Nantes',
       blocks: [
-        '**L’été culturel** : chaque été, le parcours du Voyage à Nantes relie des œuvres à travers la ville. Le suivre à deux ou à trois est une excellente sortie à proposer à une personne rencontrée récemment.',
-        '**Les bords de l’Erdre et de la Loire** : course, vélo, canoë, guinguettes. Les sports d’eau se pratiquent en club, en petit groupe, ce qui crée vite des liens.',
-        '**Les marchés** de Talensac ou de la Petite-Hollande : y aller chaque semaine fait de toi un habitué, et les habitués se parlent.',
-        '**Les jardins** : le Jardin des plantes près de la gare, et de nombreux jardins partagés de quartier où l’on jardine à plusieurs.',
-        '**Le bénévolat culturel** : festivals et salles de concert cherchent régulièrement des bénévoles. Une façon de rencontrer des gens qui aiment la même musique que toi.',
+        {
+          list: [
+            '**Les marchés**, d’après la Métropole : Talensac du mardi au vendredi de 8 h à 13 h (jusqu’à 13 h 30 le week-end), la Petite-Hollande le samedi de 8 h à 13 h, Zola le jeudi matin, et le marché paysan de l’île de Nantes le mardi de 16 h à 19 h, sous la halle du Solilab. Choisis-en un et reviens chaque semaine.',
+            '**Les jardins collectifs** : la Ville en compte 108, dont 56 jardins partagés et 27 jardins familiaux. Tu peux rejoindre un jardin partagé existant, ou demander à la Ville d’en créer un près de chez toi avec tes voisins.',
+            '**Les Rendez-vous de l’Erdre** : fin août, jazz et bateaux de patrimoine sur les quais de l’Erdre, entrée libre. L’édition 2026, la 40e, a eu lieu du 24 au 30 août, avec une centaine de concerts à Nantes et dans 14 villes voisines. Un concert gratuit au bord de l’eau se propose sans hésiter.',
+            '**Le Voyage à Nantes** : chaque été, la ligne verte tracée au sol relie des œuvres à travers la ville (du 4 juillet au 6 septembre en 2026). Une sortie facile à proposer à quelqu’un rencontré récemment.',
+            '**Les associations** : l’annuaire des associations nantaises, en ligne sur le site de la Métropole, se fouille par quartier et par thème.',
+          ],
+        },
         'Pour les associations à rejoindre selon ton caractère, lis notre guide des [clubs et associations qui créent du lien](/guides/associations-activites-rencontrer-du-monde/).',
         'Nantes et Rennes ne sont qu’à une centaine de kilomètres l’une de l’autre. Notre page [rencontrer des gens à Rennes](/se-faire-des-amis/rennes/) complète celle-ci, tout comme les idées pour [se faire un cercle à Bordeaux](/se-faire-des-amis/bordeaux/) si tu descends vers le sud, pour [rencontrer du monde en remontant la Loire jusqu’à Angers](/se-faire-des-amis/angers/), ou pour [trouver sa bande à Brest, face à la rade](/se-faire-des-amis/brest/). Pour que Minimoa arrive sur les bords de l’Erdre, [signale ton quartier nantais](/quartier/), et [passe le quiz pour savoir quel ami tu es](/quiz/).',
       ],
@@ -74,13 +78,17 @@ export const nantes: CityPage = {
       a: 'Au Bouffay pour sortir, sur l’île de Nantes et le long de l’Erdre pour les activités en plein air, dans les clubs de sport et les associations culturelles pour des liens durables.',
     },
     {
+      q: 'Où se faire des amis à Nantes le week-end ?',
+      a: 'Le samedi matin au marché de la Petite-Hollande ou le dimanche à Talensac, puis une balade le long de l’Erdre ou sur l’île de Nantes. Garde le même rituel quelques semaines : c’est en revoyant les mêmes têtes qu’on finit par se parler.',
+    },
+    {
       q: 'Minimoa est-il ouvert à Nantes ?',
       a: 'Minimoa ouvre quand 50 personnes de la ville sont inscrites. Le compteur est sur cette page et sur [Ouvre ton quartier](/quartier/) ; on te prévient par e-mail à l’ouverture.',
     },
   ],
-  near: ['rennes', 'bordeaux', 'paris'],
+  near: ['rennes', 'angers', 'bordeaux'],
   guides: ['se-faire-des-amis-nouvelle-ville', 'associations-activites-rencontrer-du-monde', 'se-faire-des-amis-adulte'],
   image: { src: '/img/m/gaston_applaudit.webp', width: 450, height: 500, alt: 'Gaston, un minimoa orange à un seul grand œil, qui applaudit' },
   og: { lines: ['SE FAIRE', 'DES AMIS', 'À NANTES.'], panel: 'violet' },
-  updated: '2026-11-19',
+  updated: '2026-12-23',
 };

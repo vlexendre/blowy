@@ -465,6 +465,21 @@ SEO quand `treg` est disponible.
   nantes ». Maillage : 0 page orpheline sur 117 indexables, ≥ 3 liens contextuels partout, profondeur ≤ 3. Prochaine
   action : enrichir Nantes (première page faite de forums et d'Ur My Type) ; décision du propriétaire : vérifier
   l'indexation dans Search Console.
+- 23 décembre 2026 : **amélioration de `/se-faire-des-amis/nantes/`** (5e volume ville ; absent du top 30 ; première
+  page de « se faire des amis à nantes » faite d'Ur My Type, de groupes Facebook, de fils Reddit r/Nantes, de
+  dailyfriends, sortirentrenous et Eventbrite, puis de résultats hors sujet dès la 10e place) : liste « où rencontrer des
+  gens » refaite avec des repères vérifiés sur metropole.nantes.fr — marchés de Talensac (mardi-vendredi 8 h-13 h,
+  week-end jusqu'à 13 h 30), Petite-Hollande (samedi 8 h-13 h), Zola (jeudi) et marché paysan de l'île de Nantes (mardi
+  16 h-19 h, halle du Solilab), 108 jardins collectifs dont 56 partagés et 27 familiaux, Rendez-vous de l'Erdre (40e
+  édition du 24 au 30 août 2026, entrée libre, une centaine de concerts), Voyage à Nantes (4 juillet-6 septembre 2026),
+  annuaire des associations nantaises ; FAQ « le week-end » ajoutée, description remaniée, villes proches Rennes,
+  Angers, Bordeaux (au lieu de Paris), `updated` au 23/12 ; 893 mots, similarité max du site inchangée (Besançon /
+  Rouen 23,6 %). Santé : 117 URLs en 200, aucune erreur (lien Cloudflare `/cdn-cgi/l/email-protection` seul) ;
+  Lighthouse mobile / 94-100-100, Nantes 100-100-100. Positions (treg MCP, 5 requêtes, 0,028 $, lecture de
+  `breadcrumb`) : absent du top 30 sur « application » et « appli pour se faire des amis », Nantes, « rencontrer des gens
+  à rennes », « se faire des amis à montpellier ». Maillage : 0 page orpheline sur 117 indexables, ≥ 3 liens contextuels
+  partout, profondeur ≤ 3. Prochaine action : enrichir Lille (6e volume ville) ; décision du propriétaire : vérifier
+  l'indexation dans Search Console (le site ne ressort sur aucune requête depuis le 21/12).
 
 ## 6. Blog d'actualité et GEO
 
