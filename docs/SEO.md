@@ -480,6 +480,22 @@ SEO quand `treg` est disponible.
   à rennes », « se faire des amis à montpellier ». Maillage : 0 page orpheline sur 117 indexables, ≥ 3 liens contextuels
   partout, profondeur ≤ 3. Prochaine action : enrichir Lille (6e volume ville) ; décision du propriétaire : vérifier
   l'indexation dans Search Console (le site ne ressort sur aucune requête depuis le 21/12).
+- 24 décembre 2026 : **amélioration de `/se-faire-des-amis/lille/`** (6e volume ville, 150/mois ; absent du top 30 ;
+  première page de « rencontrer des gens à lille » faite de coupdunsoir, de sites de rencontre — mignonne, bicupid,
+  clubs-de-rencontres, superencontre, clubamitie —, d'un fil Reddit r/Lille et de formeet, puis dès la 10e place des
+  résultats hors sujet ; « se faire des amis à lille » : entrepotes, Reddit, atelatoi, onvasortir) : liste « où
+  rencontrer des gens » refaite avec des repères vérifiés — 35 marchés (lille.fr), Wazemmes place de la Nouvelle Aventure
+  (mardi et jeudi 7 h-13 h, dimanche 7 h-14 h, halles du mardi au dimanche), place du Concert (mercredi, vendredi,
+  dimanche matin), Braderie 2026 (samedi 5 à 8 h-dimanche 6 à 18 h, plus de 2 millions de visiteurs, lilletourism.com),
+  jardins partagés (clés, chantiers, fêtes) et six jardins familiaux officiels (lille.fr), Forum des associations et du
+  bénévolat ; Village de Noël retiré (fin le 30/12) ; FAQ « où rencontrer » et description remaniées, `updated` au
+  24/12 ; 896 mots, similarité max du site inchangée (Besançon / Rouen 23,6 %). Santé : 117 URLs en 200, aucune
+  erreur ; Lighthouse mobile / 91-100-100, Lille 100-100-100. Positions (treg MCP, 5 requêtes, 0,030 $, lecture de
+  `breadcrumb`) : absent du top 30 sur « application pour se faire des amis », Lille (×2), « près de chez soi » et
+  « se faire des amis à strasbourg ». Maillage : 0 page orpheline sur 117 indexables, ≥ 3 liens contextuels partout,
+  profondeur ≤ 3. Prochaine action : enrichir Rennes ou Montpellier (7e-8e volumes) ; décision du propriétaire :
+  vérifier l'indexation dans Search Console (aucun classement depuis le 21/12, alors que les SERP villes deviennent hors
+  sujet dès la 10e place).
 
 ## 6. Blog d'actualité et GEO
 

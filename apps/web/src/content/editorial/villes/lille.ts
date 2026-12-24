@@ -6,7 +6,7 @@ export const lille: CityPage = {
   country: 'fr',
   meta: {
     title: 'Se faire des amis à Lille : où rencontrer des gens',
-    description: 'Rencontrer des gens à Lille : sorties, Wazemmes, Vieux-Lille, Citadelle, estaminets, associations. Et ton minimoa pour te présenter des voisins.',
+    description: 'Rencontrer des gens à Lille : marchés de Wazemmes et du Concert, Citadelle, Braderie, jardins partagés, estaminets, associations. Et ton minimoa.',
   },
   h1: 'Se faire des amis à Lille',
   lead: 'Le Nord a la réputation d’être chaleureux, et Lille la mérite plutôt bien : on y parle facilement au comptoir. Mais une ville où l’on discute avec tout le monde n’est pas forcément une ville où l’on se fait vite des amis proches.',
@@ -22,7 +22,7 @@ export const lille: CityPage = {
       title: 'Lille, chaleureuse… et très étudiante',
       blocks: [
         'Lille est l’une des plus grandes villes universitaires de France. Pendant les études, se faire des amis y est presque automatique. Le changement arrive après : les promotions se dispersent, et ceux qui restent pour travailler voient leur cercle fondre d’un été à l’autre.',
-        'Les nouveaux arrivants, eux, découvrent une ville où il est facile d’engager la conversation, notamment dans les estaminets, ces petits restaurants typiques où l’on mange au coude-à-coude. Reste à transformer ces bons moments en rendez-vous réguliers.',
+        'Les nouveaux arrivants engagent facilement la conversation, notamment dans les estaminets, ces petits restaurants où l’on mange au coude-à-coude. Reste à en faire des rendez-vous réguliers.',
       ],
     },
     {
@@ -31,10 +31,9 @@ export const lille: CityPage = {
         {
           list: [
             '**Wazemmes** : populaire, mélangé, avec son grand marché du dimanche matin. Un quartier où l’on se croise et se recroise.',
-            '**Le Vieux-Lille** : pavés, façades flamandes, boutiques et bars. Plus chic, très agréable pour une balade à deux.',
+            '**Le Vieux-Lille** : pavés, façades flamandes, boutiques et bars.',
             '**Moulins** : ancien quartier ouvrier, aujourd’hui très étudiant et associatif.',
-            '**Fives et Saint-Maurice-Pellevoisin** : résidentiels, avec une vie de quartier en plein renouveau et de nombreux nouveaux habitants.',
-            '**Le centre**, autour de la Grand’Place : le point de rendez-vous évident pour retrouver quelqu’un.',
+            '**Fives et Saint-Maurice-Pellevoisin** : résidentiels, avec beaucoup de nouveaux habitants.',
           ],
         },
       ],
@@ -42,14 +41,15 @@ export const lille: CityPage = {
     {
       title: 'Où rencontrer des gens à Lille',
       blocks: [
+        '**Les marchés** : la Ville en compte 35. À Wazemmes, place de la Nouvelle Aventure, le mardi et le jeudi de 7 h à 13 h et le dimanche jusqu’à 14 h, avec des halles ouvertes du mardi au dimanche ; dans le Vieux-Lille, place du Concert, le mercredi, le vendredi et le dimanche matin. Reviens à la même heure : les habitués finissent par te saluer.',
         '**La Citadelle et le bois de Boulogne** : le poumon vert de la ville. Groupes de course, sport en plein air et pique-niques s’y retrouvent toute l’année, même quand le ciel hésite.',
-        '**La Braderie**, le premier week-end de septembre : la ville entière dans la rue, et l’occasion parfaite pour proposer une sortie à une connaissance de la rentrée.',
-        '**Les estaminets et bars de quartier** : les tables partagées et les soirées jeux de société y sont fréquentes. Viens en habitué plutôt qu’en touriste.',
-        '**Les clubs sportifs et culturels** : chorales, théâtre, escalade, foot loisir. La métropole en regorge, et le forum des associations de la rentrée est l’endroit pour faire le tour.',
-        '**La Belgique à deux pas** : une excursion à Gand, à Bruges ou à [Bruxelles](/se-faire-des-amis/bruxelles/) en petit groupe soude bien plus qu’une soirée de plus en centre-ville.',
+        '**La Braderie**, le premier week-end de septembre : en 2026, du samedi 5 à 8 h au dimanche 6 à 18 h, plus de deux millions de visiteurs selon l’office de tourisme. L’occasion parfaite pour proposer une sortie à une connaissance de la rentrée.',
+        '**Les jardins partagés** : on y demande les clés, puis on vient aux chantiers et aux fêtes du jardin. La Ville compte aussi six jardins familiaux officiels, où une parcelle se demande par courrier.',
+        '**Les estaminets et bars de quartier** : tables partagées et soirées jeux. Viens en habitué.',
+        '**Les clubs sportifs et culturels** : chorales, théâtre, escalade, foot loisir. Le Forum des associations et du bénévolat de la Ville, à la rentrée, permet d’en faire le tour.',
+        '**La Belgique à deux pas** : une excursion à Gand, à Bruges ou à [Bruxelles](/se-faire-des-amis/bruxelles/) en petit groupe soude plus qu’une soirée de plus.',
         'Tu restes après tes études et ton cercle a fondu ? Notre guide sur [l’amitié une fois la fac terminée](/guides/se-faire-des-amis-adulte/) parle justement de ce moment.',
-        '**Les maisons Folie de Wazemmes et de Moulins**, lieux culturels de la Ville, et **la Gare Saint Sauveur**, animée par lille3000 : concerts, expositions et ateliers souvent ouverts à tous, où l’on finit par reconnaître des têtes.',
-        '**Le Village de Noël** de la place Rihour (du 18 novembre au 30 décembre 2026) et la grande roue de la Grand’Place : un vin chaud avec un voisin, l’invitation la plus facile de l’hiver.',
+        '**Les maisons Folie de Wazemmes et de Moulins** et **la Gare Saint Sauveur** (lille3000) : concerts, expositions et ateliers souvent ouverts à tous.',
         'Paris est à une heure de TGV : vois comment [se faire des amis à Paris](/se-faire-des-amis/paris/), où [rencontrer des gens à Reims](/se-faire-des-amis/reims/) et comment [se lier à Amiens, côté picard](/se-faire-des-amis/amiens/). Pour que Minimoa ouvre chez toi, passe par [Ouvre ton quartier](/quartier/), puis [teste ton style d’amitié](/quiz/).',
       ],
     },
@@ -58,7 +58,7 @@ export const lille: CityPage = {
       blocks: [
         {
           list: [
-            '**Les groupes de sorties** (Facebook, Meetup, groupes étudiants) : de quoi sortir dès ce week-end, mais les visages changent à chaque fois. Repère les sorties qui reviennent et deviens un habitué.',
+            '**Les groupes de sorties** (Facebook, Meetup, groupes étudiants) : de quoi sortir dès ce week-end, mais les visages changent. Repère les sorties qui reviennent.',
             '**Les associations** : tu revois les mêmes personnes chaque semaine. La Maison des associations, 72 rue Royale, sait qui fait quoi à Lille, Hellemmes et Lomme.',
             '**Les applis** : utiles si tu passes vite à un vrai rendez-vous. Notre comparatif des [applis pour se faire des amis](/guides/application-pour-se-faire-des-amis/) t’aide à choisir, et nos conseils pour [sortir seul](/guides/rencontrer-des-gens-seul/) rendent le premier pas plus simple.',
           ],
@@ -89,16 +89,16 @@ export const lille: CityPage = {
     },
     {
       q: 'Où rencontrer des gens à Lille ?',
-      a: 'À Wazemmes et dans le Vieux-Lille pour la vie de quartier, à la Citadelle pour le sport, dans les estaminets pour les tables partagées, et dans les associations pour les liens qui durent.',
+      a: 'Aux marchés de Wazemmes et de la place du Concert pour la vie de quartier, à la Citadelle pour le sport, dans un jardin partagé ou une association pour revoir les mêmes têtes chaque semaine.',
     },
     {
       q: 'Comment trouver des sorties entre amis à Lille quand on ne connaît personne ?',
-      a: 'Les groupes de sorties et les événements Meetup permettent de commencer dès cette semaine. Pour que ça dure, choisis une activité qui revient chaque semaine, en club ou en association, et propose un verre après la deuxième ou troisième fois.',
+      a: 'Les groupes de sorties et Meetup permettent de commencer dès cette semaine. Pour que ça dure, choisis une activité hebdomadaire et propose un verre après la deuxième ou troisième fois.',
     },
   ],
   near: ['bruxelles', 'paris', 'strasbourg'],
   guides: ['se-faire-des-amis-adulte', 'associations-activites-rencontrer-du-monde', 'se-faire-des-amis-timide'],
   image: { src: '/img/m/pia_rit.webp', width: 450, height: 500, alt: 'Pia, une minimoa violette à petites cornes, qui éclate de rire' },
   og: { lines: ['SE FAIRE', 'DES AMIS', 'À LILLE.'], panel: 'orange' },
-  updated: '2026-12-02',
+  updated: '2026-12-24',
 };
