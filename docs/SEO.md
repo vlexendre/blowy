@@ -496,6 +496,19 @@ SEO quand `treg` est disponible.
   profondeur ≤ 3. Prochaine action : enrichir Rennes ou Montpellier (7e-8e volumes) ; décision du propriétaire :
   vérifier l'indexation dans Search Console (aucun classement depuis le 21/12, alors que les SERP villes deviennent hors
   sujet dès la 10e place).
+- 25 décembre 2026 : **amélioration de `/se-faire-des-amis/rennes/`** (7e volume ville ; absent du top 30 ; première
+  page de « rencontrer des gens à rennes » faite de sites de rencontre — rencontre-rennes, jecontacte, coupdunsoir,
+  elitesingles, oulfa, superencontre, mignonne —, puis hors sujet dès la 10e place ; « se faire des amis à rennes » :
+  toutsurmacommune, annuaire d'Ille-et-Vilaine, coupdunsoir, madmoizelle, Reddit r/Rennes, Meetup) : marché des Lices
+  précisé (samedi matin, environ 300 commerçants, depuis 1622, deuxième de France selon Bretagne Tourisme), fest-noz et
+  festival Yaouank (novembre, « le plus grand fest-noz de Bretagne », tourismebretagne.com), jardins partagés (carte
+  open data de Rennes Métropole), Maison des associations 6 cours des Alliés et France Bénévolat 35 (programme MDA) ;
+  nouvelle FAQ « fest-noz quand on débute », FAQ et description remaniées, villes proches Nantes, Angers, Brest (Lille
+  retirée), `updated` au 25/12 ; ≤ 900 mots. Santé : 117 URLs en 200, aucune erreur ; Lighthouse mobile / 91-100-100,
+  Rennes 100-100-100. Positions (treg MCP, 5 requêtes, 0,030 $, lecture de `breadcrumb`) : absent du top 30 sur Rennes
+  (×2), « site pour se faire des amis », « se faire des amis à nice », « rencontrer des gens à paris ». Maillage :
+  0 page orpheline sur 117 indexables, ≥ 3 liens contextuels partout, profondeur ≤ 3. Prochaine action : enrichir
+  Montpellier ; décision du propriétaire : vérifier l'indexation dans Search Console (aucun classement depuis le 21/12).
 
 ## 6. Blog d'actualité et GEO
 
