@@ -509,6 +509,22 @@ SEO quand `treg` est disponible.
   (×2), « site pour se faire des amis », « se faire des amis à nice », « rencontrer des gens à paris ». Maillage :
   0 page orpheline sur 117 indexables, ≥ 3 liens contextuels partout, profondeur ≤ 3. Prochaine action : enrichir
   Montpellier ; décision du propriétaire : vérifier l'indexation dans Search Console (aucun classement depuis le 21/12).
+- 26 décembre 2026 : **amélioration de `/se-faire-des-amis/montpellier/`** (9e volume ville, 110/mois ; absent du top 30 ;
+  première page de « se faire des amis à montpellier » faite de groupes Facebook, de fils Reddit, de PayeTonPote,
+  quintonic, yebLue et gareauxamis, puis hors sujet dès la 10e place ; « rencontrer des gens à montpellier » : unicis,
+  dailyfriends, monspeeddate, superencontre, montpellier-en-fete, madmoizelle, clubs-de-rencontres, oulfa) : liste « où
+  rencontrer des gens » enrichie de repères vérifiés — marché des Arceaux sous l'aqueduc Saint-Clément (mardi et samedi
+  7 h-13 h 30, environ 80 producteurs, montpellier-france.com), 24 Maisons pour tous et plus de 500 activités
+  (montpellier.fr), 35 jardins partagés confiés à des associations (montpellier.fr), Antigone des associations un dimanche
+  de début septembre (date 2026 non reprise, non confirmée sur une source officielle) ; nouvelle FAQ « quand on vient
+  d'arriver », FAQ « où rencontrer » et description remaniées, villes proches Nîmes, Marseille, Perpignan (au lieu de
+  Marseille, Toulouse, Nice), `updated` au 26/12 ; ≤ 900 mots, similarité max Montpellier / Nîmes 8,5 % (site : 16,7 %).
+  Santé : 117 URLs en 200, aucune erreur, aucun lien interne cassé ; Lighthouse mobile / 93-100-100, Montpellier
+  100-100-100. Positions (treg MCP, 5 requêtes, 0,028 $, lecture de `breadcrumb`) : absent du top 30 sur Montpellier
+  (×2), « application » et « appli pour se faire des amis », « se faire des amis à toulouse ». Maillage : 0 page
+  orpheline sur 117 indexables du sitemap, ≥ 3 liens contextuels partout, profondeur ≤ 3. Prochaine action : enrichir
+  Marseille ou Strasbourg ; décision du propriétaire : vérifier l'indexation dans Search Console (aucun classement
+  depuis le 21/12).
 
 ## 6. Blog d'actualité et GEO
 
